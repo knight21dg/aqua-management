@@ -58,6 +58,17 @@ const expenseCategories = [
   'other',
 ];
 
+String parameterName(AppLocalizations text, String key) => switch (key) {
+  'doMgL' => text.oxygen,
+  'ph' => 'pH',
+  'tempC' => text.temperature,
+  'salinityPpt' => text.salinity,
+  'ammoniaMgL' => text.ammonia,
+  'nitriteMgL' => text.nitrite,
+  'alkalinityMgL' => text.alkalinity,
+  _ => text.transparency,
+};
+
 const productTypes = [
   'feed',
   'medicine',
@@ -112,6 +123,14 @@ String describe(
       if (data['ph'] != null) 'pH ${data['ph']}',
       if (data['tempC'] != null) '${data['tempC']} °C',
       if (data['salinityPpt'] != null) '${data['salinityPpt']} ppt',
+      for (final key in const [
+        'ammoniaMgL',
+        'nitriteMgL',
+        'alkalinityMgL',
+        'transparencyCm',
+      ])
+        if (data[key] != null) '${parameterName(text, key)} ${data[key]}',
+      if (data['colour'] != null) '${data['colour']}',
     ].join(' · '),
     'mortality' => '${text.mortality}: ${data['count']}',
     'sampling' =>

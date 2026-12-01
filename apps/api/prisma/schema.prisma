@@ -226,3 +226,14 @@ model Dealer {
   @@unique([tenantId, id])
   @@map("dealers")
 }
+
+model FarmSettings {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  farmId    String   @map("farm_id") @db.Uuid
+  data      Json
+  updatedBy String   @map("updated_by") @db.Uuid
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@id([tenantId, farmId])
+  @@map("farm_settings")
+}

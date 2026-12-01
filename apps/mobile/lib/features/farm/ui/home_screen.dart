@@ -1,3 +1,4 @@
+import 'package:aquaflow_calc/aquaflow_calc.dart' as calc;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,11 +7,15 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/data/session_controller.dart';
 import '../../onboarding/domain/area.dart';
 import '../data/workspace.dart';
+import '../domain/alerts.dart';
 import '../domain/summary.dart';
+import 'alerts_screen.dart';
 import 'attention_screen.dart';
 import 'format.dart';
 import 'forms.dart';
 import 'pond_screen.dart';
+import 'reminder_scheduler.dart';
+import 'settings_form.dart';
 import 'stock_screen.dart';
 import 'widgets.dart';
 
@@ -30,9 +35,13 @@ class HomeScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(workspaceProvider),
         onSignOut: () => ref.read(sessionProvider.notifier).logout(),
       ),
-      data: (ws) => WorkspaceListener(
+      data: (ws) => ReminderScheduler(
+        key: ObjectKey(ws),
         ws: ws,
-        builder: (context) => _Ponds(ws: ws, title: title),
+        child: WorkspaceListener(
+          ws: ws,
+          builder: (context) => _Ponds(ws: ws, title: title),
+        ),
       ),
     );
   }
@@ -60,6 +69,17 @@ class _Ponds extends ConsumerWidget {
     final ponds = ws.repo.ponds;
     final farms = ws.repo.farms;
     final attention = ws.repo.attentionCount;
+    final alerts = waterAlerts(ws.repo);
+    // Shown once the farm's reminder time has passed.
+    final clock = ws.repo.now();
+    final time =
+        '${'${clock.hour}'.padLeft(2, '0')}:${'${clock.minute}'.padLeft(2, '0')}';
+    final missing = [
+      for (final pond in pondsMissingEntry(ws.repo))
+        if (ws.repo.reminderTimeOf(pond['farmId'] as String) case final due?
+            when time.compareTo(due) >= 0)
+          pond['name'] as String,
+    ];
     void open(Widget screen) => Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -116,10 +136,39 @@ class _Ponds extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.errorContainer,
                 child: ListTile(
                   key: const Key('attention'),
+                  textColor: Theme.of(context).colorScheme.onErrorContainer,
+                  iconColor: Theme.of(context).colorScheme.onErrorContainer,
                   leading: const Icon(Icons.flag),
                   title: Text(text.attentionCount(attention)),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => open(AttentionScreen(ws: ws)),
+                ),
+              ),
+            if (alerts.isNotEmpty)
+              Card(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                color: Theme.of(context).colorScheme.errorContainer,
+                child: ListTile(
+                  key: const Key('alerts'),
+                  textColor: Theme.of(context).colorScheme.onErrorContainer,
+                  iconColor: Theme.of(context).colorScheme.onErrorContainer,
+                  leading: const Icon(Icons.notification_important),
+                  title: Text(text.alertCount(alerts.length)),
+                  subtitle: Text(
+                    '${ws.repo.nameOf('pond', alerts.first.pondId)}: '
+                    '${describeAlert(text, alerts.first)}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => open(AlertsScreen(ws: ws)),
+                ),
+              ),
+            if (missing.isNotEmpty)
+              Card(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: ListTile(
+                  key: const Key('missing'),
+                  leading: const Icon(Icons.edit_notifications),
+                  title: Text(text.notRecordedToday(missing.join(', '))),
                 ),
               ),
             if (ponds.isEmpty)
@@ -129,16 +178,30 @@ class _Ponds extends ConsumerWidget {
               ),
             for (final farm in farms) ...[
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Text(
-                  farm['name'] as String,
-                  style: Theme.of(context).textTheme.titleMedium,
+                padding: const EdgeInsets.fromLTRB(16, 16, 8, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        farm['name'] as String,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    IconButton(
+                      key: Key('limits-${farm['name']}'),
+                      icon: const Icon(Icons.tune),
+                      tooltip: text.farmLimits,
+                      onPressed: () =>
+                          showFarmSettings(context, ws, farm['id'] as String),
+                    ),
+                  ],
                 ),
               ),
               for (final pond in ponds.where((p) => p['farmId'] == farm['id']))
                 _PondCard(
                   ws: ws,
                   pond: pond,
+                  alerts: alerts.where((a) => a.pondId == pond['id']).toList(),
                   onTap: () =>
                       open(PondScreen(ws: ws, pondId: pond['id'] as String)),
                 ),
@@ -151,10 +214,16 @@ class _Ponds extends ConsumerWidget {
 }
 
 class _PondCard extends StatelessWidget {
-  const _PondCard({required this.ws, required this.pond, required this.onTap});
+  const _PondCard({
+    required this.ws,
+    required this.pond,
+    required this.alerts,
+    required this.onTap,
+  });
 
   final Workspace ws;
   final Map<String, dynamic> pond;
+  final List<WaterAlert> alerts;
   final VoidCallback onTap;
 
   @override
@@ -180,7 +249,16 @@ class _PondCard extends StatelessWidget {
           .where((r) => (r['data'] as Map)['doMgL'] != null)
           .firstOrNull;
       final oxygen = (water?['data'] as Map?)?['doMgL'] as num?;
-      status = statusForDo(oxygen);
+      // The worst alert decides; "good" needs a recent oxygen reading.
+      status = alerts.any((a) => a.severity == Severity.critical)
+          ? PondStatus.critical
+          : alerts.isNotEmpty
+          ? PondStatus.warning
+          : water != null &&
+                calc.doc(water['localDate'] as String, ws.repo.today).value! <=
+                    1
+          ? PondStatus.good
+          : PondStatus.unknown;
       final fed = ws.repo
           .records(id, type: 'feed', date: ws.repo.today)
           .fold(0, (sum, r) => sum + ((r['data'] as Map)['quantityG'] as int));

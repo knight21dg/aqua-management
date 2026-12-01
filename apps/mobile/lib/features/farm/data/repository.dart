@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/local_db.dart';
+import '../domain/alerts.dart';
 import '../domain/stock.dart';
 
 String newId() => const Uuid().v7();
@@ -450,6 +451,42 @@ class FarmRepository {
     for (final m in db.list('money', status: 'review'))
       if (m['recordId'] == null) ('money', m),
   ];
+
+  /// The farm's own limits once saved, else the defaults.
+  Map<String, num> limitsOf(String farmId) {
+    final saved = db.find('settings', farmId)?['limits'] as Map?;
+    return saved == null ? defaultLimits : saved.cast<String, num>();
+  }
+
+  /// Null when the farm has switched the reminder off.
+  String? reminderTimeOf(String farmId) {
+    final saved = db.find('settings', farmId);
+    return saved == null
+        ? defaultReminderTime
+        : saved['reminderTime'] as String?;
+  }
+
+  void saveSettings(
+    String farmId, {
+    required Map<String, num> limits,
+    String? reminderTime,
+  }) {
+    final data = {
+      'farmId': farmId,
+      'reminderTime': ?reminderTime,
+      'limits': limits,
+    };
+    _commit(
+      () => _apply('settings.save', data, [
+        Entity('settings', {
+          'id': farmId,
+          'farmId': farmId,
+          'reminderTime': reminderTime,
+          'limits': limits,
+        }),
+      ]),
+    );
+  }
 
   List<Map<String, dynamic>> get products => db.list('product');
 

@@ -686,4 +686,94 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get costIncomplete =>
       'कुछ इस्तेमाल स्टॉक की खरीद दर्ज नहीं है, इसलिए लागत कम दिख रही है।';
+
+  @override
+  String get farmLimits => 'पानी की सीमा और रिमाइंडर';
+
+  @override
+  String get limitsNote =>
+      'शुरुआती मान तकनीशियन से पक्के कराने हैं। चेतावनी नहीं चाहिए तो खाली छोड़ें।';
+
+  @override
+  String get reminderTime => 'रिमाइंडर समय (HH:MM), नहीं चाहिए तो खाली';
+
+  @override
+  String get invalidTime => 'समय HH:MM में डालें';
+
+  @override
+  String get minimum => 'न्यूनतम';
+
+  @override
+  String get maximum => 'अधिकतम';
+
+  @override
+  String get criticalBelow => 'इससे कम खतरा';
+
+  @override
+  String get phSwing => 'एक दिन में pH बदलाव, अधिकतम';
+
+  @override
+  String get lowAboveHigh => 'ऊपरी सीमा से ज़्यादा नहीं';
+
+  @override
+  String get ammonia => 'अमोनिया (mg/L)';
+
+  @override
+  String get nitrite => 'नाइट्राइट (mg/L)';
+
+  @override
+  String get alkalinity => 'क्षारीयता (mg/L)';
+
+  @override
+  String get transparency => 'पारदर्शिता (से.मी)';
+
+  @override
+  String get waterColour => 'पानी का रंग';
+
+  @override
+  String get moreReadings => 'और पानी रीडिंग';
+
+  @override
+  String belowRange(String limit) {
+    return 'सुरक्षित सीमा $limit से कम';
+  }
+
+  @override
+  String aboveRange(String limit) {
+    return 'सुरक्षित सीमा $limit से ज़्यादा';
+  }
+
+  @override
+  String get waterAlerts => 'पानी की चेतावनी';
+
+  @override
+  String get noAlerts => 'हाल की सभी रीडिंग सीमा में हैं';
+
+  @override
+  String alertCount(int count) {
+    return '$count पानी चेतावनी';
+  }
+
+  @override
+  String alertLow(String name, String value, String limit) {
+    return '$name $value, $limit से कम';
+  }
+
+  @override
+  String alertHigh(String name, String value, String limit) {
+    return '$name $value, $limit से ज़्यादा';
+  }
+
+  @override
+  String alertSwing(String value, String limit) {
+    return 'एक दिन में pH $value बदला, सीमा $limit';
+  }
+
+  @override
+  String notRecordedToday(String ponds) {
+    return 'आज दर्ज नहीं: $ponds';
+  }
+
+  @override
+  String get reminderTitle => 'आज की तालाब प्रविष्टि बाकी है';
 }

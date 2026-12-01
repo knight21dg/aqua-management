@@ -5,6 +5,8 @@ import '../data/sync_engine.dart';
 import '../data/workspace.dart';
 import '../domain/summary.dart';
 
+export '../domain/summary.dart' show PondStatus;
+
 /// Rebuilds whenever the local copy or the sync state changes.
 class WorkspaceListener extends StatelessWidget {
   const WorkspaceListener({super.key, required this.ws, required this.builder});

@@ -306,5 +306,94 @@
   "useStock": "This is bought into stock. Record the use from stock instead.",
   "feedFromStock": "Feed from stock",
   "fromStock": "Of which from stock",
-  "costIncomplete": "Some stock used has no purchase entered, so cost is too low."
+  "costIncomplete": "Some stock used has no purchase entered, so cost is too low.",
+  "farmLimits": "Water limits and reminder",
+  "limitsNote": "Defaults still need a technician to confirm them. Leave a box empty for no alert.",
+  "reminderTime": "Reminder time (HH:MM), empty for none",
+  "invalidTime": "Enter the time as HH:MM",
+  "minimum": "minimum",
+  "maximum": "maximum",
+  "criticalBelow": "danger below",
+  "phSwing": "pH change in one day, maximum",
+  "lowAboveHigh": "Must not be above the upper limit",
+  "ammonia": "Ammonia (mg/L)",
+  "nitrite": "Nitrite (mg/L)",
+  "alkalinity": "Alkalinity (mg/L)",
+  "transparency": "Transparency (cm)",
+  "waterColour": "Water colour",
+  "moreReadings": "More water readings",
+  "belowRange": "Below the safe limit of {limit}",
+  "@belowRange": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "aboveRange": "Above the safe limit of {limit}",
+  "@aboveRange": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "waterAlerts": "Water alerts",
+  "noAlerts": "All recent readings are within range",
+  "alertCount": "{count} water alerts",
+  "@alertCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertLow": "{name} {value}, below {limit}",
+  "@alertLow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "alertHigh": "{name} {value}, above {limit}",
+  "@alertHigh": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "alertSwing": "pH changed by {value} in a day, limit {limit}",
+  "@alertSwing": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "notRecordedToday": "Not recorded today: {ponds}",
+  "@notRecordedToday": {
+    "placeholders": {
+      "ponds": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTitle": "Today's pond entry is due"
 }

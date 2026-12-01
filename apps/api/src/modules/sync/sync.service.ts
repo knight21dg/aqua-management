@@ -8,6 +8,7 @@ import { withTenant } from '../../shared/tenancy';
 import { cropClose, cropStart, cropStock } from '../crop/crop.ops';
 import { recordAccept, recordCreate, recordVoid } from '../entries/entry.ops';
 import { farmCreate, pondCreate } from '../farm/farm.ops';
+import { settingsSave } from '../farm/settings.ops';
 import { moneyAccept, moneyCreate, moneyVoid } from '../finance/money.ops';
 import { dealerCreate, productCreate } from '../inventory/inventory.ops';
 import { toWire } from './wire';
@@ -17,6 +18,7 @@ type Handler = (context: OpContext, data: unknown) => Promise<Outcome>;
 export const OPERATIONS: Record<string, { permission: Permission; apply: Handler }> = {
   'farm.create': { permission: 'farm.manage', apply: farmCreate },
   'pond.create': { permission: 'farm.manage', apply: pondCreate },
+  'settings.save': { permission: 'farm.manage', apply: settingsSave },
   'crop.start': { permission: 'crop.manage', apply: cropStart },
   'crop.stock': { permission: 'crop.manage', apply: cropStock },
   'crop.close': { permission: 'crop.manage', apply: cropClose },

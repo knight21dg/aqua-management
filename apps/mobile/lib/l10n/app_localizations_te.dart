@@ -687,4 +687,94 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get costIncomplete =>
       'వాడిన కొంత స్టాక్‌కు కొనుగోలు నమోదు లేదు, కాబట్టి ఖర్చు తక్కువగా ఉంది.';
+
+  @override
+  String get farmLimits => 'నీటి పరిమితులు, గుర్తు సమయం';
+
+  @override
+  String get limitsNote =>
+      'ప్రాథమిక విలువలను టెక్నీషియన్ నిర్ధారించాలి. హెచ్చరిక వద్దంటే ఖాళీగా ఉంచండి.';
+
+  @override
+  String get reminderTime => 'గుర్తు చేసే సమయం (HH:MM), వద్దంటే ఖాళీ';
+
+  @override
+  String get invalidTime => 'సమయాన్ని HH:MM గా ఇవ్వండి';
+
+  @override
+  String get minimum => 'కనిష్టం';
+
+  @override
+  String get maximum => 'గరిష్టం';
+
+  @override
+  String get criticalBelow => 'ఇంతకంటే తక్కువైతే ప్రమాదం';
+
+  @override
+  String get phSwing => 'ఒక రోజులో pH మార్పు, గరిష్టం';
+
+  @override
+  String get lowAboveHigh => 'పై పరిమితిని మించకూడదు';
+
+  @override
+  String get ammonia => 'అమ్మోనియా (mg/L)';
+
+  @override
+  String get nitrite => 'నైట్రైట్ (mg/L)';
+
+  @override
+  String get alkalinity => 'ఆల్కలినిటీ (mg/L)';
+
+  @override
+  String get transparency => 'పారదర్శకత (సెం.మీ)';
+
+  @override
+  String get waterColour => 'నీటి రంగు';
+
+  @override
+  String get moreReadings => 'మరిన్ని నీటి రీడింగ్‌లు';
+
+  @override
+  String belowRange(String limit) {
+    return 'సురక్షిత పరిమితి $limit కంటే తక్కువ';
+  }
+
+  @override
+  String aboveRange(String limit) {
+    return 'సురక్షిత పరిమితి $limit కంటే ఎక్కువ';
+  }
+
+  @override
+  String get waterAlerts => 'నీటి హెచ్చరికలు';
+
+  @override
+  String get noAlerts => 'ఇటీవలి రీడింగ్‌లన్నీ పరిమితిలో ఉన్నాయి';
+
+  @override
+  String alertCount(int count) {
+    return '$count నీటి హెచ్చరికలు';
+  }
+
+  @override
+  String alertLow(String name, String value, String limit) {
+    return '$name $value, $limit కంటే తక్కువ';
+  }
+
+  @override
+  String alertHigh(String name, String value, String limit) {
+    return '$name $value, $limit కంటే ఎక్కువ';
+  }
+
+  @override
+  String alertSwing(String value, String limit) {
+    return 'ఒక రోజులో pH $value మారింది, పరిమితి $limit';
+  }
+
+  @override
+  String notRecordedToday(String ponds) {
+    return 'ఈ రోజు నమోదు కానివి: $ponds';
+  }
+
+  @override
+  String get reminderTitle => 'ఈ రోజు చెరువు నమోదు చేయాలి';
 }

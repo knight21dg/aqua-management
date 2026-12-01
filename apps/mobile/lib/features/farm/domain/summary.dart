@@ -2,23 +2,11 @@ import 'package:aquaflow_calc/aquaflow_calc.dart' as calc;
 
 import '../data/repository.dart';
 
-/// Defaults from the developer document. Per-farm limits come later.
-const doCritical = 3.0;
-const doWarning = 4.0;
-
 /// Proposed change to the next meal for each check-tray result, in basis points.
 /// The domain adviser has not confirmed these.
 const trayAdjustBp = {'empty': 500, 'some': 0, 'much': -1000};
 
 enum PondStatus { unknown, good, warning, critical }
-
-PondStatus statusForDo(num? value) => value == null
-    ? PondStatus.unknown
-    : value < doCritical
-    ? PondStatus.critical
-    : value < doWarning
-    ? PondStatus.warning
-    : PondStatus.good;
 
 /// Everything shown for one crop. Null means there is not enough data yet.
 class CropSummary {

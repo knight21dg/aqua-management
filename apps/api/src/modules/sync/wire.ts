@@ -64,6 +64,10 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
   for (const d of await tx.dealer.findMany(where('dealer'))) {
     rows.set(`dealer:${d.id}`, { id: d.id, name: d.name, mobile: d.mobile });
   }
+  // Settings are identified by their farm.
+  for (const s of await tx.farmSettings.findMany({ where: { farmId: { in: ids('settings') } } })) {
+    rows.set(`settings:${s.farmId}`, { id: s.farmId, farmId: s.farmId, ...(s.data as object) });
+  }
   for (const r of await tx.moneyRecord.findMany(where('money'))) {
     rows.set(`money:${r.id}`, { ...fact(r), recordId: r.recordId });
   }

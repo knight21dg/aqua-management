@@ -688,4 +688,94 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get costIncomplete =>
       'Some stock used has no purchase entered, so cost is too low.';
+
+  @override
+  String get farmLimits => 'Water limits and reminder';
+
+  @override
+  String get limitsNote =>
+      'Defaults still need a technician to confirm them. Leave a box empty for no alert.';
+
+  @override
+  String get reminderTime => 'Reminder time (HH:MM), empty for none';
+
+  @override
+  String get invalidTime => 'Enter the time as HH:MM';
+
+  @override
+  String get minimum => 'minimum';
+
+  @override
+  String get maximum => 'maximum';
+
+  @override
+  String get criticalBelow => 'danger below';
+
+  @override
+  String get phSwing => 'pH change in one day, maximum';
+
+  @override
+  String get lowAboveHigh => 'Must not be above the upper limit';
+
+  @override
+  String get ammonia => 'Ammonia (mg/L)';
+
+  @override
+  String get nitrite => 'Nitrite (mg/L)';
+
+  @override
+  String get alkalinity => 'Alkalinity (mg/L)';
+
+  @override
+  String get transparency => 'Transparency (cm)';
+
+  @override
+  String get waterColour => 'Water colour';
+
+  @override
+  String get moreReadings => 'More water readings';
+
+  @override
+  String belowRange(String limit) {
+    return 'Below the safe limit of $limit';
+  }
+
+  @override
+  String aboveRange(String limit) {
+    return 'Above the safe limit of $limit';
+  }
+
+  @override
+  String get waterAlerts => 'Water alerts';
+
+  @override
+  String get noAlerts => 'All recent readings are within range';
+
+  @override
+  String alertCount(int count) {
+    return '$count water alerts';
+  }
+
+  @override
+  String alertLow(String name, String value, String limit) {
+    return '$name $value, below $limit';
+  }
+
+  @override
+  String alertHigh(String name, String value, String limit) {
+    return '$name $value, above $limit';
+  }
+
+  @override
+  String alertSwing(String value, String limit) {
+    return 'pH changed by $value in a day, limit $limit';
+  }
+
+  @override
+  String notRecordedToday(String ponds) {
+    return 'Not recorded today: $ponds';
+  }
+
+  @override
+  String get reminderTitle => 'Today\'s pond entry is due';
 }

@@ -1,5 +1,6 @@
 import 'package:aquaflow/app.dart';
 import 'package:aquaflow/core/local_db.dart';
+import 'package:aquaflow/core/reminders.dart';
 import 'package:aquaflow/core/store.dart';
 import 'package:aquaflow/features/auth/data/session_controller.dart';
 import 'package:aquaflow/features/farm/data/workspace.dart';
@@ -13,11 +14,13 @@ void main() {
   late FakeServer server;
   late MemoryStore store;
   late Map<String, LocalDb> databases;
+  late FakeReminders reminders;
 
   setUp(() {
     server = FakeServer();
     store = MemoryStore();
     databases = {};
+    reminders = FakeReminders();
   });
 
   Future<void> open(WidgetTester tester) async {
@@ -29,6 +32,7 @@ void main() {
       ProviderScope(
         overrides: [
           storeProvider.overrideWithValue(store),
+          remindersProvider.overrideWithValue(reminders),
           apiProvider.overrideWithValue(server.client(store)),
           dbOpenerProvider.overrideWithValue(
             (name) async => databases.putIfAbsent(name, LocalDb.memory),
@@ -355,6 +359,69 @@ void main() {
     });
   });
 
+  testWidgets('water outside the safe range is marked, listed and cleared', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua')
+      ..addPond('Pond 1', 4046.86);
+    await open(tester);
+    await signIn(tester);
+    expect(reminders.current, isEmpty);
+
+    await tapKey(tester, 'pond-card-Pond 1');
+    await tapKey(tester, 'start-crop');
+    await type(tester, 'count', '100000');
+    await tapKey(tester, 'save');
+    // A stocked pond gets a daily reminder.
+    expect(reminders.current.single.body, 'Main farm: Pond 1');
+
+    await tapKey(tester, 'daily-entry');
+    await type(tester, 'doMgL', '3.5');
+    expect(find.text('Below the safe limit of 4'), findsOneWidget);
+    await type(tester, 'ph', '8');
+    expect(find.textContaining('safe limit of 7.5'), findsNothing);
+    await tapKey(tester, 'more-water');
+    await type(tester, 'ammoniaMgL', '2');
+    await tapKey(tester, 'save');
+    await back(tester);
+
+    expect(find.text('1 water alerts'), findsOneWidget);
+    expect(find.text('Watch'), findsOneWidget);
+
+    // The farm sets its own limits: ammonia now has one.
+    await tapKey(tester, 'limits-Main farm');
+    await type(tester, 'reminder', '25:00');
+    await tapKey(tester, 'save');
+    expect(find.text('Enter the time as HH:MM'), findsOneWidget);
+    await type(tester, 'reminder', '');
+    await type(tester, 'ammoniaMax', '1');
+    await tapKey(tester, 'save');
+    expect(reminders.current, isEmpty);
+    expect(find.text('2 water alerts'), findsOneWidget);
+
+    await tapKey(tester, 'alerts');
+    expect(find.text('Dissolved oxygen (mg/L) 3.5, below 4'), findsOneWidget);
+    expect(find.text('Ammonia (mg/L) 2, above 1'), findsOneWidget);
+    await back(tester);
+
+    // A newer reading within range clears the alert.
+    await tapKey(tester, 'pond-card-Pond 1');
+    await tapKey(tester, 'daily-entry');
+    await type(tester, 'doMgL', '5');
+    await tapKey(tester, 'more-water');
+    await type(tester, 'ammoniaMgL', '0.5');
+    await tapKey(tester, 'save');
+    await back(tester);
+    expect(find.byKey(const Key('alerts')), findsNothing);
+    expect(find.text('Good'), findsOneWidget);
+    expect(server.ops.map((o) => o['type']), contains('settings.save'));
+
+    await tapKey(tester, 'sign-out');
+    expect(reminders.current, isEmpty);
+  });
+
   testWidgets('a held entry waits for the owner', (tester) async {
     store.values['language'] = 'en';
     server
@@ -444,6 +511,14 @@ void main() {
     }
     await back(tester);
     await scrollThrough(); // The home list may be scrolled past the top.
+    await tapKey(tester, 'limits-Demo farm');
+    await scrollThrough();
+    await back(tester);
+    await scrollThrough();
+    await tapKey(tester, 'alerts');
+    await scrollThrough();
+    await back(tester);
+    await scrollThrough();
     await tapKey(tester, 'stock');
     await scrollThrough();
     for (final screen in ['add-purchase', 'add-product']) {
@@ -466,6 +541,13 @@ void main() {
     await scrollThrough();
     expect(tester.takeException(), isNull);
   });
+}
+
+class FakeReminders implements Reminders {
+  List<Reminder> current = [];
+
+  @override
+  Future<void> replace(List<Reminder> reminders) async => current = reminders;
 }
 
 /// Lets pending requests finish. pumpAndSettle would wait on the resend timer

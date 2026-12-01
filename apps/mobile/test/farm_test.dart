@@ -5,6 +5,7 @@ import 'package:aquaflow/core/store.dart';
 import 'package:aquaflow/features/farm/data/demo.dart';
 import 'package:aquaflow/features/farm/data/repository.dart';
 import 'package:aquaflow/features/farm/data/sync_engine.dart';
+import 'package:aquaflow/features/farm/domain/alerts.dart';
 import 'package:aquaflow/features/farm/domain/summary.dart';
 import 'package:aquaflow/features/farm/ui/format.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -374,6 +375,102 @@ void main() {
         ]);
       }
       expect(repo.withdrawalEnds(crop), '2026-12-04');
+    });
+  });
+
+  group('water limits and reminders', () {
+    late String crop;
+    late String farm;
+    var hour = 9;
+
+    setUp(() {
+      server.offline = true;
+      hour = 9;
+      repo = FarmRepository(repo.db, clock: () => DateTime(2026, 11, 27, hour));
+      crop = startCrop();
+      farm = repo.farms.single['id'] as String;
+    });
+
+    void water(String date, String session, Map<String, Object> values) =>
+        repo.addRecords(crop, date, [
+          NewRecord('water', {'session': session, ...values}),
+        ]);
+
+    List<(String, Breach, Severity)> alerts() => [
+      for (final a in waterAlerts(repo)) (a.parameter, a.breach, a.severity),
+    ];
+
+    test('each value is judged by its limits, worst first', () {
+      water(repo.today, 'morning', {
+        'doMgL': 2.9,
+        'ph': 8.6,
+        'tempC': 25.9,
+        'salinityPpt': 55,
+        'transparencyCm': 30,
+      });
+      expect(alerts(), [
+        ('doMgL', Breach.low, Severity.critical),
+        ('ph', Breach.high, Severity.warning),
+        ('tempC', Breach.low, Severity.warning),
+        // Salinity has no limit until the farm sets one.
+      ]);
+    });
+
+    test('values on a limit are within range', () {
+      water(repo.today, 'morning', {'doMgL': 4, 'ph': 7.5, 'tempC': 32});
+      expect(alerts(), isEmpty);
+    });
+
+    test('a newer reading clears an alert; old readings raise none', () {
+      water('2026-11-25', 'morning', {'doMgL': 1});
+      expect(alerts(), isEmpty);
+      water('2026-11-26', 'morning', {'doMgL': 3.5});
+      expect(alerts(), [('doMgL', Breach.low, Severity.warning)]);
+      water(repo.today, 'morning', {'doMgL': 4.5});
+      expect(alerts(), isEmpty);
+    });
+
+    test('pH must not swing too far within a day', () {
+      water(repo.today, 'morning', {'ph': 7.6});
+      water(repo.today, 'evening', {'ph': 8.1});
+      expect(alerts(), isEmpty); // exactly 0.5
+      water(repo.today, 'other', {'ph': 8.4});
+      expect(alerts(), isEmpty); // only morning against evening
+      water('2026-11-26', 'morning', {'ph': 7.6});
+      water('2026-11-26', 'evening', {'ph': 8.2});
+      expect(alerts(), [('ph', Breach.swing, Severity.warning)]);
+    });
+
+    test("the farm's own limits replace the defaults", () {
+      water(repo.today, 'morning', {'doMgL': 3.5, 'salinityPpt': 25});
+      repo.saveSettings(farm, limits: {'salinityMax': 20});
+      expect(alerts(), [('salinityPpt', Breach.high, Severity.warning)]);
+      expect(repo.reminderTimeOf(farm), isNull);
+      expect(nextReminder(repo, farm), isNull);
+    });
+
+    test('the reminder is today until the time passes or all is recorded', () {
+      expect(repo.reminderTimeOf(farm), '18:00');
+      final due = nextReminder(repo, farm)!;
+      expect(due.$1, DateTime(2026, 11, 27, 18));
+      expect(due.$2, ['Pond 1']);
+      expect(pondsMissingEntry(repo), hasLength(1));
+
+      hour = 19;
+      expect(nextReminder(repo, farm)!.$1, DateTime(2026, 11, 28, 18));
+
+      hour = 9;
+      // A sampling is not the daily entry; a feed is.
+      repo.addRecords(crop, repo.today, [
+        const NewRecord('sampling', {'count': 1, 'totalWeightG': 1}),
+      ]);
+      expect(pondsMissingEntry(repo), hasLength(1));
+      repo.addRecords(crop, repo.today, [feed]);
+      expect(pondsMissingEntry(repo), isEmpty);
+      expect(nextReminder(repo, farm)!.$1, DateTime(2026, 11, 28, 18));
+
+      repo.closeCrop(crop);
+      expect(nextReminder(repo, farm), isNull);
     });
   });
 

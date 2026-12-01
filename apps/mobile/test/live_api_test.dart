@@ -188,6 +188,11 @@ void main() {
         NewRecord('issue', {'productId': product, 'quantity': 500}),
       ]);
       copy.repo.payDealer(dealer, 40000);
+      copy.repo.saveSettings(
+        farmId,
+        reminderTime: '17:30',
+        limits: {'doMin': 4.5, 'phSwing': 0.4},
+      );
       await copy.sync!.sync();
       expect(copy.repo.db.rejected().map((o) => o.reason), isEmpty);
       expect(copy.repo.db.pendingCount, 0);
@@ -195,6 +200,8 @@ void main() {
       expect(a.repo.dealerBalance(dealer), 60000);
       final line = a.repo.stock.lines.single;
       expect((line.quantity, line.valuePaise), (7000, 70000));
+      expect(a.repo.reminderTimeOf(farmId), '17:30');
+      expect(a.repo.limitsOf(farmId), {'doMin': 4.5, 'phSwing': 0.4});
 
       // The same meal typed on both phones is held, not counted twice.
       copy.repo.addRecords(crop, copy.repo.today, [

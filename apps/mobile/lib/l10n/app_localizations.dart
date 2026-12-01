@@ -1395,6 +1395,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some stock used has no purchase entered, so cost is too low.'**
   String get costIncomplete;
+
+  /// No description provided for @farmLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Water limits and reminder'**
+  String get farmLimits;
+
+  /// No description provided for @limitsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Defaults still need a technician to confirm them. Leave a box empty for no alert.'**
+  String get limitsNote;
+
+  /// No description provided for @reminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time (HH:MM), empty for none'**
+  String get reminderTime;
+
+  /// No description provided for @invalidTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the time as HH:MM'**
+  String get invalidTime;
+
+  /// No description provided for @minimum.
+  ///
+  /// In en, this message translates to:
+  /// **'minimum'**
+  String get minimum;
+
+  /// No description provided for @maximum.
+  ///
+  /// In en, this message translates to:
+  /// **'maximum'**
+  String get maximum;
+
+  /// No description provided for @criticalBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'danger below'**
+  String get criticalBelow;
+
+  /// No description provided for @phSwing.
+  ///
+  /// In en, this message translates to:
+  /// **'pH change in one day, maximum'**
+  String get phSwing;
+
+  /// No description provided for @lowAboveHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Must not be above the upper limit'**
+  String get lowAboveHigh;
+
+  /// No description provided for @ammonia.
+  ///
+  /// In en, this message translates to:
+  /// **'Ammonia (mg/L)'**
+  String get ammonia;
+
+  /// No description provided for @nitrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrite (mg/L)'**
+  String get nitrite;
+
+  /// No description provided for @alkalinity.
+  ///
+  /// In en, this message translates to:
+  /// **'Alkalinity (mg/L)'**
+  String get alkalinity;
+
+  /// No description provided for @transparency.
+  ///
+  /// In en, this message translates to:
+  /// **'Transparency (cm)'**
+  String get transparency;
+
+  /// No description provided for @waterColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Water colour'**
+  String get waterColour;
+
+  /// No description provided for @moreReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'More water readings'**
+  String get moreReadings;
+
+  /// No description provided for @belowRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Below the safe limit of {limit}'**
+  String belowRange(String limit);
+
+  /// No description provided for @aboveRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Above the safe limit of {limit}'**
+  String aboveRange(String limit);
+
+  /// No description provided for @waterAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Water alerts'**
+  String get waterAlerts;
+
+  /// No description provided for @noAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'All recent readings are within range'**
+  String get noAlerts;
+
+  /// No description provided for @alertCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} water alerts'**
+  String alertCount(int count);
+
+  /// No description provided for @alertLow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {value}, below {limit}'**
+  String alertLow(String name, String value, String limit);
+
+  /// No description provided for @alertHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {value}, above {limit}'**
+  String alertHigh(String name, String value, String limit);
+
+  /// No description provided for @alertSwing.
+  ///
+  /// In en, this message translates to:
+  /// **'pH changed by {value} in a day, limit {limit}'**
+  String alertSwing(String value, String limit);
+
+  /// No description provided for @notRecordedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded today: {ponds}'**
+  String notRecordedToday(String ponds);
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s pond entry is due'**
+  String get reminderTitle;
 }
 
 class _AppLocalizationsDelegate

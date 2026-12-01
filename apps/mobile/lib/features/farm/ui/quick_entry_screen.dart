@@ -5,6 +5,7 @@ import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/repository.dart';
 import '../data/workspace.dart';
+import '../domain/alerts.dart';
 import '../domain/summary.dart';
 import 'format.dart';
 
@@ -44,20 +45,33 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
       (_feeds.length == 1 ? _feeds.single['id'] as String : null);
   late String _session = _repo.now().hour < 12 ? 'morning' : 'evening';
   final _water = <String, TextEditingController>{
-    for (final key in ['doMgL', 'ph', 'tempC', 'salinityPpt'])
-      key: TextEditingController(),
+    for (final p in parameters) p.key: TextEditingController(),
   };
+  final _colour = TextEditingController();
+  bool _more = false;
+
+  /// The safe ranges of this pond's farm.
+  late final Map<String, num> _safe = () {
+    final crop = _repo.db.find('crop', widget.cropId)!;
+    final pond = _repo.db.find('pond', crop['pondId'] as String)!;
+    return _repo.limitsOf(pond['farmId'] as String);
+  }();
   final _dead = TextEditingController();
   final _symptoms = TextEditingController();
   Set<String> _errors = const {};
   bool _nothing = false;
   bool _saved = false;
 
+  /// The most that can be typed; the safe ranges are separate.
   static const _limits = {
     'doMgL': 30.0,
     'ph': 14.0,
     'tempC': 50.0,
     'salinityPpt': 60.0,
+    'ammoniaMgL': 100.0,
+    'nitriteMgL': 100.0,
+    'alkalinityMgL': 1000.0,
+    'transparencyCm': 500.0,
   };
 
   @override
@@ -68,7 +82,7 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
 
   @override
   void dispose() {
-    for (final c in [_feed, _dead, _symptoms, ..._water.values]) {
+    for (final c in [_feed, _dead, _symptoms, _colour, ..._water.values]) {
       c.dispose();
     }
     super.dispose();
@@ -124,6 +138,18 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
     _saveFeed = true;
   });
 
+  /// Shown under a reading that is outside the safe range. It can still be saved.
+  String? _outOfRange(AppLocalizations text, String key, String typed) {
+    if (!_water.containsKey(key)) return null;
+    final value = parseDecimal(typed);
+    final result = value == null ? null : check(key, value, _safe);
+    if (result == null) return null;
+    final limit = number(result.$3);
+    return result.$1 == Breach.low
+        ? text.belowRange(limit)
+        : text.aboveRange(limit);
+  }
+
   void _save() {
     if (_saved) return;
     final errors = <String>{};
@@ -168,6 +194,7 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
         water[key] = n;
       }
     }
+    if (_colour.text.trim().isNotEmpty) water['colour'] = _colour.text.trim();
     if (water.isNotEmpty) {
       final old = _recorded('water', (d) => d['session'] == _session);
       // A correction keeps the values that were not typed again.
@@ -222,9 +249,13 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
           key: Key(key),
           controller: c,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: _water.containsKey(key) ? (_) => setState(() {}) : null,
           decoration: InputDecoration(
             labelText: label,
-            errorText: _errors.contains(key) ? text.enterNumber : null,
+            errorText: _errors.contains(key)
+                ? text.enterNumber
+                : _outOfRange(text, key, c.text),
+            errorMaxLines: 2,
           ),
         );
 
@@ -372,17 +403,38 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
                       ],
                     ),
                     gap,
-                    numberField('doMgL', _water['doMgL']!, text.oxygen),
-                    gap,
-                    numberField('ph', _water['ph']!, 'pH'),
-                    gap,
-                    numberField('tempC', _water['tempC']!, text.temperature),
-                    gap,
-                    numberField(
-                      'salinityPpt',
-                      _water['salinityPpt']!,
-                      text.salinity,
-                    ),
+                    for (final p in parameters.take(4)) ...[
+                      numberField(
+                        p.key,
+                        _water[p.key]!,
+                        parameterName(text, p.key),
+                      ),
+                      gap,
+                    ],
+                    if (!_more)
+                      TextButton(
+                        key: const Key('more-water'),
+                        onPressed: () => setState(() => _more = true),
+                        child: Text(text.moreReadings),
+                      )
+                    else ...[
+                      for (final p in parameters.skip(4)) ...[
+                        numberField(
+                          p.key,
+                          _water[p.key]!,
+                          parameterName(text, p.key),
+                        ),
+                        gap,
+                      ],
+                      TextField(
+                        key: const Key('colour'),
+                        controller: _colour,
+                        maxLength: 40,
+                        decoration: InputDecoration(
+                          labelText: text.waterColour,
+                        ),
+                      ),
+                    ],
                     heading(text.mortality),
                     numberField('dead', _dead, text.deadCount),
                     gap,

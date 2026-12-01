@@ -432,4 +432,34 @@ describe('sync', () => {
     assert.deepEqual(stolen.map((r) => r.reason), ['conflict', 'unknown_farm']);
     assert.equal((await other.all('product')).length, 0);
   });
+
+  test('farm limits and reminder time: saved, replaced, checked and kept per company', async () => {
+    const f = await farm();
+    const farmId = (await f.all('farm'))[0]!.id;
+    const save = (limits: object, extra: object = {}) => ({
+      type: 'settings.save',
+      data: { farmId, limits, ...extra },
+    });
+    const results = await f.send(
+      save({ doMin: 4, doCritical: 3, phMin: 7.5, phMax: 8.5 }, { reminderTime: '18:00' }),
+      save({ doMin: 5 }),
+      save({ phMin: 9, phMax: 8 }),
+      save({ doCritical: 4, doMin: 3 }),
+      save({ doMin: -1 }),
+      save({ oxygen: 1 }),
+      save({}, { reminderTime: '24:00' }),
+      save({}, { farmId: randomUUID() }),
+      { type: 'settings.save', data: { farmId } },
+    );
+    assert.deepEqual(
+      results.map((r) => r.reason ?? r.status),
+      ['applied', 'applied', 'invalid', 'invalid', 'invalid', 'invalid', 'invalid', 'unknown_farm', 'invalid'],
+    );
+    assert.deepEqual(await f.all('settings'), [{ id: farmId, farmId, reminderTime: null, limits: { doMin: 5 } }]);
+
+    const other = await farm();
+    const stolen = await other.send(save({ doMin: 1 }));
+    assert.equal(stolen[0]!.reason, 'unknown_farm');
+    assert.equal((await other.all('settings')).length, 0);
+  });
 });

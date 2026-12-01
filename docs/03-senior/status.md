@@ -16,10 +16,10 @@ As of 1 December 2026. Local development only: nothing is deployed, no SMS provi
 | FRM-05 | Partial | no seed size; seed price is entered as an expense |
 | FRM-06 | Done | day 0 on the stocking day (open question) |
 | FRM-07 | Done | a partial harvest leaves the crop "stocked"; "harvested" is unused |
-| FRM-11 | Partial | no pending tasks (tasks are R2) |
+| FRM-11 | Partial | no pending tasks (tasks are R2); status colour follows water alerts |
 | OPS-01 | Partial | no brand field in the app |
 | OPS-02 | Done | percentages are proposed, not adviser-confirmed |
-| OPS-03 | Partial | the app takes oxygen, pH, temperature, salinity; the rest only the API accepts |
+| OPS-03 | Done | |
 | OPS-05 | Done | |
 | OPS-06 | Partial | no photos |
 | MNY-01 | Done | |
@@ -42,6 +42,9 @@ As of 1 December 2026. Local development only: nothing is deployed, no SMS provi
 | OPS-08 | Done | the owner can switch the warning off; no reason is asked or audited |
 | OPS-09 | Done | feed takes stock only when a feed product is chosen |
 | MNY-04 | Partial | no statement PDF or WhatsApp share; no opening balance |
+| OPS-04 | Partial | safe ranges per farm, red marking and alerts work on the phone; alerts are not stored, acknowledged or sent to anyone else |
+| NTF-01 | Not met | no push or WhatsApp: needs a Firebase project, a WhatsApp business account and server-side alert evaluation |
+| NTF-03 | Partial | a reminder on this phone at the farm's time; it reaches only the phone that has the app signed in, not other staff |
 
 **Cost rule applied (proposed, not signed off):** a purchase adds stock and, on credit, a dealer debt. It becomes pond cost when the stock is used, first in, first out. Stock used beyond what was bought carries no cost and is flagged. Once a kind of product has been bought into stock, it cannot also be typed in as an expense. Cost is worked out on the phone from the entries; the server stores no stock cost (this differs from the posting design in [money and calculations](../02-staff/money-and-calculations.md)).
 
@@ -51,7 +54,7 @@ Corrections that keep history (part of OPS-13), review queue for conflicting ent
 
 ## Not built
 
-- **Rest of R1b:** water limits and alerts, reminders, reports and PDF or Excel export, teams, roles other than owner, scopes, audit screen, super admin.
+- **Rest of R1b:** push and WhatsApp alerts, reports and PDF or Excel export, teams, roles other than owner, scopes, audit screen, super admin.
 - **R2, R3:** as listed in [traceability](traceability.md). The web app is a placeholder.
 - **Security and operations:** PIN lock, remote logout, background sync, photo upload, backups, deployment, monitoring.
 - **Sync limits:** sync runs when the app opens, after a save and on request; no scope changes, because only owners exist. The home screen reads all records of each active crop, which has not been measured at 50 ponds on a 2 GB phone.

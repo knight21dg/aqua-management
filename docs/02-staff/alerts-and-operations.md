@@ -2,6 +2,10 @@
 
 AI and device designs were removed from scope (ADR-014). Voice-call escalation (NTF-02) stays in R3.
 
+## As built
+
+Alerts are worked out on the phone from the latest reading of each value (today or yesterday) against the farm's limits; a newer reading within range clears them. Nothing is stored, acknowledged, escalated or sent. The reminder is a local notification, set again after each change; it can arrive a few minutes late, and some phones stop it when they restrict the app. The server stores the limits but does not judge readings yet. Everything below is the full design.
+
 ## Alerts
 
 `entry or event → rule → alert (open) → deliver step 1 → wait → next step → acknowledged → resolved`
