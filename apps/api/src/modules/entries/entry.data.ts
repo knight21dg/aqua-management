@@ -5,6 +5,8 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
+  Matches,
   Length,
   Max,
   Min,
@@ -16,6 +18,8 @@ export class FeedData {
   @IsInt() @Min(1) @Max(8) mealNo!: number;
   @IsInt() @Min(1) @Max(10_000_000) quantityG!: number;
   @IsOptional() @IsString() @Length(1, 60) brand?: string;
+  /** When given, the feed is taken from stock. */
+  @IsOptional() @IsUUID() productId?: string;
 }
 
 export class CheckTrayData {
@@ -67,4 +71,29 @@ export class HarvestData {
 
 export class SurvivalData {
   @IsInt() @Min(0) @Max(10_000) survivalBp!: number;
+}
+
+const MAX_QUANTITY = 1_000_000_000;
+
+/** Stock coming into a farm's store. Quantities are thousandths of the product's unit. */
+export class ReceiptData {
+  @IsUUID() productId!: string;
+  @IsInt() @Min(1) @Max(MAX_QUANTITY) quantity!: number;
+  @IsOptional() @IsString() @Length(1, 40) batchNo?: string;
+  @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) expiryDate?: string;
+}
+
+/** Stock given to a pond other than as feed or a treatment. */
+export class IssueData {
+  @IsUUID() productId!: string;
+  @IsInt() @Min(1) @Max(MAX_QUANTITY) quantity!: number;
+  @IsOptional() @IsString() @Length(1, 200) note?: string;
+}
+
+/** A medicine, mineral or probiotic dose (OPS-07). */
+export class TreatmentData {
+  @IsUUID() productId!: string;
+  @IsInt() @Min(1) @Max(MAX_QUANTITY) quantity!: number;
+  @IsInt() @Min(0) @Max(365) withdrawalDays!: number;
+  @IsOptional() @IsString() @Length(1, 200) reason?: string;
 }

@@ -1,0 +1,38 @@
+import { IsIn, IsOptional, IsString, IsUUID, Length, Matches } from 'class-validator';
+import { logChange } from '../../shared/change-log';
+import { APPLIED, OpContext, Outcome, parse, Rejected } from '../../shared/operation';
+
+const NOT_BLANK = /\S/;
+
+export const PRODUCT_TYPES = ['feed', 'medicine', 'mineral', 'probiotic', 'chemical', 'diesel', 'other'];
+
+class ProductCreate {
+  @IsUUID() id!: string;
+  @IsString() @Length(1, 80) @Matches(NOT_BLANK) name!: string;
+  @IsIn(PRODUCT_TYPES) type!: string;
+  @IsIn(['kg', 'litre', 'piece']) unit!: string;
+}
+
+class DealerCreate {
+  @IsUUID() id!: string;
+  @IsString() @Length(1, 80) @Matches(NOT_BLANK) name!: string;
+  @IsOptional() @Matches(/^\+91[6-9]\d{9}$/) mobile?: string;
+}
+
+export async function productCreate({ tx, tenantId }: OpContext, payload: unknown): Promise<Outcome> {
+  const d = parse(ProductCreate, payload);
+  // Feed is counted in kilograms because feed entries are in grams.
+  if (d.type === 'feed' && d.unit !== 'kg') throw new Rejected('invalid', ['unit']);
+  if (await tx.product.findUnique({ where: { id: d.id } })) throw new Rejected('id_conflict');
+  await tx.product.create({ data: { ...d, name: d.name.trim(), tenantId } });
+  await logChange(tx, tenantId, 'product', d.id);
+  return APPLIED;
+}
+
+export async function dealerCreate({ tx, tenantId }: OpContext, payload: unknown): Promise<Outcome> {
+  const d = parse(DealerCreate, payload);
+  if (await tx.dealer.findUnique({ where: { id: d.id } })) throw new Rejected('id_conflict');
+  await tx.dealer.create({ data: { ...d, name: d.name.trim(), tenantId } });
+  await logChange(tx, tenantId, 'dealer', d.id);
+  return APPLIED;
+}

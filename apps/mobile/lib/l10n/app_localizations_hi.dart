@@ -537,4 +537,153 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get couldNotOpen => 'इस फ़ोन का फार्म डेटा नहीं खुल सका।';
+
+  @override
+  String get stockAndDealers => 'स्टॉक और डीलर';
+
+  @override
+  String get stock => 'स्टॉक';
+
+  @override
+  String get dealers => 'डीलर';
+
+  @override
+  String get addProduct => 'सामान जोड़ें';
+
+  @override
+  String get productName => 'सामान का नाम';
+
+  @override
+  String get productType => 'प्रकार';
+
+  @override
+  String get unit => 'इकाई';
+
+  @override
+  String get litres => 'लीटर';
+
+  @override
+  String get pieces => 'नग';
+
+  @override
+  String get typeMineral => 'मिनरल';
+
+  @override
+  String get typeProbiotic => 'प्रोबायोटिक';
+
+  @override
+  String get typeChemical => 'रसायन';
+
+  @override
+  String get product => 'सामान';
+
+  @override
+  String get quantity => 'मात्रा';
+
+  @override
+  String quantityIn(String unit) {
+    return 'मात्रा ($unit)';
+  }
+
+  @override
+  String get purchase => 'खरीद';
+
+  @override
+  String get addPurchase => 'खरीद दर्ज करें';
+
+  @override
+  String get totalPrice => 'कुल दाम (₹)';
+
+  @override
+  String get payment => 'भुगतान';
+
+  @override
+  String get onCredit => 'उधार';
+
+  @override
+  String get cashPaid => 'नकद';
+
+  @override
+  String get dealer => 'डीलर';
+
+  @override
+  String get noDealer => 'कोई डीलर नहीं';
+
+  @override
+  String get chooseDealer => 'उधार खरीद के लिए डीलर चुनें';
+
+  @override
+  String get batchNumber => 'बैच नंबर';
+
+  @override
+  String get expiryDate => 'समाप्ति तारीख (YYYY-MM-DD)';
+
+  @override
+  String get invalidDate => 'तारीख YYYY-MM-DD में डालें';
+
+  @override
+  String get addDealer => 'डीलर जोड़ें';
+
+  @override
+  String get dealerName => 'डीलर का नाम';
+
+  @override
+  String get youOwe => 'आप पर बकाया';
+
+  @override
+  String get paidAhead => 'अग्रिम भुगतान';
+
+  @override
+  String get payDealer => 'भुगतान दर्ज करें';
+
+  @override
+  String get noDealers => 'अभी कोई डीलर नहीं';
+
+  @override
+  String get noProducts => 'स्टॉक से पहले सामान जोड़ें';
+
+  @override
+  String get nothingInStock => 'अभी स्टॉक नहीं';
+
+  @override
+  String usedWithoutBill(String amount) {
+    return 'बिना खरीद के इस्तेमाल: $amount';
+  }
+
+  @override
+  String get stockValue => 'कीमत';
+
+  @override
+  String get medicineDose => 'दवा की खुराक';
+
+  @override
+  String get issueStock => 'स्टॉक दें';
+
+  @override
+  String get withdrawalDays => 'विड्रॉल दिन';
+
+  @override
+  String get reason => 'कारण';
+
+  @override
+  String withdrawalWarning(String date) {
+    return 'दवा का विड्रॉल समय $date तक है';
+  }
+
+  @override
+  String get harvestAnyway => 'फिर भी हार्वेस्ट करें';
+
+  @override
+  String get useStock =>
+      'यह स्टॉक में खरीदा जाता है। स्टॉक से इस्तेमाल दर्ज करें।';
+
+  @override
+  String get feedFromStock => 'स्टॉक का चारा';
+
+  @override
+  String get fromStock => 'इसमें स्टॉक से';
+
+  @override
+  String get costIncomplete =>
+      'कुछ इस्तेमाल स्टॉक की खरीद दर्ज नहीं है, इसलिए लागत कम दिख रही है।';
 }

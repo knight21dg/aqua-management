@@ -11,6 +11,7 @@ import 'attention_screen.dart';
 import 'format.dart';
 import 'forms.dart';
 import 'pond_screen.dart';
+import 'stock_screen.dart';
 import 'widgets.dart';
 
 /// Every pond as a card (FRM-11). Reads only the copy on the phone.
@@ -99,6 +100,16 @@ class _Ponds extends ConsumerWidget {
               child: Text(title, style: Theme.of(context).textTheme.titleLarge),
             ),
             SyncChip(ws: ws),
+            Card(
+              margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: ListTile(
+                key: const Key('stock'),
+                leading: const Icon(Icons.inventory_2_outlined),
+                title: Text(text.stockAndDealers),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => open(StockScreen(ws: ws)),
+              ),
+            ),
             if (attention > 0)
               Card(
                 margin: const EdgeInsets.symmetric(horizontal: 16),

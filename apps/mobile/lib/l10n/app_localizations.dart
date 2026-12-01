@@ -1113,6 +1113,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the farm data on this phone.'**
   String get couldNotOpen;
+
+  /// No description provided for @stockAndDealers.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock and dealers'**
+  String get stockAndDealers;
+
+  /// No description provided for @stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get stock;
+
+  /// No description provided for @dealers.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealers'**
+  String get dealers;
+
+  /// No description provided for @addProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get addProduct;
+
+  /// No description provided for @productName.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get productName;
+
+  /// No description provided for @productType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get productType;
+
+  /// No description provided for @unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unit;
+
+  /// No description provided for @litres.
+  ///
+  /// In en, this message translates to:
+  /// **'litres'**
+  String get litres;
+
+  /// No description provided for @pieces.
+  ///
+  /// In en, this message translates to:
+  /// **'pieces'**
+  String get pieces;
+
+  /// No description provided for @typeMineral.
+  ///
+  /// In en, this message translates to:
+  /// **'Mineral'**
+  String get typeMineral;
+
+  /// No description provided for @typeProbiotic.
+  ///
+  /// In en, this message translates to:
+  /// **'Probiotic'**
+  String get typeProbiotic;
+
+  /// No description provided for @typeChemical.
+  ///
+  /// In en, this message translates to:
+  /// **'Chemical'**
+  String get typeChemical;
+
+  /// No description provided for @product.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get product;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @quantityIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity ({unit})'**
+  String quantityIn(String unit);
+
+  /// No description provided for @purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get purchase;
+
+  /// No description provided for @addPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Record purchase'**
+  String get addPurchase;
+
+  /// No description provided for @totalPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Total price (₹)'**
+  String get totalPrice;
+
+  /// No description provided for @payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payment;
+
+  /// No description provided for @onCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'On credit'**
+  String get onCredit;
+
+  /// No description provided for @cashPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get cashPaid;
+
+  /// No description provided for @dealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer'**
+  String get dealer;
+
+  /// No description provided for @noDealer.
+  ///
+  /// In en, this message translates to:
+  /// **'No dealer'**
+  String get noDealer;
+
+  /// No description provided for @chooseDealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the dealer for a credit purchase'**
+  String get chooseDealer;
+
+  /// No description provided for @batchNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch number'**
+  String get batchNumber;
+
+  /// No description provided for @expiryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date (YYYY-MM-DD)'**
+  String get expiryDate;
+
+  /// No description provided for @invalidDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the date as YYYY-MM-DD'**
+  String get invalidDate;
+
+  /// No description provided for @addDealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add dealer'**
+  String get addDealer;
+
+  /// No description provided for @dealerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer name'**
+  String get dealerName;
+
+  /// No description provided for @youOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe'**
+  String get youOwe;
+
+  /// No description provided for @paidAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in advance'**
+  String get paidAhead;
+
+  /// No description provided for @payDealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get payDealer;
+
+  /// No description provided for @noDealers.
+  ///
+  /// In en, this message translates to:
+  /// **'No dealers yet'**
+  String get noDealers;
+
+  /// No description provided for @noProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a product before recording stock'**
+  String get noProducts;
+
+  /// No description provided for @nothingInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in stock yet'**
+  String get nothingInStock;
+
+  /// No description provided for @usedWithoutBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Used without a purchase: {amount}'**
+  String usedWithoutBill(String amount);
+
+  /// No description provided for @stockValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get stockValue;
+
+  /// No description provided for @medicineDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine dose'**
+  String get medicineDose;
+
+  /// No description provided for @issueStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue stock'**
+  String get issueStock;
+
+  /// No description provided for @withdrawalDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal days'**
+  String get withdrawalDays;
+
+  /// No description provided for @reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reason;
+
+  /// No description provided for @withdrawalWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine withdrawal runs until {date}'**
+  String withdrawalWarning(String date);
+
+  /// No description provided for @harvestAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvest anyway'**
+  String get harvestAnyway;
+
+  /// No description provided for @useStock.
+  ///
+  /// In en, this message translates to:
+  /// **'This is bought into stock. Record the use from stock instead.'**
+  String get useStock;
+
+  /// No description provided for @feedFromStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed from stock'**
+  String get feedFromStock;
+
+  /// No description provided for @fromStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Of which from stock'**
+  String get fromStock;
+
+  /// No description provided for @costIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Some stock used has no purchase entered, so cost is too low.'**
+  String get costIncomplete;
 }
 
 class _AppLocalizationsDelegate

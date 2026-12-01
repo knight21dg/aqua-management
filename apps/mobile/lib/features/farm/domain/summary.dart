@@ -38,6 +38,12 @@ class CropSummary {
   int harvestedG = 0;
   num? fcr;
   int costPaise = 0;
+
+  /// The part of [costPaise] that came from stock used on this pond.
+  int stockCostPaise = 0;
+
+  /// True when some stock used has no purchase entered, so cost is too low.
+  bool costIncomplete = false;
   num revenuePaise = 0;
   num? costPerKgPaise;
   num? expectedProfitPaise;
@@ -114,6 +120,14 @@ class CropSummary {
     s.costPaise = repo
         .money(id, type: 'expense')
         .fold(0, (sum, m) => sum + (data(m)['amountPaise'] as int));
+    final book = repo.stock;
+    for (final r in repo.records(id)) {
+      final use = book.uses[r['id']];
+      if (use == null) continue;
+      s.stockCostPaise += use.costPaise;
+      if (use.shortQuantity > 0) s.costIncomplete = true;
+    }
+    s.costPaise += s.stockCostPaise;
 
     if (stocked != null && !s.closed) {
       final override = repo.latest(id, 'survival');

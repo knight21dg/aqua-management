@@ -142,12 +142,26 @@ void showSampling(BuildContext context, Workspace ws, String cropId) {
 
 void showHarvest(BuildContext context, Workspace ws, String cropId) {
   final t = AppLocalizations.of(context);
+  final freeFrom = ws.repo.withdrawalEnds(cropId);
   _open(
     context,
     FormScreen(
       title: t.harvest,
       items: [
-        FormItem('date', t.date, kind: FieldKind.date),
+        FormItem(
+          'date',
+          t.date,
+          kind: FieldKind.date,
+          // OPS-08: warn, and let the owner decide.
+          check: (value, all) =>
+              freeFrom != null &&
+                  (value as String).compareTo(freeFrom) < 0 &&
+                  all['anyway'] != true
+              ? t.withdrawalWarning(freeFrom)
+              : null,
+        ),
+        if (freeFrom != null && ws.repo.today.compareTo(freeFrom) < 0)
+          FormItem('anyway', t.harvestAnyway, kind: FieldKind.toggle),
         FormItem(
           'weight',
           t.weightKg,
@@ -222,6 +236,8 @@ void showExpense(BuildContext context, Workspace ws, String cropId) {
           t.category,
           kind: FieldKind.choice,
           choices: {for (final c in expenseCategories) c: categoryName(t, c)},
+          check: (value, _) =>
+              ws.repo.boughtIntoStock(value as String) ? t.useStock : null,
         ),
         FormItem(
           'amount',

@@ -1,10 +1,10 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
 
 /** Starter catalogue; grows with the modules. Only the owner role exists so far. */
-export type Permission = 'farm.manage' | 'crop.manage' | 'entry.create' | 'money.view' | 'money.edit';
+export type Permission = 'farm.manage' | 'crop.manage' | 'entry.create' | 'money.view' | 'money.edit' | 'stock.manage';
 
 export const ROLE_PERMISSIONS: Readonly<Record<string, readonly Permission[]>> = {
-  owner: ['farm.manage', 'crop.manage', 'entry.create', 'money.view', 'money.edit'],
+  owner: ['farm.manage', 'crop.manage', 'entry.create', 'money.view', 'money.edit', 'stock.manage'],
 };
 
 export type AccessRule =

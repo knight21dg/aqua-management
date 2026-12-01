@@ -67,7 +67,7 @@ void main() {
 
   Future<void> seen(WidgetTester tester, String text) async {
     await tester.scrollUntilVisible(
-      find.text(text),
+      find.text(text).first,
       150,
       scrollable: find.byType(Scrollable).first,
     );
@@ -254,6 +254,107 @@ void main() {
     });
   });
 
+  testWidgets('buy feed on credit, feed from stock and pay the dealer', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua')
+      ..addPond('Pond 1', 4046.86);
+    await open(tester);
+    await signIn(tester);
+
+    await tapKey(tester, 'stock');
+    await tapKey(tester, 'add-product');
+    await type(tester, 'name', 'Feed 2mm');
+    await tapKey(tester, 'save');
+    await tapKey(tester, 'add-product');
+    await type(tester, 'name', 'Probiotic X');
+    await tapKey(tester, 'type-probiotic');
+    await tapKey(tester, 'save');
+    await tapKey(tester, 'dealers');
+    await tapKey(tester, 'add-dealer');
+    await type(tester, 'name', 'Sri');
+    await type(tester, 'mobile', '123');
+    await tapKey(tester, 'save');
+    expect(find.text('Enter a 10-digit mobile number'), findsOneWidget);
+    await type(tester, 'mobile', '9000000009');
+    await tapKey(tester, 'save');
+    await back(tester);
+
+    await tapKey(tester, 'add-purchase');
+    await type(tester, 'quantity', '100');
+    await type(tester, 'price', '9000');
+    await tap(tester, find.text('On credit'));
+    await tapKey(tester, 'save');
+    expect(
+      find.text('Choose the dealer for a credit purchase'),
+      findsOneWidget,
+    );
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Sri'));
+    await tapKey(tester, 'save');
+    expect(find.textContaining('100 kg'), findsWidgets);
+    await back(tester);
+
+    await tapKey(tester, 'pond-card-Pond 1');
+    await tapKey(tester, 'start-crop');
+    await type(tester, 'count', '100000');
+    await tapKey(tester, 'save');
+    await tapKey(tester, 'daily-entry');
+    await type(tester, 'feed', '10');
+    await tapKey(tester, 'save');
+    await tapKey(tester, 'treatment');
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Probiotic X (kg)'));
+    await type(tester, 'quantity', '1');
+    await type(tester, 'days', '10');
+    await tapKey(tester, 'save');
+
+    // Feed is already in stock, so it cannot be typed in again.
+    await tapKey(tester, 'expense');
+    await tapKey(tester, 'category-feed');
+    await type(tester, 'amount', '5');
+    await tapKey(tester, 'save');
+    expect(find.textContaining('This is bought into stock'), findsOneWidget);
+    await back(tester);
+
+    // Harvest inside the withdrawal period warns, and the owner may go on.
+    await tapKey(tester, 'harvest');
+    await type(tester, 'weight', '100');
+    await type(tester, 'count', '50');
+    await type(tester, 'price', '300');
+    await tapKey(tester, 'save');
+    expect(
+      find.textContaining('Medicine withdrawal runs until'),
+      findsOneWidget,
+    );
+    await back(tester);
+
+    // 10 kg at Rs 90; the probiotic has no purchase.
+    await seen(tester, '₹900');
+    await seen(
+      tester,
+      'Some stock used has no purchase entered, so cost is too low.',
+    );
+    await back(tester);
+
+    await tapKey(tester, 'stock');
+    await tapKey(tester, 'dealers');
+    await tapKey(tester, 'dealer-Sri');
+    expect(find.text('You owe: ₹9,000'), findsOneWidget);
+    await tapKey(tester, 'pay');
+    await type(tester, 'amount', '4000');
+    await tapKey(tester, 'save');
+    expect(find.text('You owe: ₹5,000'), findsOneWidget);
+
+    expect(server.ops.map((o) => o['type']).toSet(), {
+      'product.create',
+      'dealer.create',
+      'crop.start',
+      'record.create',
+      'money.create',
+    });
+  });
+
   testWidgets('a held entry waits for the owner', (tester) async {
     store.values['language'] = 'en';
     server
@@ -336,6 +437,28 @@ void main() {
       await scrollThrough();
       await back(tester);
     }
+    for (final screen in ['treatment', 'issue']) {
+      await tapKey(tester, screen);
+      await scrollThrough();
+      await back(tester);
+    }
+    await back(tester);
+    await scrollThrough(); // The home list may be scrolled past the top.
+    await tapKey(tester, 'stock');
+    await scrollThrough();
+    for (final screen in ['add-purchase', 'add-product']) {
+      await tapKey(tester, screen);
+      await scrollThrough();
+      await back(tester);
+    }
+    await tapKey(tester, 'dealers');
+    await tap(tester, find.byType(ListTile).first);
+    await scrollThrough();
+    await tapKey(tester, 'pay');
+    await scrollThrough();
+    await back(tester);
+    await back(tester);
+    await back(tester);
     await back(tester);
     await tester.tap(find.byKey(const Key('add-menu')));
     await settle(tester);

@@ -1,4 +1,5 @@
 import '../../../l10n/app_localizations.dart';
+import '../data/repository.dart';
 
 /// Turns typed text into a number. Accepts a comma as the decimal mark.
 double? parseDecimal(String input) {
@@ -57,6 +58,29 @@ const expenseCategories = [
   'other',
 ];
 
+const productTypes = [
+  'feed',
+  'medicine',
+  'mineral',
+  'probiotic',
+  'chemical',
+  'diesel',
+  'other',
+];
+
+String productTypeName(AppLocalizations text, String key) => switch (key) {
+  'mineral' => text.typeMineral,
+  'probiotic' => text.typeProbiotic,
+  'chemical' => text.typeChemical,
+  _ => categoryName(text, key),
+};
+
+String unitName(AppLocalizations text, String unit) => switch (unit) {
+  'litre' => text.litres,
+  'piece' => text.pieces,
+  _ => 'kg',
+};
+
 String trayName(AppLocalizations text, String key) => switch (key) {
   'empty' => text.trayEmpty,
   'some' => text.traySome,
@@ -64,8 +88,19 @@ String trayName(AppLocalizations text, String key) => switch (key) {
 };
 
 /// One line describing a saved entry.
-String describe(AppLocalizations text, Map<String, dynamic> entry) {
+String describe(
+  AppLocalizations text,
+  Map<String, dynamic> entry, [
+  FarmRepository? repo,
+]) {
   final data = entry['data'] as Map;
+  String stockItem(String label) {
+    final product = repo?.db.find('product', data['productId'] as String);
+    final unit = unitName(text, product?['unit'] as String? ?? 'kg');
+    return '$label: ${product?['name'] ?? '?'} '
+        '${number((data['quantity'] as num) / 1000)} $unit';
+  }
+
   return switch (entry['type']) {
     'feed' =>
       '${text.feed} ${data['mealNo']}: ${kg(data['quantityG'] as num)} kg',
@@ -89,6 +124,14 @@ String describe(AppLocalizations text, Map<String, dynamic> entry) {
       '${categoryName(text, data['category'] as String)}: ${rupees(data['amountPaise'] as num)}',
     'expected_price' =>
       '${text.expectedPrice}: ${rupees(data['pricePerKgPaise'] as num)}/kg',
+    'receipt' => stockItem(text.purchase),
+    'issue' => stockItem(text.issueStock),
+    'treatment' => stockItem(text.medicineDose),
+    'purchase' =>
+      '${text.purchase}: ${rupees(data['totalPaise'] as num)} '
+          '(${data['payment'] == 'credit' ? text.onCredit : text.cashPaid})',
+    'dealer_payment' =>
+      '${text.payment}: ${rupees(data['amountPaise'] as num)}',
     _ => '${entry['type']}',
   };
 }

@@ -52,6 +52,14 @@ class LocalDb {
         rejected TEXT);
       CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     ''');
+    // Added with stock. Earlier files have no product entries to copy.
+    final columns = _db.select('PRAGMA table_info(entity)');
+    if (!columns.any((c) => c['name'] == 'product')) {
+      _db.execute('ALTER TABLE entity ADD COLUMN product TEXT');
+    }
+    _db.execute(
+      'CREATE INDEX IF NOT EXISTS entity_product ON entity (kind, product)',
+    );
   }
 
   factory LocalDb.memory() => LocalDb(sqlite3.openInMemory());
@@ -94,7 +102,8 @@ class LocalDb {
   void put(Entity e) {
     final d = e.data;
     _db.execute(
-      'INSERT OR REPLACE INTO entity VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT OR REPLACE INTO entity (kind, id, parent, type, local_date, '
+      'status, sort, json, product) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
         e.kind,
         e.id,
@@ -104,6 +113,10 @@ class LocalDb {
         d['status'],
         d['occurredAt'] ?? d['createdAt'] ?? d['name'],
         jsonEncode(d),
+        switch (d['data']) {
+          final Map data when e.kind == 'record' => data['productId'],
+          _ => null,
+        },
       ],
     );
   }
@@ -113,6 +126,13 @@ class LocalDb {
 
   Map<String, dynamic>? find(String kind, String id) =>
       _rows('WHERE kind = ? AND id = ?', [kind, id]).firstOrNull;
+
+  /// Counted records that bring in or use stock, oldest first.
+  List<Map<String, dynamic>> stockRecords() => _rows(
+    "WHERE kind = 'record' AND product IS NOT NULL AND status = 'active' "
+    'ORDER BY local_date, sort, id',
+    const [],
+  );
 
   /// Oldest first, or newest first with [newest].
   List<Map<String, dynamic>> list(

@@ -538,4 +538,153 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get couldNotOpen => 'ఈ ఫోన్‌లోని ఫారం వివరాలు తెరవలేకపోయాము.';
+
+  @override
+  String get stockAndDealers => 'స్టాక్ మరియు డీలర్లు';
+
+  @override
+  String get stock => 'స్టాక్';
+
+  @override
+  String get dealers => 'డీలర్లు';
+
+  @override
+  String get addProduct => 'సరుకు జోడించండి';
+
+  @override
+  String get productName => 'సరుకు పేరు';
+
+  @override
+  String get productType => 'రకం';
+
+  @override
+  String get unit => 'యూనిట్';
+
+  @override
+  String get litres => 'లీటర్లు';
+
+  @override
+  String get pieces => 'సంఖ్య';
+
+  @override
+  String get typeMineral => 'మినరల్';
+
+  @override
+  String get typeProbiotic => 'ప్రోబయాటిక్';
+
+  @override
+  String get typeChemical => 'రసాయనం';
+
+  @override
+  String get product => 'సరుకు';
+
+  @override
+  String get quantity => 'పరిమాణం';
+
+  @override
+  String quantityIn(String unit) {
+    return 'పరిమాణం ($unit)';
+  }
+
+  @override
+  String get purchase => 'కొనుగోలు';
+
+  @override
+  String get addPurchase => 'కొనుగోలు నమోదు';
+
+  @override
+  String get totalPrice => 'మొత్తం ధర (₹)';
+
+  @override
+  String get payment => 'చెల్లింపు';
+
+  @override
+  String get onCredit => 'అప్పుగా';
+
+  @override
+  String get cashPaid => 'నగదు';
+
+  @override
+  String get dealer => 'డీలర్';
+
+  @override
+  String get noDealer => 'డీలర్ లేరు';
+
+  @override
+  String get chooseDealer => 'అప్పు కొనుగోలుకు డీలర్‌ను ఎంచుకోండి';
+
+  @override
+  String get batchNumber => 'బ్యాచ్ నంబర్';
+
+  @override
+  String get expiryDate => 'గడువు తేదీ (YYYY-MM-DD)';
+
+  @override
+  String get invalidDate => 'తేదీని YYYY-MM-DD గా ఇవ్వండి';
+
+  @override
+  String get addDealer => 'డీలర్ జోడించండి';
+
+  @override
+  String get dealerName => 'డీలర్ పేరు';
+
+  @override
+  String get youOwe => 'మీరు బాకీ';
+
+  @override
+  String get paidAhead => 'ముందుగా చెల్లించారు';
+
+  @override
+  String get payDealer => 'చెల్లింపు నమోదు';
+
+  @override
+  String get noDealers => 'ఇంకా డీలర్లు లేరు';
+
+  @override
+  String get noProducts => 'స్టాక్ నమోదుకు ముందు సరుకు జోడించండి';
+
+  @override
+  String get nothingInStock => 'ఇంకా స్టాక్ లేదు';
+
+  @override
+  String usedWithoutBill(String amount) {
+    return 'కొనుగోలు లేకుండా వాడినది: $amount';
+  }
+
+  @override
+  String get stockValue => 'విలువ';
+
+  @override
+  String get medicineDose => 'మందు వాడకం';
+
+  @override
+  String get issueStock => 'స్టాక్ ఇవ్వండి';
+
+  @override
+  String get withdrawalDays => 'విత్‌డ్రాల్ రోజులు';
+
+  @override
+  String get reason => 'కారణం';
+
+  @override
+  String withdrawalWarning(String date) {
+    return 'మందు విత్‌డ్రాల్ కాలం $date వరకు ఉంది';
+  }
+
+  @override
+  String get harvestAnyway => 'అయినా హార్వెస్ట్ చేయాలి';
+
+  @override
+  String get useStock =>
+      'ఇది స్టాక్‌లో కొంటున్నారు. స్టాక్ నుండి వాడకం నమోదు చేయండి.';
+
+  @override
+  String get feedFromStock => 'స్టాక్ మేత';
+
+  @override
+  String get fromStock => 'అందులో స్టాక్ నుండి';
+
+  @override
+  String get costIncomplete =>
+      'వాడిన కొంత స్టాక్‌కు కొనుగోలు నమోదు లేదు, కాబట్టి ఖర్చు తక్కువగా ఉంది.';
 }

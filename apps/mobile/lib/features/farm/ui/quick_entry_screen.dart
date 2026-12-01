@@ -33,6 +33,15 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
   /// A pre-filled quantity is saved only after the user chooses to.
   bool _saveFeed = false;
   String? _tray;
+
+  /// Feed products, if the farm keeps feed in stock.
+  late final List<Map<String, dynamic>> _feeds = _repo.products
+      .where((p) => p['type'] == 'feed')
+      .toList();
+  late String? _product =
+      (_repo.latest(widget.cropId, 'feed')?['data'] as Map?)?['productId']
+          as String? ??
+      (_feeds.length == 1 ? _feeds.single['id'] as String : null);
   late String _session = _repo.now().hour < 12 ? 'morning' : 'evening';
   final _water = <String, TextEditingController>{
     for (final key in ['doMgL', 'ph', 'tempC', 'salinityPpt'])
@@ -88,7 +97,11 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
 
   /// The quantity already recorded for this meal, else the last one fed.
   void _prefillFeed() {
-    final source = _recordedFeed ?? _repo.latest(widget.cropId, 'feed');
+    final recorded = _recordedFeed;
+    if (recorded != null) {
+      _product = (recorded['data'] as Map)['productId'] as String?;
+    }
+    final source = recorded ?? _repo.latest(widget.cropId, 'feed');
     final grams = (source?['data'] as Map?)?['quantityG'] as num?;
     _feed.text = grams == null ? '' : kg(grams);
     _saveFeed = false;
@@ -122,11 +135,13 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
         errors.add('feed');
       } else {
         final old = _recordedFeed;
-        if ((old?['data'] as Map?)?['quantityG'] != grams) {
+        final data = old?['data'] as Map?;
+        if (data?['quantityG'] != grams || data?['productId'] != _product) {
           records.add(
             NewRecord('feed', {
               'mealNo': _meal,
               'quantityG': grams,
+              'productId': ?_product,
             }, supersedes: old?['id'] as String?),
           );
         }
@@ -284,6 +299,24 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
                         ),
                       ],
                     ),
+                    if (_feeds.isNotEmpty) ...[
+                      Text(text.feedFromStock),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final feed in _feeds)
+                            ChoiceChip(
+                              key: Key('product-${feed['name']}'),
+                              label: Text(feed['name'] as String),
+                              selected: _product == feed['id'],
+                              onSelected: (on) => setState(() {
+                                _product = on ? feed['id'] as String : null;
+                                _saveFeed = true;
+                              }),
+                            ),
+                        ],
+                      ),
+                    ],
                     CheckboxListTile(
                       key: const Key('save-feed'),
                       contentPadding: EdgeInsets.zero,

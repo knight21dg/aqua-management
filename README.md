@@ -8,7 +8,7 @@ Start with [docs/README.md](docs/README.md). What works today: [status](docs/03-
 
 | Path | What it is | State |
 |---|---|---|
-| `apps/api` | NestJS API, SQL migrations, tenant isolation | login, sign-up, crops, daily entries, money, sync, tenant isolation |
+| `apps/api` | NestJS API, SQL migrations, tenant isolation | login, sign-up, crops, daily entries, stock, money, sync, tenant isolation |
 | `apps/web` | Next.js dashboard (owner, dealer, admin) | placeholder page |
 | `apps/mobile` | Flutter Android app | offline daily entry, crop figures, sync and demo farm in Telugu, English, Hindi |
 | `packages/calc-spec` | golden test vectors for the formulas | in use |

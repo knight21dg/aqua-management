@@ -24,7 +24,7 @@ Login codes are printed to the server console. **No SMS provider is connected, s
 
 ## Sync operations
 
-`farm.create`, `pond.create`, `crop.start`, `crop.stock`, `crop.close`, `record.create`, `record.void`, `record.accept`, `money.create`, `money.void`, `money.accept`. Payloads are defined by the DTO classes in each module. Each operation runs in its own transaction and is applied once per `opId`. Writes of one company run one at a time.
+`farm.create`, `pond.create`, `crop.start`, `crop.stock`, `crop.close`, `record.create`, `record.void`, `record.accept`, `money.create`, `money.void`, `money.accept`, `product.create`, `dealer.create`. Stock arrives as a `receipt` record with its price; `issue` and `treatment` records use it. Payloads are defined by the DTO classes in each module. Each operation runs in its own transaction and is applied once per `opId`. Writes of one company run one at a time.
 
 Errors are `{ code, message: { te, en }, fields }`.
 

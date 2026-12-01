@@ -9,6 +9,7 @@ import { cropClose, cropStart, cropStock } from '../crop/crop.ops';
 import { recordAccept, recordCreate, recordVoid } from '../entries/entry.ops';
 import { farmCreate, pondCreate } from '../farm/farm.ops';
 import { moneyAccept, moneyCreate, moneyVoid } from '../finance/money.ops';
+import { dealerCreate, productCreate } from '../inventory/inventory.ops';
 import { toWire } from './wire';
 
 type Handler = (context: OpContext, data: unknown) => Promise<Outcome>;
@@ -25,6 +26,8 @@ export const OPERATIONS: Record<string, { permission: Permission; apply: Handler
   'money.create': { permission: 'money.edit', apply: moneyCreate },
   'money.void': { permission: 'money.edit', apply: moneyVoid },
   'money.accept': { permission: 'money.edit', apply: moneyAccept },
+  'product.create': { permission: 'stock.manage', apply: productCreate },
+  'dealer.create': { permission: 'money.edit', apply: dealerCreate },
 };
 
 export interface Operation {
@@ -103,7 +106,8 @@ export class SyncService {
         orderBy: { seq: 'asc' },
         take: PAGE,
       });
-      const visible = log.filter((c) => c.entity !== 'money' || permissions.includes('money.view'));
+      const financial = ['money', 'dealer'];
+      const visible = log.filter((c) => !financial.includes(c.entity) || permissions.includes('money.view'));
       // One entry per entity, in the order of first appearance, so parents come before children.
       const wanted = new Map(visible.map((c) => [`${c.entity}:${c.entityId}`, c]));
       const ids = (entity: string) => [...wanted.values()].filter((c) => c.entity === entity).map((c) => c.entityId);

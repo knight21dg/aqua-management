@@ -250,8 +250,132 @@ void main() {
       expect(crops.where((c) => c['status'] == 'stocked'), hasLength(4));
       final done = crops.singleWhere((c) => c['status'] == 'closed');
       expect(CropSummary.of(demo, done, 4000).profitPaise, isNotNull);
+      // Every kilogram fed in the demo was bought.
+      expect(demo.stock.lines.every((l) => l.shortQuantity == 0), isTrue);
+      expect(demo.dealerBalance(demo.dealers.single['id'] as String), 17000000);
     },
   );
+
+  group('stock', () {
+    late String crop;
+    late String farm;
+    late String feedProduct;
+    late String dealer;
+
+    setUp(() {
+      server.offline = true;
+      crop = startCrop();
+      farm = repo.farms.single['id'] as String;
+      feedProduct = repo.addProduct('Feed 2mm', 'feed', 'kg');
+      dealer = repo.addDealer('Sri Dealer');
+    });
+
+    void buy(String date, int kg, int rupees, {bool credit = true}) =>
+        repo.addPurchase(
+          farm,
+          date,
+          productId: feedProduct,
+          quantity: kg * 1000,
+          totalPaise: rupees * 100,
+          credit: credit,
+          dealerId: credit ? dealer : null,
+        );
+
+    void use(String date, int kg, {int meal = 1}) =>
+        repo.addRecords(crop, date, [
+          NewRecord('feed', {
+            'mealNo': meal,
+            'quantityG': kg * 1000,
+            'productId': feedProduct,
+          }),
+        ]);
+
+    CropSummary summary() =>
+        CropSummary.of(repo, repo.db.find('crop', crop)!, 4046.86);
+
+    test('cost reaches the pond when stock is used, oldest purchase first', () {
+      buy('2026-11-01', 100, 9000);
+      buy('2026-11-10', 50, 5000, credit: false);
+      // Buying is not a pond cost.
+      expect(summary().costPaise, 0);
+
+      use('2026-11-20', 80);
+      use('2026-11-21', 40);
+      // 80 kg at Rs 90, then 20 kg at Rs 90 and 20 kg at Rs 100.
+      expect(summary().costPaise, 720000 + 180000 + 200000);
+      expect(summary().stockCostPaise, 1100000);
+      expect(summary().costIncomplete, isFalse);
+      final line = repo.stock.lines.single;
+      expect((line.quantity, line.valuePaise), (30000, 300000));
+      // Only the credit purchase is owed.
+      expect(repo.dealerBalance(dealer), 900000);
+      repo.payDealer(dealer, 1000000);
+      expect(repo.dealerBalance(dealer), -100000);
+      expect(repo.dealerEntries(dealer), hasLength(2));
+    });
+
+    test('a bill entered late corrects the cost', () {
+      use('2026-11-20', 30);
+      expect(summary().costIncomplete, isTrue);
+      expect(summary().costPaise, 0);
+      expect(repo.stock.lines.single.shortQuantity, 30000);
+
+      buy('2026-11-25', 30, 3000);
+      expect(summary().costIncomplete, isFalse);
+      expect(summary().costPaise, 300000);
+    });
+
+    test('removing a purchase removes its price and its debt', () {
+      buy('2026-11-01', 100, 9000);
+      use('2026-11-20', 10);
+      expect(repo.boughtIntoStock('feed'), isTrue);
+      expect(repo.boughtIntoStock('diesel'), isFalse);
+      expect(repo.boughtIntoStock('labour'), isFalse);
+
+      final receipt = repo.db.list('record', type: 'receipt').single;
+      repo.voidEntry('record', receipt['id'] as String);
+      expect(repo.dealerBalance(dealer), 0);
+      expect(summary().costPaise, 0);
+      expect(summary().costIncomplete, isTrue);
+      expect(repo.boughtIntoStock('feed'), isFalse);
+    });
+
+    test('each farm uses its own store', () {
+      repo.addFarm('Second');
+      final other =
+          repo.farms.firstWhere((f) => f['name'] == 'Second')['id'] as String;
+      repo.addPurchase(
+        other,
+        '2026-11-01',
+        productId: feedProduct,
+        quantity: 100000,
+        totalPaise: 900000,
+        credit: false,
+      );
+      use('2026-11-20', 10);
+      expect(summary().costIncomplete, isTrue);
+      expect(repo.stock.lines, hasLength(2));
+    });
+
+    test('the latest withdrawal period decides when harvest is free', () {
+      final medicine = repo.addProduct('Medicine', 'medicine', 'litre');
+      expect(repo.withdrawalEnds(crop), isNull);
+      for (final (date, days) in [
+        ('2026-11-20', 14),
+        ('2026-11-25', 3),
+        ('2026-11-26', 0),
+      ]) {
+        repo.addRecords(crop, date, [
+          NewRecord('treatment', {
+            'productId': medicine,
+            'quantity': 500,
+            'withdrawalDays': days,
+          }),
+        ]);
+      }
+      expect(repo.withdrawalEnds(crop), '2026-12-04');
+    });
+  });
 
   test('numbers typed and shown', () {
     expect(parseScaled('25,5', 1000), 25500);

@@ -36,7 +36,7 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
   }
   const fact = (r: {
     id: string;
-    cropId: string;
+    cropId: string | null;
     type: string;
     localDate: Date;
     data: Prisma.JsonValue;
@@ -55,7 +55,15 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
     status: r.status,
     reviewReason: r.reviewReason,
   });
-  for (const r of await tx.factRecord.findMany(where('record'))) rows.set(`record:${r.id}`, fact(r));
+  for (const r of await tx.factRecord.findMany(where('record'))) {
+    rows.set(`record:${r.id}`, { ...fact(r), farmId: r.farmId });
+  }
+  for (const p of await tx.product.findMany(where('product'))) {
+    rows.set(`product:${p.id}`, { id: p.id, name: p.name, type: p.type, unit: p.unit });
+  }
+  for (const d of await tx.dealer.findMany(where('dealer'))) {
+    rows.set(`dealer:${d.id}`, { id: d.id, name: d.name, mobile: d.mobile });
+  }
   for (const r of await tx.moneyRecord.findMany(where('money'))) {
     rows.set(`money:${r.id}`, { ...fact(r), recordId: r.recordId });
   }

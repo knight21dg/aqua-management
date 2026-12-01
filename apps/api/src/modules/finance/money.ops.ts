@@ -28,6 +28,20 @@ class ExpectedPriceData {
   @IsInt() @Min(0) @Max(10_000) deductionBp!: number;
 }
 
+class DealerPaymentData {
+  @IsUUID() dealerId!: string;
+  @IsInt() @Min(1) @Max(MAX_PAISE) amountPaise!: number;
+  @IsOptional() @IsString() @Length(1, 200) note?: string;
+}
+
+/** The price of a stock receipt. A credit purchase adds to the dealer's ledger (INV-03). */
+export class PurchaseMoney {
+  @IsUUID() id!: string;
+  @IsInt() @Min(0) @Max(MAX_PAISE) totalPaise!: number;
+  @IsIn(['cash', 'credit']) payment!: string;
+  @IsOptional() @IsUUID() dealerId?: string;
+}
+
 export class HarvestMoney {
   @IsUUID() id!: string;
   @IsInt() @Min(0) @Max(10_000_000) pricePerKgPaise!: number;
@@ -36,8 +50,9 @@ export class HarvestMoney {
 
 class MoneyCreate {
   @IsUUID() id!: string;
-  @IsUUID() cropId!: string;
-  @IsIn(['expense', 'expected_price']) type!: string;
+  /** Absent for a dealer payment. */
+  @IsOptional() @IsUUID() cropId?: string;
+  @IsIn(['expense', 'expected_price', 'dealer_payment']) type!: string;
   @Matches(/^\d{4}-\d{2}-\d{2}$/) localDate!: string;
   @IsISO8601() occurredAt!: string;
   @IsOptional() @IsUUID() supersedesId?: string;
@@ -51,15 +66,27 @@ export async function moneyCreate({ tx, tenantId, userId }: OpContext, payload: 
   const { data, ...rest } = (payload ?? {}) as Record<string, unknown>;
   // The envelope here; the inner object is validated by type.
   const d = parse(MoneyCreate, rest);
-  const body = parse<object>(d.type === 'expense' ? ExpenseData : ExpectedPriceData, data);
+  const payloadType = { expense: ExpenseData, expected_price: ExpectedPriceData, dealer_payment: DealerPaymentData }[
+    d.type as 'expense' | 'expected_price' | 'dealer_payment'
+  ];
+  const body = parse<any>(payloadType as new () => object, data);
 
-  const crop = await tx.crop.findUnique({ where: { id: d.cropId } });
-  if (!crop) throw new Rejected('unknown_crop');
+  const forCrop = d.type !== 'dealer_payment';
+  if (forCrop !== (d.cropId !== undefined && d.cropId !== null)) throw new Rejected('invalid', ['cropId']);
+  const crop = forCrop ? await tx.crop.findUnique({ where: { id: d.cropId! } }) : null;
+  if (forCrop && !crop) throw new Rejected('unknown_crop');
+  if (d.type === 'dealer_payment' && !(await tx.dealer.findUnique({ where: { id: body.dealerId } }))) {
+    throw new Rejected('unknown_dealer');
+  }
+  // One rupee is counted once (G-17): what is bought into stock becomes pond cost when it is used.
+  if (d.type === 'expense' && (await boughtIntoStock(tx, body.category))) throw new Rejected('use_stock');
   if (await tx.moneyRecord.findUnique({ where: { id: d.id } })) throw new Rejected('id_conflict');
 
-  let reason: string | undefined = crop.status === 'closed' ? 'crop_closed' : undefined;
+  let reason: string | undefined = crop?.status === 'closed' ? 'crop_closed' : undefined;
   if (d.supersedesId) {
-    const target = await tx.moneyRecord.findFirst({ where: { id: d.supersedesId, cropId: crop.id, type: d.type } });
+    const target = await tx.moneyRecord.findFirst({
+      where: { id: d.supersedesId, cropId: crop?.id ?? null, type: d.type },
+    });
     if (!target) throw new Rejected('unknown_record');
     if (target.status !== 'active') reason ??= 'already_corrected';
     else if (!reason) {
@@ -72,7 +99,7 @@ export async function moneyCreate({ tx, tenantId, userId }: OpContext, payload: 
     data: {
       id: d.id,
       tenantId,
-      cropId: crop.id,
+      cropId: crop?.id,
       type: d.type,
       localDate: toDate(d.localDate),
       data: { ...body } as Prisma.InputJsonObject,
@@ -87,11 +114,33 @@ export async function moneyCreate({ tx, tenantId, userId }: OpContext, payload: 
   return reason ? review(reason) : APPLIED;
 }
 
-/** Called by the entries module so that a harvest and its money are saved together. */
-export async function addHarvestMoney(
+const STOCK_TYPES: Record<string, string[]> = {
+  feed: ['feed'],
+  medicine: ['medicine', 'mineral', 'probiotic', 'chemical'],
+  diesel: ['diesel'],
+};
+
+async function boughtIntoStock(tx: Prisma.TransactionClient, category: string): Promise<boolean> {
+  const types = STOCK_TYPES[category];
+  if (!types) return false;
+  const products = await tx.product.findMany({ where: { type: { in: types } }, select: { id: true } });
+  if (!products.length) return false;
+  const receipt = await tx.factRecord.findFirst({
+    where: {
+      type: 'receipt',
+      status: 'active',
+      OR: products.map((p) => ({ data: { path: ['productId'], equals: p.id } })),
+    },
+  });
+  return receipt !== null;
+}
+
+/** Called by the entries module so that a record and its price are saved together. */
+export async function addLinkedMoney(
   { tx, tenantId, userId }: OpContext,
-  harvest: { id: string; cropId: string; localDate: Date; occurredAt: Date; status: string; reviewReason?: string },
-  money: HarvestMoney,
+  type: 'harvest_money' | 'purchase',
+  record: { id: string; cropId: string | null; localDate: Date; occurredAt: Date; status: string; reviewReason?: string },
+  money: HarvestMoney | PurchaseMoney,
 ): Promise<void> {
   if (await tx.moneyRecord.findUnique({ where: { id: money.id } })) throw new Rejected('id_conflict');
   const { id, ...data } = money;
@@ -99,22 +148,22 @@ export async function addHarvestMoney(
     data: {
       id,
       tenantId,
-      cropId: harvest.cropId,
-      type: 'harvest_money',
-      localDate: harvest.localDate,
+      cropId: record.cropId,
+      type,
+      localDate: record.localDate,
       data: { ...data },
-      occurredAt: harvest.occurredAt,
+      occurredAt: record.occurredAt,
       createdBy: userId,
-      recordId: harvest.id,
-      status: harvest.status,
-      reviewReason: harvest.reviewReason,
+      recordId: record.id,
+      status: record.status,
+      reviewReason: record.reviewReason,
     },
   });
   await logChange(tx, tenantId, 'money', id);
 }
 
-/** Keeps harvest money in step with its harvest record. */
-export async function setHarvestMoneyStatus({ tx, tenantId }: OpContext, recordId: string, status: string) {
+/** Keeps a price in step with its harvest or receipt. */
+export async function setLinkedMoneyStatus({ tx, tenantId }: OpContext, recordId: string, status: string) {
   const rows = await tx.moneyRecord.findMany({ where: { recordId, status: { not: 'void' } } });
   for (const row of rows) {
     await tx.moneyRecord.update({ where: { id: row.id }, data: { status } });
@@ -125,8 +174,9 @@ export async function setHarvestMoneyStatus({ tx, tenantId }: OpContext, recordI
 export async function moneyVoid({ tx, tenantId }: OpContext, payload: unknown): Promise<Outcome> {
   const { id } = parse(Target, payload);
   const row = await tx.moneyRecord.findUnique({ where: { id } });
-  if (!row || row.type === 'harvest_money') throw new Rejected('unknown_record');
-  const crop = await tx.crop.findUnique({ where: { id: row.cropId } });
+  // A linked price is changed through its harvest or receipt.
+  if (!row || row.recordId) throw new Rejected('unknown_record');
+  const crop = row.cropId ? await tx.crop.findUnique({ where: { id: row.cropId } }) : null;
   // Discarding something that was never counted is always allowed.
   if (row.status !== 'review' && crop?.status === 'closed') throw new Rejected('crop_closed');
   await tx.moneyRecord.update({ where: { id }, data: { status: 'void' } });
@@ -138,7 +188,7 @@ export async function moneyVoid({ tx, tenantId }: OpContext, payload: unknown): 
 export async function moneyAccept({ tx, tenantId }: OpContext, payload: unknown): Promise<Outcome> {
   const { id } = parse(Target, payload);
   const row = await tx.moneyRecord.findUnique({ where: { id } });
-  if (!row || row.type === 'harvest_money') throw new Rejected('unknown_record');
+  if (!row || row.recordId) throw new Rejected('unknown_record');
   if (row.status !== 'review') throw new Rejected('not_in_review');
   if (row.supersedesId) {
     await tx.moneyRecord.updateMany({ where: { id: row.supersedesId, status: 'active' }, data: { status: 'superseded' } });

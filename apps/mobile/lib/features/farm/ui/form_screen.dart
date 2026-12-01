@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/repository.dart';
 
@@ -117,16 +118,22 @@ class _FormScreenState extends State<FormScreen> {
                   ),
               ],
             ),
+            ErrorText(error),
           ],
         );
       case FieldKind.date:
-        return ListTile(
-          key: Key(item.name),
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.calendar_today),
-          title: Text(item.label),
-          subtitle: Text(_values[item.name] as String),
-          onTap: () => _pickDate(item),
+        return Column(
+          children: [
+            ListTile(
+              key: Key(item.name),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.calendar_today),
+              title: Text(item.label),
+              subtitle: Text(_values[item.name] as String),
+              onTap: () => _pickDate(item),
+            ),
+            ErrorText(error),
+          ],
         );
       case FieldKind.text || FieldKind.whole || FieldKind.decimal:
         return TextFormField(

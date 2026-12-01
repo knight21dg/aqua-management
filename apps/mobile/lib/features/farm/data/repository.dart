@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/local_db.dart';
+import '../domain/stock.dart';
 
 String newId() => const Uuid().v7();
 
@@ -181,13 +182,7 @@ class FarmRepository {
     });
   }
 
-  Map<String, dynamic> _addRecord(
-    String cropId,
-    String date,
-    NewRecord r, {
-    Map<String, dynamic>? money,
-    List<Entity> extra = const [],
-  }) {
+  Map<String, dynamic> _addRecord(String cropId, String date, NewRecord r) {
     final data = {
       'id': newId(),
       'cropId': cropId,
@@ -198,16 +193,98 @@ class FarmRepository {
       'data': r.data,
     };
     final old = r.supersedes == null ? null : db.find('record', r.supersedes!);
-    _apply(
-      'record.create',
-      {...data, 'money': ?money},
-      [
-        if (old != null) Entity('record', {...old, 'status': 'superseded'}),
-        Entity('record', {...data, 'status': 'active'}),
-        ...extra,
-      ],
-    );
+    _apply('record.create', data, [
+      if (old != null) Entity('record', {...old, 'status': 'superseded'}),
+      Entity('record', {...data, 'status': 'active'}),
+    ]);
     return data;
+  }
+
+  String addProduct(String name, String type, String unit) {
+    final data = {'id': newId(), 'name': name, 'type': type, 'unit': unit};
+    _commit(() => _apply('product.create', data, [Entity('product', data)]));
+    return data['id']!;
+  }
+
+  String addDealer(String name, {String? mobile}) {
+    final data = {'id': newId(), 'name': name, 'mobile': ?mobile};
+    _commit(() => _apply('dealer.create', data, [Entity('dealer', data)]));
+    return data['id']!;
+  }
+
+  /// Stock coming into a farm's store, with its price, as one operation. On
+  /// credit, the amount joins the dealer's ledger (INV-03).
+  void addPurchase(
+    String farmId,
+    String date, {
+    required String productId,
+    required int quantity,
+    required int totalPaise,
+    required bool credit,
+    String? dealerId,
+    String? batchNo,
+    String? expiryDate,
+  }) {
+    final record = {
+      'id': newId(),
+      'farmId': farmId,
+      'type': 'receipt',
+      'localDate': date,
+      'occurredAt': _stamp(),
+      'data': {
+        'productId': productId,
+        'quantity': quantity,
+        'batchNo': ?batchNo,
+        'expiryDate': ?expiryDate,
+      },
+    };
+    final price = {
+      'totalPaise': totalPaise,
+      'payment': credit ? 'credit' : 'cash',
+      'dealerId': ?dealerId,
+    };
+    final moneyId = newId();
+    _commit(
+      () => _apply(
+        'record.create',
+        {
+          ...record,
+          'money': {'id': moneyId, ...price},
+        },
+        [
+          Entity('record', {...record, 'status': 'active'}),
+          Entity('money', {
+            'id': moneyId,
+            'type': 'purchase',
+            'recordId': record['id'],
+            'localDate': date,
+            'occurredAt': record['occurredAt'],
+            'status': 'active',
+            'data': price,
+          }),
+        ],
+      ),
+    );
+  }
+
+  void payDealer(
+    String dealerId,
+    int amountPaise, {
+    String? date,
+    String? note,
+  }) {
+    final data = {
+      'id': newId(),
+      'type': 'dealer_payment',
+      'localDate': date ?? today,
+      'occurredAt': _stamp(),
+      'data': {'dealerId': dealerId, 'amountPaise': amountPaise, 'note': ?note},
+    };
+    _commit(
+      () => _apply('money.create', data, [
+        Entity('money', {...data, 'status': 'active'}),
+      ]),
+    );
   }
 
   /// A harvest and its price are one operation, so neither is saved alone.
@@ -301,10 +378,10 @@ class FarmRepository {
     final row = db.find(kind, id)!;
     final prefix = kind == 'money' ? 'money' : 'record';
     _commit(() {
-      // Harvest money follows its harvest record.
+      // A harvest's or a purchase's price follows its record.
       final linked = kind == 'record'
           ? db
-                .list('money', parent: row['cropId'] as String)
+                .list('money')
                 .where((m) => m['recordId'] == id && m['status'] != 'void')
           : const <Map<String, dynamic>>[];
       final status = action == 'void' ? 'void' : 'active';
@@ -369,10 +446,83 @@ class FarmRepository {
   /// Entries the server holds until the owner decides.
   List<(String, Map<String, dynamic>)> get held => [
     for (final r in db.list('record', status: 'review')) ('record', r),
-    // Harvest money is decided with its harvest.
+    // A linked price is decided with its harvest or receipt.
     for (final m in db.list('money', status: 'review'))
-      if (m['type'] != 'harvest_money') ('money', m),
+      if (m['recordId'] == null) ('money', m),
   ];
+
+  List<Map<String, dynamic>> get products => db.list('product');
+
+  List<Map<String, dynamic>> get dealers => db.list('dealer');
+
+  String nameOf(String kind, String? id) =>
+      (id == null ? null : db.find(kind, id)?['name'] as String?) ?? '?';
+
+  (int, StockBook)? _stock;
+
+  /// Worked out once after each change.
+  StockBook get stock {
+    final cached = _stock;
+    if (cached != null && cached.$1 == revision.value) return cached.$2;
+    final book = StockBook.of(db);
+    _stock = (revision.value, book);
+    return book;
+  }
+
+  /// Credit purchases and payments of one dealer, oldest first (MNY-04).
+  List<Map<String, dynamic>> dealerEntries(String dealerId) => [
+    for (final m in db.list('money', status: 'active'))
+      if ((m['data'] as Map)['dealerId'] == dealerId &&
+          (m['type'] == 'dealer_payment' ||
+              (m['type'] == 'purchase' &&
+                  (m['data'] as Map)['payment'] == 'credit')))
+        m,
+  ];
+
+  /// What the company owes the dealer. Negative means paid in advance.
+  int dealerBalance(String dealerId) =>
+      dealerEntries(dealerId).fold(0, (sum, m) {
+        final data = m['data'] as Map;
+        return m['type'] == 'purchase'
+            ? sum + (data['totalPaise'] as int)
+            : sum - (data['amountPaise'] as int);
+      });
+
+  /// True when this expense category is bought into stock, so that typing it as
+  /// an expense would count it twice (G-17). The server checks the same.
+  bool boughtIntoStock(String category) {
+    final types = switch (category) {
+      'feed' => const ['feed'],
+      'medicine' => const ['medicine', 'mineral', 'probiotic', 'chemical'],
+      'diesel' => const ['diesel'],
+      _ => const <String>[],
+    };
+    if (types.isEmpty) return false;
+    return db.stockRecords().any(
+      (r) =>
+          r['type'] == 'receipt' &&
+          types.contains(
+            db.find(
+              'product',
+              (r['data'] as Map)['productId'] as String,
+            )?['type'],
+          ),
+    );
+  }
+
+  /// The first day a harvest is free of every medicine's withdrawal period, or
+  /// null when none applies (OPS-08).
+  String? withdrawalEnds(String cropId) {
+    String? end;
+    for (final r in records(cropId, type: 'treatment')) {
+      final days = (r['data'] as Map)['withdrawalDays'] as int;
+      if (days == 0) continue;
+      final given = DateTime.parse('${r['localDate']}T00:00:00Z');
+      final free = dateOf(given.add(Duration(days: days)));
+      if (end == null || free.compareTo(end) > 0) end = free;
+    }
+    return end;
+  }
 
   int get attentionCount => held.length + db.rejected().length;
 }

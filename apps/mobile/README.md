@@ -4,7 +4,7 @@ Android. Telugu by default; English and Hindi. All text comes from `lib/l10n/*.a
 
 ## What works
 
-Sign in, set up a farm, add farms and ponds, start and stock a crop, daily entry (feed, check tray, water, mortality), sampling, harvest, expenses, expected price, survival estimate, crop figures and final results, entries held for review, and a demo farm that needs no account.
+Sign in, set up a farm, add farms and ponds, start and stock a crop, daily entry (feed, check tray, water, mortality), sampling, harvest, expenses, expected price, survival estimate, crop figures and final results, entries held for review, products, purchases, stock by farm, medicine doses, the dealer ledger, and a demo farm that needs no account.
 
 Everything is written to an encrypted database on the phone first and sent when the network allows. See [status](../../docs/03-senior/status.md) for what is missing.
 

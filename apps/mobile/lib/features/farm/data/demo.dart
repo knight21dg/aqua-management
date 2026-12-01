@@ -20,6 +20,29 @@ void loadDemoFarm(FarmRepository repo) {
   }
   final ponds = [for (final p in repo.ponds) p['id'] as String];
 
+  final feed = repo.addProduct('Sample feed', 'feed', 'kg');
+  final mineral = repo.addProduct('Sample mineral', 'mineral', 'kg');
+  final dealer = repo.addDealer('Sample dealer');
+  repo.addPurchase(
+    farmId,
+    ago(110),
+    productId: feed,
+    quantity: 3000000,
+    totalPaise: 27000000,
+    credit: true,
+    dealerId: dealer,
+    batchNo: 'S-1',
+  );
+  repo.addPurchase(
+    farmId,
+    ago(60),
+    productId: mineral,
+    quantity: 100000,
+    totalPaise: 900000,
+    credit: false,
+  );
+  repo.payDealer(dealer, 10000000, date: ago(20));
+
   void grow(String pondId, int days, {double lastDo = 5.2}) {
     const stocked = 120000;
     final crop = repo.startCrop(
@@ -43,6 +66,7 @@ void loadDemoFarm(FarmRepository repo) {
         NewRecord('feed', {
           'mealNo': 1,
           'quantityG': 8000 + (days - back) * 220,
+          'productId': feed,
         }),
         NewRecord('water', {
           'session': 'morning',
@@ -56,10 +80,6 @@ void loadDemoFarm(FarmRepository repo) {
       'category': 'seed',
       'amountPaise': 4800000,
     });
-    repo.addMoney(crop, 'expense', {
-      'category': 'feed',
-      'amountPaise': days * 350000,
-    });
     repo.addMoney(crop, 'expected_price', {
       'pricePerKgPaise': 30000,
       'deductionBp': 300,
@@ -70,6 +90,14 @@ void loadDemoFarm(FarmRepository repo) {
   grow(ponds[1], 35);
   grow(ponds[2], 48, lastDo: 3.6);
   grow(ponds[3], 70, lastDo: 2.8);
+
+  repo.addRecords(repo.activeCrop(ponds[3])!['id'] as String, ago(1), [
+    NewRecord('treatment', {
+      'productId': mineral,
+      'quantity': 5000,
+      'withdrawalDays': 0,
+    }),
+  ]);
 
   grow(ponds[4], 100);
   final done = repo.activeCrop(ponds[4])!['id'] as String;

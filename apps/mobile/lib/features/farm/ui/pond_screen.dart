@@ -6,6 +6,7 @@ import '../domain/summary.dart';
 import 'format.dart';
 import 'forms.dart';
 import 'quick_entry_screen.dart';
+import 'stock_forms.dart';
 import 'widgets.dart';
 
 /// One pond: the running crop with its figures and entries, and past crops.
@@ -165,6 +166,19 @@ class _ActiveCrop extends StatelessWidget {
                       () => showHarvest(context, ws, id),
                     ),
                   ],
+                  if (!preparing)
+                    action(
+                      'treatment',
+                      Icons.medication,
+                      text.medicineDose,
+                      () => showStockUse(context, ws, id, treatment: true),
+                    ),
+                  action(
+                    'issue',
+                    Icons.outbox,
+                    text.issueStock,
+                    () => showStockUse(context, ws, id),
+                  ),
                   action(
                     'expense',
                     Icons.currency_rupee,
@@ -230,6 +244,13 @@ class _ActiveCrop extends StatelessWidget {
               Metric(text.feedUsed, '${kg(s.feedG)} kg'),
               Metric('FCR', map(s.fcr, number), missing: text.needsSampling),
               Metric(text.costSoFar, rupees(s.costPaise)),
+              if (s.stockCostPaise > 0)
+                Metric(text.fromStock, rupees(s.stockCostPaise)),
+              if (s.costIncomplete)
+                Text(
+                  text.costIncomplete,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               Metric(
                 text.costPerKg,
                 map(s.costPerKgPaise, rupees),
@@ -256,7 +277,7 @@ class _ActiveCrop extends StatelessWidget {
         ),
         for (final (kind, entry) in entries)
           ListTile(
-            title: Text(describe(text, entry)),
+            title: Text(describe(text, entry, ws.repo)),
             subtitle: Text(entry['localDate'] as String),
             trailing: IconButton(
               tooltip: text.remove,
@@ -264,7 +285,7 @@ class _ActiveCrop extends StatelessWidget {
               onPressed: () async {
                 if (await confirm(
                   context,
-                  '${text.removeQuestion}\n\n${describe(text, entry)}',
+                  '${text.removeQuestion}\n\n${describe(text, entry, ws.repo)}',
                   text.remove,
                 )) {
                   ws.repo.voidEntry(kind, entry['id'] as String);
@@ -306,6 +327,7 @@ class _ClosedCrop extends StatelessWidget {
           Metric(text.harvested, '${kg(s.harvestedG)} kg'),
           Metric(text.revenue, rupees(s.revenuePaise)),
           Metric(text.totalCost, rupees(s.costPaise)),
+          if (s.costIncomplete) Text(text.costIncomplete),
           Metric(text.profit, map(s.profitPaise, rupees)),
           Metric(text.costPerKg, map(s.costPerKgPaise, rupees)),
           Metric(text.profitPerAcre, map(s.profitPerAcrePaise, rupees)),

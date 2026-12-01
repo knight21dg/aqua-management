@@ -31,6 +31,7 @@ class AttentionScreen extends StatelessWidget {
           'crop_closed' => text.reasonClosed,
           'already_corrected' => text.reasonCorrected,
           'pond_has_active_crop' => text.reasonActiveCrop,
+          'use_stock' => text.useStock,
           _ => '${text.reasonOther} (${code ?? '?'})',
         };
 
@@ -50,10 +51,10 @@ class AttentionScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${pondOf(entry['cropId'] as String)} · ${entry['localDate']}',
+                          '${pondOf(entry['cropId'] as String?)} · ${entry['localDate']}',
                         ),
                         Text(
-                          describe(text, entry),
+                          describe(text, entry, ws.repo),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         Text(reason(entry['reviewReason'] as String?)),
@@ -89,7 +90,7 @@ class AttentionScreen extends StatelessWidget {
                     leading: const Icon(Icons.error_outline),
                     title: Text(
                       op.data['data'] is Map
-                          ? describe(text, op.data)
+                          ? describe(text, op.data, ws.repo)
                           : '${text.notAccepted}: ${op.type}',
                     ),
                     subtitle: Text('${text.notAccepted}. ${reason(op.reason)}'),

@@ -164,6 +164,38 @@ void main() {
       expect(copy.repo.records(crop), hasLength(7));
       expect(copy.repo.money(crop), hasLength(3));
 
+      // Stock, a credit purchase and a payment travel both ways.
+      final farmId = copy.repo.farms.single['id'] as String;
+      final product = copy.repo.addProduct('Mineral', 'mineral', 'kg');
+      final dealer = copy.repo.addDealer('Sri', mobile: '+919000000009');
+      copy.repo.addPurchase(
+        farmId,
+        copy.repo.today,
+        productId: product,
+        quantity: 10000,
+        totalPaise: 100000,
+        credit: true,
+        dealerId: dealer,
+        batchNo: 'B1',
+        expiryDate: '2027-01-31',
+      );
+      copy.repo.addRecords(crop, copy.repo.today, [
+        NewRecord('treatment', {
+          'productId': product,
+          'quantity': 2500,
+          'withdrawalDays': 3,
+        }),
+        NewRecord('issue', {'productId': product, 'quantity': 500}),
+      ]);
+      copy.repo.payDealer(dealer, 40000);
+      await copy.sync!.sync();
+      expect(copy.repo.db.rejected().map((o) => o.reason), isEmpty);
+      expect(copy.repo.db.pendingCount, 0);
+      await a.sync!.sync();
+      expect(a.repo.dealerBalance(dealer), 60000);
+      final line = a.repo.stock.lines.single;
+      expect((line.quantity, line.valuePaise), (7000, 70000));
+
       // The same meal typed on both phones is held, not counted twice.
       copy.repo.addRecords(crop, copy.repo.today, [
         NewRecord('mortality', const {'count': 1}),

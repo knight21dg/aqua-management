@@ -238,5 +238,73 @@
       }
     }
   },
-  "couldNotOpen": "Could not open the farm data on this phone."
+  "couldNotOpen": "Could not open the farm data on this phone.",
+  "stockAndDealers": "Stock and dealers",
+  "stock": "Stock",
+  "dealers": "Dealers",
+  "addProduct": "Add product",
+  "productName": "Product name",
+  "productType": "Type",
+  "unit": "Unit",
+  "litres": "litres",
+  "pieces": "pieces",
+  "typeMineral": "Mineral",
+  "typeProbiotic": "Probiotic",
+  "typeChemical": "Chemical",
+  "product": "Product",
+  "quantity": "Quantity",
+  "quantityIn": "Quantity ({unit})",
+  "@quantityIn": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "purchase": "Purchase",
+  "addPurchase": "Record purchase",
+  "totalPrice": "Total price (₹)",
+  "payment": "Payment",
+  "onCredit": "On credit",
+  "cashPaid": "Cash",
+  "dealer": "Dealer",
+  "noDealer": "No dealer",
+  "chooseDealer": "Choose the dealer for a credit purchase",
+  "batchNumber": "Batch number",
+  "expiryDate": "Expiry date (YYYY-MM-DD)",
+  "invalidDate": "Enter the date as YYYY-MM-DD",
+  "addDealer": "Add dealer",
+  "dealerName": "Dealer name",
+  "youOwe": "You owe",
+  "paidAhead": "Paid in advance",
+  "payDealer": "Record payment",
+  "noDealers": "No dealers yet",
+  "noProducts": "Add a product before recording stock",
+  "nothingInStock": "Nothing in stock yet",
+  "usedWithoutBill": "Used without a purchase: {amount}",
+  "@usedWithoutBill": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockValue": "Value",
+  "medicineDose": "Medicine dose",
+  "issueStock": "Issue stock",
+  "withdrawalDays": "Withdrawal days",
+  "reason": "Reason",
+  "withdrawalWarning": "Medicine withdrawal runs until {date}",
+  "@withdrawalWarning": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "harvestAnyway": "Harvest anyway",
+  "useStock": "This is bought into stock. Record the use from stock instead.",
+  "feedFromStock": "Feed from stock",
+  "fromStock": "Of which from stock",
+  "costIncomplete": "Some stock used has no purchase entered, so cost is too low."
 }

@@ -1,6 +1,6 @@
 # Implementation status
 
-As of 1 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and CI has never run.
+As of 1 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and no CI result has been checked.
 
 ## R1a demo requirements
 
@@ -29,17 +29,33 @@ As of 1 December 2026. Local development only: nothing is deployed, no SMS provi
 | AI-08 | Met | everything is manual |
 | ADM-01 | Done for existing tables | isolation tests in `apps/api/test` |
 
+## R1b pilot requirements built so far
+
+| ID | State | What is missing or different |
+|---|---|---|
+| INV-01 | Done | products cannot be renamed or removed |
+| INV-02 | Done | |
+| INV-03 | Done | |
+| INV-04 | Done | stock reaches a pond as feed, a medicine dose or a direct issue |
+| INV-08 | Done | one store per farm |
+| OPS-07 | Done | the product must be in the product list |
+| OPS-08 | Done | the owner can switch the warning off; no reason is asked or audited |
+| OPS-09 | Done | feed takes stock only when a feed product is chosen |
+| MNY-04 | Partial | no statement PDF or WhatsApp share; no opening balance |
+
+**Cost rule applied (proposed, not signed off):** a purchase adds stock and, on credit, a dealer debt. It becomes pond cost when the stock is used, first in, first out. Stock used beyond what was bought carries no cost and is flagged. Once a kind of product has been bought into stock, it cannot also be typed in as an expense. Cost is worked out on the phone from the entries; the server stores no stock cost (this differs from the posting design in [money and calculations](../02-staff/money-and-calculations.md)).
+
 ## Built from later increments
 
 Corrections that keep history (part of OPS-13), review queue for conflicting entries, local database encryption (part of NFR-07).
 
 ## Not built
 
-- **R1b:** inventory, purchases, dealer ledger, medicines, water limits and alerts, reminders, reports and PDF or Excel export, teams, roles other than owner, scopes, audit screen, super admin.
+- **Rest of R1b:** water limits and alerts, reminders, reports and PDF or Excel export, teams, roles other than owner, scopes, audit screen, super admin.
 - **R2, R3:** as listed in [traceability](traceability.md). The web app is a placeholder.
 - **Security and operations:** PIN lock, remote logout, background sync, photo upload, backups, deployment, monitoring.
 - **Sync limits:** sync runs when the app opens, after a save and on request; no scope changes, because only owners exist. The home screen reads all records of each active crop, which has not been measured at 50 ponds on a 2 GB phone.
 
 ## Open decisions that affect built code
 
-Identity source (ADR-008) · DOC on stocking day · survival method and curve · check-tray percentages · cost posting once inventory exists (G-17).
+Identity source (ADR-008) · DOC on stocking day · survival method and curve · check-tray percentages · sign-off of the stock cost rule (G-17, ADR-016).

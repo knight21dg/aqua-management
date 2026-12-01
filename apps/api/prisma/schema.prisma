@@ -141,7 +141,7 @@ model RefreshToken {
 model FactRecord {
   id           String   @id @db.Uuid
   tenantId     String   @map("tenant_id") @db.Uuid
-  cropId       String   @map("crop_id") @db.Uuid
+  cropId       String?  @map("crop_id") @db.Uuid
   type         String
   localDate    DateTime @map("local_date") @db.Date
   data         Json
@@ -151,6 +151,7 @@ model FactRecord {
   supersedesId String?  @map("supersedes_id") @db.Uuid
   status       String
   reviewReason String?  @map("review_reason")
+  farmId       String?  @map("farm_id") @db.Uuid
   naturalKey   String?  @map("natural_key")
 
   @@unique([tenantId, id])
@@ -160,7 +161,7 @@ model FactRecord {
 model MoneyRecord {
   id           String   @id @db.Uuid
   tenantId     String   @map("tenant_id") @db.Uuid
-  cropId       String   @map("crop_id") @db.Uuid
+  cropId       String?  @map("crop_id") @db.Uuid
   type         String
   localDate    DateTime @map("local_date") @db.Date
   data         Json
@@ -201,4 +202,27 @@ model ChangeLog {
 
   @@id([tenantId, seq])
   @@map("change_log")
+}
+
+model Product {
+  id        String   @id @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  name      String
+  type      String
+  unit      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, id])
+  @@map("products")
+}
+
+model Dealer {
+  id        String   @id @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  name      String
+  mobile    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, id])
+  @@map("dealers")
 }

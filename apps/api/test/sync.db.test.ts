@@ -320,4 +320,116 @@ describe('sync', () => {
     assert.equal(seen.size, 600);
     assert.equal(pages, 2);
   });
+
+  test('stock: products, a credit purchase, use on a pond and a dealer payment', async () => {
+    const f = await farm();
+    const farmId = (await f.all('farm'))[0]!.id;
+    const [product, medicine, dealer] = [randomUUID(), randomUUID(), randomUUID()];
+    const crop = f.startCrop();
+    const money = { id: randomUUID(), totalPaise: 9_000_000, payment: 'credit', dealerId: dealer };
+    const receipt = (extra: object) => ({
+      type: 'record.create',
+      data: {
+        id: randomUUID(), farmId, type: 'receipt', localDate: today, occurredAt: new Date().toISOString(),
+        data: { productId: product, quantity: 1_000_000, batchNo: 'B1' }, money, ...extra,
+      },
+    });
+    const bill = receipt({});
+    const payment = {
+      type: 'money.create',
+      data: {
+        id: randomUUID(), type: 'dealer_payment', localDate: today, occurredAt: new Date().toISOString(),
+        data: { dealerId: dealer, amountPaise: 2_000_000 },
+      },
+    };
+    const results = await f.send(
+      { type: 'product.create', data: { id: product, name: 'Feed 2mm', type: 'feed', unit: 'kg' } },
+      { type: 'product.create', data: { id: medicine, name: 'Mineral', type: 'mineral', unit: 'kg' } },
+      { type: 'dealer.create', data: { id: dealer, name: 'Sri Dealer', mobile: '+919000000009' } },
+      bill,
+      crop.op,
+      f.record(crop.id, 'feed', { mealNo: 1, quantityG: 25000, productId: product }),
+      f.record(crop.id, 'treatment', { productId: medicine, quantity: 500, withdrawalDays: 7 }),
+      f.record(crop.id, 'issue', { productId: medicine, quantity: 100 }),
+      payment,
+    );
+    assert.deepEqual(results.map((r) => r.reason ?? r.status), Array(9).fill('applied'));
+    const saved = await f.all('money');
+    assert.deepEqual(saved.map((m) => [m.type, m.cropId, m.status]).sort(), [
+      ['dealer_payment', null, 'active'],
+      ['purchase', null, 'active'],
+    ]);
+    assert.equal((await f.all('record')).find((r) => r.type === 'receipt')!.farmId, farmId);
+    assert.equal((await f.all('product')).length, 2);
+    assert.equal((await f.all('dealer'))[0]!.mobile, '+919000000009');
+
+    // Feed bought into stock can no longer be typed in again as an expense; diesel can.
+    const expense = (category: string) => ({
+      type: 'money.create',
+      data: {
+        id: randomUUID(), cropId: crop.id, type: 'expense', localDate: today,
+        occurredAt: new Date().toISOString(), data: { category, amountPaise: 100 },
+      },
+    });
+    const again = await f.send(expense('feed'), expense('medicine'), expense('diesel'));
+    assert.deepEqual(again.map((r) => r.reason ?? r.status), ['use_stock', 'applied', 'applied']);
+
+    // The price follows its receipt.
+    const wrong = await f.send({ type: 'money.void', data: { id: money.id } });
+    assert.equal(wrong[0]!.reason, 'unknown_record');
+    await f.send({ type: 'record.void', data: { id: bill.data.id } });
+    assert.equal((await f.all('money')).find((m) => m.type === 'purchase')!.status, 'void');
+    assert.equal((await f.send(expense('feed')))[0]!.status, 'applied');
+  });
+
+  test('stock operations are checked', async () => {
+    const f = await farm();
+    const farmId = (await f.all('farm'))[0]!.id;
+    const mineral = randomUUID();
+    const crop = f.startCrop();
+    const money = { id: randomUUID(), totalPaise: 100, payment: 'cash' };
+    const receipt = (change: object) => {
+      const data = {
+        id: randomUUID(), farmId, type: 'receipt', localDate: today, occurredAt: new Date().toISOString(),
+        data: { productId: mineral, quantity: 1000 }, money: { ...money, id: randomUUID() }, ...change,
+      };
+      return { type: 'record.create', data };
+    };
+    const results = await f.send(
+      { type: 'product.create', data: { id: randomUUID(), name: 'Feed', type: 'feed', unit: 'piece' } },
+      { type: 'product.create', data: { id: mineral, name: 'Mineral', type: 'mineral', unit: 'kg' } },
+      crop.op,
+      receipt({ money: undefined }),
+      receipt({ money: { ...money, payment: 'credit' } }),
+      receipt({ money: { ...money, payment: 'credit', dealerId: randomUUID() } }),
+      receipt({ money: { ...money, totalPaise: -1 } }),
+      receipt({ cropId: crop.id }),
+      receipt({ farmId: randomUUID() }),
+      receipt({ data: { productId: randomUUID(), quantity: 1 } }),
+      f.record(crop.id, 'feed', { mealNo: 1, quantityG: 1, productId: mineral }),
+      f.record(crop.id, 'treatment', { productId: mineral, quantity: 0, withdrawalDays: 0 }),
+      {
+        type: 'money.create',
+        data: {
+          id: randomUUID(), type: 'dealer_payment', localDate: today, occurredAt: new Date().toISOString(),
+          data: { dealerId: randomUUID(), amountPaise: 1 },
+        },
+      },
+      receipt({}),
+    );
+    assert.deepEqual(
+      results.map((r) => r.reason ?? r.status),
+      ['invalid', 'applied', 'applied', 'invalid', 'invalid', 'unknown_dealer', 'invalid', 'invalid', 'unknown_farm',
+        'unknown_product', 'invalid', 'invalid', 'unknown_dealer', 'applied'],
+    );
+    assert.equal((await f.all('record')).length, 1);
+
+    const other = await farm();
+    const stolen = await other.send(
+      { type: 'product.create', data: { id: mineral, name: 'x', type: 'other', unit: 'kg' } },
+      receipt({ id: randomUUID() }),
+    );
+    assert.deepEqual(stolen.map((r) => r.reason), ['conflict', 'unknown_farm']);
+    assert.equal((await other.all('product')).length, 0);
+  });
 });

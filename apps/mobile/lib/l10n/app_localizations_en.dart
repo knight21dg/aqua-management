@@ -539,4 +539,153 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couldNotOpen => 'Could not open the farm data on this phone.';
+
+  @override
+  String get stockAndDealers => 'Stock and dealers';
+
+  @override
+  String get stock => 'Stock';
+
+  @override
+  String get dealers => 'Dealers';
+
+  @override
+  String get addProduct => 'Add product';
+
+  @override
+  String get productName => 'Product name';
+
+  @override
+  String get productType => 'Type';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get litres => 'litres';
+
+  @override
+  String get pieces => 'pieces';
+
+  @override
+  String get typeMineral => 'Mineral';
+
+  @override
+  String get typeProbiotic => 'Probiotic';
+
+  @override
+  String get typeChemical => 'Chemical';
+
+  @override
+  String get product => 'Product';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String quantityIn(String unit) {
+    return 'Quantity ($unit)';
+  }
+
+  @override
+  String get purchase => 'Purchase';
+
+  @override
+  String get addPurchase => 'Record purchase';
+
+  @override
+  String get totalPrice => 'Total price (₹)';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get onCredit => 'On credit';
+
+  @override
+  String get cashPaid => 'Cash';
+
+  @override
+  String get dealer => 'Dealer';
+
+  @override
+  String get noDealer => 'No dealer';
+
+  @override
+  String get chooseDealer => 'Choose the dealer for a credit purchase';
+
+  @override
+  String get batchNumber => 'Batch number';
+
+  @override
+  String get expiryDate => 'Expiry date (YYYY-MM-DD)';
+
+  @override
+  String get invalidDate => 'Enter the date as YYYY-MM-DD';
+
+  @override
+  String get addDealer => 'Add dealer';
+
+  @override
+  String get dealerName => 'Dealer name';
+
+  @override
+  String get youOwe => 'You owe';
+
+  @override
+  String get paidAhead => 'Paid in advance';
+
+  @override
+  String get payDealer => 'Record payment';
+
+  @override
+  String get noDealers => 'No dealers yet';
+
+  @override
+  String get noProducts => 'Add a product before recording stock';
+
+  @override
+  String get nothingInStock => 'Nothing in stock yet';
+
+  @override
+  String usedWithoutBill(String amount) {
+    return 'Used without a purchase: $amount';
+  }
+
+  @override
+  String get stockValue => 'Value';
+
+  @override
+  String get medicineDose => 'Medicine dose';
+
+  @override
+  String get issueStock => 'Issue stock';
+
+  @override
+  String get withdrawalDays => 'Withdrawal days';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String withdrawalWarning(String date) {
+    return 'Medicine withdrawal runs until $date';
+  }
+
+  @override
+  String get harvestAnyway => 'Harvest anyway';
+
+  @override
+  String get useStock =>
+      'This is bought into stock. Record the use from stock instead.';
+
+  @override
+  String get feedFromStock => 'Feed from stock';
+
+  @override
+  String get fromStock => 'Of which from stock';
+
+  @override
+  String get costIncomplete =>
+      'Some stock used has no purchase entered, so cost is too low.';
 }
