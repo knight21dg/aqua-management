@@ -1,0 +1,191 @@
+import 'package:flutter/material.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../data/repository.dart';
+
+enum FieldKind { text, whole, decimal, choice, toggle, date }
+
+/// One question on a form. [check] returns a message when the answer is wrong.
+class FormItem {
+  const FormItem(
+    this.name,
+    this.label, {
+    this.kind = FieldKind.text,
+    this.initial,
+    this.choices = const {},
+    this.check,
+    this.hint,
+  });
+
+  final String name;
+  final String label;
+  final FieldKind kind;
+  final Object? initial;
+
+  /// Value to label, for [FieldKind.choice].
+  final Map<String, String> choices;
+  final String? Function(Object? value, Map<String, Object?> all)? check;
+  final String? hint;
+}
+
+/// A scrolling form with one large save button. Used for every simple entry.
+class FormScreen extends StatefulWidget {
+  const FormScreen({
+    super.key,
+    required this.title,
+    required this.items,
+    required this.onSave,
+    this.note,
+  });
+
+  final String title;
+  final List<FormItem> items;
+  final void Function(Map<String, Object?> values) onSave;
+  final String? note;
+
+  @override
+  State<FormScreen> createState() => _FormScreenState();
+}
+
+class _FormScreenState extends State<FormScreen> {
+  late final Map<String, Object?> _values = {
+    for (final item in widget.items)
+      item.name:
+          item.initial ??
+          switch (item.kind) {
+            FieldKind.toggle => false,
+            FieldKind.choice => item.choices.keys.first,
+            FieldKind.date => dateOf(DateTime.now()),
+            _ => '',
+          },
+  };
+  Map<String, String> _errors = const {};
+  bool _saved = false;
+
+  void _save() {
+    if (_saved) return;
+    final errors = <String, String>{
+      for (final item in widget.items)
+        item.name: ?item.check?.call(_values[item.name], _values),
+    };
+    setState(() => _errors = errors);
+    if (errors.isNotEmpty) return;
+    _saved = true; // A double tap must not save twice.
+    widget.onSave(_values);
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _pickDate(FormItem item) async {
+    final current = DateTime.parse(_values[item.name] as String);
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: DateTime(now.year - 2),
+      lastDate: now,
+    );
+    if (picked != null) setState(() => _values[item.name] = dateOf(picked));
+  }
+
+  Widget _field(FormItem item) {
+    final error = _errors[item.name];
+    switch (item.kind) {
+      case FieldKind.toggle:
+        return SwitchListTile(
+          key: Key(item.name),
+          contentPadding: EdgeInsets.zero,
+          title: Text(item.label),
+          value: _values[item.name] as bool,
+          onChanged: (v) => setState(() => _values[item.name] = v),
+        );
+      case FieldKind.choice:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(item.label),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final choice in item.choices.entries)
+                  ChoiceChip(
+                    key: Key('${item.name}-${choice.key}'),
+                    label: Text(choice.value),
+                    selected: _values[item.name] == choice.key,
+                    onSelected: (_) =>
+                        setState(() => _values[item.name] = choice.key),
+                  ),
+              ],
+            ),
+          ],
+        );
+      case FieldKind.date:
+        return ListTile(
+          key: Key(item.name),
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.calendar_today),
+          title: Text(item.label),
+          subtitle: Text(_values[item.name] as String),
+          onTap: () => _pickDate(item),
+        );
+      case FieldKind.text || FieldKind.whole || FieldKind.decimal:
+        return TextFormField(
+          key: Key(item.name),
+          initialValue: _values[item.name] as String,
+          keyboardType: switch (item.kind) {
+            FieldKind.whole => TextInputType.number,
+            FieldKind.decimal => const TextInputType.numberWithOptions(
+              decimal: true,
+            ),
+            _ => TextInputType.text,
+          },
+          maxLength: item.kind == FieldKind.text ? 100 : null,
+          decoration: InputDecoration(
+            labelText: item.label,
+            errorText: error,
+            helperText: item.hint,
+          ),
+          onChanged: (v) => _values[item.name] = v,
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.title)),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.note != null) ...[
+                      Text(widget.note!),
+                      const SizedBox(height: 16),
+                    ],
+                    for (final item in widget.items) ...[
+                      _field(item),
+                      const SizedBox(height: 16),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+              child: FilledButton(
+                key: const Key('save'),
+                onPressed: _save,
+                child: Text(AppLocalizations.of(context).save),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

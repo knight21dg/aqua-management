@@ -1,0 +1,49 @@
+# Architecture decision records
+
+All are **Proposed** until the technical lead accepts them, unless marked otherwise. See also [tech stack](tech-stack.md).
+
+### ADR-001 Modular monolith
+**Context:** 5–6 developers, modest throughput. **Decision:** one NestJS codebase, module boundaries enforced by lint rules; API and worker as two processes. **Rejected:** microservices (operational cost with no scaling need). **Cost:** one bad module can affect all; mitigated by the separate worker.
+
+### ADR-002 Local-first app with operation-based sync
+**Decision:** Drift (SQLite) is the app's read and write source; changes go out as idempotent operations; custom push/pull. **Rejected:** online-first with cache (fails NFR-01); third-party sync engines (evaluate in a 3-day spike; our scope filtering and review queue are the deciding tests). **Cost:** sync is ours to test and maintain.
+
+### ADR-003 Immutable facts
+**Decision:** daily entries, stock movements and ledger entries are never updated; corrections supersede or reverse. **Why:** satisfies OPS-13 and audit, removes most conflicts. **Cost:** every query reads the "current" view.
+
+### ADR-004 Calculations: two implementations, one specification
+**Context:** Dart and TypeScript cannot share source directly. **Decision:** versioned `golden-vectors.json` that both suites must pass. **Rejected:** Rust via FFI/WASM (new skill, build complexity); server-only calculation (breaks offline). **Revisit** if formulas churn heavily.
+
+### ADR-005 Shared-database multi-tenancy with row-level security
+**Decision:** `tenant_id` on tenant tables, forced RLS, application role without bypass, tenant set per transaction. **Rejected:** schema or database per tenant (1,000 tenants makes migrations costly).
+
+### ADR-006 Prisma for data access
+**Decision:** Prisma with SQL migrations kept in the repo; RLS and partial indexes written as raw SQL; every request runs in a transaction that sets the tenant. **Rejected:** TypeORM (weaker migration safety and typing). **Check in spike:** transaction-scoped tenant setting under connection pooling.
+
+### ADR-007 Riverpod for app state
+**Decision:** Riverpod over Drift streams. **Rejected:** Bloc (more ceremony for a database-driven UI).
+
+### ADR-008 Identity ownership — OPEN
+**Options:** (a) consume Knight21 Flow as the identity and billing provider, as the PRD states; (b) copy Hub21 auth modules into AquaFlow, as DEV implies. **Recommendation:** an internal identity interface; use whichever already supports mobile OTP, multi-tenant membership and offline-length refresh tokens. Needs a code review of both before sprint 1. **Current state (27 Nov 2026):** AquaFlow has its own provisional OTP and session code, with SMS delivery behind an `OtpSender` interface. The decision is still open; choosing (a) would replace this code.
+
+### ADR-009 EMQX for MQTT — DEFERRED with IoT
+**Decision:** EMQX for per-device credentials and topic ACLs at runtime. **Rejected:** Mosquitto (simpler, but dynamic device management needs more custom work). Confirm licence terms before adoption.
+
+### ADR-010 Safety automation runs at the edge — DEFERRED, applies when IoT resumes
+**Decision:** low-oxygen auto-start executes on the pond controller; the cloud configures and records. Hardware selection must require this. **Rejected:** cloud-only rules (G-34).
+
+### ADR-011 Error tracking and monitoring
+**Decision:** Sentry-compatible SDK; self-hosted GlitchTip or hosted Sentry chosen on data-residency and cost. Do not host the monitor only on the server it monitors.
+
+### ADR-012 One server for pilot, with off-site recovery
+**Decision:** existing VPS with Docker Compose; WAL archiving and files stored off the machine; scripted rebuild rehearsed monthly. **Targets:** RPO 15 min, RTO 4 h. **Revisit** at the triggers in the architecture document.
+
+### ADR-013 Financial data physically separated
+**Decision:** prices, unit costs and amounts live in finance tables, joined by ID, and sync only to permitted members. **Why:** column hiding cannot be trusted on a phone (G-16).
+
+### ADR-014 AI and IoT deferred — Accepted (user instruction, 27 Nov 2026)
+**Decision:** build the basic software first. AI-01 to AI-09 and IOT-01 to IOT-10 are not designed further or built. **Effect:** no Python service, MQTT broker, TimescaleDB or voice calls to build for them; 103 requirements remain. **Keep:** a `source` field on entries and notification channels behind an interface. **Follow-up:** record this as a change to the PRD. **Revisit** after the pilot.
+
+### ADR-015 Generic record tables and a thin local store (amends ADR-002, ADR-006)
+**Decision:** daily facts live in `records` and money facts in `money_records`, with a type, a natural key and a JSON payload validated per type on the server, instead of one table per type. The app uses the `sqlite3` package directly, encrypted with SQLite3 Multiple Ciphers, instead of Drift and SQLCipher. **Why:** one sync path and one conflict rule for every entry type; no code generation. **Cost:** payload shape is not enforced by the database; reporting queries read JSON; app queries are hand-written. **Revisit** when reports (R1b) or inventory need joins on payload fields: promote those types to columns or tables.
+

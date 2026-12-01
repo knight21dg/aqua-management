@@ -1,0 +1,204 @@
+// SQL in prisma/migrations is the source of truth: row-level security, composite foreign keys
+// and partial indexes cannot be expressed here. Create migrations with --create-only and review.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// platform table
+model User {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mobile    String   @unique
+  name      String?
+  language  String   @default("te")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("users")
+}
+
+model Tenant {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?  @map("created_by") @db.Uuid
+  signupKey String?  @map("signup_key") @db.Uuid
+
+  @@unique([createdBy, signupKey])
+  @@map("tenants")
+}
+
+model Membership {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  roleKey   String    @map("role_key")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, userId])
+  @@map("memberships")
+}
+
+model Branch {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  name      String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, id])
+  @@map("branches")
+}
+
+model Farm {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  branchId  String?   @map("branch_id") @db.Uuid
+  name      String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  defaultSpecies String? @map("default_species")
+  place          String?
+
+  @@unique([tenantId, id])
+  @@map("farms")
+}
+
+model Pond {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  farmId       String    @map("farm_id") @db.Uuid
+  name         String
+  areaM2       Decimal   @map("area_m2") @db.Decimal(12, 2)
+  depthM       Decimal?  @map("depth_m") @db.Decimal(5, 2)
+  pondType     String?   @map("pond_type")
+  aeratorCount Int?      @map("aerator_count")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, id])
+  @@map("ponds")
+}
+
+model Crop {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  pondId       String    @map("pond_id") @db.Uuid
+  status       String    @default("preparation")
+  startDate    DateTime  @map("start_date") @db.Date
+  species      String    @default("vannamei")
+  stockingDate DateTime? @map("stocking_date") @db.Date
+  plCount      Int?      @map("pl_count")
+  hatchery     String?
+  closedAt     DateTime? @map("closed_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, id])
+  @@map("crops")
+}
+
+// platform tables for login
+model OtpChallenge {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mobile     String
+  codeHash   String    @map("code_hash")
+  ip         String
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(6)
+
+  @@map("otp_challenges")
+}
+
+model Session {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  deviceId  String    @map("device_id")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  @@map("sessions")
+}
+
+model RefreshToken {
+  tokenHash String    @id @map("token_hash")
+  sessionId String    @map("session_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+
+  @@map("refresh_tokens")
+}
+
+model FactRecord {
+  id           String   @id @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  cropId       String   @map("crop_id") @db.Uuid
+  type         String
+  localDate    DateTime @map("local_date") @db.Date
+  data         Json
+  occurredAt   DateTime @map("occurred_at") @db.Timestamptz(6)
+  receivedAt   DateTime @default(now()) @map("received_at") @db.Timestamptz(6)
+  createdBy    String   @map("created_by") @db.Uuid
+  supersedesId String?  @map("supersedes_id") @db.Uuid
+  status       String
+  reviewReason String?  @map("review_reason")
+  naturalKey   String?  @map("natural_key")
+
+  @@unique([tenantId, id])
+  @@map("records")
+}
+
+model MoneyRecord {
+  id           String   @id @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  cropId       String   @map("crop_id") @db.Uuid
+  type         String
+  localDate    DateTime @map("local_date") @db.Date
+  data         Json
+  occurredAt   DateTime @map("occurred_at") @db.Timestamptz(6)
+  receivedAt   DateTime @default(now()) @map("received_at") @db.Timestamptz(6)
+  createdBy    String   @map("created_by") @db.Uuid
+  supersedesId String?  @map("supersedes_id") @db.Uuid
+  status       String
+  reviewReason String?  @map("review_reason")
+  recordId     String?  @map("record_id") @db.Uuid
+
+  @@unique([tenantId, id])
+  @@map("money_records")
+}
+
+model AppliedOp {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  opId      String   @map("op_id") @db.Uuid
+  result    Json
+  appliedAt DateTime @default(now()) @map("applied_at") @db.Timestamptz(6)
+
+  @@id([tenantId, opId])
+  @@map("applied_ops")
+}
+
+model TenantCounter {
+  tenantId String @id @map("tenant_id") @db.Uuid
+  seq      BigInt
+
+  @@map("tenant_counters")
+}
+
+model ChangeLog {
+  tenantId String @map("tenant_id") @db.Uuid
+  seq      BigInt
+  entity   String
+  entityId String @map("entity_id") @db.Uuid
+
+  @@id([tenantId, seq])
+  @@map("change_log")
+}

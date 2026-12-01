@@ -1,0 +1,268 @@
+import 'dart:io';
+
+import 'package:aquaflow/core/local_db.dart';
+import 'package:aquaflow/core/store.dart';
+import 'package:aquaflow/features/farm/data/demo.dart';
+import 'package:aquaflow/features/farm/data/repository.dart';
+import 'package:aquaflow/features/farm/data/sync_engine.dart';
+import 'package:aquaflow/features/farm/domain/summary.dart';
+import 'package:aquaflow/features/farm/ui/format.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_server.dart';
+
+void main() {
+  late FakeServer server;
+  late FarmRepository repo;
+  late SyncEngine engine;
+  var expired = 0;
+
+  setUp(() async {
+    expired = 0;
+    server = FakeServer()
+      ..addCompany('Ravi Aqua')
+      ..addPond('Pond 1', 4046.86);
+    final store = MemoryStore();
+    final api = server.client(store);
+    await api.startSession('unused', server.refreshToken);
+    repo = FarmRepository(
+      LocalDb.memory(),
+      clock: () => DateTime(2026, 11, 27, 9),
+    );
+    engine = SyncEngine(api, repo, onExpired: () => expired++);
+    await engine.sync();
+  });
+
+  tearDown(() => repo.db.close());
+
+  String startCrop() => repo.startCrop(
+    repo.ponds.single['id'] as String,
+    'vannamei',
+    stockingDate: '2026-08-19',
+    plCount: 100000,
+  );
+
+  const feed = NewRecord('feed', {'mealNo': 1, 'quantityG': 25000});
+
+  test('a full 100-day crop entered offline matches the hand calculation', () {
+    server.offline = true;
+    final crop = startCrop();
+    expect(CropSummary.of(repo, repo.db.find('crop', crop)!, 4046.86).doc, 100);
+
+    // 100 days of 25 kg: 2,500 kg of feed.
+    for (var day = 0; day < 100; day++) {
+      repo.addRecords(crop, dateOf(DateTime(2026, 8, 19 + day, 12)), [feed]);
+    }
+    repo.addRecords(crop, '2026-11-13', [
+      const NewRecord('sampling', {'count': 100, 'totalWeightG': 1600}),
+    ]);
+    repo.addRecords(crop, '2026-11-27', [
+      const NewRecord('sampling', {'count': 100, 'totalWeightG': 2000}),
+      const NewRecord('mortality', {'count': 20000}),
+    ]);
+    repo.addMoney(crop, 'expense', {
+      'category': 'seed',
+      'amountPaise': 4000000,
+    });
+    repo.addMoney(crop, 'expense', {
+      'category': 'feed',
+      'amountPaise': 22000000,
+    });
+    repo.addMoney(crop, 'expected_price', {
+      'pricePerKgPaise': 30000,
+      'deductionBp': 500,
+    });
+
+    var s = CropSummary.of(repo, repo.db.find('crop', crop)!, 4046.86);
+    expect(s.abwG, 20); // 2000 g / 100
+    expect(s.countPerKg, 50); // 1000 / 20
+    expect(s.adg, 0.2857); // (20 - 16) / 14
+    expect(s.survivalBp, 8000); // (100000 - 20000) / 100000
+    expect(s.liveCount, 80000);
+    expect(s.biomassG, 1600000); // 80000 x 20 g
+    expect(s.feedG, 2500000);
+    expect(s.fcr, 1.5625); // 2500 / 1600
+    expect(s.costPaise, 26000000); // Rs 2,60,000
+    expect(s.costPerKgPaise, 16250); // 260000 / 1600 kg
+    // 1600 kg x Rs 300 less 5% = Rs 4,56,000; minus cost.
+    expect(s.expectedProfitPaise, 19600000);
+
+    // Final harvest: 1,500 kg at count 50 (75,000 pieces).
+    repo.addHarvest(
+      crop,
+      '2026-11-27',
+      weightG: 1500000,
+      countPerKg: 50,
+      isFinal: true,
+      pricePerKgPaise: 30000,
+      deductionsPaise: 500000,
+    );
+    s = CropSummary.of(repo, repo.db.find('crop', crop)!, 4046.86);
+    expect(s.closed, isTrue);
+    expect(s.revenuePaise, 44500000); // 1500 x 300 - 5000
+    expect(s.profitPaise, 18500000);
+    expect(s.costPerKgPaise, 17333); // 260000 / 1500
+    expect(s.fcr, 1.6667);
+    expect(s.finalSurvivalPercent, 75);
+    expect(s.roiPercent, 71.1538);
+    expect(s.profitPerAcrePaise, 18500000);
+    expect(repo.activeCrop(repo.ponds.single['id'] as String), isNull);
+  });
+
+  test(
+    'offline work is kept and sent in order when the network returns',
+    () async {
+      server.offline = true;
+      final crop = startCrop();
+      repo.addRecords(crop, repo.today, [feed]);
+      await engine.sync();
+      expect(engine.state.value, SyncState.offline);
+      expect(repo.db.pendingCount, 2);
+
+      server.offline = false;
+      await engine.sync();
+      expect(engine.state.value, SyncState.idle);
+      expect(repo.db.pendingCount, 0);
+      expect(
+        [for (final op in server.ops) op['type']],
+        ['crop.start', 'record.create'],
+      );
+      expect(repo.records(crop), hasLength(1));
+    },
+  );
+
+  test('more entries than one request are sent in batches', () async {
+    final crop = startCrop();
+    for (var i = 0; i < 90; i++) {
+      repo.addRecords(crop, repo.today, [
+        const NewRecord('mortality', {'count': 1}),
+      ]);
+    }
+    server.calls.clear();
+    await engine.sync();
+    expect(server.count('POST /sync/push'), 3);
+    expect(server.ops, hasLength(91));
+  });
+
+  test('a rejected change is undone and listed, never dropped', () async {
+    server.answers['crop.start'] = 'rejected:pond_has_active_crop';
+    server.answers['record.create'] = 'rejected:unknown_crop';
+    final crop = startCrop();
+    repo.addRecords(crop, repo.today, [feed]);
+    await engine.sync();
+    expect(repo.db.find('crop', crop), isNull);
+    expect(repo.records(crop), isEmpty);
+    expect(repo.db.rejected().map((o) => o.reason), [
+      'pond_has_active_crop',
+      'unknown_crop',
+    ]);
+    expect(repo.attentionCount, 2);
+    repo.dismissRejected(repo.db.rejected().first.opId);
+    expect(repo.attentionCount, 1);
+  });
+
+  test('a rejected correction restores the old value', () async {
+    final crop = startCrop();
+    repo.addRecords(crop, repo.today, [feed]);
+    await engine.sync();
+    final old = repo.latest(crop, 'feed')!['id'] as String;
+
+    server.answers['record.create'] = 'rejected:invalid';
+    repo.addRecords(crop, repo.today, [
+      NewRecord('feed', const {'mealNo': 1, 'quantityG': 1}, supersedes: old),
+    ]);
+    expect(repo.latest(crop, 'feed')!['id'], isNot(old));
+    await engine.sync();
+    expect(repo.latest(crop, 'feed')!['id'], old);
+  });
+
+  test('a fetched change does not hide work still waiting to be sent', () async {
+    final crop = startCrop();
+    await engine.sync();
+    final server1 = {...repo.db.find('crop', crop)!};
+
+    // The final harvest cannot be sent, while an older copy of the crop arrives.
+    repo.addHarvest(
+      crop,
+      repo.today,
+      weightG: 1000,
+      countPerKg: 40,
+      isFinal: true,
+      pricePerKgPaise: 1,
+      deductionsPaise: 0,
+    );
+    repo.db.transaction(() {
+      repo.db.put(Entity('crop', server1));
+      for (final op in repo.db.pending()) {
+        op.after.forEach(repo.db.put);
+      }
+    });
+    expect(repo.db.find('crop', crop)!['status'], 'closed');
+  });
+
+  test(
+    'a rejected session is reported once and entries stay on the phone',
+    () async {
+      startCrop();
+      server.revoked = true;
+      server.expireAccessTokens();
+      await engine.sync();
+      expect(expired, 1);
+      expect(repo.db.pendingCount, 1);
+    },
+  );
+
+  test('the database file is encrypted', () {
+    final folder = Directory.systemTemp.createTempSync('aquaflow');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final file = '${folder.path}/farm.db';
+    final key = 'a1' * 32;
+
+    final db = LocalDb.open(file, key);
+    db.put(const Entity('farm', {'id': 'f', 'name': 'SecretFarmName'}));
+    db.close();
+
+    final bytes = String.fromCharCodes(File(file).readAsBytesSync());
+    expect(bytes, isNot(contains('SQLite format 3')));
+    expect(bytes, isNot(contains('SecretFarmName')));
+
+    expect(() => LocalDb.open(file, 'b2' * 32), throwsA(anything));
+    final again = LocalDb.open(file, key);
+    expect(again.find('farm', 'f')!['name'], 'SecretFarmName');
+    again.close();
+  });
+
+  test(
+    'the demo farm has six ponds at different stages and a finished crop',
+    () {
+      final demo = FarmRepository(LocalDb.memory());
+      addTearDown(demo.db.close);
+      loadDemoFarm(demo);
+      expect(demo.ponds, hasLength(6));
+      // Ponds stay in the order made, even if the clock has not moved on.
+      expect(
+        [for (final p in demo.ponds) p['name']],
+        [for (var i = 1; i <= 6; i++) 'Pond $i'],
+      );
+      final crops = [
+        for (final p in demo.ponds) ...demo.cropsOf(p['id'] as String),
+      ];
+      expect(crops.where((c) => c['status'] == 'stocked'), hasLength(4));
+      final done = crops.singleWhere((c) => c['status'] == 'closed');
+      expect(CropSummary.of(demo, done, 4000).profitPaise, isNotNull);
+    },
+  );
+
+  test('numbers typed and shown', () {
+    expect(parseScaled('25,5', 1000), 25500);
+    expect(parseScaled('0', 1000), isNull);
+    expect(parseScaled('0', 100, allowZero: true), 0);
+    expect(parseScaled('-1', 100), isNull);
+    expect(parseScaled('1e20', 100), isNull);
+    expect(rupees(123456700), '₹12,34,567');
+    expect(rupees(99900), '₹999');
+    expect(rupees(-150000), '−₹1,500');
+    expect(number(25), '25');
+    expect(number(20.50), '20.5');
+  });
+}

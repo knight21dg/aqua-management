@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.dart_tool/
+build/
+coverage/
+*.log
+# library lockfile is not committed; the app lockfile is
+packages/calc-dart/pubspec.lock
+# source documents stay out of version control until the owner decides
+/*.pdf

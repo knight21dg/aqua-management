@@ -1,0 +1,53 @@
+{
+  "formulaVersion": 1,
+  "vectors": [
+    { "name": "doc on stocking day", "fn": "doc", "args": ["2026-11-01", "2026-11-01"], "value": 0 },
+    { "name": "doc across month ends", "fn": "doc", "args": ["2026-01-20", "2026-03-01"], "value": 40 },
+    { "name": "doc before stocking", "fn": "doc", "args": ["2026-11-10", "2026-11-01"], "value": null, "reason": "before_stocking" },
+    { "name": "density", "fn": "density", "args": [200000, 4046.86], "value": 49.421 },
+    { "name": "density without area", "fn": "density", "args": [200000, 0], "value": null, "reason": "no_area" },
+    { "name": "abw", "fn": "abw", "args": [1250, 100], "value": 12.5 },
+    { "name": "abw without sample", "fn": "abw", "args": [0, 0], "value": null, "reason": "no_sample" },
+    { "name": "count per kg", "fn": "countPerKg", "args": [12.5], "value": 80 },
+    { "name": "adg", "fn": "adg", "args": [12.5, 10.4, 7], "value": 0.3 },
+    { "name": "adg same day", "fn": "adg", "args": [12.5, 10.4, 0], "value": null, "reason": "no_interval" },
+    { "name": "live count", "fn": "liveCount", "args": [200000, 8000, 0], "value": 160000 },
+    { "name": "live count after partial harvest", "fn": "liveCount", "args": [200000, 8000, 40000], "value": 120000 },
+    { "name": "live count never negative", "fn": "liveCount", "args": [1000, 5000, 900], "value": 0 },
+    { "name": "biomass", "fn": "biomassKg", "args": [120000, 12.5], "value": 1500 },
+    { "name": "daily feed", "fn": "dailyFeedKg", "args": [1500, 300], "value": 45 },
+    { "name": "next feed after empty tray", "fn": "nextFeedG", "args": [25000, 500], "value": 26300 },
+    { "name": "next feed unchanged", "fn": "nextFeedG", "args": [25000, 0], "value": 25000 },
+    { "name": "next feed after leftover", "fn": "nextFeedG", "args": [25000, -1000], "value": 22500 },
+    { "name": "next feed without last meal", "fn": "nextFeedG", "args": [0, 500], "value": null, "reason": "no_feed" },
+    { "name": "fcr final", "fn": "fcrFinal", "args": [4200000, 3000000], "value": 1.4 },
+    { "name": "fcr running includes harvested", "fn": "fcrRunning", "args": [2700000, 1500000, 500000], "value": 1.35 },
+    { "name": "fcr running nothing grown", "fn": "fcrRunning", "args": [1000, 0, 0], "value": null, "reason": "no_weight" },
+    { "name": "survival", "fn": "survivalPercent", "args": [150000, 200000], "value": 75 },
+    { "name": "cost per kg final", "fn": "costPerKgFinal", "args": [75000000, 3000000], "value": 25000 },
+    { "name": "cost per kg running counts harvested weight (G-19)", "fn": "costPerKgRunning", "args": [50000000, 500000, 1500000], "value": 25000 },
+    { "name": "cost per kg rounds half up", "fn": "costPerKgFinal", "args": [5, 2000], "value": 3 },
+    { "name": "revenue with deductions", "fn": "revenue", "args": [3000000, 32000, 1500000], "value": 94500000 },
+    { "name": "profit", "fn": "profit", "args": [94500000, 75000000], "value": 19500000 },
+    { "name": "loss", "fn": "profit", "args": [60000000, 75000000], "value": -15000000 },
+    { "name": "profit per acre", "fn": "profitPerAcre", "args": [19500000, 8093.72], "value": 9750000 },
+    { "name": "roi", "fn": "roiPercent", "args": [19500000, 75000000], "value": 26 },
+    { "name": "negative roi rounds away from zero", "fn": "roiPercent", "args": [-5, 4000000], "value": -0.0001 },
+    { "name": "expected profit", "fn": "expectedProfit", "args": [10000000, 1500000, 30000, 500, 40000000], "value": 12750000 }
+  ],
+  "fifo": [
+    { "name": "one batch, partly used", "batches": [[100000, 500000]], "uses": [25000], "costs": [125000], "short": [0], "leftQuantity": 75000, "leftValue": 375000 },
+    { "name": "oldest batch first, across batches", "batches": [[10000, 1000], [10000, 3000]], "uses": [15000, 5000], "costs": [2500, 1500], "short": [0, 0], "leftQuantity": 0, "leftValue": 0 },
+    { "name": "rounded slices add up to the batch price", "batches": [[3000, 100]], "uses": [1000, 1000, 1000], "costs": [33, 34, 33], "short": [0, 0, 0], "leftQuantity": 0, "leftValue": 0 },
+    { "name": "used more than bought is not priced", "batches": [[5000, 900]], "uses": [4000, 3000, 2000], "costs": [720, 180, 0], "short": [0, 2000, 2000], "leftQuantity": 0, "leftValue": 0 },
+    { "name": "nothing bought", "batches": [], "uses": [500], "costs": [0], "short": [500], "leftQuantity": 0, "leftValue": 0 },
+    { "name": "nothing used", "batches": [[2000, 77]], "uses": [], "costs": [], "short": [], "leftQuantity": 2000, "leftValue": 77 }
+  ],
+  "allocations": [
+    { "name": "even split with remainder", "total": 100, "weights": [1, 1, 1], "shares": [34, 33, 33] },
+    { "name": "by area", "total": 1000000, "weights": [4047, 8094], "shares": [333333, 666667] },
+    { "name": "zero weight pond", "total": 999, "weights": [0, 2, 1], "shares": [0, 666, 333] },
+    { "name": "reversal", "total": -100, "weights": [1, 1, 1], "shares": [-34, -33, -33] },
+    { "name": "no basis", "total": 100, "weights": [0, 0], "shares": null }
+  ]
+}

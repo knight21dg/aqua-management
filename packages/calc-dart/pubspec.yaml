@@ -1,0 +1,11 @@
+name: aquaflow_calc
+description: AquaFlow farm calculations, mirrored by packages/calc-ts.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dev_dependencies:
+  lints: any
+  test: any

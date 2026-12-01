@@ -1,0 +1,378 @@
+import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../../core/local_db.dart';
+
+String newId() => const Uuid().v7();
+
+/// A calendar date in the phone's time zone, YYYY-MM-DD.
+String dateOf(DateTime time) => time.toIso8601String().substring(0, 10);
+
+/// One daily fact to save. [supersedes] makes it a correction.
+class NewRecord {
+  const NewRecord(this.type, this.data, {this.supersedes});
+
+  final String type;
+  final Map<String, dynamic> data;
+  final String? supersedes;
+}
+
+/// Every change the user makes. Each one writes the local copy and queues the
+/// matching operation in one transaction, so it works without network.
+class FarmRepository {
+  FarmRepository(this.db, {DateTime Function()? clock})
+    : now = clock ?? DateTime.now;
+
+  final LocalDb db;
+  final DateTime Function() now;
+
+  /// Rises after every change, local or from the server.
+  final revision = ValueNotifier<int>(0);
+
+  String get today => dateOf(now());
+
+  DateTime _lastStamp = DateTime.utc(0);
+
+  /// The time now, in milliseconds, and always later than the one before, so
+  /// that things made in quick succession keep their order.
+  String _stamp() {
+    final ms = now().toUtc().millisecondsSinceEpoch;
+    var time = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+    if (!time.isAfter(_lastStamp)) {
+      time = _lastStamp.add(const Duration(milliseconds: 1));
+    }
+    _lastStamp = time;
+    return time.toIso8601String();
+  }
+
+  void changed() => revision.value++;
+
+  void _apply(String type, Map<String, dynamic> data, List<Entity> after) {
+    db.enqueue(
+      PendingOp(newId(), type, data, [
+        for (final e in after) (e.kind, e.id, db.find(e.kind, e.id)),
+      ], after),
+    );
+    for (final entity in after) {
+      db.put(entity);
+    }
+  }
+
+  void _commit(void Function() work) {
+    db.transaction(work);
+    changed();
+  }
+
+  void addFarm(String name, {String? place}) {
+    final data = {'id': newId(), 'name': name, 'place': ?place};
+    _commit(() => _apply('farm.create', data, [Entity('farm', data)]));
+  }
+
+  void addPond(
+    String farmId,
+    String name,
+    double areaM2, {
+    double? depthM,
+    String? pondType,
+    int? aeratorCount,
+  }) {
+    final data = {
+      'id': newId(),
+      'farmId': farmId,
+      'name': name,
+      'areaM2': areaM2,
+      'depthM': ?depthM,
+      'pondType': ?pondType,
+      'aeratorCount': ?aeratorCount,
+    };
+    _commit(
+      () => _apply('pond.create', data, [
+        Entity('pond', {...data, 'createdAt': _stamp()}),
+      ]),
+    );
+  }
+
+  /// Without stocking details the crop is in preparation.
+  String startCrop(
+    String pondId,
+    String species, {
+    String? stockingDate,
+    int? plCount,
+    String? hatchery,
+  }) {
+    final id = newId();
+    final stocked = stockingDate != null && plCount != null;
+    final startDate = stockingDate ?? today;
+    _commit(
+      () => _apply(
+        'crop.start',
+        {
+          'id': id,
+          'pondId': pondId,
+          'species': species,
+          'startDate': startDate,
+          if (stocked)
+            'stocking': {
+              'date': stockingDate,
+              'plCount': plCount,
+              'hatchery': ?hatchery,
+            },
+        },
+        [
+          Entity('crop', {
+            'id': id,
+            'pondId': pondId,
+            'species': species,
+            'status': stocked ? 'stocked' : 'preparation',
+            'startDate': startDate,
+            'stockingDate': stocked ? stockingDate : null,
+            'plCount': stocked ? plCount : null,
+            'hatchery': hatchery,
+          }),
+        ],
+      ),
+    );
+    return id;
+  }
+
+  void stockCrop(String cropId, String date, int plCount, {String? hatchery}) {
+    final crop = db.find('crop', cropId)!;
+    _commit(
+      () => _apply(
+        'crop.stock',
+        {
+          'cropId': cropId,
+          'date': date,
+          'plCount': plCount,
+          'hatchery': ?hatchery,
+        },
+        [
+          Entity('crop', {
+            ...crop,
+            'status': 'stocked',
+            'stockingDate': date,
+            'plCount': plCount,
+            'hatchery': hatchery,
+          }),
+        ],
+      ),
+    );
+  }
+
+  void closeCrop(String cropId) {
+    final crop = db.find('crop', cropId)!;
+    _commit(
+      () => _apply(
+        'crop.close',
+        {'cropId': cropId},
+        [
+          Entity('crop', {...crop, 'status': 'closed'}),
+        ],
+      ),
+    );
+  }
+
+  /// Saves several facts together, for example one quick entry.
+  void addRecords(String cropId, String date, List<NewRecord> records) {
+    _commit(() {
+      for (final r in records) {
+        _addRecord(cropId, date, r);
+      }
+    });
+  }
+
+  Map<String, dynamic> _addRecord(
+    String cropId,
+    String date,
+    NewRecord r, {
+    Map<String, dynamic>? money,
+    List<Entity> extra = const [],
+  }) {
+    final data = {
+      'id': newId(),
+      'cropId': cropId,
+      'type': r.type,
+      'localDate': date,
+      'occurredAt': _stamp(),
+      'supersedesId': ?r.supersedes,
+      'data': r.data,
+    };
+    final old = r.supersedes == null ? null : db.find('record', r.supersedes!);
+    _apply(
+      'record.create',
+      {...data, 'money': ?money},
+      [
+        if (old != null) Entity('record', {...old, 'status': 'superseded'}),
+        Entity('record', {...data, 'status': 'active'}),
+        ...extra,
+      ],
+    );
+    return data;
+  }
+
+  /// A harvest and its price are one operation, so neither is saved alone.
+  void addHarvest(
+    String cropId,
+    String date, {
+    required int weightG,
+    required double countPerKg,
+    required bool isFinal,
+    required int pricePerKgPaise,
+    required int deductionsPaise,
+    String? buyer,
+  }) {
+    final crop = db.find('crop', cropId)!;
+    final recordId = newId();
+    final money = {
+      'id': newId(),
+      'pricePerKgPaise': pricePerKgPaise,
+      'deductionsPaise': deductionsPaise,
+    };
+    final record = {
+      'id': recordId,
+      'cropId': cropId,
+      'type': 'harvest',
+      'localDate': date,
+      'occurredAt': _stamp(),
+      'data': {
+        'weightG': weightG,
+        'countPerKg': countPerKg,
+        'final': isFinal,
+        'buyer': ?buyer,
+      },
+    };
+    _commit(
+      () => _apply(
+        'record.create',
+        {...record, 'money': money},
+        [
+          Entity('record', {...record, 'status': 'active'}),
+          Entity('money', {
+            'id': money['id'],
+            'cropId': cropId,
+            'type': 'harvest_money',
+            'recordId': recordId,
+            'localDate': date,
+            'occurredAt': record['occurredAt'],
+            'status': 'active',
+            'data': {
+              'pricePerKgPaise': pricePerKgPaise,
+              'deductionsPaise': deductionsPaise,
+            },
+          }),
+          if (isFinal) Entity('crop', {...crop, 'status': 'closed'}),
+        ],
+      ),
+    );
+  }
+
+  void addMoney(
+    String cropId,
+    String type,
+    Map<String, dynamic> body, {
+    String? date,
+    String? supersedes,
+  }) {
+    final data = {
+      'id': newId(),
+      'cropId': cropId,
+      'type': type,
+      'localDate': date ?? today,
+      'occurredAt': _stamp(),
+      'supersedesId': ?supersedes,
+      'data': body,
+    };
+    final old = supersedes == null ? null : db.find('money', supersedes);
+    _commit(
+      () => _apply('money.create', data, [
+        if (old != null) Entity('money', {...old, 'status': 'superseded'}),
+        Entity('money', {...data, 'status': 'active'}),
+      ]),
+    );
+  }
+
+  /// Removes an entry, or discards one held for review.
+  void voidEntry(String kind, String id) => _setStatus(kind, id, 'void');
+
+  /// Counts an entry that was held for review.
+  void acceptEntry(String kind, String id) => _setStatus(kind, id, 'accept');
+
+  void _setStatus(String kind, String id, String action) {
+    final row = db.find(kind, id)!;
+    final prefix = kind == 'money' ? 'money' : 'record';
+    _commit(() {
+      // Harvest money follows its harvest record.
+      final linked = kind == 'record'
+          ? db
+                .list('money', parent: row['cropId'] as String)
+                .where((m) => m['recordId'] == id && m['status'] != 'void')
+          : const <Map<String, dynamic>>[];
+      final status = action == 'void' ? 'void' : 'active';
+      // Accepting may replace another entry; the server decides which, and the
+      // next pull brings it.
+      _apply(
+        '$prefix.${action == 'void' ? 'void' : 'accept'}',
+        {'id': id},
+        [
+          Entity(kind, {...row, 'status': status}),
+          for (final m in linked) Entity('money', {...m, 'status': status}),
+        ],
+      );
+    });
+  }
+
+  void dismissRejected(String opId) {
+    db.removeOp(opId);
+    changed();
+  }
+
+  // Queries
+
+  List<Map<String, dynamic>> get farms => db.list('farm');
+
+  List<Map<String, dynamic>> get ponds =>
+      db.list('pond').where((p) => p['deleted'] != true).toList();
+
+  List<Map<String, dynamic>> cropsOf(String pondId) =>
+      db.list('crop', parent: pondId, newest: true);
+
+  Map<String, dynamic>? activeCrop(String pondId) =>
+      cropsOf(pondId).where((c) => c['status'] != 'closed').firstOrNull;
+
+  /// Counted records, oldest first.
+  List<Map<String, dynamic>> records(
+    String cropId, {
+    String? type,
+    String? date,
+  }) => db.list(
+    'record',
+    parent: cropId,
+    type: type,
+    date: date,
+    status: 'active',
+  );
+
+  Map<String, dynamic>? latest(String cropId, String type) => db
+      .list(
+        'record',
+        parent: cropId,
+        type: type,
+        status: 'active',
+        newest: true,
+        limit: 1,
+      )
+      .firstOrNull;
+
+  List<Map<String, dynamic>> money(String cropId, {String? type}) =>
+      db.list('money', parent: cropId, type: type, status: 'active');
+
+  /// Entries the server holds until the owner decides.
+  List<(String, Map<String, dynamic>)> get held => [
+    for (final r in db.list('record', status: 'review')) ('record', r),
+    // Harvest money is decided with its harvest.
+    for (final m in db.list('money', status: 'review'))
+      if (m['type'] != 'harvest_money') ('money', m),
+  ];
+
+  int get attentionCount => held.length + db.rejected().length;
+}

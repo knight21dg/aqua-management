@@ -1,0 +1,119 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { CONFIG, Config } from '../../shared/config';
+import { AppError } from '../../shared/errors';
+import { PrismaService } from '../../shared/prisma.service';
+import { withUser } from '../../shared/tenancy';
+import { OtpService } from './otp.service';
+import { TokenService } from './token.service';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly otp: OtpService,
+    private readonly tokens: TokenService,
+    @Inject(CONFIG) private readonly config: Config,
+  ) {}
+
+  /** Signs in, creating the user on first use. The access token returned carries no company yet. */
+  async verify(mobile: string, code: string, deviceId: string) {
+    await this.otp.consume(mobile, code);
+    const user = await this.prisma.user.upsert({ where: { mobile }, create: { mobile }, update: {} });
+    const refresh = this.tokens.newRefreshToken();
+    const session = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.session.create({
+        data: { userId: user.id, deviceId, expiresAt: this.sessionExpiry() },
+      });
+      await tx.refreshToken.create({ data: { tokenHash: refresh.hash, sessionId: created.id } });
+      return created;
+    });
+    return {
+      accessToken: this.tokens.signAccess({ userId: user.id, sessionId: session.id }),
+      refreshToken: refresh.token,
+      ...(await this.profile(user.id)),
+    };
+  }
+
+  /**
+   * Each refresh token works once. Presenting a used one means it was copied (or a reply was lost),
+   * so the whole session is revoked.
+   */
+  async refresh(refreshToken: string, tenantId?: string) {
+    const tokenHash = this.tokens.hashRefreshToken(refreshToken);
+    const next = this.tokens.newRefreshToken();
+
+    // Returns null instead of throwing so that a revocation is committed, not rolled back.
+    const session = await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.refreshToken.updateMany({
+        where: { tokenHash, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+      const row = await tx.refreshToken.findUnique({ where: { tokenHash } });
+      if (!row) return null;
+      if (claimed.count !== 1) {
+        await tx.session.updateMany({ where: { id: row.sessionId, revokedAt: null }, data: { revokedAt: new Date() } });
+        return null;
+      }
+      const live = await tx.session.updateMany({
+        where: { id: row.sessionId, revokedAt: null, expiresAt: { gt: new Date() } },
+        data: { expiresAt: this.sessionExpiry() },
+      });
+      if (live.count !== 1) return null;
+      await tx.refreshToken.create({ data: { tokenHash: next.hash, sessionId: row.sessionId } });
+      return tx.session.findUnique({ where: { id: row.sessionId } });
+    });
+    if (!session) throw new AppError('UNAUTHENTICATED');
+
+    // A removed member stays signed in, but without the company.
+    const membership = tenantId ? await this.membership(session.userId, tenantId) : null;
+    return {
+      accessToken: this.tokens.signAccess({
+        userId: session.userId,
+        sessionId: session.id,
+        tenantId: membership?.tenantId,
+        membershipId: membership?.id,
+      }),
+      refreshToken: next.token,
+      tenantId: membership?.tenantId ?? null,
+    };
+  }
+
+  /** Returns an access token for one of the user's own companies. */
+  async switchTenant(userId: string, sessionId: string, tenantId: string) {
+    const membership = await this.membership(userId, tenantId);
+    if (!membership) throw new AppError('FORBIDDEN');
+    return {
+      accessToken: this.tokens.signAccess({ userId, sessionId, tenantId, membershipId: membership.id }),
+      tenantId,
+    };
+  }
+
+  async logout(sessionId: string) {
+    await this.prisma.session.updateMany({ where: { id: sessionId, revokedAt: null }, data: { revokedAt: new Date() } });
+  }
+
+  async profile(userId: string) {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { id: true, mobile: true, name: true, language: true },
+    });
+    const companies = await withUser(this.prisma, userId, async (tx) => {
+      const memberships = await tx.membership.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } });
+      const tenants = await tx.tenant.findMany({ where: { id: { in: memberships.map((m) => m.tenantId) } } });
+      return memberships.map((m) => ({
+        tenantId: m.tenantId,
+        name: tenants.find((t) => t.id === m.tenantId)?.name ?? '',
+        role: m.roleKey,
+      }));
+    });
+    return { user, companies };
+  }
+
+  private membership(userId: string, tenantId: string) {
+    return withUser(this.prisma, userId, (tx) => tx.membership.findFirst({ where: { userId, tenantId } }));
+  }
+
+  private sessionExpiry(): Date {
+    return new Date(Date.now() + this.config.sessionTtlDays * 86_400_000);
+  }
+}

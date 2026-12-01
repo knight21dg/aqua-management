@@ -1,0 +1,172 @@
+import 'package:aquaflow_calc/aquaflow_calc.dart' as calc;
+
+import '../data/repository.dart';
+
+/// Defaults from the developer document. Per-farm limits come later.
+const doCritical = 3.0;
+const doWarning = 4.0;
+
+/// Proposed change to the next meal for each check-tray result, in basis points.
+/// The domain adviser has not confirmed these.
+const trayAdjustBp = {'empty': 500, 'some': 0, 'much': -1000};
+
+enum PondStatus { unknown, good, warning, critical }
+
+PondStatus statusForDo(num? value) => value == null
+    ? PondStatus.unknown
+    : value < doCritical
+    ? PondStatus.critical
+    : value < doWarning
+    ? PondStatus.warning
+    : PondStatus.good;
+
+/// Everything shown for one crop. Null means there is not enough data yet.
+class CropSummary {
+  CropSummary._();
+
+  int? doc;
+  num? abwG;
+  num? countPerKg;
+  num? adg;
+  int? survivalBp;
+
+  /// True when the owner typed the survival figure.
+  bool survivalByOwner = false;
+  num? liveCount;
+  num? biomassG;
+  int feedG = 0;
+  int harvestedG = 0;
+  num? fcr;
+  int costPaise = 0;
+  num revenuePaise = 0;
+  num? costPerKgPaise;
+  num? expectedProfitPaise;
+
+  /// Set once the crop is closed.
+  num? profitPaise;
+  num? roiPercent;
+  num? profitPerAcrePaise;
+  num? finalSurvivalPercent;
+  bool closed = false;
+
+  factory CropSummary.of(
+    FarmRepository repo,
+    Map<String, dynamic> crop,
+    num areaM2,
+  ) {
+    final s = CropSummary._();
+    final id = crop['id'] as String;
+    s.closed = crop['status'] == 'closed';
+    final stocked = crop['plCount'] as int?;
+    final stockingDate = crop['stockingDate'] as String?;
+    Map data(Map<String, dynamic> record) => record['data'] as Map;
+
+    if (stockingDate != null && !s.closed) {
+      s.doc = calc.doc(stockingDate, repo.today).value?.toInt();
+    }
+
+    final samples = repo.records(id, type: 'sampling');
+    num? weightOf(Map<String, dynamic> r) =>
+        calc.abw(data(r)['totalWeightG'] as num, data(r)['count'] as num).value;
+    if (samples.isNotEmpty) {
+      s.abwG = weightOf(samples.last);
+      s.countPerKg = calc.countPerKg(s.abwG ?? 0).value;
+    }
+    if (samples.length > 1) {
+      final previous = samples[samples.length - 2];
+      final days = calc
+          .doc(
+            previous['localDate'] as String,
+            samples.last['localDate'] as String,
+          )
+          .value;
+      s.adg = calc.adg(s.abwG!, weightOf(previous)!, days ?? 0).value;
+    }
+
+    s.feedG = repo
+        .records(id, type: 'feed')
+        .fold(0, (sum, r) => sum + (data(r)['quantityG'] as int));
+
+    var harvestedCount = 0.0;
+    var partialCount = 0.0;
+    final harvests = repo.records(id, type: 'harvest');
+    final prices = {
+      for (final m in repo.money(id, type: 'harvest_money')) m['recordId']: m,
+    };
+    for (final h in harvests) {
+      final grams = data(h)['weightG'] as int;
+      final count = grams / 1000 * (data(h)['countPerKg'] as num);
+      s.harvestedG += grams;
+      harvestedCount += count;
+      if (data(h)['final'] != true) partialCount += count;
+      final money = prices[h['id']];
+      if (money != null) {
+        s.revenuePaise += calc
+            .revenue(
+              grams,
+              data(money)['pricePerKgPaise'] as num,
+              data(money)['deductionsPaise'] as num,
+            )
+            .value!;
+      }
+    }
+
+    s.costPaise = repo
+        .money(id, type: 'expense')
+        .fold(0, (sum, m) => sum + (data(m)['amountPaise'] as int));
+
+    if (stocked != null && !s.closed) {
+      final override = repo.latest(id, 'survival');
+      if (override != null) {
+        s.survivalByOwner = true;
+        s.survivalBp = data(override)['survivalBp'] as int;
+      } else {
+        // Recorded deaths only. A species survival curve from the adviser is
+        // still to be added, so this is likely to be optimistic.
+        final dead = repo
+            .records(id, type: 'mortality')
+            .fold(0, (sum, r) => sum + (data(r)['count'] as int));
+        s.survivalBp = ((stocked - dead).clamp(0, stocked) * 10000 / stocked)
+            .round();
+      }
+      s.liveCount = calc
+          .liveCount(stocked, s.survivalBp!, partialCount.round())
+          .value;
+      if (s.abwG != null) {
+        final kg = calc.biomassKg(s.liveCount!, s.abwG!).value;
+        if (kg != null) s.biomassG = (kg * 1000).round();
+      }
+    }
+
+    if (s.closed) {
+      s.fcr = calc.fcrFinal(s.feedG, s.harvestedG).value;
+      s.costPerKgPaise = calc.costPerKgFinal(s.costPaise, s.harvestedG).value;
+      s.profitPaise = calc.profit(s.revenuePaise, s.costPaise).value;
+      s.roiPercent = calc.roiPercent(s.profitPaise!, s.costPaise).value;
+      s.profitPerAcrePaise = calc.profitPerAcre(s.profitPaise!, areaM2).value;
+      if (stocked != null) {
+        s.finalSurvivalPercent = calc
+            .survivalPercent(harvestedCount.round(), stocked)
+            .value;
+      }
+    } else if (s.biomassG != null) {
+      s.fcr = calc.fcrRunning(s.feedG, s.biomassG!, s.harvestedG).value;
+      s.costPerKgPaise = calc
+          .costPerKgRunning(s.costPaise, s.harvestedG, s.biomassG!)
+          .value;
+      final price = repo.money(id, type: 'expected_price').lastOrNull;
+      if (price != null) {
+        s.expectedProfitPaise = calc
+            .expectedProfit(
+              s.revenuePaise,
+              s.biomassG!,
+              data(price)['pricePerKgPaise'] as num,
+              data(price)['deductionBp'] as num,
+              s.costPaise,
+            )
+            .value;
+      }
+    }
+    return s;
+  }
+}

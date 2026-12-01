@@ -1,0 +1,1152 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_te.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('hi'),
+    Locale('te'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AquaFlow'**
+  String get appTitle;
+
+  /// No description provided for @myPonds.
+  ///
+  /// In en, this message translates to:
+  /// **'My ponds'**
+  String get myPonds;
+
+  /// No description provided for @noPonds.
+  ///
+  /// In en, this message translates to:
+  /// **'No ponds added yet'**
+  String get noPonds;
+
+  /// No description provided for @changeLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change language'**
+  String get changeLanguage;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @mobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get mobileNumber;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @invalidMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 10-digit mobile number'**
+  String get invalidMobile;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Code sent to {mobile}'**
+  String codeSentTo(String mobile);
+
+  /// No description provided for @enterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get enterCode;
+
+  /// No description provided for @invalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code'**
+  String get invalidCode;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code again'**
+  String get resendCode;
+
+  /// No description provided for @resendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again in {seconds} s'**
+  String resendIn(int seconds);
+
+  /// No description provided for @changeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change number'**
+  String get changeNumber;
+
+  /// No description provided for @noNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No network. Check your connection and try again.'**
+  String get noNetwork;
+
+  /// No description provided for @somethingWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get somethingWrong;
+
+  /// No description provided for @chooseCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose company'**
+  String get chooseCompany;
+
+  /// No description provided for @setUpFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your farm'**
+  String get setUpFarm;
+
+  /// No description provided for @companyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Company or owner name'**
+  String get companyName;
+
+  /// No description provided for @farmName.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm name'**
+  String get farmName;
+
+  /// No description provided for @species.
+  ///
+  /// In en, this message translates to:
+  /// **'Species'**
+  String get species;
+
+  /// No description provided for @vannamei.
+  ///
+  /// In en, this message translates to:
+  /// **'Vannamei'**
+  String get vannamei;
+
+  /// No description provided for @blackTiger.
+  ///
+  /// In en, this message translates to:
+  /// **'Black tiger'**
+  String get blackTiger;
+
+  /// No description provided for @pondCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of ponds'**
+  String get pondCount;
+
+  /// No description provided for @pondCountRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to {max}'**
+  String pondCountRange(int max);
+
+  /// No description provided for @sizeUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Size unit'**
+  String get sizeUnit;
+
+  /// No description provided for @acres.
+  ///
+  /// In en, this message translates to:
+  /// **'Acres'**
+  String get acres;
+
+  /// No description provided for @cents.
+  ///
+  /// In en, this message translates to:
+  /// **'Cents'**
+  String get cents;
+
+  /// No description provided for @squareMetres.
+  ///
+  /// In en, this message translates to:
+  /// **'Square metres'**
+  String get squareMetres;
+
+  /// No description provided for @sizeOfEachPond.
+  ///
+  /// In en, this message translates to:
+  /// **'Size of each pond'**
+  String get sizeOfEachPond;
+
+  /// No description provided for @pondNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Pond {number}'**
+  String pondNumber(int number);
+
+  /// No description provided for @invalidSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid size'**
+  String get invalidSize;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
+  /// No description provided for @checkForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the highlighted fields'**
+  String get checkForm;
+
+  /// No description provided for @createFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Create farm'**
+  String get createFarm;
+
+  /// No description provided for @areaInAcres.
+  ///
+  /// In en, this message translates to:
+  /// **'{acres} acres'**
+  String areaInAcres(String acres);
+
+  /// No description provided for @showingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'No network. Showing saved information.'**
+  String get showingSaved;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @couldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your farm. Check the network.'**
+  String get couldNotLoad;
+
+  /// No description provided for @noAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role cannot view farms yet.'**
+  String get noAccess;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @removeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this entry?'**
+  String get removeQuestion;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @enterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number'**
+  String get enterNumber;
+
+  /// No description provided for @startCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Start crop'**
+  String get startCrop;
+
+  /// No description provided for @recordStocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Record stocking'**
+  String get recordStocking;
+
+  /// No description provided for @alreadyStocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed already stocked'**
+  String get alreadyStocked;
+
+  /// No description provided for @stockingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocking date'**
+  String get stockingDate;
+
+  /// No description provided for @seedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed count (PL)'**
+  String get seedCount;
+
+  /// No description provided for @hatchery.
+  ///
+  /// In en, this message translates to:
+  /// **'Hatchery'**
+  String get hatchery;
+
+  /// No description provided for @inPreparation.
+  ///
+  /// In en, this message translates to:
+  /// **'In preparation'**
+  String get inPreparation;
+
+  /// No description provided for @sampling.
+  ///
+  /// In en, this message translates to:
+  /// **'Sampling'**
+  String get sampling;
+
+  /// No description provided for @samplingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the shrimp in the net and weigh them together.'**
+  String get samplingNote;
+
+  /// No description provided for @sampleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of shrimp'**
+  String get sampleCount;
+
+  /// No description provided for @sampleWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Total weight (g)'**
+  String get sampleWeight;
+
+  /// No description provided for @harvest.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvest'**
+  String get harvest;
+
+  /// No description provided for @finalHarvest.
+  ///
+  /// In en, this message translates to:
+  /// **'Final harvest'**
+  String get finalHarvest;
+
+  /// No description provided for @finalHarvestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A final harvest closes the crop.'**
+  String get finalHarvestNote;
+
+  /// No description provided for @weightKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get weightKg;
+
+  /// No description provided for @countPerKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Count per kg'**
+  String get countPerKg;
+
+  /// No description provided for @pricePerKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per kg (₹)'**
+  String get pricePerKg;
+
+  /// No description provided for @deductions.
+  ///
+  /// In en, this message translates to:
+  /// **'Deductions (₹)'**
+  String get deductions;
+
+  /// No description provided for @buyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get buyer;
+
+  /// No description provided for @addExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get addExpense;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @amountRupees.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (₹)'**
+  String get amountRupees;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @catSeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed'**
+  String get catSeed;
+
+  /// No description provided for @catFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed'**
+  String get catFeed;
+
+  /// No description provided for @catMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get catMedicine;
+
+  /// No description provided for @catPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity'**
+  String get catPower;
+
+  /// No description provided for @catDiesel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel'**
+  String get catDiesel;
+
+  /// No description provided for @catLabour.
+  ///
+  /// In en, this message translates to:
+  /// **'Labour'**
+  String get catLabour;
+
+  /// No description provided for @catLease.
+  ///
+  /// In en, this message translates to:
+  /// **'Lease'**
+  String get catLease;
+
+  /// No description provided for @catRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs'**
+  String get catRepairs;
+
+  /// No description provided for @catOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get catOther;
+
+  /// No description provided for @expectedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected price'**
+  String get expectedPrice;
+
+  /// No description provided for @expectedPriceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to estimate profit. Enter the price for the current count.'**
+  String get expectedPriceNote;
+
+  /// No description provided for @deductionPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Deductions (%)'**
+  String get deductionPercent;
+
+  /// No description provided for @survival.
+  ///
+  /// In en, this message translates to:
+  /// **'Survival'**
+  String get survival;
+
+  /// No description provided for @survivalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your estimate replaces the figure worked out from recorded deaths.'**
+  String get survivalNote;
+
+  /// No description provided for @survivalPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Survival (%)'**
+  String get survivalPercentLabel;
+
+  /// No description provided for @byOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'your estimate'**
+  String get byOwner;
+
+  /// No description provided for @fromDeaths.
+  ///
+  /// In en, this message translates to:
+  /// **'from recorded deaths'**
+  String get fromDeaths;
+
+  /// No description provided for @addPond.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pond'**
+  String get addPond;
+
+  /// No description provided for @addFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Add farm'**
+  String get addFarm;
+
+  /// No description provided for @place.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get place;
+
+  /// No description provided for @pondName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pond name'**
+  String get pondName;
+
+  /// No description provided for @pondSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Pond size'**
+  String get pondSize;
+
+  /// No description provided for @depthM.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth (m)'**
+  String get depthM;
+
+  /// No description provided for @pondType.
+  ///
+  /// In en, this message translates to:
+  /// **'Pond type'**
+  String get pondType;
+
+  /// No description provided for @earthen.
+  ///
+  /// In en, this message translates to:
+  /// **'Earthen'**
+  String get earthen;
+
+  /// No description provided for @lined.
+  ///
+  /// In en, this message translates to:
+  /// **'Lined'**
+  String get lined;
+
+  /// No description provided for @aerators.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of aerators'**
+  String get aerators;
+
+  /// No description provided for @dailyEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily entry'**
+  String get dailyEntry;
+
+  /// No description provided for @meal.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal'**
+  String get meal;
+
+  /// No description provided for @feed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed'**
+  String get feed;
+
+  /// No description provided for @feedKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed (kg)'**
+  String get feedKg;
+
+  /// No description provided for @recordThisFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Record this feed'**
+  String get recordThisFeed;
+
+  /// No description provided for @lastValueCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Last value. Check before saving.'**
+  String get lastValueCheck;
+
+  /// No description provided for @alreadyRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already recorded: {amount} kg. Saving corrects it.'**
+  String alreadyRecorded(String amount);
+
+  /// No description provided for @suggestedFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from check tray: {amount} kg'**
+  String suggestedFeed(String amount);
+
+  /// No description provided for @checkTray.
+  ///
+  /// In en, this message translates to:
+  /// **'Check tray'**
+  String get checkTray;
+
+  /// No description provided for @trayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get trayEmpty;
+
+  /// No description provided for @traySome.
+  ///
+  /// In en, this message translates to:
+  /// **'Some left'**
+  String get traySome;
+
+  /// No description provided for @trayMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'Much left'**
+  String get trayMuch;
+
+  /// No description provided for @water.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get water;
+
+  /// No description provided for @morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get morning;
+
+  /// No description provided for @evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get evening;
+
+  /// No description provided for @otherTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Other time'**
+  String get otherTime;
+
+  /// No description provided for @oxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'Dissolved oxygen (mg/L)'**
+  String get oxygen;
+
+  /// No description provided for @temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature (°C)'**
+  String get temperature;
+
+  /// No description provided for @salinity.
+  ///
+  /// In en, this message translates to:
+  /// **'Salinity (ppt)'**
+  String get salinity;
+
+  /// No description provided for @mortality.
+  ///
+  /// In en, this message translates to:
+  /// **'Mortality'**
+  String get mortality;
+
+  /// No description provided for @deadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Dead count'**
+  String get deadCount;
+
+  /// No description provided for @symptoms.
+  ///
+  /// In en, this message translates to:
+  /// **'Symptoms'**
+  String get symptoms;
+
+  /// No description provided for @nothingToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to save yet'**
+  String get nothingToSave;
+
+  /// No description provided for @savedOnPhoneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'On phone, not sent: {count}'**
+  String savedOnPhoneCount(int count);
+
+  /// No description provided for @sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sending;
+
+  /// No description provided for @synced.
+  ///
+  /// In en, this message translates to:
+  /// **'All sent'**
+  String get synced;
+
+  /// No description provided for @noNetworkShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No network'**
+  String get noNetworkShort;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send. Tap to retry.'**
+  String get syncFailed;
+
+  /// No description provided for @demoMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo farm'**
+  String get demoMode;
+
+  /// No description provided for @tryDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the demo farm'**
+  String get tryDemo;
+
+  /// No description provided for @leaveDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave demo'**
+  String get leaveDemo;
+
+  /// No description provided for @noReading.
+  ///
+  /// In en, this message translates to:
+  /// **'No reading'**
+  String get noReading;
+
+  /// No description provided for @good.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get good;
+
+  /// No description provided for @watch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get watch;
+
+  /// No description provided for @danger.
+  ///
+  /// In en, this message translates to:
+  /// **'Danger'**
+  String get danger;
+
+  /// No description provided for @noCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'No crop'**
+  String get noCrop;
+
+  /// No description provided for @fedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Fed today'**
+  String get fedToday;
+
+  /// No description provided for @cultureDay.
+  ///
+  /// In en, this message translates to:
+  /// **'DOC'**
+  String get cultureDay;
+
+  /// No description provided for @averageWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Average weight'**
+  String get averageWeight;
+
+  /// No description provided for @dailyGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily growth'**
+  String get dailyGrowth;
+
+  /// No description provided for @biomass.
+  ///
+  /// In en, this message translates to:
+  /// **'Biomass'**
+  String get biomass;
+
+  /// No description provided for @feedUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed used'**
+  String get feedUsed;
+
+  /// No description provided for @costSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost so far'**
+  String get costSoFar;
+
+  /// No description provided for @costPerKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per kg'**
+  String get costPerKg;
+
+  /// No description provided for @harvested.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvested'**
+  String get harvested;
+
+  /// No description provided for @revenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get revenue;
+
+  /// No description provided for @expectedProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected profit'**
+  String get expectedProfit;
+
+  /// No description provided for @expectedProfitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If harvested today. Future costs are not included.'**
+  String get expectedProfitNote;
+
+  /// No description provided for @profit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get profit;
+
+  /// No description provided for @totalCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost'**
+  String get totalCost;
+
+  /// No description provided for @profitPerAcre.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit per acre'**
+  String get profitPerAcre;
+
+  /// No description provided for @needsSampling.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a sampling'**
+  String get needsSampling;
+
+  /// No description provided for @needsTwoSamplings.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs two samplings'**
+  String get needsTwoSamplings;
+
+  /// No description provided for @needsPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an expected price'**
+  String get needsPrice;
+
+  /// No description provided for @closeCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Close crop'**
+  String get closeCrop;
+
+  /// No description provided for @closeCropQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this crop without a final harvest? A closed crop cannot be edited.'**
+  String get closeCropQuestion;
+
+  /// No description provided for @pastCrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Past crops'**
+  String get pastCrops;
+
+  /// No description provided for @needsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get needsAttention;
+
+  /// No description provided for @attentionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entries need your decision'**
+  String attentionCount(int count);
+
+  /// No description provided for @nothingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting'**
+  String get nothingWaiting;
+
+  /// No description provided for @reasonDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This was already recorded.'**
+  String get reasonDuplicate;
+
+  /// No description provided for @reasonClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The crop is already closed.'**
+  String get reasonClosed;
+
+  /// No description provided for @reasonCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else corrected this first.'**
+  String get reasonCorrected;
+
+  /// No description provided for @reasonActiveCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'This pond already has a crop.'**
+  String get reasonActiveCrop;
+
+  /// No description provided for @reasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept it'**
+  String get reasonOther;
+
+  /// No description provided for @useThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this entry'**
+  String get useThis;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @notAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted'**
+  String get notAccepted;
+
+  /// No description provided for @dismissQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this? It was not saved on the server.'**
+  String get dismissQuestion;
+
+  /// No description provided for @unsentWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entries have not been sent. They stay on this phone and are sent when you sign in again.'**
+  String unsentWarning(int count);
+
+  /// No description provided for @couldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the farm data on this phone.'**
+  String get couldNotOpen;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'hi', 'te'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'te':
+      return AppLocalizationsTe();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

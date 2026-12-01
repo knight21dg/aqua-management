@@ -1,0 +1,14 @@
+{
+  "name": "aquaflow",
+  "private": true,
+  "engines": { "node": ">=20.15" },
+  "workspaces": ["packages/calc-ts", "apps/api", "apps/web"],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "db:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "db:down": "docker compose -f infra/docker-compose.yml down",
+    "db:migrate": "npm run db:migrate -w @aquaflow/api",
+    "test:db": "npm run test:db -w @aquaflow/api"
+  }
+}

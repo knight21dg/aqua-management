@@ -1,0 +1,542 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'AquaFlow';
+
+  @override
+  String get myPonds => 'My ponds';
+
+  @override
+  String get noPonds => 'No ponds added yet';
+
+  @override
+  String get changeLanguage => 'Change language';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get mobileNumber => 'Mobile number';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get invalidMobile => 'Enter a 10-digit mobile number';
+
+  @override
+  String codeSentTo(String mobile) {
+    return 'Code sent to $mobile';
+  }
+
+  @override
+  String get enterCode => '6-digit code';
+
+  @override
+  String get invalidCode => 'Enter the 6-digit code';
+
+  @override
+  String get resendCode => 'Send the code again';
+
+  @override
+  String resendIn(int seconds) {
+    return 'Send again in $seconds s';
+  }
+
+  @override
+  String get changeNumber => 'Change number';
+
+  @override
+  String get noNetwork => 'No network. Check your connection and try again.';
+
+  @override
+  String get somethingWrong => 'Something went wrong. Try again.';
+
+  @override
+  String get chooseCompany => 'Choose company';
+
+  @override
+  String get setUpFarm => 'Set up your farm';
+
+  @override
+  String get companyName => 'Company or owner name';
+
+  @override
+  String get farmName => 'Farm name';
+
+  @override
+  String get species => 'Species';
+
+  @override
+  String get vannamei => 'Vannamei';
+
+  @override
+  String get blackTiger => 'Black tiger';
+
+  @override
+  String get pondCount => 'Number of ponds';
+
+  @override
+  String pondCountRange(int max) {
+    return 'Enter 1 to $max';
+  }
+
+  @override
+  String get sizeUnit => 'Size unit';
+
+  @override
+  String get acres => 'Acres';
+
+  @override
+  String get cents => 'Cents';
+
+  @override
+  String get squareMetres => 'Square metres';
+
+  @override
+  String get sizeOfEachPond => 'Size of each pond';
+
+  @override
+  String pondNumber(int number) {
+    return 'Pond $number';
+  }
+
+  @override
+  String get invalidSize => 'Enter a valid size';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get checkForm => 'Check the highlighted fields';
+
+  @override
+  String get createFarm => 'Create farm';
+
+  @override
+  String areaInAcres(String acres) {
+    return '$acres acres';
+  }
+
+  @override
+  String get showingSaved => 'No network. Showing saved information.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get couldNotLoad => 'Could not load your farm. Check the network.';
+
+  @override
+  String get noAccess => 'Your role cannot view farms yet.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get removeQuestion => 'Remove this entry?';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get enterNumber => 'Enter a valid number';
+
+  @override
+  String get startCrop => 'Start crop';
+
+  @override
+  String get recordStocking => 'Record stocking';
+
+  @override
+  String get alreadyStocked => 'Seed already stocked';
+
+  @override
+  String get stockingDate => 'Stocking date';
+
+  @override
+  String get seedCount => 'Seed count (PL)';
+
+  @override
+  String get hatchery => 'Hatchery';
+
+  @override
+  String get inPreparation => 'In preparation';
+
+  @override
+  String get sampling => 'Sampling';
+
+  @override
+  String get samplingNote =>
+      'Count the shrimp in the net and weigh them together.';
+
+  @override
+  String get sampleCount => 'Number of shrimp';
+
+  @override
+  String get sampleWeight => 'Total weight (g)';
+
+  @override
+  String get harvest => 'Harvest';
+
+  @override
+  String get finalHarvest => 'Final harvest';
+
+  @override
+  String get finalHarvestNote => 'A final harvest closes the crop.';
+
+  @override
+  String get weightKg => 'Weight (kg)';
+
+  @override
+  String get countPerKg => 'Count per kg';
+
+  @override
+  String get pricePerKg => 'Price per kg (₹)';
+
+  @override
+  String get deductions => 'Deductions (₹)';
+
+  @override
+  String get buyer => 'Buyer';
+
+  @override
+  String get addExpense => 'Add expense';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get amountRupees => 'Amount (₹)';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get catSeed => 'Seed';
+
+  @override
+  String get catFeed => 'Feed';
+
+  @override
+  String get catMedicine => 'Medicine';
+
+  @override
+  String get catPower => 'Electricity';
+
+  @override
+  String get catDiesel => 'Diesel';
+
+  @override
+  String get catLabour => 'Labour';
+
+  @override
+  String get catLease => 'Lease';
+
+  @override
+  String get catRepairs => 'Repairs';
+
+  @override
+  String get catOther => 'Other';
+
+  @override
+  String get expectedPrice => 'Expected price';
+
+  @override
+  String get expectedPriceNote =>
+      'Used to estimate profit. Enter the price for the current count.';
+
+  @override
+  String get deductionPercent => 'Deductions (%)';
+
+  @override
+  String get survival => 'Survival';
+
+  @override
+  String get survivalNote =>
+      'Your estimate replaces the figure worked out from recorded deaths.';
+
+  @override
+  String get survivalPercentLabel => 'Survival (%)';
+
+  @override
+  String get byOwner => 'your estimate';
+
+  @override
+  String get fromDeaths => 'from recorded deaths';
+
+  @override
+  String get addPond => 'Add pond';
+
+  @override
+  String get addFarm => 'Add farm';
+
+  @override
+  String get place => 'Place';
+
+  @override
+  String get pondName => 'Pond name';
+
+  @override
+  String get pondSize => 'Pond size';
+
+  @override
+  String get depthM => 'Depth (m)';
+
+  @override
+  String get pondType => 'Pond type';
+
+  @override
+  String get earthen => 'Earthen';
+
+  @override
+  String get lined => 'Lined';
+
+  @override
+  String get aerators => 'Number of aerators';
+
+  @override
+  String get dailyEntry => 'Daily entry';
+
+  @override
+  String get meal => 'Meal';
+
+  @override
+  String get feed => 'Feed';
+
+  @override
+  String get feedKg => 'Feed (kg)';
+
+  @override
+  String get recordThisFeed => 'Record this feed';
+
+  @override
+  String get lastValueCheck => 'Last value. Check before saving.';
+
+  @override
+  String alreadyRecorded(String amount) {
+    return 'Already recorded: $amount kg. Saving corrects it.';
+  }
+
+  @override
+  String suggestedFeed(String amount) {
+    return 'Suggested from check tray: $amount kg';
+  }
+
+  @override
+  String get checkTray => 'Check tray';
+
+  @override
+  String get trayEmpty => 'Empty';
+
+  @override
+  String get traySome => 'Some left';
+
+  @override
+  String get trayMuch => 'Much left';
+
+  @override
+  String get water => 'Water';
+
+  @override
+  String get morning => 'Morning';
+
+  @override
+  String get evening => 'Evening';
+
+  @override
+  String get otherTime => 'Other time';
+
+  @override
+  String get oxygen => 'Dissolved oxygen (mg/L)';
+
+  @override
+  String get temperature => 'Temperature (°C)';
+
+  @override
+  String get salinity => 'Salinity (ppt)';
+
+  @override
+  String get mortality => 'Mortality';
+
+  @override
+  String get deadCount => 'Dead count';
+
+  @override
+  String get symptoms => 'Symptoms';
+
+  @override
+  String get nothingToSave => 'Nothing to save yet';
+
+  @override
+  String savedOnPhoneCount(int count) {
+    return 'On phone, not sent: $count';
+  }
+
+  @override
+  String get sending => 'Sending…';
+
+  @override
+  String get synced => 'All sent';
+
+  @override
+  String get noNetworkShort => 'No network';
+
+  @override
+  String get syncFailed => 'Could not send. Tap to retry.';
+
+  @override
+  String get demoMode => 'Demo farm';
+
+  @override
+  String get tryDemo => 'Try the demo farm';
+
+  @override
+  String get leaveDemo => 'Leave demo';
+
+  @override
+  String get noReading => 'No reading';
+
+  @override
+  String get good => 'Good';
+
+  @override
+  String get watch => 'Watch';
+
+  @override
+  String get danger => 'Danger';
+
+  @override
+  String get noCrop => 'No crop';
+
+  @override
+  String get fedToday => 'Fed today';
+
+  @override
+  String get cultureDay => 'DOC';
+
+  @override
+  String get averageWeight => 'Average weight';
+
+  @override
+  String get dailyGrowth => 'Daily growth';
+
+  @override
+  String get biomass => 'Biomass';
+
+  @override
+  String get feedUsed => 'Feed used';
+
+  @override
+  String get costSoFar => 'Cost so far';
+
+  @override
+  String get costPerKg => 'Cost per kg';
+
+  @override
+  String get harvested => 'Harvested';
+
+  @override
+  String get revenue => 'Revenue';
+
+  @override
+  String get expectedProfit => 'Expected profit';
+
+  @override
+  String get expectedProfitNote =>
+      'If harvested today. Future costs are not included.';
+
+  @override
+  String get profit => 'Profit';
+
+  @override
+  String get totalCost => 'Total cost';
+
+  @override
+  String get profitPerAcre => 'Profit per acre';
+
+  @override
+  String get needsSampling => 'Needs a sampling';
+
+  @override
+  String get needsTwoSamplings => 'Needs two samplings';
+
+  @override
+  String get needsPrice => 'Enter an expected price';
+
+  @override
+  String get closeCrop => 'Close crop';
+
+  @override
+  String get closeCropQuestion =>
+      'Close this crop without a final harvest? A closed crop cannot be edited.';
+
+  @override
+  String get pastCrops => 'Past crops';
+
+  @override
+  String get needsAttention => 'Needs attention';
+
+  @override
+  String attentionCount(int count) {
+    return '$count entries need your decision';
+  }
+
+  @override
+  String get nothingWaiting => 'Nothing is waiting';
+
+  @override
+  String get reasonDuplicate => 'This was already recorded.';
+
+  @override
+  String get reasonClosed => 'The crop is already closed.';
+
+  @override
+  String get reasonCorrected => 'Someone else corrected this first.';
+
+  @override
+  String get reasonActiveCrop => 'This pond already has a crop.';
+
+  @override
+  String get reasonOther => 'The server did not accept it';
+
+  @override
+  String get useThis => 'Use this entry';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get notAccepted => 'Not accepted';
+
+  @override
+  String get dismissQuestion => 'Discard this? It was not saved on the server.';
+
+  @override
+  String unsentWarning(int count) {
+    return '$count entries have not been sent. They stay on this phone and are sent when you sign in again.';
+  }
+
+  @override
+  String get couldNotOpen => 'Could not open the farm data on this phone.';
+}

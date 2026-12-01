@@ -1,0 +1,117 @@
+import 'package:flutter/material.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../data/workspace.dart';
+import 'format.dart';
+import 'widgets.dart';
+
+/// Nothing is dropped silently: entries held for review and changes the server
+/// refused wait here until the owner decides.
+class AttentionScreen extends StatelessWidget {
+  const AttentionScreen({super.key, required this.ws});
+
+  final Workspace ws;
+
+  @override
+  Widget build(BuildContext context) {
+    return WorkspaceListener(
+      ws: ws,
+      builder: (context) {
+        final text = AppLocalizations.of(context);
+        String pondOf(String? cropId) {
+          final crop = cropId == null ? null : ws.repo.db.find('crop', cropId);
+          final pond = crop == null
+              ? null
+              : ws.repo.db.find('pond', crop['pondId'] as String);
+          return pond?['name'] as String? ?? '';
+        }
+
+        String reason(String? code) => switch (code) {
+          'duplicate' => text.reasonDuplicate,
+          'crop_closed' => text.reasonClosed,
+          'already_corrected' => text.reasonCorrected,
+          'pond_has_active_crop' => text.reasonActiveCrop,
+          _ => '${text.reasonOther} (${code ?? '?'})',
+        };
+
+        final held = ws.repo.held;
+        final rejected = ws.repo.db.rejected();
+        return Scaffold(
+          appBar: AppBar(title: Text(text.needsAttention)),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (held.isEmpty && rejected.isEmpty) Text(text.nothingWaiting),
+              for (final (kind, entry) in held)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${pondOf(entry['cropId'] as String)} · ${entry['localDate']}',
+                        ),
+                        Text(
+                          describe(text, entry),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Text(reason(entry['reviewReason'] as String?)),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            FilledButton.tonal(
+                              onPressed: () {
+                                ws.repo.acceptEntry(
+                                  kind,
+                                  entry['id'] as String,
+                                );
+                                ws.save();
+                              },
+                              child: Text(text.useThis),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                ws.repo.voidEntry(kind, entry['id'] as String);
+                                ws.save();
+                              },
+                              child: Text(text.discard),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              for (final op in rejected)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.error_outline),
+                    title: Text(
+                      op.data['data'] is Map
+                          ? describe(text, op.data)
+                          : '${text.notAccepted}: ${op.type}',
+                    ),
+                    subtitle: Text('${text.notAccepted}. ${reason(op.reason)}'),
+                    trailing: IconButton(
+                      tooltip: text.discard,
+                      icon: const Icon(Icons.close),
+                      onPressed: () async {
+                        if (await confirm(
+                          context,
+                          text.dismissQuestion,
+                          text.discard,
+                        )) {
+                          ws.repo.dismissRejected(op.opId);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

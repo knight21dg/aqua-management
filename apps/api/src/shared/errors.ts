@@ -1,0 +1,67 @@
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common';
+import type { Response } from 'express';
+
+// Telugu text needs review by a native speaker.
+const MESSAGES = {
+  VALIDATION_FAILED: { status: 400, en: 'Check the highlighted fields.', te: 'గుర్తించిన వివరాలను సరిచూడండి.' },
+  OTP_INVALID: { status: 401, en: 'The code is wrong or has expired.', te: 'కోడ్ తప్పు లేదా గడువు ముగిసింది.' },
+  OTP_TOO_MANY: { status: 429, en: 'Too many code requests. Try again later.', te: 'చాలాసార్లు కోడ్ కోరారు. కొంతసేపటి తర్వాత ప్రయత్నించండి.' },
+  UNAUTHENTICATED: { status: 401, en: 'Please sign in again.', te: 'దయచేసి మళ్లీ లాగిన్ అవ్వండి.' },
+  FORBIDDEN: { status: 403, en: 'You do not have access to this.', te: 'దీనికి మీకు అనుమతి లేదు.' },
+  TENANT_REQUIRED: { status: 403, en: 'Choose a company first.', te: 'ముందుగా సంస్థను ఎంచుకోండి.' },
+  CONFLICT: { status: 409, en: 'This request was already used.', te: 'ఈ అభ్యర్థన ఇప్పటికే వాడబడింది.' },
+  NOT_FOUND: { status: 404, en: 'Not found.', te: 'కనబడలేదు.' },
+  BAD_REQUEST: { status: 400, en: 'The request could not be read.', te: 'అభ్యర్థనను చదవలేకపోయాము.' },
+  INTERNAL: { status: 500, en: 'Something went wrong. Try again.', te: 'ఏదో పొరపాటు జరిగింది. మళ్లీ ప్రయత్నించండి.' },
+} as const;
+
+export type ErrorCode = keyof typeof MESSAGES;
+
+export class AppError extends Error {
+  constructor(
+    readonly code: ErrorCode,
+    readonly fields: string[] = [],
+  ) {
+    super(code);
+  }
+}
+
+/** body-parser marks client mistakes with a 4xx status and expose = true. */
+function isRequestError(error: unknown): error is { status: number } {
+  const e = error as { status?: unknown; expose?: unknown } | null;
+  return e?.expose === true && typeof e.status === 'number' && e.status >= 400 && e.status < 500;
+}
+
+/** Every error leaves as { code, message: { te, en }, fields }. Internal details are only logged. */
+@Catch()
+export class ErrorFilter implements ExceptionFilter {
+  private readonly logger = new Logger('Error');
+
+  catch(error: unknown, host: ArgumentsHost) {
+    let code: ErrorCode = 'INTERNAL';
+    let fields: string[] = [];
+    let status: number | undefined;
+
+    if (error instanceof AppError) {
+      ({ code, fields } = error);
+    } else if (error instanceof HttpException) {
+      status = error.getStatus();
+      code = status === 404 ? 'NOT_FOUND' : status < 500 ? 'BAD_REQUEST' : 'INTERNAL';
+    } else if (isRequestError(error)) {
+      // Raised while reading the body, for example when it is too large.
+      status = error.status;
+      code = 'BAD_REQUEST';
+    } else {
+      // The message may contain values from the request, so only the error type and stack frames are logged.
+      const e = error as Error;
+      this.logger.error(`${e?.name}\n${e?.stack?.split('\n').filter((l) => l.startsWith('    at ')).join('\n')}`);
+    }
+
+    const m = MESSAGES[code];
+    host
+      .switchToHttp()
+      .getResponse<Response>()
+      .status(status ?? m.status)
+      .json({ code, message: { te: m.te, en: m.en }, fields });
+  }
+}

@@ -1,0 +1,56 @@
+# Staff view: identity, access and security
+
+## Authorisation order (one shared guard, server side)
+
+1. Authenticated user and device not revoked.
+2. Active membership in the tenant named by the **token**.
+3. Subscription state allows the action (trial, active, grace, read-only, closed). A running crop stays writable.
+4. Plan feature flag is on.
+5. Role grants the permission.
+6. Resource is inside the member's scope (company, branches, farms, ponds; team limit for leads).
+7. Money fields require `money.view` / `money.edit`.
+8. Row-level security as the final guard.
+
+A user with several companies selects one; switching issues a new token.
+
+## Permission catalogue (starter)
+
+`farm.manage · crop.manage · entry.create · entry.correct · stock.purchase · stock.issue · task.manage · attendance.mark · money.view · money.edit · harvest.record · report.view · report.export · staff.manage · role.manage · billing.manage · audit.view`
+
+| Role template | Notable limits |
+|---|---|
+| Owner | all within tenant |
+| Partner | profit, expenses, own statement; no edits |
+| Branch manager | own branch |
+| Supervisor / team lead | no money unless granted; own team or farms |
+| Pond worker | `entry.create` on assigned ponds; simple mode |
+| Technician | water tests and prescriptions; no client money |
+| Dealer | linked ledger only, through dealer link |
+| Store keeper, accountant | proposed templates for alert routing (G-09) |
+| Super admin | platform; tenant data only through consented, time-limited, logged support grant |
+| Reseller | tenant list, plan and renewal data; no farm records unless separately a member |
+
+## Sessions and offline
+
+- OTP: rate limit per number, device and IP; short expiry; attempt cap.
+- Access token 15 minutes; rotating refresh token bound to the device, with reuse detection.
+- Offline lease (proposed 14 days). After expiry, entry stays possible so no data is lost; money views lock until the app reconnects.
+- Database key is random and held in Android Keystore. The PIN gates access with delay and lockout; it is not the key.
+- Shared phones: one local profile per user, outbox tagged with the author.
+
+## Threats to test
+
+| Threat | Control |
+|---|---|
+| ID guessing across tenants | RLS, composite foreign keys, automated tenant A/B test on every route |
+| Scope bypass through sync or reports | same guard for sync, exports and PDFs |
+| Money leak to worker | separate tables, filtered pull, notification text checked for amounts |
+| OTP abuse and SMS cost attack | rate limits, caps, alerting |
+| Signed file URL sharing | short expiry, tenant check before signing |
+| Excel import | size limits, formula-injection escaping on export, validate before write |
+| Webhook forgery (payments, WhatsApp) | signature verification, idempotent handling |
+| Insider / support access | consent, expiry, owner-visible log |
+
+## Data lifecycle
+
+Export to Excel for the owner (NFR-08). Deletion: disable access immediately, purge personal and farm data after a grace period, keep only what tax and legal duties require, anonymised where possible. Benchmark use only with recorded consent, aggregated over a minimum number of farms (proposed 5). **Legal review required.**

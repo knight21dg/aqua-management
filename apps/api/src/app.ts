@@ -1,0 +1,67 @@
+import { DynamicModule, Module, ValidationError, ValidationPipe } from '@nestjs/common';
+import { APP_GUARD, NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { HealthController } from './health/health.controller';
+import { FarmController } from './modules/farm/farm.controller';
+import { FarmService } from './modules/farm/farm.service';
+import { AccessGuard } from './modules/identity/access.guard';
+import { AuthController } from './modules/identity/auth.controller';
+import { AuthService } from './modules/identity/auth.service';
+import { OTP_SENDER, OtpSender } from './modules/identity/otp.sender';
+import { OtpService } from './modules/identity/otp.service';
+import { TokenService } from './modules/identity/token.service';
+import { SignupController } from './modules/onboarding/signup.controller';
+import { SignupService } from './modules/onboarding/signup.service';
+import { SyncController } from './modules/sync/sync.controller';
+import { SyncService } from './modules/sync/sync.service';
+import { CONFIG, Config } from './shared/config';
+import { AppError, ErrorFilter } from './shared/errors';
+import { invalidFields } from './shared/operation';
+import { PrismaService } from './shared/prisma.service';
+
+export interface Dependencies {
+  config: Config;
+  otpSender: OtpSender;
+}
+
+@Module({})
+export class AppModule {
+  static register({ config, otpSender }: Dependencies): DynamicModule {
+    return {
+      module: AppModule,
+      controllers: [HealthController, AuthController, SignupController, FarmController, SyncController],
+      providers: [
+        { provide: CONFIG, useValue: config },
+        { provide: OTP_SENDER, useValue: otpSender },
+        PrismaService,
+        TokenService,
+        OtpService,
+        AuthService,
+        FarmService,
+        SignupService,
+        SyncService,
+        { provide: APP_GUARD, useClass: AccessGuard },
+      ],
+    };
+  }
+}
+
+export async function createApp(dependencies: Dependencies) {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(dependencies), {
+    logger: ['error', 'warn'],
+    abortOnError: false,
+  });
+  app.setGlobalPrefix('api/v1');
+  app.set('trust proxy', dependencies.config.trustProxyHops);
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      exceptionFactory: (errors) => new AppError('VALIDATION_FAILED', invalidFields(errors)),
+    }),
+  );
+  app.useGlobalFilters(new ErrorFilter());
+  app.enableShutdownHooks();
+  return app;
+}

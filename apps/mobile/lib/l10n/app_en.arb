@@ -1,0 +1,242 @@
+{
+  "@@locale": "en",
+  "appTitle": "AquaFlow",
+  "myPonds": "My ponds",
+  "noPonds": "No ponds added yet",
+  "changeLanguage": "Change language",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "mobileNumber": "Mobile number",
+  "sendCode": "Send code",
+  "invalidMobile": "Enter a 10-digit mobile number",
+  "codeSentTo": "Code sent to {mobile}",
+  "@codeSentTo": {
+    "placeholders": {
+      "mobile": {
+        "type": "String"
+      }
+    }
+  },
+  "enterCode": "6-digit code",
+  "invalidCode": "Enter the 6-digit code",
+  "resendCode": "Send the code again",
+  "resendIn": "Send again in {seconds} s",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "changeNumber": "Change number",
+  "noNetwork": "No network. Check your connection and try again.",
+  "somethingWrong": "Something went wrong. Try again.",
+  "chooseCompany": "Choose company",
+  "setUpFarm": "Set up your farm",
+  "companyName": "Company or owner name",
+  "farmName": "Farm name",
+  "species": "Species",
+  "vannamei": "Vannamei",
+  "blackTiger": "Black tiger",
+  "pondCount": "Number of ponds",
+  "pondCountRange": "Enter 1 to {max}",
+  "@pondCountRange": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "sizeUnit": "Size unit",
+  "acres": "Acres",
+  "cents": "Cents",
+  "squareMetres": "Square metres",
+  "sizeOfEachPond": "Size of each pond",
+  "pondNumber": "Pond {number}",
+  "@pondNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidSize": "Enter a valid size",
+  "required": "Required",
+  "checkForm": "Check the highlighted fields",
+  "createFarm": "Create farm",
+  "areaInAcres": "{acres} acres",
+  "@areaInAcres": {
+    "placeholders": {
+      "acres": {
+        "type": "String"
+      }
+    }
+  },
+  "showingSaved": "No network. Showing saved information.",
+  "retry": "Try again",
+  "couldNotLoad": "Could not load your farm. Check the network.",
+  "noAccess": "Your role cannot view farms yet.",
+  "save": "Save",
+  "cancel": "Cancel",
+  "add": "Add",
+  "remove": "Remove",
+  "removeQuestion": "Remove this entry?",
+  "date": "Date",
+  "enterNumber": "Enter a valid number",
+  "startCrop": "Start crop",
+  "recordStocking": "Record stocking",
+  "alreadyStocked": "Seed already stocked",
+  "stockingDate": "Stocking date",
+  "seedCount": "Seed count (PL)",
+  "hatchery": "Hatchery",
+  "inPreparation": "In preparation",
+  "sampling": "Sampling",
+  "samplingNote": "Count the shrimp in the net and weigh them together.",
+  "sampleCount": "Number of shrimp",
+  "sampleWeight": "Total weight (g)",
+  "harvest": "Harvest",
+  "finalHarvest": "Final harvest",
+  "finalHarvestNote": "A final harvest closes the crop.",
+  "weightKg": "Weight (kg)",
+  "countPerKg": "Count per kg",
+  "pricePerKg": "Price per kg (₹)",
+  "deductions": "Deductions (₹)",
+  "buyer": "Buyer",
+  "addExpense": "Add expense",
+  "category": "Category",
+  "amountRupees": "Amount (₹)",
+  "note": "Note",
+  "catSeed": "Seed",
+  "catFeed": "Feed",
+  "catMedicine": "Medicine",
+  "catPower": "Electricity",
+  "catDiesel": "Diesel",
+  "catLabour": "Labour",
+  "catLease": "Lease",
+  "catRepairs": "Repairs",
+  "catOther": "Other",
+  "expectedPrice": "Expected price",
+  "expectedPriceNote": "Used to estimate profit. Enter the price for the current count.",
+  "deductionPercent": "Deductions (%)",
+  "survival": "Survival",
+  "survivalNote": "Your estimate replaces the figure worked out from recorded deaths.",
+  "survivalPercentLabel": "Survival (%)",
+  "byOwner": "your estimate",
+  "fromDeaths": "from recorded deaths",
+  "addPond": "Add pond",
+  "addFarm": "Add farm",
+  "place": "Place",
+  "pondName": "Pond name",
+  "pondSize": "Pond size",
+  "depthM": "Depth (m)",
+  "pondType": "Pond type",
+  "earthen": "Earthen",
+  "lined": "Lined",
+  "aerators": "Number of aerators",
+  "dailyEntry": "Daily entry",
+  "meal": "Meal",
+  "feed": "Feed",
+  "feedKg": "Feed (kg)",
+  "recordThisFeed": "Record this feed",
+  "lastValueCheck": "Last value. Check before saving.",
+  "alreadyRecorded": "Already recorded: {amount} kg. Saving corrects it.",
+  "@alreadyRecorded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestedFeed": "Suggested from check tray: {amount} kg",
+  "@suggestedFeed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkTray": "Check tray",
+  "trayEmpty": "Empty",
+  "traySome": "Some left",
+  "trayMuch": "Much left",
+  "water": "Water",
+  "morning": "Morning",
+  "evening": "Evening",
+  "otherTime": "Other time",
+  "oxygen": "Dissolved oxygen (mg/L)",
+  "temperature": "Temperature (°C)",
+  "salinity": "Salinity (ppt)",
+  "mortality": "Mortality",
+  "deadCount": "Dead count",
+  "symptoms": "Symptoms",
+  "nothingToSave": "Nothing to save yet",
+  "savedOnPhoneCount": "On phone, not sent: {count}",
+  "@savedOnPhoneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sending": "Sending…",
+  "synced": "All sent",
+  "noNetworkShort": "No network",
+  "syncFailed": "Could not send. Tap to retry.",
+  "demoMode": "Demo farm",
+  "tryDemo": "Try the demo farm",
+  "leaveDemo": "Leave demo",
+  "noReading": "No reading",
+  "good": "Good",
+  "watch": "Watch",
+  "danger": "Danger",
+  "noCrop": "No crop",
+  "fedToday": "Fed today",
+  "cultureDay": "DOC",
+  "averageWeight": "Average weight",
+  "dailyGrowth": "Daily growth",
+  "biomass": "Biomass",
+  "feedUsed": "Feed used",
+  "costSoFar": "Cost so far",
+  "costPerKg": "Cost per kg",
+  "harvested": "Harvested",
+  "revenue": "Revenue",
+  "expectedProfit": "Expected profit",
+  "expectedProfitNote": "If harvested today. Future costs are not included.",
+  "profit": "Profit",
+  "totalCost": "Total cost",
+  "profitPerAcre": "Profit per acre",
+  "needsSampling": "Needs a sampling",
+  "needsTwoSamplings": "Needs two samplings",
+  "needsPrice": "Enter an expected price",
+  "closeCrop": "Close crop",
+  "closeCropQuestion": "Close this crop without a final harvest? A closed crop cannot be edited.",
+  "pastCrops": "Past crops",
+  "needsAttention": "Needs attention",
+  "attentionCount": "{count} entries need your decision",
+  "@attentionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nothingWaiting": "Nothing is waiting",
+  "reasonDuplicate": "This was already recorded.",
+  "reasonClosed": "The crop is already closed.",
+  "reasonCorrected": "Someone else corrected this first.",
+  "reasonActiveCrop": "This pond already has a crop.",
+  "reasonOther": "The server did not accept it",
+  "useThis": "Use this entry",
+  "discard": "Discard",
+  "notAccepted": "Not accepted",
+  "dismissQuestion": "Discard this? It was not saved on the server.",
+  "unsentWarning": "{count} entries have not been sent. They stay on this phone and are sent when you sign in again.",
+  "@unsentWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "couldNotOpen": "Could not open the farm data on this phone."
+}

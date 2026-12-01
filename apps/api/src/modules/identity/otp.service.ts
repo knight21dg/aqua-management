@@ -1,0 +1,93 @@
+import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
+import { CONFIG, Config } from '../../shared/config';
+import { AppError } from '../../shared/errors';
+import { PrismaService } from '../../shared/prisma.service';
+import { OTP_SENDER, OtpSender } from './otp.sender';
+
+const HOUR_MS = 3_600_000;
+
+@Injectable()
+export class OtpService {
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CONFIG) private readonly config: Config,
+    @Inject(OTP_SENDER) private readonly sender: OtpSender,
+  ) {}
+
+  async send(mobile: string, ip: string): Promise<void> {
+    const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
+    const limits = this.config.otp;
+
+    const challengeId = await this.prisma.$transaction(async (tx) => {
+      // Serialises concurrent requests so the limits cannot be raced. Always IP first, then number.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'otp-ip:' + ip}))`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'otp-mobile:' + mobile}))`;
+
+      const now = Date.now();
+      const since = new Date(now - HOUR_MS);
+      const forMobile = await tx.otpChallenge.findMany({
+        where: { mobile, createdAt: { gt: since } },
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true },
+      });
+      const latest = forMobile[0]?.createdAt.getTime();
+      if (
+        forMobile.length >= limits.maxPerMobilePerHour ||
+        (latest !== undefined && now - latest < limits.resendCooldownSeconds * 1000) ||
+        (await tx.otpChallenge.count({ where: { ip, createdAt: { gt: since } } })) >= limits.maxPerIpPerHour
+      ) {
+        throw new AppError('OTP_TOO_MANY');
+      }
+
+      // Only the newest code works.
+      await tx.otpChallenge.updateMany({ where: { mobile, consumedAt: null }, data: { consumedAt: new Date(now) } });
+      const row = await tx.otpChallenge.create({
+        data: {
+          mobile,
+          ip,
+          codeHash: this.hash(mobile, code),
+          createdAt: new Date(now),
+          expiresAt: new Date(now + limits.ttlSeconds * 1000),
+        },
+      });
+      return row.id;
+    });
+
+    try {
+      await this.sender.send(mobile, code);
+    } catch (error) {
+      await this.prisma.otpChallenge.update({ where: { id: challengeId }, data: { consumedAt: new Date() } });
+      throw error;
+    }
+  }
+
+  /** Consumes the code. Each guess is counted before it is compared. */
+  async consume(mobile: string, code: string): Promise<void> {
+    const challenge = await this.prisma.otpChallenge.findFirst({
+      where: { mobile, consumedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!challenge) throw new AppError('OTP_INVALID');
+
+    const counted = await this.prisma.otpChallenge.updateMany({
+      where: { id: challenge.id, consumedAt: null, attempts: { lt: this.config.otp.maxAttempts } },
+      data: { attempts: { increment: 1 } },
+    });
+    if (counted.count !== 1) throw new AppError('OTP_INVALID');
+
+    if (!timingSafeEqual(Buffer.from(this.hash(mobile, code)), Buffer.from(challenge.codeHash))) {
+      throw new AppError('OTP_INVALID');
+    }
+
+    const used = await this.prisma.otpChallenge.updateMany({
+      where: { id: challenge.id, consumedAt: null },
+      data: { consumedAt: new Date() },
+    });
+    if (used.count !== 1) throw new AppError('OTP_INVALID');
+  }
+
+  private hash(mobile: string, code: string): string {
+    return createHmac('sha256', this.config.otpPepper).update(`${mobile}:${code}`).digest('hex');
+  }
+}

@@ -1,0 +1,94 @@
+import '../../../l10n/app_localizations.dart';
+
+/// Turns typed text into a number. Accepts a comma as the decimal mark.
+double? parseDecimal(String input) {
+  final value = double.tryParse(input.trim().replaceAll(',', '.'));
+  return value != null && value.isFinite ? value : null;
+}
+
+/// Kilograms or rupees typed by the user, as whole grams or paise.
+int? parseScaled(String input, int scale, {bool allowZero = false}) {
+  final value = parseDecimal(input);
+  if (value == null || value < 0) return null;
+  final scaled = (value * scale).round();
+  if (scaled > 1000000000000 || (scaled == 0 && !allowZero)) return null;
+  return scaled;
+}
+
+/// Up to two decimals, without trailing zeros.
+String number(num value) {
+  final text = value.toStringAsFixed(2);
+  return text.replaceFirst(RegExp(r'\.?0+$'), '');
+}
+
+String kg(num grams) => number(grams / 1000);
+
+/// Indian grouping: 12,34,567.
+String rupees(num paise) {
+  final whole = (paise.abs() / 100).round().toString();
+  var head = whole.length > 3 ? whole.substring(0, whole.length - 3) : '';
+  final tail = whole.length > 3 ? whole.substring(whole.length - 3) : whole;
+  head = head.replaceAllMapped(RegExp(r'(\d)(?=(\d\d)+$)'), (m) => '${m[1]},');
+  final sign = paise < 0 && whole != '0' ? '−' : '';
+  return '$sign₹${head.isEmpty ? '' : '$head,'}$tail';
+}
+
+String categoryName(AppLocalizations text, String key) => switch (key) {
+  'seed' => text.catSeed,
+  'feed' => text.catFeed,
+  'medicine' => text.catMedicine,
+  'power' => text.catPower,
+  'diesel' => text.catDiesel,
+  'labour' => text.catLabour,
+  'lease' => text.catLease,
+  'repairs' => text.catRepairs,
+  _ => text.catOther,
+};
+
+const expenseCategories = [
+  'seed',
+  'feed',
+  'medicine',
+  'power',
+  'diesel',
+  'labour',
+  'lease',
+  'repairs',
+  'other',
+];
+
+String trayName(AppLocalizations text, String key) => switch (key) {
+  'empty' => text.trayEmpty,
+  'some' => text.traySome,
+  _ => text.trayMuch,
+};
+
+/// One line describing a saved entry.
+String describe(AppLocalizations text, Map<String, dynamic> entry) {
+  final data = entry['data'] as Map;
+  return switch (entry['type']) {
+    'feed' =>
+      '${text.feed} ${data['mealNo']}: ${kg(data['quantityG'] as num)} kg',
+    'check_tray' =>
+      '${text.checkTray} ${data['mealNo']}: ${trayName(text, data['result'] as String)}',
+    'water' => [
+      text.water,
+      if (data['doMgL'] != null) 'DO ${data['doMgL']}',
+      if (data['ph'] != null) 'pH ${data['ph']}',
+      if (data['tempC'] != null) '${data['tempC']} °C',
+      if (data['salinityPpt'] != null) '${data['salinityPpt']} ppt',
+    ].join(' · '),
+    'mortality' => '${text.mortality}: ${data['count']}',
+    'sampling' =>
+      '${text.sampling}: ${data['count']} = ${data['totalWeightG']} g',
+    'harvest' =>
+      '${data['final'] == true ? text.finalHarvest : text.harvest}: ${kg(data['weightG'] as num)} kg',
+    'survival' =>
+      '${text.survival}: ${number((data['survivalBp'] as num) / 100)}%',
+    'expense' =>
+      '${categoryName(text, data['category'] as String)}: ${rupees(data['amountPaise'] as num)}',
+    'expected_price' =>
+      '${text.expectedPrice}: ${rupees(data['pricePerKgPaise'] as num)}/kg',
+    _ => '${entry['type']}',
+  };
+}

@@ -1,0 +1,541 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Telugu (`te`).
+class AppLocalizationsTe extends AppLocalizations {
+  AppLocalizationsTe([String locale = 'te']) : super(locale);
+
+  @override
+  String get appTitle => 'AquaFlow';
+
+  @override
+  String get myPonds => 'నా చెరువులు';
+
+  @override
+  String get noPonds => 'ఇంకా చెరువులు జోడించలేదు';
+
+  @override
+  String get changeLanguage => 'భాష మార్చండి';
+
+  @override
+  String get signIn => 'లాగిన్ అవ్వండి';
+
+  @override
+  String get signOut => 'లాగ్ అవుట్';
+
+  @override
+  String get mobileNumber => 'మొబైల్ నంబర్';
+
+  @override
+  String get sendCode => 'కోడ్ పంపండి';
+
+  @override
+  String get invalidMobile => '10 అంకెల మొబైల్ నంబర్ ఇవ్వండి';
+
+  @override
+  String codeSentTo(String mobile) {
+    return '$mobile కు కోడ్ పంపాము';
+  }
+
+  @override
+  String get enterCode => '6 అంకెల కోడ్';
+
+  @override
+  String get invalidCode => '6 అంకెల కోడ్ ఇవ్వండి';
+
+  @override
+  String get resendCode => 'కోడ్ మళ్లీ పంపండి';
+
+  @override
+  String resendIn(int seconds) {
+    return '$seconds సెకన్ల తర్వాత మళ్లీ పంపవచ్చు';
+  }
+
+  @override
+  String get changeNumber => 'నంబర్ మార్చండి';
+
+  @override
+  String get noNetwork => 'నెట్‌వర్క్ లేదు. కనెక్షన్ చూసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get somethingWrong => 'ఏదో పొరపాటు జరిగింది. మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get chooseCompany => 'సంస్థను ఎంచుకోండి';
+
+  @override
+  String get setUpFarm => 'మీ ఫారం సెటప్ చేయండి';
+
+  @override
+  String get companyName => 'సంస్థ లేదా యజమాని పేరు';
+
+  @override
+  String get farmName => 'ఫారం పేరు';
+
+  @override
+  String get species => 'రకం';
+
+  @override
+  String get vannamei => 'వనామి';
+
+  @override
+  String get blackTiger => 'టైగర్ రొయ్య';
+
+  @override
+  String get pondCount => 'చెరువుల సంఖ్య';
+
+  @override
+  String pondCountRange(int max) {
+    return '1 నుండి $max మధ్య ఇవ్వండి';
+  }
+
+  @override
+  String get sizeUnit => 'కొలత యూనిట్';
+
+  @override
+  String get acres => 'ఎకరాలు';
+
+  @override
+  String get cents => 'సెంట్లు';
+
+  @override
+  String get squareMetres => 'చదరపు మీటర్లు';
+
+  @override
+  String get sizeOfEachPond => 'ఒక్కో చెరువు విస్తీర్ణం';
+
+  @override
+  String pondNumber(int number) {
+    return 'చెరువు $number';
+  }
+
+  @override
+  String get invalidSize => 'సరైన విస్తీర్ణం ఇవ్వండి';
+
+  @override
+  String get required => 'తప్పనిసరి';
+
+  @override
+  String get checkForm => 'గుర్తించిన వివరాలను సరిచూడండి';
+
+  @override
+  String get createFarm => 'ఫారం సృష్టించండి';
+
+  @override
+  String areaInAcres(String acres) {
+    return '$acres ఎకరాలు';
+  }
+
+  @override
+  String get showingSaved =>
+      'నెట్‌వర్క్ లేదు. ఫోన్‌లో సేవ్ చేసిన వివరాలు చూపుతున్నాము.';
+
+  @override
+  String get retry => 'మళ్లీ ప్రయత్నించండి';
+
+  @override
+  String get couldNotLoad =>
+      'మీ ఫారం వివరాలు తెరవలేకపోయాము. నెట్‌వర్క్ చూడండి.';
+
+  @override
+  String get noAccess => 'మీ పాత్రకు ఫారం వివరాలు చూసే అనుమతి ఇంకా లేదు.';
+
+  @override
+  String get save => 'సేవ్ చేయండి';
+
+  @override
+  String get cancel => 'రద్దు';
+
+  @override
+  String get add => 'జోడించండి';
+
+  @override
+  String get remove => 'తొలగించండి';
+
+  @override
+  String get removeQuestion => 'ఈ నమోదును తొలగించాలా?';
+
+  @override
+  String get date => 'తేదీ';
+
+  @override
+  String get enterNumber => 'సరైన సంఖ్య ఇవ్వండి';
+
+  @override
+  String get startCrop => 'పంట ప్రారంభించండి';
+
+  @override
+  String get recordStocking => 'సీడ్ స్టాకింగ్ నమోదు';
+
+  @override
+  String get alreadyStocked => 'సీడ్ ఇప్పటికే వేశారు';
+
+  @override
+  String get stockingDate => 'స్టాకింగ్ తేదీ';
+
+  @override
+  String get seedCount => 'సీడ్ సంఖ్య (PL)';
+
+  @override
+  String get hatchery => 'హేచరీ';
+
+  @override
+  String get inPreparation => 'సిద్ధం చేస్తున్నారు';
+
+  @override
+  String get sampling => 'శాంప్లింగ్';
+
+  @override
+  String get samplingNote => 'వలలోని రొయ్యలను లెక్కించి కలిపి తూచండి.';
+
+  @override
+  String get sampleCount => 'రొయ్యల సంఖ్య';
+
+  @override
+  String get sampleWeight => 'మొత్తం బరువు (గ్రాములు)';
+
+  @override
+  String get harvest => 'హార్వెస్ట్';
+
+  @override
+  String get finalHarvest => 'చివరి హార్వెస్ట్';
+
+  @override
+  String get finalHarvestNote => 'చివరి హార్వెస్ట్‌తో పంట ముగుస్తుంది.';
+
+  @override
+  String get weightKg => 'బరువు (కేజీలు)';
+
+  @override
+  String get countPerKg => 'కేజీకి కౌంట్';
+
+  @override
+  String get pricePerKg => 'కేజీ ధర (₹)';
+
+  @override
+  String get deductions => 'కోతలు (₹)';
+
+  @override
+  String get buyer => 'కొనుగోలుదారు';
+
+  @override
+  String get addExpense => 'ఖర్చు జోడించండి';
+
+  @override
+  String get category => 'రకం';
+
+  @override
+  String get amountRupees => 'మొత్తం (₹)';
+
+  @override
+  String get note => 'గమనిక';
+
+  @override
+  String get catSeed => 'సీడ్';
+
+  @override
+  String get catFeed => 'మేత';
+
+  @override
+  String get catMedicine => 'మందులు';
+
+  @override
+  String get catPower => 'కరెంట్';
+
+  @override
+  String get catDiesel => 'డీజిల్';
+
+  @override
+  String get catLabour => 'కూలీ';
+
+  @override
+  String get catLease => 'కౌలు';
+
+  @override
+  String get catRepairs => 'మరమ్మతులు';
+
+  @override
+  String get catOther => 'ఇతరాలు';
+
+  @override
+  String get expectedPrice => 'అంచనా ధర';
+
+  @override
+  String get expectedPriceNote =>
+      'లాభం అంచనాకు వాడతారు. ప్రస్తుత కౌంట్ ధర ఇవ్వండి.';
+
+  @override
+  String get deductionPercent => 'కోతలు (%)';
+
+  @override
+  String get survival => 'సర్వైవల్';
+
+  @override
+  String get survivalNote => 'నమోదైన మరణాల లెక్కకు బదులు మీ అంచనా వాడతారు.';
+
+  @override
+  String get survivalPercentLabel => 'సర్వైవల్ (%)';
+
+  @override
+  String get byOwner => 'మీ అంచనా';
+
+  @override
+  String get fromDeaths => 'నమోదైన మరణాల బట్టి';
+
+  @override
+  String get addPond => 'చెరువు జోడించండి';
+
+  @override
+  String get addFarm => 'ఫారం జోడించండి';
+
+  @override
+  String get place => 'ఊరు';
+
+  @override
+  String get pondName => 'చెరువు పేరు';
+
+  @override
+  String get pondSize => 'చెరువు విస్తీర్ణం';
+
+  @override
+  String get depthM => 'లోతు (మీటర్లు)';
+
+  @override
+  String get pondType => 'చెరువు రకం';
+
+  @override
+  String get earthen => 'మట్టి';
+
+  @override
+  String get lined => 'లైనింగ్';
+
+  @override
+  String get aerators => 'ఏరియేటర్ల సంఖ్య';
+
+  @override
+  String get dailyEntry => 'రోజువారీ నమోదు';
+
+  @override
+  String get meal => 'మేత పూట';
+
+  @override
+  String get feed => 'మేత';
+
+  @override
+  String get feedKg => 'మేత (కేజీలు)';
+
+  @override
+  String get recordThisFeed => 'ఈ మేత నమోదు చేయండి';
+
+  @override
+  String get lastValueCheck => 'చివరి విలువ. సేవ్ చేసే ముందు చూడండి.';
+
+  @override
+  String alreadyRecorded(String amount) {
+    return 'ఇప్పటికే నమోదు: $amount కేజీలు. సేవ్ చేస్తే సరిచేస్తుంది.';
+  }
+
+  @override
+  String suggestedFeed(String amount) {
+    return 'చెక్ ట్రే ప్రకారం సూచన: $amount కేజీలు';
+  }
+
+  @override
+  String get checkTray => 'చెక్ ట్రే';
+
+  @override
+  String get trayEmpty => 'ఖాళీ';
+
+  @override
+  String get traySome => 'కొంత మిగిలింది';
+
+  @override
+  String get trayMuch => 'ఎక్కువ మిగిలింది';
+
+  @override
+  String get water => 'నీరు';
+
+  @override
+  String get morning => 'ఉదయం';
+
+  @override
+  String get evening => 'సాయంత్రం';
+
+  @override
+  String get otherTime => 'ఇతర సమయం';
+
+  @override
+  String get oxygen => 'కరిగిన ఆక్సిజన్ (mg/L)';
+
+  @override
+  String get temperature => 'ఉష్ణోగ్రత (°C)';
+
+  @override
+  String get salinity => 'ఉప్పు శాతం (ppt)';
+
+  @override
+  String get mortality => 'మరణాలు';
+
+  @override
+  String get deadCount => 'చనిపోయిన సంఖ్య';
+
+  @override
+  String get symptoms => 'లక్షణాలు';
+
+  @override
+  String get nothingToSave => 'సేవ్ చేయడానికి ఏమీ లేదు';
+
+  @override
+  String savedOnPhoneCount(int count) {
+    return 'ఫోన్‌లో ఉన్నవి, పంపనివి: $count';
+  }
+
+  @override
+  String get sending => 'పంపుతోంది…';
+
+  @override
+  String get synced => 'అన్నీ పంపాము';
+
+  @override
+  String get noNetworkShort => 'నెట్‌వర్క్ లేదు';
+
+  @override
+  String get syncFailed => 'పంపలేకపోయాము. మళ్లీ నొక్కండి.';
+
+  @override
+  String get demoMode => 'డెమో ఫారం';
+
+  @override
+  String get tryDemo => 'డెమో ఫారం చూడండి';
+
+  @override
+  String get leaveDemo => 'డెమో నుండి బయటకు';
+
+  @override
+  String get noReading => 'రీడింగ్ లేదు';
+
+  @override
+  String get good => 'బాగుంది';
+
+  @override
+  String get watch => 'గమనించండి';
+
+  @override
+  String get danger => 'ప్రమాదం';
+
+  @override
+  String get noCrop => 'పంట లేదు';
+
+  @override
+  String get fedToday => 'ఈ రోజు మేత';
+
+  @override
+  String get cultureDay => 'DOC';
+
+  @override
+  String get averageWeight => 'సగటు బరువు';
+
+  @override
+  String get dailyGrowth => 'రోజువారీ పెరుగుదల';
+
+  @override
+  String get biomass => 'మొత్తం బయోమాస్';
+
+  @override
+  String get feedUsed => 'వాడిన మేత';
+
+  @override
+  String get costSoFar => 'ఇప్పటి వరకు ఖర్చు';
+
+  @override
+  String get costPerKg => 'కేజీకి ఖర్చు';
+
+  @override
+  String get harvested => 'తీసిన పంట';
+
+  @override
+  String get revenue => 'ఆదాయం';
+
+  @override
+  String get expectedProfit => 'అంచనా లాభం';
+
+  @override
+  String get expectedProfitNote => 'ఈ రోజు తీస్తే. భవిష్యత్ ఖర్చులు లేవు.';
+
+  @override
+  String get profit => 'లాభం';
+
+  @override
+  String get totalCost => 'మొత్తం ఖర్చు';
+
+  @override
+  String get profitPerAcre => 'ఎకరాకు లాభం';
+
+  @override
+  String get needsSampling => 'శాంప్లింగ్ అవసరం';
+
+  @override
+  String get needsTwoSamplings => 'రెండు శాంప్లింగ్‌లు అవసరం';
+
+  @override
+  String get needsPrice => 'అంచనా ధర ఇవ్వండి';
+
+  @override
+  String get closeCrop => 'పంట ముగించండి';
+
+  @override
+  String get closeCropQuestion =>
+      'చివరి హార్వెస్ట్ లేకుండా పంట ముగించాలా? ముగిసిన పంటను మార్చలేరు.';
+
+  @override
+  String get pastCrops => 'గత పంటలు';
+
+  @override
+  String get needsAttention => 'చూడవలసినవి';
+
+  @override
+  String attentionCount(int count) {
+    return '$count నమోదులపై మీ నిర్ణయం కావాలి';
+  }
+
+  @override
+  String get nothingWaiting => 'ఏమీ పెండింగ్ లేదు';
+
+  @override
+  String get reasonDuplicate => 'ఇది ఇప్పటికే నమోదైంది.';
+
+  @override
+  String get reasonClosed => 'పంట ఇప్పటికే ముగిసింది.';
+
+  @override
+  String get reasonCorrected => 'వేరొకరు ముందే సరిచేశారు.';
+
+  @override
+  String get reasonActiveCrop => 'ఈ చెరువులో ఇప్పటికే పంట ఉంది.';
+
+  @override
+  String get reasonOther => 'సర్వర్ అంగీకరించలేదు';
+
+  @override
+  String get useThis => 'ఇదే ఉంచండి';
+
+  @override
+  String get discard => 'తీసేయండి';
+
+  @override
+  String get notAccepted => 'అంగీకరించలేదు';
+
+  @override
+  String get dismissQuestion => 'తీసేయాలా? ఇది సర్వర్‌లో సేవ్ కాలేదు.';
+
+  @override
+  String unsentWarning(int count) {
+    return '$count నమోదులు ఇంకా పంపలేదు. అవి ఈ ఫోన్‌లోనే ఉంటాయి, మళ్లీ లాగిన్ అయినప్పుడు పంపుతాం.';
+  }
+
+  @override
+  String get couldNotOpen => 'ఈ ఫోన్‌లోని ఫారం వివరాలు తెరవలేకపోయాము.';
+}

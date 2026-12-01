@@ -1,0 +1,540 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Hindi (`hi`).
+class AppLocalizationsHi extends AppLocalizations {
+  AppLocalizationsHi([String locale = 'hi']) : super(locale);
+
+  @override
+  String get appTitle => 'AquaFlow';
+
+  @override
+  String get myPonds => 'मेरे तालाब';
+
+  @override
+  String get noPonds => 'अभी कोई तालाब नहीं जोड़ा गया';
+
+  @override
+  String get changeLanguage => 'भाषा बदलें';
+
+  @override
+  String get signIn => 'साइन इन करें';
+
+  @override
+  String get signOut => 'साइन आउट';
+
+  @override
+  String get mobileNumber => 'मोबाइल नंबर';
+
+  @override
+  String get sendCode => 'कोड भेजें';
+
+  @override
+  String get invalidMobile => '10 अंकों का मोबाइल नंबर डालें';
+
+  @override
+  String codeSentTo(String mobile) {
+    return '$mobile पर कोड भेजा गया';
+  }
+
+  @override
+  String get enterCode => '6 अंकों का कोड';
+
+  @override
+  String get invalidCode => '6 अंकों का कोड डालें';
+
+  @override
+  String get resendCode => 'कोड फिर भेजें';
+
+  @override
+  String resendIn(int seconds) {
+    return '$seconds सेकंड बाद फिर भेजें';
+  }
+
+  @override
+  String get changeNumber => 'नंबर बदलें';
+
+  @override
+  String get noNetwork => 'नेटवर्क नहीं है। कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get somethingWrong => 'कुछ गड़बड़ हुई। फिर कोशिश करें।';
+
+  @override
+  String get chooseCompany => 'कंपनी चुनें';
+
+  @override
+  String get setUpFarm => 'अपना फार्म सेट करें';
+
+  @override
+  String get companyName => 'कंपनी या मालिक का नाम';
+
+  @override
+  String get farmName => 'फार्म का नाम';
+
+  @override
+  String get species => 'प्रजाति';
+
+  @override
+  String get vannamei => 'वनामी';
+
+  @override
+  String get blackTiger => 'ब्लैक टाइगर';
+
+  @override
+  String get pondCount => 'तालाबों की संख्या';
+
+  @override
+  String pondCountRange(int max) {
+    return '1 से $max के बीच डालें';
+  }
+
+  @override
+  String get sizeUnit => 'माप की इकाई';
+
+  @override
+  String get acres => 'एकड़';
+
+  @override
+  String get cents => 'सेंट';
+
+  @override
+  String get squareMetres => 'वर्ग मीटर';
+
+  @override
+  String get sizeOfEachPond => 'हर तालाब का क्षेत्रफल';
+
+  @override
+  String pondNumber(int number) {
+    return 'तालाब $number';
+  }
+
+  @override
+  String get invalidSize => 'सही क्षेत्रफल डालें';
+
+  @override
+  String get required => 'ज़रूरी';
+
+  @override
+  String get checkForm => 'चिह्नित जानकारी जाँचें';
+
+  @override
+  String get createFarm => 'फार्म बनाएँ';
+
+  @override
+  String areaInAcres(String acres) {
+    return '$acres एकड़';
+  }
+
+  @override
+  String get showingSaved => 'नेटवर्क नहीं है। सेव की गई जानकारी दिख रही है।';
+
+  @override
+  String get retry => 'फिर कोशिश करें';
+
+  @override
+  String get couldNotLoad => 'आपका फार्म नहीं खुल सका। नेटवर्क जाँचें।';
+
+  @override
+  String get noAccess => 'आपकी भूमिका को अभी फार्म देखने की अनुमति नहीं है।';
+
+  @override
+  String get save => 'सेव करें';
+
+  @override
+  String get cancel => 'रद्द करें';
+
+  @override
+  String get add => 'जोड़ें';
+
+  @override
+  String get remove => 'हटाएँ';
+
+  @override
+  String get removeQuestion => 'यह प्रविष्टि हटाएँ?';
+
+  @override
+  String get date => 'तारीख';
+
+  @override
+  String get enterNumber => 'सही संख्या डालें';
+
+  @override
+  String get startCrop => 'फसल शुरू करें';
+
+  @override
+  String get recordStocking => 'स्टॉकिंग दर्ज करें';
+
+  @override
+  String get alreadyStocked => 'बीज डाल दिया गया है';
+
+  @override
+  String get stockingDate => 'स्टॉकिंग की तारीख';
+
+  @override
+  String get seedCount => 'बीज संख्या (PL)';
+
+  @override
+  String get hatchery => 'हैचरी';
+
+  @override
+  String get inPreparation => 'तैयारी में';
+
+  @override
+  String get sampling => 'सैंपलिंग';
+
+  @override
+  String get samplingNote => 'जाल के झींगे गिनें और साथ तौलें।';
+
+  @override
+  String get sampleCount => 'झींगों की संख्या';
+
+  @override
+  String get sampleWeight => 'कुल वज़न (ग्राम)';
+
+  @override
+  String get harvest => 'हार्वेस्ट';
+
+  @override
+  String get finalHarvest => 'अंतिम हार्वेस्ट';
+
+  @override
+  String get finalHarvestNote => 'अंतिम हार्वेस्ट से फसल बंद हो जाती है।';
+
+  @override
+  String get weightKg => 'वज़न (किलो)';
+
+  @override
+  String get countPerKg => 'प्रति किलो काउंट';
+
+  @override
+  String get pricePerKg => 'प्रति किलो दाम (₹)';
+
+  @override
+  String get deductions => 'कटौती (₹)';
+
+  @override
+  String get buyer => 'खरीदार';
+
+  @override
+  String get addExpense => 'खर्च जोड़ें';
+
+  @override
+  String get category => 'श्रेणी';
+
+  @override
+  String get amountRupees => 'राशि (₹)';
+
+  @override
+  String get note => 'टिप्पणी';
+
+  @override
+  String get catSeed => 'बीज';
+
+  @override
+  String get catFeed => 'चारा';
+
+  @override
+  String get catMedicine => 'दवा';
+
+  @override
+  String get catPower => 'बिजली';
+
+  @override
+  String get catDiesel => 'डीज़ल';
+
+  @override
+  String get catLabour => 'मज़दूरी';
+
+  @override
+  String get catLease => 'पट्टा';
+
+  @override
+  String get catRepairs => 'मरम्मत';
+
+  @override
+  String get catOther => 'अन्य';
+
+  @override
+  String get expectedPrice => 'अनुमानित दाम';
+
+  @override
+  String get expectedPriceNote =>
+      'मुनाफ़े के अनुमान के लिए। मौजूदा काउंट का दाम डालें।';
+
+  @override
+  String get deductionPercent => 'कटौती (%)';
+
+  @override
+  String get survival => 'जीवित दर';
+
+  @override
+  String get survivalNote =>
+      'दर्ज मौतों के हिसाब की जगह आपका अनुमान लिया जाएगा।';
+
+  @override
+  String get survivalPercentLabel => 'जीवित दर (%)';
+
+  @override
+  String get byOwner => 'आपका अनुमान';
+
+  @override
+  String get fromDeaths => 'दर्ज मौतों से';
+
+  @override
+  String get addPond => 'तालाब जोड़ें';
+
+  @override
+  String get addFarm => 'फार्म जोड़ें';
+
+  @override
+  String get place => 'स्थान';
+
+  @override
+  String get pondName => 'तालाब का नाम';
+
+  @override
+  String get pondSize => 'तालाब का क्षेत्रफल';
+
+  @override
+  String get depthM => 'गहराई (मीटर)';
+
+  @override
+  String get pondType => 'तालाब का प्रकार';
+
+  @override
+  String get earthen => 'कच्चा';
+
+  @override
+  String get lined => 'लाइनिंग वाला';
+
+  @override
+  String get aerators => 'एरेटर की संख्या';
+
+  @override
+  String get dailyEntry => 'रोज़ की प्रविष्टि';
+
+  @override
+  String get meal => 'खुराक';
+
+  @override
+  String get feed => 'चारा';
+
+  @override
+  String get feedKg => 'चारा (किलो)';
+
+  @override
+  String get recordThisFeed => 'यह चारा दर्ज करें';
+
+  @override
+  String get lastValueCheck => 'पिछली मात्रा। सेव से पहले जाँचें।';
+
+  @override
+  String alreadyRecorded(String amount) {
+    return 'पहले से दर्ज: $amount किलो। सेव करने पर सुधरेगा।';
+  }
+
+  @override
+  String suggestedFeed(String amount) {
+    return 'चेक ट्रे से सुझाव: $amount किलो';
+  }
+
+  @override
+  String get checkTray => 'चेक ट्रे';
+
+  @override
+  String get trayEmpty => 'खाली';
+
+  @override
+  String get traySome => 'थोड़ा बचा';
+
+  @override
+  String get trayMuch => 'ज़्यादा बचा';
+
+  @override
+  String get water => 'पानी';
+
+  @override
+  String get morning => 'सुबह';
+
+  @override
+  String get evening => 'शाम';
+
+  @override
+  String get otherTime => 'अन्य समय';
+
+  @override
+  String get oxygen => 'घुली ऑक्सीजन (mg/L)';
+
+  @override
+  String get temperature => 'तापमान (°C)';
+
+  @override
+  String get salinity => 'लवणता (ppt)';
+
+  @override
+  String get mortality => 'मृत्यु';
+
+  @override
+  String get deadCount => 'मृत संख्या';
+
+  @override
+  String get symptoms => 'लक्षण';
+
+  @override
+  String get nothingToSave => 'सेव करने को कुछ नहीं';
+
+  @override
+  String savedOnPhoneCount(int count) {
+    return 'फ़ोन में, भेजे नहीं: $count';
+  }
+
+  @override
+  String get sending => 'भेज रहे हैं…';
+
+  @override
+  String get synced => 'सब भेज दिया';
+
+  @override
+  String get noNetworkShort => 'नेटवर्क नहीं';
+
+  @override
+  String get syncFailed => 'भेज नहीं सके। फिर दबाएँ।';
+
+  @override
+  String get demoMode => 'डेमो फार्म';
+
+  @override
+  String get tryDemo => 'डेमो फार्म देखें';
+
+  @override
+  String get leaveDemo => 'डेमो से बाहर';
+
+  @override
+  String get noReading => 'रीडिंग नहीं';
+
+  @override
+  String get good => 'ठीक';
+
+  @override
+  String get watch => 'ध्यान दें';
+
+  @override
+  String get danger => 'खतरा';
+
+  @override
+  String get noCrop => 'कोई फसल नहीं';
+
+  @override
+  String get fedToday => 'आज का चारा';
+
+  @override
+  String get cultureDay => 'DOC';
+
+  @override
+  String get averageWeight => 'औसत वज़न';
+
+  @override
+  String get dailyGrowth => 'रोज़ की बढ़त';
+
+  @override
+  String get biomass => 'बायोमास';
+
+  @override
+  String get feedUsed => 'इस्तेमाल चारा';
+
+  @override
+  String get costSoFar => 'अब तक की लागत';
+
+  @override
+  String get costPerKg => 'प्रति किलो लागत';
+
+  @override
+  String get harvested => 'निकाली गई फसल';
+
+  @override
+  String get revenue => 'आमदनी';
+
+  @override
+  String get expectedProfit => 'अनुमानित मुनाफ़ा';
+
+  @override
+  String get expectedProfitNote => 'आज निकालें तो। आगे की लागत शामिल नहीं।';
+
+  @override
+  String get profit => 'मुनाफ़ा';
+
+  @override
+  String get totalCost => 'कुल लागत';
+
+  @override
+  String get profitPerAcre => 'प्रति एकड़ मुनाफ़ा';
+
+  @override
+  String get needsSampling => 'सैंपलिंग चाहिए';
+
+  @override
+  String get needsTwoSamplings => 'दो सैंपलिंग चाहिए';
+
+  @override
+  String get needsPrice => 'अनुमानित दाम डालें';
+
+  @override
+  String get closeCrop => 'फसल बंद करें';
+
+  @override
+  String get closeCropQuestion =>
+      'अंतिम हार्वेस्ट के बिना फसल बंद करें? बंद फसल बदली नहीं जा सकती।';
+
+  @override
+  String get pastCrops => 'पिछली फसलें';
+
+  @override
+  String get needsAttention => 'ध्यान दें';
+
+  @override
+  String attentionCount(int count) {
+    return '$count प्रविष्टियों पर आपका निर्णय चाहिए';
+  }
+
+  @override
+  String get nothingWaiting => 'कुछ बाकी नहीं';
+
+  @override
+  String get reasonDuplicate => 'यह पहले से दर्ज है।';
+
+  @override
+  String get reasonClosed => 'फसल पहले ही बंद है।';
+
+  @override
+  String get reasonCorrected => 'किसी और ने पहले सुधार दिया।';
+
+  @override
+  String get reasonActiveCrop => 'इस तालाब में पहले से फसल है।';
+
+  @override
+  String get reasonOther => 'सर्वर ने स्वीकार नहीं किया';
+
+  @override
+  String get useThis => 'इसे रखें';
+
+  @override
+  String get discard => 'हटा दें';
+
+  @override
+  String get notAccepted => 'अस्वीकृत';
+
+  @override
+  String get dismissQuestion => 'हटाएँ? यह सर्वर पर सेव नहीं हुआ।';
+
+  @override
+  String unsentWarning(int count) {
+    return '$count प्रविष्टियाँ भेजी नहीं गईं। वे इसी फ़ोन में रहेंगी और दोबारा साइन इन पर भेजी जाएँगी।';
+  }
+
+  @override
+  String get couldNotOpen => 'इस फ़ोन का फार्म डेटा नहीं खुल सका।';
+}
