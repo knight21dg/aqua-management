@@ -81,7 +81,8 @@ class StatusBadge extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: color, size: 20, semanticLabel: label),
+        // No label of its own, or a screen reader says the status twice.
+        Icon(icon, color: color, size: 20),
         const SizedBox(width: 4),
         Flexible(
           child: Text(label, style: TextStyle(color: color)),

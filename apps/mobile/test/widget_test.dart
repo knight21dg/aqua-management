@@ -323,14 +323,14 @@ void main() {
 
     // Harvest inside the withdrawal period warns, and the owner may go on.
     await tapKey(tester, 'harvest');
+    final warning = find.textContaining('Medicine withdrawal runs until');
+    // The reason shows beside the override before anything is saved.
+    expect(warning, findsOneWidget);
     await type(tester, 'weight', '100');
     await type(tester, 'count', '50');
     await type(tester, 'price', '300');
     await tapKey(tester, 'save');
-    expect(
-      find.textContaining('Medicine withdrawal runs until'),
-      findsOneWidget,
-    );
+    expect(warning, findsNWidgets(2)); // and beside the date, which blocks
     await back(tester);
 
     // 10 kg at Rs 90; the probiotic has no purchase.

@@ -143,6 +143,8 @@ void showSampling(BuildContext context, Workspace ws, String cropId) {
 void showHarvest(BuildContext context, Workspace ws, String cropId) {
   final t = AppLocalizations.of(context);
   final freeFrom = ws.repo.withdrawalEnds(cropId);
+  bool inWithdrawal(Object? date) =>
+      freeFrom != null && (date as String).compareTo(freeFrom) < 0;
   _open(
     context,
     FormScreen(
@@ -153,15 +155,20 @@ void showHarvest(BuildContext context, Workspace ws, String cropId) {
           t.date,
           kind: FieldKind.date,
           // OPS-08: warn, and let the owner decide.
-          check: (value, all) =>
-              freeFrom != null &&
-                  (value as String).compareTo(freeFrom) < 0 &&
-                  all['anyway'] != true
-              ? t.withdrawalWarning(freeFrom)
+          check: (value, all) => inWithdrawal(value) && all['anyway'] != true
+              ? t.withdrawalWarning(freeFrom!)
               : null,
         ),
-        if (freeFrom != null && ws.repo.today.compareTo(freeFrom) < 0)
-          FormItem('anyway', t.harvestAnyway, kind: FieldKind.toggle),
+        if (freeFrom != null)
+          // The reason is shown with the switch, before anything is saved.
+          // A backdated harvest can fall inside a period that has since ended.
+          FormItem(
+            'anyway',
+            t.harvestAnyway,
+            kind: FieldKind.toggle,
+            hint: t.withdrawalWarning(freeFrom),
+            show: (all) => inWithdrawal(all['date']),
+          ),
         FormItem(
           'weight',
           t.weightKg,
@@ -191,12 +198,7 @@ void showHarvest(BuildContext context, Workspace ws, String cropId) {
           check: _amount(t, 100, 1000000000000, allowZero: true),
         ),
         FormItem('buyer', t.buyer),
-        FormItem(
-          'final',
-          t.finalHarvest,
-          kind: FieldKind.toggle,
-          hint: t.finalHarvestNote,
-        ),
+        FormItem('final', t.finalHarvest, kind: FieldKind.toggle),
       ],
       note: t.finalHarvestNote,
       onSave: (v) {

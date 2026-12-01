@@ -16,6 +16,7 @@ class FormItem {
     this.choices = const {},
     this.check,
     this.hint,
+    this.show,
   });
 
   final String name;
@@ -27,6 +28,9 @@ class FormItem {
   final Map<String, String> choices;
   final String? Function(Object? value, Map<String, Object?> all)? check;
   final String? hint;
+
+  /// Whether the question applies, given the answers so far. Null: always.
+  final bool Function(Map<String, Object?> all)? show;
 }
 
 /// A scrolling form with one large save button. Used for every simple entry.
@@ -96,6 +100,7 @@ class _FormScreenState extends State<FormScreen> {
           key: Key(item.name),
           contentPadding: EdgeInsets.zero,
           title: Text(item.label),
+          subtitle: item.hint == null ? null : Text(item.hint!),
           value: _values[item.name] as bool,
           onChanged: (v) => setState(() => _values[item.name] = v),
         );
@@ -174,10 +179,11 @@ class _FormScreenState extends State<FormScreen> {
                       Text(widget.note!),
                       const SizedBox(height: 16),
                     ],
-                    for (final item in widget.items) ...[
-                      _field(item),
-                      const SizedBox(height: 16),
-                    ],
+                    for (final item in widget.items)
+                      if (item.show?.call(_values) ?? true) ...[
+                        _field(item),
+                        const SizedBox(height: 16),
+                      ],
                   ],
                 ),
               ),
