@@ -9,6 +9,7 @@ next-env.d.ts
 .dart_tool/
 build/
 coverage/
+.test-dist/
 *.log
 # library lockfile is not committed; the app lockfile is
 packages/calc-dart/pubspec.lock

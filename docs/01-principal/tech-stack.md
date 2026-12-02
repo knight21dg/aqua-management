@@ -22,8 +22,8 @@ For the basic software. **In repo** = installed and exercised by the scaffold. *
 | Concern | Choice | Version | State | Reason |
 |---|---|---|---|---|
 | Framework | Next.js, React, TypeScript | 15.5, 19.3, 5.7 | In repo | one app, routes separated by role |
-| UI | Tailwind CSS with shadcn/ui | – | Planned | fast, consistent tables and forms |
-| Server data | TanStack Query, generated API client | – | Planned | caching, types from OpenAPI |
+| UI | plain CSS with theme variables; own tables and SVG charts | – | In repo (ADR-017) | few dependencies; one place for colour |
+| Server data | Next.js route handlers over the sync feed; figures from `packages/farm-ts` | – | In repo (ADR-017) | same data and rules as the phone |
 
 ## Backend
 

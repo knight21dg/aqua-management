@@ -19,6 +19,7 @@ aqua/
   packages/
     calc-spec/              # golden-vectors.json, formula notes
     calc-ts/
+    farm-ts/                # crop figures, comparisons, ledger for the web
     calc-dart/
     api-contract/           # openapi.json, generated clients
   infra/                    # local compose now; nginx, backup, restore later

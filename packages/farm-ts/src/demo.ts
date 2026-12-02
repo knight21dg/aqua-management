@@ -1,0 +1,187 @@
+/** A sample company for viewing without an account (WEB-02). Every figure is invented. */
+import type { Change, Fact, Money } from './types';
+import { SQ_M_PER_ACRE } from './compare';
+import { addDays } from './water';
+
+export function demoChanges(today: string): Change[] {
+  const changes: Change[] = [];
+  let serial = 0;
+  const id = (kind: string) => `demo-${kind}-${String(++serial).padStart(5, '0')}`;
+  const ago = (days: number) => addDays(today, -days);
+
+  const fact = (type: string, date: string, data: Record<string, unknown>, cropId?: string, farmId?: string) => {
+    const row: Fact = {
+      id: id('record'),
+      cropId: cropId ?? null,
+      farmId: farmId ?? null,
+      type,
+      localDate: date,
+      occurredAt: `${date}T06:00:00.${String(serial % 1000).padStart(3, '0')}Z`,
+      data,
+      status: 'active',
+    };
+    changes.push({ entity: 'record', data: row });
+    return row;
+  };
+  const money = (type: string, date: string, data: Record<string, unknown>, cropId?: string, recordId?: string) => {
+    const row: Money = {
+      id: id('money'),
+      cropId: cropId ?? null,
+      recordId: recordId ?? null,
+      type,
+      localDate: date,
+      occurredAt: `${date}T06:00:00.000Z`,
+      data,
+      status: 'active',
+    };
+    changes.push({ entity: 'money', data: row });
+  };
+
+  const product = (name: string, type: string) => {
+    const row = { id: id('product'), name, type, unit: 'kg' };
+    changes.push({ entity: 'product', data: row });
+    return row.id;
+  };
+  const feed = product('Sample feed', 'feed');
+  const mineral = product('Sample mineral', 'mineral');
+  const dealer = { id: id('dealer'), name: 'Sample dealer', mobile: null };
+  changes.push({ entity: 'dealer', data: dealer });
+
+  const buy = (farmId: string, days: number, productId: string, kg: number, rupees: number, extra = {}) => {
+    const receipt = fact('receipt', ago(days), { productId, quantity: kg * 1000, ...extra }, undefined, farmId);
+    money(
+      'purchase',
+      ago(days),
+      { totalPaise: rupees * 100, payment: 'credit', dealerId: dealer.id },
+      undefined,
+      receipt.id,
+    );
+  };
+
+  /** `pace` is grams gained per day; `ratio` is feed given per gram gained; `survival` is the share harvested. */
+  const grow = (
+    pondId: string,
+    startedDaysAgo: number,
+    lengthDays: number,
+    options: { pace: number; ratio: number; survival: number; stocked: number; closed: boolean; price: number; lastDo?: number },
+  ) => {
+    const { pace, ratio, survival, stocked, closed, price } = options;
+    const cropId = id('crop');
+    const start = ago(startedDaysAgo);
+    changes.push({
+      entity: 'crop',
+      data: {
+        id: cropId,
+        pondId,
+        species: 'vannamei',
+        status: closed ? 'closed' : 'stocked',
+        startDate: start,
+        stockingDate: start,
+        plCount: stocked,
+        hatchery: 'Sample hatchery',
+      },
+    });
+    money('expense', start, { category: 'seed', amountPaise: stocked * 40 }, cropId);
+    const weightAt = (day: number) => Math.max(0.02, Math.round(pace * Math.max(0, day - 8) * 100) / 100);
+    for (let day = 14; day <= lengthDays; day += 7) {
+      fact('sampling', addDays(start, day), { count: 100, totalWeightG: Math.round(weightAt(day) * 100) }, cropId);
+    }
+    const dailyDeaths = Math.round((stocked * (1 - survival)) / 112);
+    for (let day = 1; day <= lengthDays; day++) {
+      const date = addDays(start, day);
+      // Feed follows growth, rising a little with size, so the ratio stays believable at every age.
+      const gained = weightAt(day) - weightAt(day - 1);
+      const grams = Math.round((stocked * survival * gained * ratio * (0.8 + (0.4 * day) / 112)) / 100) * 100;
+      if (grams > 0) fact('feed', date, { mealNo: 1, quantityG: grams, productId: feed }, cropId);
+      if (day % 5 === 0) fact('mortality', date, { count: dailyDeaths * 5 }, cropId);
+      const isLast = day === lengthDays;
+      fact(
+        'water',
+        date,
+        {
+          session: 'morning',
+          doMgL: isLast && options.lastDo ? options.lastDo : Math.round((5.2 + Math.sin(day / 6) * 0.6) * 10) / 10,
+          ph: Math.round((7.95 + Math.sin(day / 9) * 0.2) * 100) / 100,
+          tempC: Math.round((28.8 + Math.sin(day / 13) * 1.4) * 10) / 10,
+        },
+        cropId,
+      );
+      if (day % 30 === 0) {
+        money('expense', date, { category: 'power', amountPaise: stocked * 9 }, cropId);
+        money('expense', date, { category: 'labour', amountPaise: 1_200_000 }, cropId);
+        fact('treatment', date, { productId: mineral, quantity: 4000, withdrawalDays: 0 }, cropId);
+      }
+    }
+    if (closed) {
+      const end = addDays(start, lengthDays);
+      const weight = weightAt(lengthDays);
+      const alive = stocked * survival;
+      const grams = Math.round((alive * weight) / 1000) * 1000;
+      const harvest = fact('harvest', end, { weightG: grams, countPerKg: Math.round(1000 / weight), final: true }, cropId);
+      money(
+        'harvest_money',
+        end,
+        { pricePerKgPaise: price, deductionsPaise: 900_000 },
+        cropId,
+        harvest.id,
+      );
+    } else {
+      money('expected_price', today, { pricePerKgPaise: price, deductionBp: 300 }, cropId);
+    }
+  };
+
+  const farms = [
+    { name: 'Sample farm North', place: 'Bhimavaram', ponds: [1.5, 2, 1, 1.5, 2], feedKg: [18_000, 14_000] },
+    { name: 'Sample farm South', place: 'Narsapur', ponds: [1, 1.5, 2], feedKg: [7_000, 6_000] },
+  ];
+  let pondNumber = 0;
+  const ponds: string[] = [];
+  for (const f of farms) {
+    const farmId = id('farm');
+    changes.push({ entity: 'farm', data: { id: farmId, name: f.name, place: f.place } });
+    const [first, second] = f.feedKg as [number, number];
+    buy(farmId, 330, feed, first, first * 82);
+    buy(farmId, 150, feed, second, second * 88, { batchNo: 'S-2', expiryDate: addDays(today, 40) });
+    buy(farmId, 330, mineral, 300, 27_000);
+    for (const acres of f.ponds) {
+      const pondId = id('pond');
+      ponds.push(pondId);
+      pondNumber++;
+      changes.push({
+        entity: 'pond',
+        data: {
+          id: pondId,
+          farmId,
+          name: `Pond ${pondNumber}`,
+          areaM2: Math.round(acres * SQ_M_PER_ACRE * 100) / 100,
+          createdAt: `2026-01-01T00:00:${String(pondNumber).padStart(2, '0')}.000Z`,
+        },
+      });
+    }
+  }
+  money('dealer_payment', ago(40), { dealerId: dealer.id, amountPaise: 240_000_000 });
+
+  // A finished crop on most ponds, then the running one.
+  const past = [
+    { pace: 0.21, ratio: 1.3, survival: 0.82, price: 33_000 },
+    { pace: 0.19, ratio: 1.45, survival: 0.76, price: 31_000 },
+    { pace: 0.23, ratio: 1.22, survival: 0.84, price: 34_000 },
+    { pace: 0.17, ratio: 1.6, survival: 0.68, price: 29_000 },
+    { pace: 0.2, ratio: 1.38, survival: 0.78, price: 32_000 },
+    { pace: 0.22, ratio: 1.27, survival: 0.83, price: 33_500 },
+  ];
+  past.forEach((p, i) => grow(ponds[i]!, 300 - i * 4, 112, { ...p, stocked: 100_000 + i * 6_000, closed: true }));
+  [
+    { age: 96, pace: 0.22, ratio: 1.28, survival: 0.84 },
+    { age: 74, pace: 0.18, ratio: 1.55, survival: 0.74 },
+    { age: 60, pace: 0.21, ratio: 1.3, survival: 0.82, lastDo: 3.6 },
+    { age: 45, pace: 0.2, ratio: 1.36, survival: 0.8, lastDo: 2.8 },
+    { age: 33, pace: 0.23, ratio: 1.2, survival: 0.86 },
+    { age: 21, pace: 0.19, ratio: 1.42, survival: 0.77 },
+    { age: 88, pace: 0.2, ratio: 1.34, survival: 0.81 },
+  ].forEach((r, i) =>
+    grow(ponds[i]!, r.age, r.age, { ...r, stocked: 110_000 + i * 5_000, closed: false, price: 31_000 }),
+  );
+
+  return changes;
+}

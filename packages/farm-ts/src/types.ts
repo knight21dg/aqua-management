@@ -1,0 +1,78 @@
+/** The rows the API sends on /sync/pull (see apps/api/src/modules/sync/wire.ts). */
+
+export interface Farm {
+  id: string;
+  name: string;
+  place?: string | null;
+  deleted?: boolean;
+}
+
+export interface Pond {
+  id: string;
+  farmId: string;
+  name: string;
+  areaM2: number;
+  createdAt?: string;
+  deleted?: boolean;
+}
+
+export interface Crop {
+  id: string;
+  pondId: string;
+  species: string;
+  status: 'preparation' | 'stocked' | 'harvested' | 'closed';
+  startDate: string;
+  stockingDate?: string | null;
+  plCount?: number | null;
+  hatchery?: string | null;
+}
+
+/** A daily or stock fact. `data` depends on `type`. */
+export interface Fact {
+  id: string;
+  cropId?: string | null;
+  farmId?: string | null;
+  type: string;
+  localDate: string;
+  occurredAt: string;
+  data: Record<string, unknown>;
+  status: string;
+}
+
+/** A money fact. A harvest's or purchase's price points at its record. */
+export interface Money extends Fact {
+  recordId?: string | null;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  type: string;
+  unit: string;
+}
+
+export interface Dealer {
+  id: string;
+  name: string;
+  mobile?: string | null;
+}
+
+export interface Settings {
+  id: string;
+  farmId: string;
+  reminderTime?: string | null;
+  limits?: Record<string, number>;
+}
+
+export interface Rows {
+  farm: Farm;
+  pond: Pond;
+  crop: Crop;
+  record: Fact;
+  money: Money;
+  product: Product;
+  dealer: Dealer;
+  settings: Settings;
+}
+
+export type Change = { [E in keyof Rows]: { entity: E; data: Rows[E] } }[keyof Rows];

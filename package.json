@@ -2,7 +2,7 @@
   "name": "aquaflow",
   "private": true,
   "engines": { "node": ">=20.15" },
-  "workspaces": ["packages/calc-ts", "apps/api", "apps/web"],
+  "workspaces": ["packages/calc-ts", "packages/farm-ts", "apps/api", "apps/web"],
   "scripts": {
     "build": "npm run build --workspaces",
     "test": "npm run test --workspaces --if-present",

@@ -1,0 +1,27 @@
+# AquaFlow web dashboard
+
+Owner dashboard, read-only. Requirements, comparison rules and design: [web dashboard](../../docs/02-staff/web-dashboard.md).
+
+## Run locally
+
+1. Start the database and API (see `../api/README.md`).
+2. From the repository root: `npm install`, `npm run build`, `npm run dev -w @aquaflow/web`.
+3. Open http://localhost:3200. Login codes appear in the API console. "View a sample farm" needs no account and no API.
+
+Settings are in `.env.example`; copy it to `.env.local` to change them. Behind a reverse proxy set `AQUAFLOW_TRUST_PROXY=1` here and `TRUST_PROXY_HOPS` on the API; otherwise all web users share one sign-in rate limit.
+
+## Layout
+
+```text
+app/(dash)/      pages: overview, ponds, crops, farms, money, stock
+app/login/       sign-in
+app/api/         server routes: sign-in, cookies, data snapshot
+components/      data and view providers, tables, charts
+lib/             theme (all colours), words (te, en), formats, server helpers
+```
+
+Business figures come from `packages/farm-ts`; pages must not calculate them.
+
+## Tests
+
+`npm test -w @aquaflow/web` checks theme contrast, both languages, the same-origin check and the shared token refresh.

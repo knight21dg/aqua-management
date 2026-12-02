@@ -1,6 +1,6 @@
 # Implementation status
 
-As of 1 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and no CI result has been checked.
+As of 2 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and no CI result has been checked.
 
 ## R1a demo requirements
 
@@ -48,6 +48,10 @@ As of 1 December 2026. Local development only: nothing is deployed, no SMS provi
 
 **Cost rule applied (proposed, not signed off):** a purchase adds stock and, on credit, a dealer debt. It becomes pond cost when the stock is used, first in, first out. Stock used beyond what was bought carries no cost and is flagged. Once a kind of product has been bought into stock, it cannot also be typed in as an expense. Cost is worked out on the phone from the entries; the server stores no stock cost (this differs from the posting design in [money and calculations](../02-staff/money-and-calculations.md)).
 
+## Web dashboard
+
+Read-only owner dashboard (WEB-01 to WEB-14 in [web dashboard](../02-staff/web-dashboard.md)), working locally: overview, pond, crop and farm comparison, crop page, money, stock, four themes with light and dark, Telugu and English. Partial against the reports requirements: RPT-01 and RPT-02 have no PDF layout of their own, RPT-02 lacks lease, partner and labour, RPT-04 lacks branch and team, RPT-05 gives CSV and browser printing, not Excel.
+
 ## Built from later increments
 
 Corrections that keep history (part of OPS-13), review queue for conflicting entries, local database encryption (part of NFR-07).
@@ -55,7 +59,7 @@ Corrections that keep history (part of OPS-13), review queue for conflicting ent
 ## Not built
 
 - **Rest of R1b:** push and WhatsApp alerts, reports and PDF or Excel export, teams, roles other than owner, scopes, audit screen, super admin.
-- **R2, R3:** as listed in [traceability](traceability.md). The web app is a placeholder.
+- **R2, R3:** as listed in [traceability](traceability.md). On the web: data entry, dealer view, super admin and billing.
 - **Security and operations:** PIN lock, remote logout, background sync, photo upload, backups, deployment, monitoring.
 - **Sync limits:** sync runs when the app opens, after a save and on request; no scope changes, because only owners exist. The home screen reads all records of each active crop, which has not been measured at 50 ponds on a 2 GB phone.
 

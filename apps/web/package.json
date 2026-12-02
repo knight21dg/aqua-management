@@ -5,9 +5,11 @@
   "scripts": {
     "dev": "next dev -p 3200",
     "build": "next build",
-    "start": "next start -p 3200"
+    "start": "next start -p 3200",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/test/web.test.js"
   },
   "dependencies": {
+    "@aquaflow/farm": "0.1.0",
     "next": "^15.5.29",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

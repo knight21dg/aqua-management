@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { sameOrigin, singleFlight } from '../lib/server/security';
+import { DICTIONARIES, translator } from '../lib/i18n';
+import { ACCENTS, SURFACES, themeCss } from '../lib/theme';
+
+/** WCAG 2 contrast ratio of two #rrggbb colours. */
+function contrast(a: string, b: string): number {
+  const light = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
+  };
+  const [high, low] = [light(a), light(b)].sort((x, y) => y - x);
+  return (high! + 0.05) / (low! + 0.05);
+}
+
+test('text is readable in every theme and mode (4.5:1)', () => {
+  for (const mode of ['light', 'dark'] as const) {
+    const s = SURFACES[mode];
+    for (const ground of [s.surface, s.page]) {
+      for (const ink of [s.ink, s.ink2, s.good, s.bad]) {
+        assert.ok(contrast(ink, ground) >= 4.5, `${mode} ${ink} on ${ground}`);
+      }
+    }
+    for (const [name, accent] of Object.entries(ACCENTS)) {
+      const a = accent[mode];
+      assert.ok(contrast(a.onAccent, a.accent) >= 4.5, `${mode} ${name} button`);
+      assert.ok(contrast(a.accent, s.surface) >= 4.5, `${mode} ${name} link on surface`);
+      assert.ok(contrast(a.accent, s.page) >= 4.5, `${mode} ${name} link on page`);
+    }
+  }
+});
+
+test('chart series keep their colour whatever the theme', () => {
+  const css = themeCss();
+  for (const name of Object.keys(ACCENTS)) {
+    assert.match(css, new RegExp(`\\[data-accent="${name}"\\]\\{--accent:#[0-9a-f]{6};--on-accent:#[0-9a-f]{6};\\}`));
+  }
+  assert.match(css, /--series-1:#2a78d6/);
+  assert.match(css, /--status-critical:#d03b3b/);
+});
+
+test('both languages fill the same placeholders', () => {
+  const names = (value: string) => (value.match(/\{\w+\}/g) ?? []).sort();
+  for (const key of Object.keys(DICTIONARIES.en) as (keyof typeof DICTIONARIES.en)[]) {
+    assert.ok(DICTIONARIES.te[key].trim(), key);
+    assert.deepEqual(names(DICTIONARIES.te[key]), names(DICTIONARIES.en[key]), key);
+  }
+  assert.equal(translator('en')('basedOn', { n: 2, total: 5 }), 'From 2 of 5');
+});
+
+test('only this site may post', () => {
+  assert.equal(sameOrigin('http://localhost:3200', 'localhost:3200'), true);
+  assert.equal(sameOrigin('https://evil.example', 'localhost:3200'), false);
+  assert.equal(sameOrigin(null, 'localhost:3200'), false);
+  assert.equal(sameOrigin('null', 'localhost:3200'), false);
+});
+
+test('requests that arrive together share one refresh; a failure is not kept', async () => {
+  const once = singleFlight<number>(50);
+  let calls = 0;
+  const work = async () => ++calls;
+  assert.deepEqual(await Promise.all([once('a', work), once('a', work)]), [1, 1]);
+  assert.equal(await once('a', work), 1);
+  assert.equal(await once('b', work), 2);
+  await assert.rejects(once('c', async () => Promise.reject(new Error('no'))));
+  assert.equal(await once('c', work), 3);
+});
