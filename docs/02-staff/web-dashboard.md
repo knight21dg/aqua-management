@@ -38,8 +38,7 @@ The first release only read. Since 3 December 2026, at the user's request, the w
 | Role | First page | Other pages | Can save |
 |---|---|---|---|
 | Owner | Overview with "Needs you" | all | everything listed above |
-| Manager | Overview with "Needs you" | follows the permissions the API returns | follows the permissions the API returns |
-| Supervisor | Work to do | Today's work, Review, Stock without values | daily entries, checks, held entries, store |
+| Manager, supervisor | Work to do | Today's work, Review, Stock without values | daily entries, checks, held entries, store |
 | Worker, technician | Work to do | Today's work | daily entries |
 | Storekeeper | Work to do | Stock without values | products, deliveries without a price, issues |
 | Accountant | Overview with "Needs you" | Review, comparisons, Money, Stock | prices, expenses, dealers, payments, held money |
