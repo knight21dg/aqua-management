@@ -2,6 +2,8 @@
 
 /** Loads the company's data once and works out the figures every page shares. */
 import {
+  attentionList,
+  AttentionItem,
   Change,
   cropViews,
   CropView,
@@ -12,7 +14,9 @@ import {
 } from '@aquaflow/farm';
 import { useRouter } from 'next/navigation';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Can, Permission, PERMISSIONS } from '../lib/access';
 import { localToday } from '../lib/format';
+import type { Op } from '../lib/ops';
 
 export const DEMO_KEY = 'aquaflow-demo';
 
@@ -35,14 +39,27 @@ export const chooseDemo = (on: boolean) => {
 
 interface Loaded {
   company: string;
+  role: string;
+  permissions: string[];
+  userId: string;
   changes: Change[];
   today: string;
   demo: boolean;
   at: Date;
 }
 
+/** What happened to a change. `held` is saved but waits for a decision. */
+export type Sent = { ok: true; held?: string } | { ok: false; reason: string };
+
 export interface FarmData {
   company: string;
+  role: string;
+  userId: string;
+  can: Can;
+  /** Sends one change, then reads the figures again. */
+  send: (op: Op) => Promise<Sent>;
+  /** What waits for this person, most pressing first. */
+  attention: AttentionItem[];
   demo: boolean;
   today: string;
   data: Dataset;
@@ -81,7 +98,8 @@ export function DataProvider({
     setError(false);
     const today = localToday();
     if (isDemoChosen()) {
-      setLoaded({ company: '', changes: demoChanges(today), today, demo: true, at: new Date() });
+      // The sample shows the owner's view.
+      setLoaded({ company: '', role: 'owner', permissions: [...PERMISSIONS], userId: '', changes: demoChanges(today), today, demo: true, at: new Date() });
       return;
     }
     setBusy(true);
@@ -96,7 +114,7 @@ export function DataProvider({
         return;
       }
       if (!response.ok) throw new Error(String(response.status));
-      const body = (await response.json()) as { company: string; changes: Change[] };
+      const body = (await response.json()) as Pick<Loaded, 'company' | 'role' | 'permissions' | 'userId' | 'changes'>;
       setLoaded({ ...body, today, demo: false, at: new Date() });
     } catch {
       setError(true);
@@ -109,6 +127,32 @@ export function DataProvider({
     void reload();
   }, [reload]);
 
+  const send = useCallback(
+    async (change: Op): Promise<Sent> => {
+      if (isDemoChosen()) return { ok: false, reason: 'demo' };
+      try {
+        const response = await fetch('/api/ops', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ops: [change] }),
+        });
+        if (response.status === 401) {
+          router.replace('/login');
+          return { ok: false, reason: 'signed_out' };
+        }
+        if (!response.ok) return { ok: false, reason: 'unreachable' };
+        const [result] = ((await response.json()) as { results: { status: string; reason?: string }[] }).results;
+        if (!result || result.status === 'rejected') return { ok: false, reason: result?.reason ?? 'invalid' };
+        await reload();
+        return { ok: true, held: result.status === 'applied' ? undefined : (result.reason ?? 'held') };
+      } catch {
+        // It may or may not have arrived; sending the same change again is safe.
+        return { ok: false, reason: 'unreachable' };
+      }
+    },
+    [reload, router],
+  );
+
   const computed = useMemo(() => {
     if (!loaded) return null;
     const data = new Dataset(loaded.changes);
@@ -118,7 +162,17 @@ export function DataProvider({
 
   const value = useMemo<FarmData | null>(() => {
     if (!loaded || !computed) return null;
+    const can = (p: Permission) => loaded.permissions.includes(p);
+    // Stock costs are money; without sight of it they cannot be judged.
+    const attention = attentionList(computed.data, computed.views, loaded.today, farmId).filter(
+      (i) => can('money.view') || (i.kind !== 'stockCost' && i.kind !== 'unbought'),
+    );
     return {
+      role: loaded.role,
+      userId: loaded.userId,
+      can,
+      send,
+      attention,
       company: loaded.company,
       demo: loaded.demo,
       today: loaded.today,
@@ -133,7 +187,7 @@ export function DataProvider({
       refreshing: busy,
       refreshFailed: error,
     };
-  }, [loaded, computed, farmId, reload, busy, error]);
+  }, [loaded, computed, farmId, reload, busy, error, send]);
 
   // A failed refresh keeps the figures already shown.
   if (!value) return <>{error ? failed(() => void reload()) : loading}</>;

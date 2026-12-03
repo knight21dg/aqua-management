@@ -3,4 +3,4 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 
-void main() => runApp(const ProviderScope(child: AquaFlowApp()));
+void main() => runApp(const ProviderScope(child: AquaFlowApp(splash: true)));

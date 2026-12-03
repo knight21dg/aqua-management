@@ -10,8 +10,9 @@ import { cropClose, cropRecost, cropStart, cropStock } from '../crop/crop.ops';
 import { recordAccept, recordCreate, recordVoid } from '../entries/entry.ops';
 import { farmCreate, pondCreate } from '../farm/farm.ops';
 import { settingsSave } from '../farm/settings.ops';
-import { moneyAccept, moneyCreate, moneyVoid } from '../finance/money.ops';
+import { moneyAccept, moneyCreate, moneyPrice, moneyVoid } from '../finance/money.ops';
 import { dealerCreate, productCreate } from '../inventory/inventory.ops';
+import { planRemove, planSave, recordReject, recordVerify } from '../tasks/task.ops';
 import { allowed } from './authorize';
 import { visibleRows } from './visible';
 import { toWire } from './wire';
@@ -31,14 +32,19 @@ export const OPERATIONS: Record<string, Handler> = {
   'record.void': recordVoid,
   'record.accept': recordAccept,
   'money.create': moneyCreate,
+  'money.price': moneyPrice,
   'money.void': moneyVoid,
   'money.accept': moneyAccept,
   'product.create': productCreate,
   'dealer.create': dealerCreate,
+  'plan.save': planSave,
+  'plan.remove': planRemove,
+  'record.verify': recordVerify,
+  'record.reject': recordReject,
 };
 
 /** Kept in the audit log: money, removals, decisions on held entries, and closing or reopening. */
-const AUDITED = /^(money\.|record\.(void|accept)|crop\.(close|recost))/;
+const AUDITED = /^(money\.|record\.(void|accept|reject|verify)|crop\.(close|recost))/;
 
 export interface Operation {
   opId: string;

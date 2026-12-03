@@ -175,6 +175,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: brandMark(context),
         title: Text(text.setUpFarm),
         actions: [
           const LanguageButton(),

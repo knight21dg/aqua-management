@@ -4,6 +4,7 @@
 import { AttentionItem, CropView, dealerDues, Metric, Pond, PondState, Priority, Unit, WaterAlert } from '@aquaflow/farm';
 import Link from 'next/link';
 import { createContext, useContext } from 'react';
+import { mayOpen } from '../lib/access';
 import { bare, byUnit, decimals1, number, rupees } from '../lib/format';
 import type { Key } from '../lib/i18n';
 import { useFarmData } from './data';
@@ -160,7 +161,7 @@ const PRIORITY_TONE: Record<Priority, Tone> = { urgent: 'critical', important: '
 /** What happened, in a sentence. */
 function useSentence() {
   const { t } = useView();
-  const { data } = useFarmData();
+  const { data, can } = useFarmData();
   const alertText = useAlertText();
   /** The words for a code the server sent, if this dashboard knows it. */
   const known = (key: string) => {
@@ -175,7 +176,7 @@ function useSentence() {
         return [
           t('saReview', { type: known(`e_${item.type}`) ?? t('e_other'), date: item.date }),
           item.reason ? known(`r_${item.reason}`) : undefined,
-          t('saDecide'),
+          mayOpen('/review', can) ? t('saDecide') : undefined,
         ]
           .filter(Boolean)
           .join(' ');
@@ -197,13 +198,14 @@ function useSentence() {
 /** Matters waiting for the owner, most pressing first: how urgent, where, what, and where to look. */
 export function AttentionList({ items, here = false }: { items: AttentionItem[]; here?: boolean }) {
   const { t } = useView();
-  const { data } = useFarmData();
+  const { data, can } = useFarmData();
   const sentence = useSentence();
 
-  const link = (item: AttentionItem): [string, Key] => {
+  const link = (item: AttentionItem): [string, Key] | null => {
+    // A held entry is decided in one place, whatever it is.
+    if (item.kind === 'review' && mayOpen('/review', can)) return ['/review', 'openReview'];
     if (item.cropId) return [`/crops/${item.cropId}`, 'openCrop'];
-    if (item.kind === 'review' && item.entry === 'money') return ['/money', 'openMoney'];
-    return ['/stock', 'openStock'];
+    return mayOpen('/stock', can) ? ['/stock', 'openStock'] : null;
   };
 
   return (
@@ -211,7 +213,7 @@ export function AttentionList({ items, here = false }: { items: AttentionItem[];
       {items.map((item, i) => {
         const pond = data.find('pond', item.pondId);
         const farm = item.farmId ? data.nameOf('farm', item.farmId) : null;
-        const [href, label] = link(item);
+        const to = link(item);
         return (
           <li key={i} className={item.priority}>
             <Badge tone={PRIORITY_TONE[item.priority]}>{t(`pr_${item.priority}`)}</Badge>
@@ -221,7 +223,7 @@ export function AttentionList({ items, here = false }: { items: AttentionItem[];
               </span>
             )}
             <span className="what">{sentence(item)}</span>
-            {!here && <Link href={href}>{t(label)}</Link>}
+            {!here && to && <Link href={to[0]}>{t(to[1])}</Link>}
           </li>
         );
       })}
@@ -262,3 +264,6 @@ export function Meanings({ metrics }: { metrics: readonly (readonly [string, Key
     </details>
   );
 }
+
+/** A role's name in the viewer's words; a role made by the company keeps its own. */
+export const roleName = (t: (key: Key) => string, role: string) => (t(`role_${role}` as Key) as string | undefined) ?? role;

@@ -22,7 +22,7 @@ const WATER_UNITS: Record<string, string> = {
 };
 const FIRST = 30;
 
-function useDescribe() {
+export function useDescribe() {
   const { t } = useView();
   const { data } = useFarmData();
   const quantity = useQuantity();
@@ -67,6 +67,8 @@ function useDescribe() {
         ]);
       case 'survival':
         return t('d_survival', { pct: number((d.survivalBp as number) / 100) });
+      case 'delay':
+        return d.reason as string;
       case 'treatment':
         return join([
           t('d_dose', stock()),
@@ -75,6 +77,8 @@ function useDescribe() {
         ]);
       case 'issue':
         return join([t('d_issue', stock()), d.note as string | undefined]);
+      case 'receipt':
+        return t('d_receipt', stock());
       default:
         return product;
     }

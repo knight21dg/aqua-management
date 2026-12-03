@@ -591,6 +591,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchase => 'Purchase';
 
   @override
+  String get delivery => 'Delivery';
+
+  @override
+  String get deliveries => 'Deliveries';
+
+  @override
+  String get addDelivery => 'Record delivery';
+
+  @override
+  String get deliveryNote =>
+      'The owner or accountant adds the price from the bill.';
+
+  @override
+  String get addPrice => 'Add price';
+
+  @override
+  String get waitingPrice => 'Waiting for a price';
+
+  @override
+  String get waitingPriceNote =>
+      'Already counted in stock. Value and crop cost stay low until priced.';
+
+  @override
+  String get reasonAlreadyPriced => 'This delivery already has a price.';
+
+  @override
   String get addPurchase => 'Record purchase';
 
   @override
@@ -687,7 +713,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get costIncomplete =>
-      'Some stock used has no purchase entered, so cost is too low.';
+      'Some stock used has no purchase price yet, so cost is too low.';
 
   @override
   String get farmLimits => 'Water limits and reminder';
@@ -867,4 +893,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleAccountant => 'Accountant';
+
+  @override
+  String get myWorkToday => 'My work today';
+
+  @override
+  String get teamToday => 'Today’s work';
+
+  @override
+  String get tasksDone => 'Done';
+
+  @override
+  String get tasksDoneMeaning =>
+      'Tasks with an entry saved today, out of all scheduled.';
+
+  @override
+  String get tasksLate => 'Late';
+
+  @override
+  String get tasksLateMeaning =>
+      'Time has passed and no record is here. The work may still have been done.';
+
+  @override
+  String get nextTask => 'Next task';
+
+  @override
+  String get noNextTask => 'Nothing more is due today.';
+
+  @override
+  String get toCheck => 'To check';
+
+  @override
+  String get toCheckMeaning =>
+      'Entries by others waiting for you to confirm or refuse.';
+
+  @override
+  String get onTime => 'On time';
+
+  @override
+  String get onTimeMeaning =>
+      'Recorded within the time allowed, out of tasks finished or past their time.';
+
+  @override
+  String get onTimeNothing => 'No task is finished or past its time yet.';
+
+  @override
+  String get stillDue => 'Still to come';
+
+  @override
+  String get stillDueMeaning => 'Tasks whose time has not passed yet.';
+
+  @override
+  String get waterAlertsMeaning =>
+      'Readings outside the farm’s safe range today or yesterday.';
+
+  @override
+  String get noTasks =>
+      'No tasks are scheduled for your ponds. Ask your supervisor, or enter from My ponds.';
+
+  @override
+  String get noTasksYet => 'No tasks scheduled yet.';
+
+  @override
+  String taskLine(String done, String total, String late) {
+    return '$done of $total done · $late late';
+  }
+
+  @override
+  String dueAt(String time) {
+    return 'Due $time';
+  }
+
+  @override
+  String lateSince(String time) {
+    return 'Late · was due $time · no record received';
+  }
+
+  @override
+  String doneAt(String time) {
+    return 'Done $time';
+  }
+
+  @override
+  String doneLateAt(String time) {
+    return 'Done late, $time';
+  }
+
+  @override
+  String get checked => 'Checked';
+
+  @override
+  String get waitingCheck => 'Waiting for check';
+
+  @override
+  String get enterNow => 'Enter now';
+
+  @override
+  String get explainDelay => 'Explain delay';
+
+  @override
+  String delayGiven(String reason) {
+    return 'Reason given: $reason';
+  }
+
+  @override
+  String rejectedBecause(String reason) {
+    return 'Entry refused: $reason';
+  }
+
+  @override
+  String get doneToday => 'Done today';
+
+  @override
+  String get lateHeading => 'Late: no record received';
+
+  @override
+  String get allToday => 'All tasks today';
+
+  @override
+  String get verify => 'Confirm';
+
+  @override
+  String get reject => 'Refuse';
+
+  @override
+  String get rejectWhy => 'Why is this entry refused?';
+
+  @override
+  String get setSchedule => 'Daily schedule';
+
+  @override
+  String get scheduleNote =>
+      'Set what is expected on each pond every day. The times are your own choice.';
+
+  @override
+  String get addTask => 'Add task';
+
+  @override
+  String get taskTime => 'Time (HH:MM)';
+
+  @override
+  String get minutesAllowed => 'Minutes allowed';
+
+  @override
+  String get minutesAllowedHint =>
+      'After the time, how long before the task shows as late.';
+
+  @override
+  String allowedMinutes(String minutes) {
+    return 'Late after $minutes minutes';
+  }
+
+  @override
+  String get needsCheck => 'A supervisor must check it';
+
+  @override
+  String get taskExists => 'This task is already on the schedule';
+
+  @override
+  String taskFeed(String n) {
+    return 'Feed, meal $n';
+  }
+
+  @override
+  String taskTray(String n) {
+    return 'Check tray, meal $n';
+  }
+
+  @override
+  String get taskWaterAm => 'Morning water test';
+
+  @override
+  String get taskWaterPm => 'Evening water test';
+
+  @override
+  String get taskDeaths => 'Mortality check';
+
+  @override
+  String get signInHelp =>
+      'Enter your mobile number. A 6-digit code is sent to it. There is no password.';
+
+  @override
+  String get enterCodeTitle => 'Enter the code';
+
+  @override
+  String get codeRules =>
+      'The code works for 5 minutes. After 5 wrong tries, ask for a new one.';
+
+  @override
+  String get checkingCode => 'Checking the code…';
+
+  @override
+  String get newCodeSent =>
+      'A new code was sent. The earlier one no longer works.';
 }

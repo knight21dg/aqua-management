@@ -28,6 +28,9 @@ class StockUse {
   const StockUse(this.costPaise, this.shortQuantity);
 
   final int costPaise;
+
+  /// Quantity with no cost yet: never bought, or from a delivery still waiting
+  /// for its price.
   final int shortQuantity;
 }
 
@@ -60,6 +63,7 @@ class StockBook {
 
     final batches = <(String, String), List<(int, int)>>{};
     final used = <(String, String), List<(String, int)>>{};
+    final unpriced = <(String, String), List<(int, int)>>{};
     // Oldest first, which is the order both lists must be in.
     for (final r in db.stockRecords()) {
       final data = r['data'] as Map;
@@ -69,6 +73,10 @@ class StockBook {
         (batches[(r['farmId'] as String, product)] ??= []).add((
           quantity,
           price[r['id']] ?? 0,
+        ));
+        (unpriced[(r['farmId'] as String, product)] ??= []).add((
+          quantity,
+          price.containsKey(r['id']) ? 0 : quantity,
         ));
       } else {
         final farm = farmOf(r['cropId'] as String);
@@ -81,11 +89,16 @@ class StockBook {
     final uses = <String, StockUse>{};
     for (final key in {...batches.keys, ...used.keys}) {
       final list = used[key] ?? const [];
-      final result = calc.fifo(batches[key] ?? const [], [
-        for (final (_, quantity) in list) quantity,
-      ]);
+      final quantities = [for (final (_, quantity) in list) quantity];
+      final result = calc.fifo(batches[key] ?? const [], quantities);
+      // Priced at one paisa a unit, the same walk counts what came from
+      // deliveries with no price.
+      final waiting = calc.fifo(unpriced[key] ?? const [], quantities);
       for (final (i, (id, _)) in list.indexed) {
-        uses[id] = StockUse(result.costs[i], result.short[i]);
+        uses[id] = StockUse(
+          result.costs[i],
+          result.short[i] + waiting.costs[i],
+        );
       }
       lines.add(
         StockLine(

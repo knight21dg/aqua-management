@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
 import 'format.dart';
@@ -33,13 +34,63 @@ class StockScreen extends StatelessWidget {
         final text = AppLocalizations.of(context);
         final theme = Theme.of(context).textTheme;
         final lines = ws.repo.stock.lines;
-        final purchases = ws.repo.db.list(
-          'record',
-          type: 'receipt',
-          status: 'active',
-          newest: true,
-          limit: 30,
-        );
+        final seesMoney = ws.repo.can('money.view');
+        final waiting = seesMoney
+            ? ws.repo.unpricedDeliveries
+            : const <Map<String, dynamic>>[];
+        final waitingIds = {for (final d in waiting) d['id']};
+        // Those waiting for a price are listed apart, above the stock.
+        final received = [
+          for (final r in ws.repo.db.list(
+            'record',
+            type: 'receipt',
+            status: 'active',
+            newest: true,
+            limit: 30,
+          ))
+            if (!waitingIds.contains(r['id'])) r,
+        ];
+        final canRemove =
+            ws.repo.can('entry.correct') && ws.repo.can('money.edit');
+        Widget delivery(Map<String, dynamic> p, {bool unpriced = false}) {
+          final remove = !canRemove
+              ? null
+              : IconButton(
+                  tooltip: text.remove,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    if (await confirm(
+                      context,
+                      '${text.removeQuestion}\n\n${describe(text, p, ws.repo)}',
+                      text.remove,
+                    )) {
+                      ws.repo.voidEntry('record', p['id'] as String);
+                      ws.save();
+                    }
+                  },
+                );
+          final line = ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(describe(text, p, ws.repo)),
+            subtitle: Text('${p['localDate']}'),
+            trailing: remove,
+          );
+          if (!unpriced || !ws.repo.can('money.edit')) return line;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              line,
+              _action(
+                'price-${p['id']}',
+                Icons.currency_rupee,
+                text.addPrice,
+                () => showDeliveryPrice(context, ws, p),
+              ),
+              const SizedBox(height: 8),
+            ],
+          );
+        }
+
         String unitOf(String productId) => unitName(
           text,
           ws.repo.db.find('product', productId)?['unit'] as String? ?? 'kg',
@@ -48,7 +99,7 @@ class StockScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(text.stock)),
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(Aqua.gutter),
             children: [
               SyncChip(ws: ws),
               Wrap(
@@ -61,6 +112,13 @@ class StockScreen extends StatelessWidget {
                       Icons.add_shopping_cart,
                       text.addPurchase,
                       () => showPurchase(context, ws),
+                    ),
+                  if (ws.repo.can('stock.manage') && !ws.repo.can('money.edit'))
+                    _action(
+                      'add-delivery',
+                      Icons.local_shipping_outlined,
+                      text.addDelivery,
+                      () => showDelivery(context, ws),
                     ),
                   if (ws.repo.can('stock.manage'))
                     _action(
@@ -78,6 +136,14 @@ class StockScreen extends StatelessWidget {
                     ),
                 ],
               ),
+              if (waiting.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 16, bottom: 4),
+                  child: Text(text.waitingPrice, style: theme.titleMedium),
+                ),
+                Text(text.waitingPriceNote),
+                for (final p in waiting) delivery(p, unpriced: true),
+              ],
               if (lines.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
@@ -101,6 +167,14 @@ class StockScreen extends StatelessWidget {
                             '${number(line.quantity / 1000)} ${unitOf(line.productId)}',
                             if (ws.repo.can('money.view'))
                               '${text.stockValue}: ${rupees(line.valuePaise)}',
+                            // Its value leaves out what has no price yet.
+                            if (waiting.any(
+                              (d) =>
+                                  d['farmId'] == line.farmId &&
+                                  (d['data'] as Map)['productId'] ==
+                                      line.productId,
+                            ))
+                              text.waitingPrice,
                             if (line.shortQuantity > 0)
                               text.usedWithoutBill(
                                 '${number(line.shortQuantity / 1000)} ${unitOf(line.productId)}',
@@ -110,35 +184,12 @@ class StockScreen extends StatelessWidget {
                       ),
                     ),
                 ],
-              if (purchases.isNotEmpty)
+              if (received.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 24, bottom: 8),
-                  child: Text(text.purchase, style: theme.titleMedium),
+                  child: Text(text.deliveries, style: theme.titleMedium),
                 ),
-              for (final p in purchases)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(describe(text, p, ws.repo)),
-                  subtitle: Text('${p['localDate']}'),
-                  trailing:
-                      !(ws.repo.can('entry.correct') &&
-                          ws.repo.can('money.edit'))
-                      ? null
-                      : IconButton(
-                          tooltip: text.remove,
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () async {
-                            if (await confirm(
-                              context,
-                              '${text.removeQuestion}\n\n${describe(text, p, ws.repo)}',
-                              text.remove,
-                            )) {
-                              ws.repo.voidEntry('record', p['id'] as String);
-                              ws.save();
-                            }
-                          },
-                        ),
-                ),
+              for (final p in received) delivery(p),
             ],
           ),
         );
@@ -166,7 +217,7 @@ class DealersScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(text.dealers)),
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(Aqua.gutter),
             children: [
               if (ws.repo.can('money.edit'))
                 _action(
@@ -223,7 +274,7 @@ class DealerScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(ws.repo.nameOf('dealer', dealerId))),
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(Aqua.gutter),
             children: [
               Text(
                 _balance(text, ws.repo.dealerBalance(dealerId)),

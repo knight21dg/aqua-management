@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 import { chooseDemo } from '../../components/data';
+import { roleName } from '../../components/domain';
 import { LanguageSwitch, useView, ViewControls } from '../../components/view';
 import type { Key } from '../../lib/i18n';
 import { BRAND } from '../../lib/theme';
@@ -10,6 +11,12 @@ import { BRAND } from '../../lib/theme';
 interface Company {
   tenantId: string;
   name: string;
+}
+
+interface Invitation {
+  id: string;
+  company: string;
+  role: string;
 }
 
 /** The API's error codes, in the viewer's words. */
@@ -28,12 +35,13 @@ export default function SignIn() {
   const [mobile, setMobile] = useState('');
   const [code, setCode] = useState('');
   const [companies, setCompanies] = useState<Company[]>([]);
+  const [invites, setInvites] = useState<Invitation[]>([]);
   const [error, setError] = useState<Key | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Sent back here because this person may not see money.
+  // Sent back here because this person's access was refused.
   useEffect(() => {
-    if (window.location.search.includes('denied=1')) setError('errWebMoney');
+    if (window.location.search.includes('denied=1')) setError('errAccess');
   }, []);
 
   async function post<T>(path: string, body: object): Promise<T | null> {
@@ -68,17 +76,18 @@ export default function SignIn() {
       if (await post('/api/auth/send', { mobile })) setStep('code');
       return;
     }
-    const me = await post<{ chosen: boolean; companies: Company[] }>('/api/auth/verify', { mobile, code });
+    const me = await post<{ chosen: boolean; companies: Company[]; invites: Invitation[] }>('/api/auth/verify', { mobile, code });
     if (!me) return;
     if (me.chosen) return open();
     setCompanies(me.companies);
-    setStep(me.companies.length ? 'company' : 'none');
+    setInvites(me.invites);
+    setStep(me.companies.length || me.invites.length ? 'company' : 'none');
   }
 
   return (
     <main className="sign-in">
       <div className="sign-in-head">
-        <p className="brand">{BRAND.name}</p>
+        <img className="brand-logo" src="/brand/logo.png" width={640} height={183} alt={BRAND.name} />
         <LanguageSwitch />
       </div>
       <h1>{step === 'company' ? t('chooseCompany') : t('signIn')}</h1>
@@ -133,6 +142,20 @@ export default function SignIn() {
 
       {step === 'company' && (
         <ul className="companies">
+          {invites.map((i) => (
+            <li key={i.id}>
+              <button
+                type="button"
+                className="primary"
+                disabled={busy}
+                onClick={async () => {
+                  if (await post('/api/auth/invite', { inviteId: i.id })) open();
+                }}
+              >
+                {t('joinAs', { company: i.company, role: roleName(t, i.role) })}
+              </button>
+            </li>
+          ))}
           {companies.map((c) => (
             <li key={c.tenantId}>
               <button

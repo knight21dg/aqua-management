@@ -42,6 +42,36 @@ export class PurchaseMoney {
   @IsOptional() @IsUUID() dealerId?: string;
 }
 
+class PriceDelivery extends PurchaseMoney {
+  @IsUUID() recordId!: string;
+}
+
+/** A credit purchase needs the dealer who is owed, and a named dealer must exist. */
+export async function checkPurchase({ tx }: OpContext, money: PurchaseMoney) {
+  if (money.payment === 'credit' && !money.dealerId) throw new Rejected('invalid', ['money.dealerId']);
+  if (money.dealerId && !(await tx.dealer.findUnique({ where: { id: money.dealerId } }))) {
+    throw new Rejected('unknown_dealer');
+  }
+}
+
+/** Adds the price to a delivery that was recorded without one. A delivery is priced once. */
+export async function moneyPrice(context: OpContext, payload: unknown): Promise<Outcome> {
+  const { recordId, ...money } = parse(PriceDelivery, payload);
+  await checkPurchase(context, money);
+  const record = await context.tx.factRecord.findUnique({ where: { id: recordId } });
+  if (!record || record.type !== 'receipt' || record.status !== 'active') throw new Rejected('unknown_record');
+  if (await context.tx.moneyRecord.findFirst({ where: { recordId, status: { not: 'void' } } })) {
+    throw new Rejected('already_priced');
+  }
+  await addLinkedMoney(
+    context,
+    'purchase',
+    { id: record.id, cropId: null, localDate: record.localDate, occurredAt: record.occurredAt, status: 'active' },
+    money,
+  );
+  return APPLIED;
+}
+
 export class HarvestMoney {
   @IsUUID() id!: string;
   @IsInt() @Min(0) @Max(10_000_000) pricePerKgPaise!: number;

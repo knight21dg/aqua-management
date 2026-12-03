@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets.dart';
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/session_controller.dart';
 import '../../onboarding/domain/area.dart';
 import '../data/workspace.dart';
 import '../domain/alerts.dart';
 import '../domain/summary.dart';
+import '../domain/tasks.dart';
 import 'alerts_screen.dart';
 import 'attention_screen.dart';
 import 'format.dart';
@@ -18,6 +20,7 @@ import 'pond_screen.dart';
 import 'reminder_scheduler.dart';
 import 'settings_form.dart';
 import 'stock_screen.dart';
+import 'task_screens.dart';
 import 'widgets.dart';
 
 /// Every pond as a card (FRM-11). Reads only the copy on the phone.
@@ -41,7 +44,117 @@ class HomeScreen extends ConsumerWidget {
         ws: ws,
         child: WorkspaceListener(
           ws: ws,
-          builder: (context) => _Ponds(ws: ws, title: title),
+          builder: (context) => _first(context, ws, title),
+        ),
+      ),
+    );
+  }
+}
+
+/// Each kind of work gets its own first screen. Managers and owners, who see
+/// farms or money, start with the ponds.
+Widget _first(BuildContext context, Workspace ws, String title) {
+  final can = ws.repo.can;
+  final overview = can('farm.manage') || can('money.view');
+  if (!overview && can('task.manage')) {
+    return _RoleHome(
+      ws: ws,
+      title: title,
+      heading: AppLocalizations.of(context).teamToday,
+      child: TeamBody(ws: ws),
+    );
+  }
+  if (!overview && can('entry.create')) {
+    return _RoleHome(
+      ws: ws,
+      title: title,
+      heading: AppLocalizations.of(context).myWorkToday,
+      child: WorkerBody(ws: ws),
+    );
+  }
+  return _Ponds(ws: ws, title: title);
+}
+
+Future<void> _signOut(BuildContext context, WidgetRef ref, Workspace ws) async {
+  final text = AppLocalizations.of(context);
+  final waiting = ws.sync == null ? 0 : ws.repo.db.pendingCount;
+  if (waiting > 0 &&
+      !await confirm(context, text.unsentWarning(waiting), text.signOut)) {
+    return;
+  }
+  if (!context.mounted) return;
+  // Pages opened on top must not stay over the sign-in screen.
+  Navigator.of(context).popUntil((route) => route.isFirst);
+  await ref.read(sessionProvider.notifier).logout();
+}
+
+/// A first screen made of today's work, with the ponds one tap away.
+class _RoleHome extends ConsumerWidget {
+  const _RoleHome({
+    required this.ws,
+    required this.title,
+    required this.heading,
+    required this.child,
+  });
+
+  final Workspace ws;
+  final String title;
+  final String heading;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = AppLocalizations.of(context);
+    final attention = ws.repo.attentionCount;
+    void open(Widget screen) => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    return Scaffold(
+      appBar: AppBar(
+        leading: brandMark(context),
+        title: Text(heading),
+        actions: [
+          const LanguageButton(),
+          IconButton(
+            key: const Key('sign-out'),
+            icon: const Icon(Icons.logout),
+            tooltip: text.signOut,
+            onPressed: () => _signOut(context, ref, ws),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async => ws.sync?.sync(),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(Aqua.gutter),
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            SyncChip(ws: ws),
+            if (attention > 0)
+              OutlinedButton.icon(
+                key: const Key('attention'),
+                onPressed: () => open(AttentionScreen(ws: ws)),
+                icon: const Icon(Icons.flag),
+                label: Text(text.attentionCount(attention)),
+              ),
+            child,
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              key: const Key('my-ponds'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(56),
+              ),
+              onPressed: () => open(
+                WorkspaceListener(
+                  ws: ws,
+                  builder: (_) => _Ponds(ws: ws, title: title),
+                ),
+              ),
+              icon: const Icon(Icons.water),
+              label: Text(text.myPonds),
+            ),
+          ],
         ),
       ),
     );
@@ -53,16 +166,6 @@ class _Ponds extends ConsumerWidget {
 
   final Workspace ws;
   final String title;
-
-  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
-    final text = AppLocalizations.of(context);
-    final waiting = ws.sync == null ? 0 : ws.repo.db.pendingCount;
-    if (waiting > 0 &&
-        !await confirm(context, text.unsentWarning(waiting), text.signOut)) {
-      return;
-    }
-    await ref.read(sessionProvider.notifier).logout();
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,6 +190,7 @@ class _Ponds extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: brandMark(context),
         title: Text(text.myPonds),
         actions: [
           const LanguageButton(),
@@ -114,7 +218,7 @@ class _Ponds extends ConsumerWidget {
             key: const Key('sign-out'),
             icon: const Icon(Icons.logout),
             tooltip: ws.sync == null ? text.leaveDemo : text.signOut,
-            onPressed: () => _signOut(context, ref),
+            onPressed: () => _signOut(context, ref, ws),
           ),
         ],
       ),
@@ -125,24 +229,54 @@ class _Ponds extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: const EdgeInsets.fromLTRB(
+                Aqua.gutter,
+                16,
+                Aqua.gutter,
+                0,
+              ),
               child: Text(title, style: Theme.of(context).textTheme.titleLarge),
             ),
-            SyncChip(ws: ws),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Aqua.gutter),
+              child: SyncChip(ws: ws),
+            ),
+            if (ws.repo.can('task.manage'))
+              Card(
+                margin: const EdgeInsets.symmetric(
+                  horizontal: Aqua.gutter,
+                  vertical: 4,
+                ),
+                child: ListTile(
+                  key: const Key('team'),
+                  leading: const Icon(Icons.checklist),
+                  title: Text(text.teamToday),
+                  subtitle: Text(_taskLine(text, ws)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => open(TeamScreen(ws: ws)),
+                ),
+              ),
             if (ws.repo.can('stock.manage') || ws.repo.can('money.view'))
               Card(
-                margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: Aqua.gutter,
+                  vertical: 4,
+                ),
                 child: ListTile(
                   key: const Key('stock'),
                   leading: const Icon(Icons.inventory_2_outlined),
-                  title: Text(text.stockAndDealers),
+                  title: Text(
+                    ws.repo.can('money.view')
+                        ? text.stockAndDealers
+                        : text.stock,
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => open(StockScreen(ws: ws)),
                 ),
               ),
             if (attention > 0)
               Card(
-                margin: const EdgeInsets.symmetric(horizontal: 16),
+                margin: const EdgeInsets.symmetric(horizontal: Aqua.gutter),
                 color: Theme.of(context).colorScheme.errorContainer,
                 child: ListTile(
                   key: const Key('attention'),
@@ -156,7 +290,10 @@ class _Ponds extends ConsumerWidget {
               ),
             if (alerts.isNotEmpty)
               Card(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: Aqua.gutter,
+                  vertical: 4,
+                ),
                 color: Theme.of(context).colorScheme.errorContainer,
                 child: ListTile(
                   key: const Key('alerts'),
@@ -174,7 +311,10 @@ class _Ponds extends ConsumerWidget {
               ),
             if (missing.isNotEmpty)
               Card(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: Aqua.gutter,
+                  vertical: 4,
+                ),
                 child: ListTile(
                   key: const Key('missing'),
                   leading: const Icon(Icons.edit_notifications),
@@ -188,7 +328,7 @@ class _Ponds extends ConsumerWidget {
               ),
             for (final farm in farms) ...[
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 8, 0),
+                padding: const EdgeInsets.fromLTRB(Aqua.gutter, 20, 8, 4),
                 child: Row(
                   children: [
                     Expanded(
@@ -222,6 +362,13 @@ class _Ponds extends ConsumerWidget {
       ),
     );
   }
+}
+
+String _taskLine(AppLocalizations text, Workspace ws) {
+  final counts = TaskCounts(dayTasks(ws.repo), ws.repo.userId);
+  return counts.total == 0
+      ? text.noTasksYet
+      : text.taskLine('${counts.done}', '${counts.total}', '${counts.late}');
 }
 
 class _PondCard extends StatelessWidget {
@@ -284,7 +431,7 @@ class _PondCard extends StatelessWidget {
     }
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      margin: const EdgeInsets.symmetric(horizontal: Aqua.gutter, vertical: 4),
       child: ListTile(
         key: Key('pond-card-${pond['name']}'),
         minTileHeight: 72,

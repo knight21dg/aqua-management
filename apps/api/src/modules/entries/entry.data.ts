@@ -53,7 +53,8 @@ export const WATER_VALUES = [
 ] as const;
 
 export class MortalityData {
-  @IsInt() @Min(1) @Max(100_000_000) count!: number;
+  /** Zero records that the pond was checked and none were found. */
+  @IsInt() @Min(0) @Max(100_000_000) count!: number;
   @IsOptional() @IsString() @Length(1, 500) symptoms?: string;
 }
 
@@ -96,4 +97,10 @@ export class TreatmentData {
   @IsInt() @Min(1) @Max(MAX_QUANTITY) quantity!: number;
   @IsInt() @Min(0) @Max(365) withdrawalDays!: number;
   @IsOptional() @IsString() @Length(1, 200) reason?: string;
+}
+
+/** Why a task was not done in time, in the worker's words. */
+export class DelayData {
+  @IsUUID() planId!: string;
+  @IsString() @Length(1, 200) reason!: string;
 }

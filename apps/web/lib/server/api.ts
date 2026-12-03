@@ -20,7 +20,7 @@ export class ApiFailure extends Error {
 }
 
 export interface Call {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'DELETE';
   body?: unknown;
   token?: string;
   forwardedFor?: string | null;

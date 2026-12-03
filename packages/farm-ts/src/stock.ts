@@ -1,5 +1,6 @@
 import { fifo } from '@aquaflow/calc';
 import { Dataset, num, str } from './dataset';
+import type { Fact } from './types';
 
 /** What one farm's store holds of one product. Quantities are thousandths of the product's unit. */
 export interface StockLine {
@@ -14,6 +15,7 @@ export interface StockLine {
 /** The cost of one use of stock. */
 export interface StockUse {
   costPaise: number;
+  /** Quantity with no cost yet: never bought, or from a delivery still waiting for its price. */
   shortQuantity: number;
 }
 
@@ -34,6 +36,7 @@ export function stockBook(data: Dataset): StockBook {
   const keys = new Map<string, { farmId: string; productId: string }>();
   const batches = new Map<string, [number, number][]>();
   const used = new Map<string, { id: string; quantity: number }[]>();
+  const unpriced = new Map<string, [number, number][]>();
   const push = <T>(map: Map<string, T[]>, key: string, value: T) => {
     const list = map.get(key);
     if (list) list.push(value);
@@ -50,16 +53,23 @@ export function stockBook(data: Dataset): StockBook {
     if (!farmId) continue;
     const key = `${farmId}/${productId}`;
     keys.set(key, { farmId, productId });
-    if (r.type === 'receipt') push(batches, key, [quantity, price.get(r.id) ?? 0] as [number, number]);
-    else push(used, key, { id: r.id, quantity });
+    if (r.type === 'receipt') {
+      push(batches, key, [quantity, price.get(r.id) ?? 0] as [number, number]);
+      push(unpriced, key, [quantity, price.has(r.id) ? 0 : quantity] as [number, number]);
+    } else push(used, key, { id: r.id, quantity });
   }
 
   const lines: StockLine[] = [];
   const uses = new Map<string, StockUse>();
   for (const [key, ids] of keys) {
     const list = used.get(key) ?? [];
-    const result = fifo(batches.get(key) ?? [], list.map((u) => u.quantity));
-    list.forEach((u, i) => uses.set(u.id, { costPaise: result.costs[i]!, shortQuantity: result.short[i]! }));
+    const quantities = list.map((u) => u.quantity);
+    const result = fifo(batches.get(key) ?? [], quantities);
+    // Priced at one paisa a unit, the same walk counts what came from deliveries with no price.
+    const waiting = fifo(unpriced.get(key) ?? [], quantities);
+    list.forEach((u, i) =>
+      uses.set(u.id, { costPaise: result.costs[i]!, shortQuantity: result.short[i]! + waiting.costs[i]! }),
+    );
     lines.push({
       ...ids,
       quantity: result.leftQuantity,
@@ -74,4 +84,13 @@ export function stockBook(data: Dataset): StockBook {
     }
   }
   return { lines, uses, live };
+}
+
+/**
+ * Counted deliveries still waiting for their price. Only meaningful to someone who is sent money rows:
+ * to anyone else every delivery looks unpriced.
+ */
+export function unpricedDeliveries(data: Dataset): Fact[] {
+  const priced = new Set([...data.activeMoney, ...data.heldMoney].map((m) => m.recordId));
+  return data.activeRecords.filter((r) => r.type === 'receipt' && !priced.has(r.id));
 }

@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 const MAX_PAGES = 400;
 
 interface Page {
-  access: { permissions: string[] };
+  access: { role: string; permissions: string[] };
   changes: Change[];
   cursor: number;
   more: boolean;
@@ -22,18 +22,26 @@ export const GET = (request: NextRequest) =>
     if (!tenantId) throw new ApiFailure(401, { code: 'TENANT_REQUIRED' });
     const changes: Change[] = [];
     let cursor = 0;
+    let access: Page['access'];
     for (let page = 0; ; page++) {
       if (page === MAX_PAGES) throw new ApiFailure(413, { code: 'TOO_LARGE' });
       // Each page may need the refreshed token, so each goes through the session.
       const next = await withSession((token) => api<Page>(`/sync/pull?cursor=${cursor}`, { token }));
-      // The dashboard is about money; without that permission its figures would be wrong, not just hidden.
-      if (!next.access.permissions.includes('money.view')) throw new ApiFailure(403, { code: 'NO_MONEY' });
+      // The API leaves out whatever this person may not see; the pages offer only what fits.
+      access = next.access;
+      if (!access.permissions.includes('farm.view')) throw new ApiFailure(403, { code: 'FORBIDDEN' });
       changes.push(...next.changes);
       cursor = next.cursor;
       if (!next.more) break;
     }
     const me = await withSession((token) =>
-      api<{ companies: { tenantId: string; name: string }[] }>('/me', { token }),
+      api<{ user: { id: string }; companies: { tenantId: string; name: string }[] }>('/me', { token }),
     );
-    return { company: me.companies.find((c) => c.tenantId === tenantId)?.name ?? '', changes };
+    return {
+      company: me.companies.find((c) => c.tenantId === tenantId)?.name ?? '',
+      role: access.role,
+      permissions: access.permissions,
+      userId: me.user.id,
+      changes,
+    };
   });

@@ -57,7 +57,24 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
     reviewReason: r.reviewReason,
   });
   for (const r of await tx.factRecord.findMany(where('record'))) {
-    rows.set(`record:${r.id}`, { ...fact(r), farmId: r.farmId });
+    rows.set(`record:${r.id}`, {
+      ...fact(r),
+      farmId: r.farmId,
+      createdBy: r.createdBy,
+      verifiedAt: r.verifiedAt?.toISOString() ?? null,
+    });
+  }
+  for (const p of await tx.plan.findMany(where('plan'))) {
+    rows.set(`plan:${p.id}`, {
+      id: p.id,
+      pondId: p.pondId,
+      type: p.type,
+      slot: p.slot,
+      time: p.dueTime,
+      graceMinutes: p.graceMinutes,
+      needsCheck: p.needsCheck,
+      deleted: !p.active,
+    });
   }
   for (const p of await tx.product.findMany(where('product'))) {
     rows.set(`product:${p.id}`, { id: p.id, name: p.name, type: p.type, unit: p.unit });

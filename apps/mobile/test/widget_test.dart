@@ -88,7 +88,7 @@ void main() {
     await type(tester, 'mobile', '9000000001');
     await tapKey(tester, 'send');
     await type(tester, 'code', '123456');
-    await tapKey(tester, 'verify');
+    await settle(tester);
   }
 
   testWidgets('opens in English, switches to Telugu and remembers it', (
@@ -121,12 +121,20 @@ void main() {
     expect(find.text('Code sent to +91 9000000001'), findsOneWidget);
     expect(find.textContaining('Send again in'), findsOneWidget);
 
+    // Five digits send nothing; the sixth sends the code by itself.
+    await type(tester, 'code', '00000');
+    expect(server.count('POST /auth/otp/verify'), 0);
     await type(tester, 'code', '000000');
-    await tapKey(tester, 'verify');
+    await settle(tester);
+    expect(server.count('POST /auth/otp/verify'), 1);
     expect(find.text('Server says OTP_INVALID'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byKey(const Key('code'))).controller!.text,
+      isEmpty,
+    );
 
     await type(tester, 'code', '123456');
-    await tapKey(tester, 'verify');
+    await settle(tester);
     expect(find.text('Set up your farm'), findsOneWidget);
 
     await tapKey(tester, 'create');
@@ -339,7 +347,7 @@ void main() {
     await seen(tester, '₹900');
     await seen(
       tester,
-      'Some stock used has no purchase entered, so cost is too low.',
+      'Some stock used has no purchase price yet, so cost is too low.',
     );
     await back(tester);
 
@@ -447,6 +455,9 @@ void main() {
     expect(find.text('Ravi Aqua invited you as Pond worker'), findsOneWidget);
     await tapKey(tester, 'accept-Ravi Aqua');
 
+    // A worker starts with today's work; the ponds are one tap away.
+    expect(find.text('My work today'), findsOneWidget);
+    await tapKey(tester, 'my-ponds');
     expect(find.byKey(const Key('stock')), findsNothing);
     expect(find.byKey(const Key('members')), findsNothing);
     expect(find.byKey(const Key('add-menu')), findsNothing);
@@ -465,6 +476,186 @@ void main() {
     }
     expect(find.textContaining('₹'), findsNothing);
     expect(find.text('Cost so far'), findsNothing);
+  });
+
+  /// A stocked pond with a feed task long past and a water task far ahead.
+  void scheduled() {
+    server.addPond('Pond 1', 4046.86);
+    server.change('crop', {
+      'id': 'c1',
+      'pondId': 'p1',
+      'species': 'vannamei',
+      'status': 'stocked',
+      'startDate': '2026-11-01',
+      'stockingDate': '2026-11-01',
+      'plCount': 100000,
+    });
+    for (final (id, type, slot, time, check) in [
+      ('t1', 'feed', '2', '00:00', false),
+      ('t2', 'water', 'evening', '23:59', true),
+    ]) {
+      server.change('plan', {
+        'id': id,
+        'pondId': 'p1',
+        'type': type,
+        'slot': slot,
+        'time': time,
+        'graceMinutes': 0,
+        'needsCheck': check,
+        'deleted': false,
+      });
+    }
+  }
+
+  testWidgets('a worker sees late work, says why, and does it', (tester) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'worker')
+      ..allow(['farm.view', 'entry.create']);
+    scheduled();
+    await open(tester);
+    await signIn(tester);
+
+    expect(find.text('0/2'), findsOneWidget);
+    expect(
+      find.text('Late · was due 00:00 · no record received'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Time has passed and no record is here. The work may still have been done.',
+      ),
+      findsOneWidget,
+    );
+
+    await tapKey(tester, 'why-feed-2-Pond 1');
+    await type(tester, 'reason', 'power cut');
+    await tapKey(tester, 'reason-ok');
+    expect(find.text('Reason given: power cut'), findsOneWidget);
+
+    // The task opens the entry on its own meal.
+    await tapKey(tester, 'do-feed-2-Pond 1');
+    await type(tester, 'feed', '12');
+    await tapKey(tester, 'save');
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.textContaining('Done late'), findsOneWidget);
+    expect(
+      server.ops.map((o) => (o['data'] as Map)['type']),
+      containsAll(['delay', 'feed']),
+    );
+  });
+
+  testWidgets('a supervisor refuses an entry and sets a task', (tester) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'supervisor')
+      ..allow(['farm.view', 'entry.create', 'entry.correct', 'task.manage']);
+    scheduled();
+    final now = DateTime.now();
+    server.change('record', {
+      'id': 'r1',
+      'cropId': 'c1',
+      'type': 'water',
+      'localDate': now.toIso8601String().substring(0, 10),
+      'occurredAt': now.toUtc().toIso8601String(),
+      'data': {'session': 'evening', 'doMgL': 5.0},
+      'status': 'active',
+      'createdBy': 'someone-else',
+      'verifiedAt': null,
+    });
+    await open(tester);
+    await signIn(tester);
+
+    expect(find.text('Today’s work'), findsOneWidget);
+    expect(find.text('50%'), findsOneWidget); // one in time, one late
+    await tapKey(tester, 'reject-water-Pond 1');
+    await type(tester, 'reason', 'meter not rinsed');
+    await tapKey(tester, 'reason-ok');
+    expect(
+      find.textContaining('Entry refused: meter not rinsed'),
+      findsWidgets,
+    );
+    expect(server.ops.last['type'], 'record.reject');
+
+    await tapKey(tester, 'schedule');
+    await tapKey(tester, 'add-task-Pond 1');
+    await tapKey(tester, 'type-mortality');
+    await type(tester, 'time', '9');
+    await tapKey(tester, 'save-task');
+    expect(find.text('Enter the time as HH:MM'), findsOneWidget);
+    await type(tester, 'time', '9:30');
+    await tapKey(tester, 'save-task');
+    expect(find.text('09:30 · Mortality check'), findsOneWidget);
+    expect(server.ops.last['type'], 'plan.save');
+  });
+
+  testWidgets('a storekeeper records a delivery and is asked no price', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'storekeeper')
+      ..addPond('Pond 1', 4046.86)
+      ..change('product', {
+        'id': 'feed',
+        'name': 'Feed 2mm',
+        'type': 'feed',
+        'unit': 'kg',
+      })
+      ..allow(['farm.view', 'stock.manage']);
+    await open(tester);
+    await signIn(tester);
+
+    await tapKey(tester, 'stock');
+    expect(find.byKey(const Key('add-purchase')), findsNothing);
+    await tapKey(tester, 'add-delivery');
+    expect(find.byKey(const Key('price')), findsNothing);
+    expect(find.byKey(const Key('dealer')), findsNothing);
+    await type(tester, 'quantity', '100');
+    await tapKey(tester, 'save');
+    await seen(tester, 'Delivery: Feed 2mm 100 kg');
+    expect(find.text('Waiting for a price'), findsNothing);
+    final sent = server.ops.single;
+    expect(sent['type'], 'record.create');
+    expect((sent['data'] as Map).containsKey('money'), isFalse);
+  });
+
+  testWidgets('an accountant adds the price of a delivery', (tester) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'accountant')
+      ..addPond('Pond 1', 4046.86)
+      ..change('product', {
+        'id': 'feed',
+        'name': 'Feed 2mm',
+        'type': 'feed',
+        'unit': 'kg',
+      })
+      ..change('record', {
+        'id': 'r1',
+        'farmId': 'f1',
+        'type': 'receipt',
+        'localDate': '2026-11-20',
+        'occurredAt': '2026-11-20T04:00:00.000Z',
+        'status': 'active',
+        'data': {'productId': 'feed', 'quantity': 100000},
+      })
+      ..allow(['farm.view', 'money.view', 'money.edit']);
+    await open(tester);
+    await signIn(tester);
+
+    await tapKey(tester, 'stock');
+    expect(find.byKey(const Key('add-delivery')), findsNothing);
+    await seen(tester, 'Waiting for a price');
+    await tapKey(tester, 'price-r1');
+    await tapKey(tester, 'save');
+    expect(find.text('Enter a valid number'), findsOneWidget);
+    await type(tester, 'price', '9000');
+    await tapKey(tester, 'save');
+    expect(find.text('Waiting for a price'), findsNothing);
+    await seen(tester, 'Delivery: Feed 2mm 100 kg');
+    expect(server.ops.single['type'], 'money.price');
+    expect((server.ops.single['data'] as Map)['totalPaise'], 900000);
   });
 
   testWidgets('the owner invites a worker to one pond', (tester) async {
@@ -540,6 +731,22 @@ void main() {
     expect(databases, isEmpty);
   });
 
+  testWidgets('sign-in fits with Telugu text at a large font size', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    store.values['language'] = 'te';
+    await open(tester);
+    await type(tester, 'mobile', '9000000001');
+    await tapKey(tester, 'send');
+    await type(tester, 'code', '000000');
+    await settle(tester);
+    expect(find.text('సర్వర్ OTP_INVALID'), findsOneWidget);
+    await tapKey(tester, 'change-number');
+    expect(find.byKey(const Key('mobile')), findsOneWidget);
+  });
+
   testWidgets('screens fit with Telugu text at a large font size', (
     tester,
   ) async {
@@ -584,6 +791,13 @@ void main() {
     }
     await back(tester);
     await scrollThrough(); // The home list may be scrolled past the top.
+    await tapKey(tester, 'team');
+    await scrollThrough();
+    await tapKey(tester, 'schedule');
+    await scrollThrough();
+    await back(tester);
+    await back(tester);
+    await scrollThrough();
     await tapKey(tester, 'limits-Demo farm');
     await scrollThrough();
     await back(tester);

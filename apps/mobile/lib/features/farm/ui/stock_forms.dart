@@ -120,69 +120,88 @@ void showAddDealer(BuildContext context, Workspace ws) {
   );
 }
 
+Map<String, String> _farmChoices(FarmRepository repo) => {
+  for (final f in repo.farms) f['id'] as String: f['name'] as String,
+};
+
+/// What arrived: asked of whoever records stock coming in.
+List<FormItem> _arrival(AppLocalizations t, FarmRepository repo) => [
+  FormItem(
+    'farm',
+    t.farmName,
+    kind: FieldKind.choice,
+    choices: _farmChoices(repo),
+  ),
+  FormItem(
+    'product',
+    t.product,
+    kind: FieldKind.choice,
+    choices: _productChoices(t, repo),
+  ),
+  FormItem(
+    'quantity',
+    t.quantity,
+    kind: FieldKind.decimal,
+    check: _amount(t, 1000, 1000000000),
+  ),
+];
+
+/// What it cost: asked only of someone who may edit money.
+List<FormItem> _cost(AppLocalizations t, FarmRepository repo) => [
+  FormItem(
+    'price',
+    t.totalPrice,
+    kind: FieldKind.decimal,
+    check: _amount(t, 100, 1000000000000),
+  ),
+  FormItem(
+    'payment',
+    t.payment,
+    kind: FieldKind.choice,
+    choices: {'cash': t.cashPaid, 'credit': t.onCredit},
+  ),
+  FormItem(
+    'dealer',
+    t.dealer,
+    kind: FieldKind.choice,
+    choices: {
+      '': t.noDealer,
+      for (final d in repo.dealers) d['id'] as String: d['name'] as String,
+    },
+    check: (v, all) =>
+        all['payment'] == 'credit' && v == '' ? t.chooseDealer : null,
+  ),
+];
+
+List<FormItem> _batch(AppLocalizations t) => [
+  FormItem('date', t.date, kind: FieldKind.date),
+  FormItem('batch', t.batchNumber),
+  FormItem(
+    'expiry',
+    t.expiryDate,
+    check: (v, _) {
+      final s = (v as String).trim();
+      if (s.isEmpty) return null;
+      final parsed = DateTime.tryParse(s);
+      return parsed != null && dateOf(parsed) == s ? null : t.invalidDate;
+    },
+  ),
+];
+
+String? _dealer(Map<String, Object?> v) {
+  final id = v['dealer'] as String;
+  return id.isEmpty ? null : id;
+}
+
 void showPurchase(BuildContext context, Workspace ws) {
   if (_needsProduct(context, ws)) return;
   final t = AppLocalizations.of(context);
-  final farms = {
-    for (final f in ws.repo.farms) f['id'] as String: f['name'] as String,
-  };
   _open(
     context,
     FormScreen(
       title: t.addPurchase,
-      items: [
-        FormItem('farm', t.farmName, kind: FieldKind.choice, choices: farms),
-        FormItem(
-          'product',
-          t.product,
-          kind: FieldKind.choice,
-          choices: _productChoices(t, ws.repo),
-        ),
-        FormItem(
-          'quantity',
-          t.quantity,
-          kind: FieldKind.decimal,
-          check: _amount(t, 1000, 1000000000),
-        ),
-        FormItem(
-          'price',
-          t.totalPrice,
-          kind: FieldKind.decimal,
-          check: _amount(t, 100, 1000000000000),
-        ),
-        FormItem(
-          'payment',
-          t.payment,
-          kind: FieldKind.choice,
-          choices: {'cash': t.cashPaid, 'credit': t.onCredit},
-        ),
-        FormItem(
-          'dealer',
-          t.dealer,
-          kind: FieldKind.choice,
-          choices: {
-            '': t.noDealer,
-            for (final d in ws.repo.dealers)
-              d['id'] as String: d['name'] as String,
-          },
-          check: (v, all) =>
-              all['payment'] == 'credit' && v == '' ? t.chooseDealer : null,
-        ),
-        FormItem('date', t.date, kind: FieldKind.date),
-        FormItem('batch', t.batchNumber),
-        FormItem(
-          'expiry',
-          t.expiryDate,
-          check: (v, _) {
-            final s = (v as String).trim();
-            if (s.isEmpty) return null;
-            final parsed = DateTime.tryParse(s);
-            return parsed != null && dateOf(parsed) == s ? null : t.invalidDate;
-          },
-        ),
-      ],
+      items: [..._arrival(t, ws.repo), ..._cost(t, ws.repo), ..._batch(t)],
       onSave: (v) {
-        final dealer = v['dealer'] as String;
         ws.repo.addPurchase(
           v['farm'] as String,
           v['date'] as String,
@@ -190,9 +209,58 @@ void showPurchase(BuildContext context, Workspace ws) {
           quantity: parseScaled(_text(v, 'quantity'), 1000)!,
           totalPaise: parseScaled(_text(v, 'price'), 100)!,
           credit: v['payment'] == 'credit',
-          dealerId: dealer.isEmpty ? null : dealer,
+          dealerId: _dealer(v),
           batchNo: _optional(v, 'batch'),
           expiryDate: _optional(v, 'expiry'),
+        );
+        ws.save();
+      },
+    ),
+  );
+}
+
+void showDelivery(BuildContext context, Workspace ws) {
+  if (_needsProduct(context, ws)) return;
+  final t = AppLocalizations.of(context);
+  _open(
+    context,
+    FormScreen(
+      title: t.addDelivery,
+      note: t.deliveryNote,
+      items: [..._arrival(t, ws.repo), ..._batch(t)],
+      onSave: (v) {
+        ws.repo.addDelivery(
+          v['farm'] as String,
+          v['date'] as String,
+          productId: v['product'] as String,
+          quantity: parseScaled(_text(v, 'quantity'), 1000)!,
+          batchNo: _optional(v, 'batch'),
+          expiryDate: _optional(v, 'expiry'),
+        );
+        ws.save();
+      },
+    ),
+  );
+}
+
+void showDeliveryPrice(
+  BuildContext context,
+  Workspace ws,
+  Map<String, dynamic> delivery,
+) {
+  final t = AppLocalizations.of(context);
+  _open(
+    context,
+    FormScreen(
+      title: t.addPrice,
+      note: '${describe(t, delivery, ws.repo)} · ${delivery['localDate']}',
+      items: _cost(t, ws.repo),
+      onSave: (v) {
+        ws.repo.priceDelivery(
+          delivery['id'] as String,
+          totalPaise: parseScaled(_text(v, 'price'), 100)!,
+          credit: v['payment'] == 'credit',
+          dealerId: _dealer(v),
         );
         ws.save();
       },

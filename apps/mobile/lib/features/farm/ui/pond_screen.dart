@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
 import '../domain/summary.dart';
@@ -34,10 +35,18 @@ class PondScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.only(bottom: 32),
             children: [
-              SyncChip(ws: ws),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Aqua.gutter,
+                  12,
+                  Aqua.gutter,
+                  0,
+                ),
+                child: SyncChip(ws: ws),
+              ),
               if (crop == null && ws.repo.can('crop.manage'))
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(Aqua.gutter),
                   child: FilledButton.icon(
                     key: const Key('start-crop'),
                     onPressed: () => showStartCrop(context, ws, pondId),
@@ -49,7 +58,12 @@ class PondScreen extends StatelessWidget {
                 _ActiveCrop(ws: ws, crop: crop, areaM2: area),
               if (past.isNotEmpty) ...[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(
+                    Aqua.gutter,
+                    24,
+                    Aqua.gutter,
+                    8,
+                  ),
                   child: Text(
                     text.pastCrops,
                     style: Theme.of(context).textTheme.titleMedium,
@@ -122,7 +136,7 @@ class _ActiveCrop extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Aqua.gutter),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -335,7 +349,7 @@ class _ClosedCrop extends StatelessWidget {
     final money = ws.repo.can('money.view');
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      margin: const EdgeInsets.symmetric(horizontal: Aqua.gutter, vertical: 4),
       child: ExpansionTile(
         title: Text('${crop['startDate']}'),
         subtitle: Text(

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Can, mayDecide, mayOpen, PAGES, Permission, PERMISSIONS } from '../lib/access';
 import { bare, byUnit } from '../lib/format';
+import { parseScaled } from '../lib/ops';
 import { sameOrigin, singleFlight } from '../lib/server/security';
 import { DICTIONARIES, translator } from '../lib/i18n';
 import { ACCENTS, BOOT_SCRIPT, LANGUAGE_KEY, STORAGE_KEY, SURFACES, themeCss } from '../lib/theme';
@@ -86,4 +88,38 @@ test('the first paint is English unless the viewer picked Telugu', () => {
   // Saved without being asked by earlier versions.
   assert.equal(paint({ [STORAGE_KEY]: '{"language":"te","mode":"dark"}' }), 'en');
   assert.equal(paint({ [LANGUAGE_KEY]: 'te' }), 'te');
+});
+
+test('each role is offered only its own pages and decisions', () => {
+  const of = (...held: Permission[]): Can => (p) => held.includes(p);
+  const menu = (can: Can) => PAGES.filter((p) => p.open(can)).map((p) => p.href);
+  const worker = of('farm.view', 'entry.create');
+  const storekeeper = of('farm.view', 'stock.manage');
+  const accountant = of('farm.view', 'money.view', 'money.edit');
+  assert.deepEqual(menu(worker), ['/', '/today']);
+  assert.deepEqual(menu(storekeeper), ['/', '/stock']);
+  assert.deepEqual(menu(accountant), ['/', '/review', '/ponds', '/crops', '/farms', '/money', '/stock']);
+  assert.deepEqual(menu(of(...PERMISSIONS)), PAGES.map((p) => p.href));
+  assert.equal(mayOpen('/money', worker), false);
+  assert.equal(mayOpen('/team', accountant), false);
+  assert.equal(mayOpen('/crops/abc', worker), true);
+  assert.equal(mayOpen('/crops', worker), false);
+  // A price goes with its delivery, so keeping one needs all three.
+  const supervisor = of('farm.view', 'entry.create', 'entry.correct', 'stock.manage');
+  assert.equal(mayDecide('record', { type: 'feed' }, supervisor), true);
+  assert.equal(mayDecide('record', { type: 'receipt' }, supervisor), false);
+  assert.equal(mayDecide('money', { type: 'expense' }, supervisor), false);
+  assert.equal(mayDecide('money', { type: 'expense' }, accountant), true);
+});
+
+test('typed amounts become whole numbers of the smallest unit, or nothing', () => {
+  assert.equal(parseScaled('12.5', 1000), 12500);
+  assert.equal(parseScaled('45,000', 100), 4500000);
+  assert.equal(parseScaled('0.29', 100), 29);
+  assert.equal(parseScaled('.5', 1000), 500);
+  assert.equal(parseScaled('0', 1), 0);
+  for (const wrong of ['', 'ten', '-4', '1.5.2', '1e3']) assert.equal(parseScaled(wrong, 100), null, wrong);
+  // More places than the unit holds.
+  assert.equal(parseScaled('2.5', 1), null);
+  assert.equal(parseScaled('1.005', 100), null);
 });

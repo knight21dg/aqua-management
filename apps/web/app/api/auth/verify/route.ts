@@ -7,6 +7,7 @@ interface Verified {
   accessToken: string;
   refreshToken: string;
   companies: { tenantId: string; name: string }[];
+  invites: { id: string; company: string; role: string }[];
 }
 
 /** Signs in. With exactly one company it is chosen at once; tokens stay in cookies. */
@@ -20,7 +21,8 @@ export const POST = (request: NextRequest) =>
     await setCookie(COOKIE.access, me.accessToken);
     await setCookie(COOKIE.refresh, me.refreshToken);
 
-    const only = me.companies.length === 1 ? me.companies[0]! : null;
+    // With an invitation waiting, the person chooses.
+    const only = me.companies.length === 1 && !me.invites.length ? me.companies[0]! : null;
     if (only) {
       const chosen = await api<{ accessToken: string }>('/auth/tenants/switch', {
         method: 'POST',
@@ -33,5 +35,6 @@ export const POST = (request: NextRequest) =>
     return {
       chosen: only !== null,
       companies: me.companies.map(({ tenantId, name }) => ({ tenantId, name })),
+      invites: me.invites,
     };
   });

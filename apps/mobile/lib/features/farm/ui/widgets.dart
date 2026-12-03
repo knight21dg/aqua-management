@@ -48,16 +48,13 @@ class SyncChip extends StatelessWidget {
       ),
       SyncState.idle => (Icons.cloud_done, text.synced),
     };
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: ActionChip(
-          key: const Key('sync-chip'),
-          avatar: Icon(icon, size: 18),
-          label: Text(label, overflow: TextOverflow.ellipsis),
-          onPressed: sync == null ? null : () => sync.sync(),
-        ),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ActionChip(
+        key: const Key('sync-chip'),
+        avatar: Icon(icon, size: 18),
+        label: Text(label, overflow: TextOverflow.ellipsis),
+        onPressed: sync == null ? null : () => sync.sync(),
       ),
     );
   }

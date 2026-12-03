@@ -82,3 +82,36 @@ String describeError(BuildContext context, Object error) {
   }
   return text.somethingWrong;
 }
+
+/// The full logo with the name, for pages seen before any farm is open.
+class BrandLogo extends StatelessWidget {
+  const BrandLogo({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 320),
+      child: Image.asset('assets/brand/logo.png', semanticLabel: 'AquaFlow'),
+    ),
+  );
+}
+
+/// The mark at the start of a first screen's top bar. A page opened on top of
+/// another keeps its back button instead.
+Widget? brandMark(BuildContext context) => Navigator.of(context).canPop()
+    ? null
+    : Center(
+        child: Container(
+          width: 40,
+          height: 40,
+          padding: const EdgeInsets.all(4),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.all(Radius.circular(10)),
+          ),
+          child: Image.asset(
+            'assets/brand/mark.png',
+            semanticLabel: 'AquaFlow',
+          ),
+        ),
+      );

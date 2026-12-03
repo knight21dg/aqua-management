@@ -50,9 +50,15 @@ export async function freezeStockCost({ tx, tenantId }: OpContext, cropId: strin
       const of = (rows: Row[]) => rows.filter((r) => body(r).productId === productId).sort(oldestFirst);
       const batches = of(receipts).map((r): [number, number] => [body(r).quantity!, price.get(r.id) ?? 0]);
       const used = of(uses);
-      const result = fifo(batches, used.map((r) => body(r).quantityG ?? body(r).quantity!));
+      const quantities = used.map((r) => body(r).quantityG ?? body(r).quantity!);
+      const result = fifo(batches, quantities);
+      // Priced at one paisa a unit, the same walk counts what came from deliveries with no price.
+      const waiting = fifo(
+        of(receipts).map((r): [number, number] => [body(r).quantity!, price.has(r.id) ? 0 : body(r).quantity!]),
+        quantities,
+      );
       used.forEach((r, i) => {
-        if (r.cropId === cropId) frozen[r.id] = [result.costs[i]!, result.short[i]!];
+        if (r.cropId === cropId) frozen[r.id] = [result.costs[i]!, result.short[i]! + waiting.costs[i]!];
       });
     }
   }

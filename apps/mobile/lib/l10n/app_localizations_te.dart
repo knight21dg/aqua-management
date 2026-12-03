@@ -590,6 +590,31 @@ class AppLocalizationsTe extends AppLocalizations {
   String get purchase => 'కొనుగోలు';
 
   @override
+  String get delivery => 'డెలివరీ';
+
+  @override
+  String get deliveries => 'డెలివరీలు';
+
+  @override
+  String get addDelivery => 'డెలివరీ నమోదు';
+
+  @override
+  String get deliveryNote => 'బిల్లు చూసి యజమాని లేదా అకౌంటెంట్ ధర చేర్చుతారు.';
+
+  @override
+  String get addPrice => 'ధర చేర్చండి';
+
+  @override
+  String get waitingPrice => 'ధర కోసం వేచి ఉన్నవి';
+
+  @override
+  String get waitingPriceNote =>
+      'స్టాక్‌లో ఇప్పటికే లెక్కించబడింది. ధర చేర్చే వరకు విలువ, పంట ఖర్చు తక్కువగా ఉంటాయి.';
+
+  @override
+  String get reasonAlreadyPriced => 'ఈ డెలివరీకి ధర ఇప్పటికే ఉంది.';
+
+  @override
   String get addPurchase => 'కొనుగోలు నమోదు';
 
   @override
@@ -686,7 +711,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get costIncomplete =>
-      'వాడిన కొంత స్టాక్‌కు కొనుగోలు నమోదు లేదు, కాబట్టి ఖర్చు తక్కువగా ఉంది.';
+      'వాడిన కొంత స్టాక్‌కు ఇంకా కొనుగోలు ధర లేదు, కాబట్టి ఖర్చు తక్కువగా ఉంది.';
 
   @override
   String get farmLimits => 'నీటి పరిమితులు, గుర్తు సమయం';
@@ -866,4 +891,195 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get roleAccountant => 'అకౌంటెంట్';
+
+  @override
+  String get myWorkToday => 'ఈరోజు నా పని';
+
+  @override
+  String get teamToday => 'ఈరోజు పని';
+
+  @override
+  String get tasksDone => 'పూర్తయినవి';
+
+  @override
+  String get tasksDoneMeaning => 'ఈరోజు నమోదు సేవ్ అయిన పనులు, మొత్తం పనుల్లో.';
+
+  @override
+  String get tasksLate => 'ఆలస్యం';
+
+  @override
+  String get tasksLateMeaning =>
+      'సమయం దాటింది, నమోదు రాలేదు. పని జరిగి ఉండవచ్చు.';
+
+  @override
+  String get nextTask => 'తర్వాతి పని';
+
+  @override
+  String get noNextTask => 'ఈరోజు ఇక పనులు లేవు.';
+
+  @override
+  String get toCheck => 'తనిఖీ చేయాల్సినవి';
+
+  @override
+  String get toCheckMeaning =>
+      'మీరు నిర్ధారించాల్సిన లేదా తిరస్కరించాల్సిన ఇతరుల నమోదులు.';
+
+  @override
+  String get onTime => 'సమయానికి';
+
+  @override
+  String get onTimeMeaning =>
+      'పూర్తయిన లేదా సమయం దాటిన పనుల్లో అనుమతించిన సమయంలో నమోదైనవి.';
+
+  @override
+  String get onTimeNothing => 'ఇంకా ఏ పని పూర్తి కాలేదు, సమయం దాటలేదు.';
+
+  @override
+  String get stillDue => 'ఇంకా రావాల్సినవి';
+
+  @override
+  String get stillDueMeaning => 'సమయం ఇంకా దాటని పనులు.';
+
+  @override
+  String get waterAlertsMeaning =>
+      'నిన్న, ఈరోజు సురక్షిత పరిధి దాటిన రీడింగ్‌లు.';
+
+  @override
+  String get noTasks =>
+      'మీ చెరువులకు పనులు షెడ్యూల్ చేయలేదు. సూపర్‌వైజర్‌ను అడగండి, లేదా నా చెరువుల నుండి నమోదు చేయండి.';
+
+  @override
+  String get noTasksYet => 'ఇంకా పనులు షెడ్యూల్ చేయలేదు.';
+
+  @override
+  String taskLine(String done, String total, String late) {
+    return '$total లో $done పూర్తి · $late ఆలస్యం';
+  }
+
+  @override
+  String dueAt(String time) {
+    return '$time కు చేయాలి';
+  }
+
+  @override
+  String lateSince(String time) {
+    return 'ఆలస్యం · $time కు చేయాల్సింది · నమోదు రాలేదు';
+  }
+
+  @override
+  String doneAt(String time) {
+    return '$time కు పూర్తి';
+  }
+
+  @override
+  String doneLateAt(String time) {
+    return 'ఆలస్యంగా $time కు పూర్తి';
+  }
+
+  @override
+  String get checked => 'తనిఖీ అయింది';
+
+  @override
+  String get waitingCheck => 'తనిఖీ కోసం ఎదురుచూస్తోంది';
+
+  @override
+  String get enterNow => 'ఇప్పుడే నమోదు చేయండి';
+
+  @override
+  String get explainDelay => 'ఆలస్యానికి కారణం చెప్పండి';
+
+  @override
+  String delayGiven(String reason) {
+    return 'చెప్పిన కారణం: $reason';
+  }
+
+  @override
+  String rejectedBecause(String reason) {
+    return 'నమోదు తిరస్కరించారు: $reason';
+  }
+
+  @override
+  String get doneToday => 'ఈరోజు పూర్తయినవి';
+
+  @override
+  String get lateHeading => 'ఆలస్యం: నమోదు రాలేదు';
+
+  @override
+  String get allToday => 'ఈరోజు అన్ని పనులు';
+
+  @override
+  String get verify => 'నిర్ధారించండి';
+
+  @override
+  String get reject => 'తిరస్కరించండి';
+
+  @override
+  String get rejectWhy => 'ఈ నమోదు ఎందుకు తిరస్కరిస్తున్నారు?';
+
+  @override
+  String get setSchedule => 'రోజువారీ షెడ్యూల్';
+
+  @override
+  String get scheduleNote =>
+      'ప్రతి చెరువులో రోజూ చేయాల్సిన పనులు పెట్టండి. సమయాలు మీ ఇష్టం.';
+
+  @override
+  String get addTask => 'పని జోడించండి';
+
+  @override
+  String get taskTime => 'సమయం (HH:MM)';
+
+  @override
+  String get minutesAllowed => 'అనుమతించే నిమిషాలు';
+
+  @override
+  String get minutesAllowedHint =>
+      'సమయం తర్వాత ఎన్ని నిమిషాలకు ఆలస్యంగా చూపాలి.';
+
+  @override
+  String allowedMinutes(String minutes) {
+    return '$minutes నిమిషాల తర్వాత ఆలస్యం';
+  }
+
+  @override
+  String get needsCheck => 'సూపర్‌వైజర్ తనిఖీ చేయాలి';
+
+  @override
+  String get taskExists => 'ఈ పని ఇప్పటికే షెడ్యూల్‌లో ఉంది';
+
+  @override
+  String taskFeed(String n) {
+    return 'మేత, పూట $n';
+  }
+
+  @override
+  String taskTray(String n) {
+    return 'చెక్ ట్రే, పూట $n';
+  }
+
+  @override
+  String get taskWaterAm => 'ఉదయం నీటి పరీక్ష';
+
+  @override
+  String get taskWaterPm => 'సాయంత్రం నీటి పరీక్ష';
+
+  @override
+  String get taskDeaths => 'మరణాల పరిశీలన';
+
+  @override
+  String get signInHelp =>
+      'మీ మొబైల్ నంబర్ నమోదు చేయండి. దానికి 6 అంకెల కోడ్ పంపుతాం. పాస్‌వర్డ్ అవసరం లేదు.';
+
+  @override
+  String get enterCodeTitle => 'కోడ్ నమోదు చేయండి';
+
+  @override
+  String get codeRules =>
+      'కోడ్ 5 నిమిషాలు పనిచేస్తుంది. 5 సార్లు తప్పితే కొత్త కోడ్ కోరండి.';
+
+  @override
+  String get checkingCode => 'కోడ్ పరిశీలిస్తున్నాం…';
+
+  @override
+  String get newCodeSent => 'కొత్త కోడ్ పంపాం. పాత కోడ్ ఇక పనిచేయదు.';
 }

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/locale_controller.dart';
+import 'core/splash.dart';
+import 'core/theme.dart';
+import 'core/widgets.dart';
 import 'features/auth/data/session_controller.dart';
 import 'features/auth/domain/session_state.dart';
 import 'features/auth/ui/company_screen.dart';
@@ -13,7 +16,10 @@ import 'l10n/app_localizations.dart';
 final _navigator = GlobalKey<NavigatorState>();
 
 class AquaFlowApp extends ConsumerWidget {
-  const AquaFlowApp({super.key});
+  const AquaFlowApp({super.key, this.splash = false});
+
+  /// Plays the logo animation first. The session loads behind it.
+  final bool splash;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,21 +33,10 @@ class AquaFlowApp extends ConsumerWidget {
       locale: ref.watch(localeProvider),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF006A6A),
-          contrastLevel: 0.5,
-        ),
-        materialTapTargetSize: MaterialTapTargetSize.padded,
-        // Large buttons for wet fingers.
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-        ),
-        inputDecorationTheme: const InputDecorationTheme(
-          border: OutlineInputBorder(),
-        ),
-      ),
-      home: const _SessionGate(),
+      theme: aquaTheme(),
+      home: splash
+          ? const SplashGate(child: _SessionGate())
+          : const _SessionGate(),
     );
   }
 }
@@ -54,7 +49,19 @@ class _SessionGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return switch (ref.watch(sessionProvider)) {
       SessionLoading() => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BrandLogo(),
+                SizedBox(height: 24),
+                CircularProgressIndicator(),
+              ],
+            ),
+          ),
+        ),
       ),
       SignedOut() => const LoginScreen(),
       NeedsCompany(:final invites) => SignupScreen(invites: invites),

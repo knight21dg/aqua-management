@@ -6,5 +6,6 @@ export * from './water';
 export * from './ledger';
 export * from './compare';
 export * from './overview';
+export * from './tasks';
 export * from './csv';
 export * from './demo';

@@ -265,19 +265,30 @@ Phase 1 in the prompt is **not complete**: permissions (1a, 1b) and PIN are miss
 
 - Roles are rows (`roles`), seeded per company: owner, manager, supervisor, pond worker, technician, storekeeper, accountant. The owner always has every permission.
 - Permissions enforced: `farm.view, farm.manage, crop.manage, entry.create, entry.correct, stock.manage, money.view, money.edit, staff.manage, audit.view`. The others in section 4 arrive with their features.
-- Differences from the matrix above: managers do not manage members yet; a storekeeper issues stock but cannot record purchases without money permission; partner and dealer roles do not exist yet.
+- Differences from the matrix above: managers do not manage members yet; a storekeeper records a delivery (quantity, batch, expiry) and issues stock but never enters or sees a price; whoever may edit money adds the price and dealer later; partner and dealer roles do not exist yet.
 - Scope: whole company, farms or single ponds. Branch and team scopes are not built.
 - Sync sends a member only what they may see, and tells the phone to start again when that changes.
 - Invitations are not sent by message: the person signs in with the number. An existing member's role is changed by inviting them again, or through the API.
-- Not built: editing custom roles, an audit screen, member management on the web, wiping a removed member's phone before it next connects.
+- Not built: editing custom roles, an audit screen, changing a role with one button, wiping a removed member's phone before it next connects.
+
+## Steps 1b and 2a, first part (3 December 2026)
+
+Built: a daily schedule per pond (feed, check tray, water, mortality, sampling; time, minutes allowed, needs a check), a pond worker's first screen and a supervisor's first screen, both on real entries.
+
+- A day's tasks are worked out from the schedule and the entries; no task rows are stored. A task is done by saving the real entry.
+- States: still due, late ("no record received"), done, done late. A supervisor confirms or refuses entries that need it; refusing opens the task again with the reason. Nobody confirms their own entry.
+- A worker can give a reason for a delay. A mortality check with none found is recorded as zero.
+- Figures: done of scheduled; late; waiting for your check; on time (recorded in time, of tasks finished or past time); still to come; water alerts.
+- Not built: assigning a task to one person, attendance, task history for past days, reminders and escalation per task, push or WhatsApp, server-side judging of lateness.
+- Differences from section 3: `plans` and two columns on `records` replace `task_templates`, `tasks` and `task_events`. Stored task rows will be needed for assignment and escalation.
 
 ## 9. Phase report so far
 
 | Item | State |
 |---|---|
 | Implemented | OTP sign-up and sign-in, farms and ponds, crops, daily entries, stock and dealer ledger, expenses, harvest, water alerts, reminder, offline sync, web dashboard |
-| Screens | phone: sign-in, set-up, ponds, pond, daily entry, forms, stock, dealers, alerts, review; web: overview, comparisons, crop, farms, money, stock |
-| APIs and database | section 6 and section 3; migrations 0001 to 0006 |
-| Tests (3 December) | Node 88, database 54, phone 44 with 1 live test skipped, Dart calculations: all pass |
-| Outstanding and limits | see [status](status.md); nothing deployed; recent changes uncommitted and the phone changes not rechecked on an emulator |
+| Screens | phone: sign-in, set-up, ponds, pond, daily entry, forms, stock, dealers, alerts, review; web: overview or work to do, today, review, comparisons, crop, farms, money, stock, team |
+| APIs and database | section 6 and section 3; migrations 0001 to 0008 |
+| Tests (3 December) | Node 92, database 65, phone 57 with 1 live test skipped, Dart calculations 46: all pass |
+| Outstanding and limits | see [status](status.md); nothing deployed; the latest phone changes were not rechecked on an emulator |
 | Next | section 8, step 1a |

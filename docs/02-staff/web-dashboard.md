@@ -1,18 +1,18 @@
-# Staff view: owner web dashboard
+# Staff view: web dashboard
 
 Status: **built for local use; requirements proposed**. Closes the gap that no requirement describes the web dashboard (G-07). The product owner has not signed these requirements.
 
 ## 1. Purpose and boundary
 
-An owner opens a browser and answers four questions: *How are my ponds today? Which pond or crop is doing worse, and on what measure? Where did the money go? What do I owe?*
+Each person opens a browser and sees what their role has to do. An owner also answers four questions: *How are my ponds today? Which pond or crop is doing worse, and on what measure? Where did the money go? What do I owe?*
 
-The first release **reads only**. All entry stays on the phone, so there is one write path to keep correct. Not in this release: data entry, dealer login, super admin, billing.
+The first release only read. Since 3 December 2026, at the user's request, the web also **saves daily work**, using the same sync operations as the phone, so there is still one set of server rules. Setting up farms, ponds, crops and schedules, and harvest, stay on the phone. Not built: dealer login, super admin, billing.
 
 ## 2. Requirements
 
 | ID | Requirement | From |
 |---|---|---|
-| WEB-01 | Owner signs in with the mobile code and chooses a company | ACC-01 |
+| WEB-01 | A member signs in with the mobile code, joins a company they were invited to, or chooses one | ACC-01, ACC-05 |
 | WEB-02 | A sample farm can be viewed without an account | ACC-09 |
 | WEB-03 | Overview: running ponds, standing biomass, cost so far, expected profit, realised profit, dealer dues, water alerts, missing daily entries | FRM-11, OPS-04, NTF-03 |
 | WEB-04 | Running ponds are compared on one chosen measure, with the group median and each pond's difference from it | RPT-04 |
@@ -26,6 +26,25 @@ The first release **reads only**. All entry stays on the phone, so there is one 
 | WEB-12 | Theme: light, dark or system; four colour themes; remembered on the device | requested |
 | WEB-13 | English by default; Telugu as an option, chosen on the sign-in page or the top bar and remembered on the device | changed at the user's request (was Telugu by default) |
 | WEB-14 | Figures equal those on the phone for the same entries | architecture driver 1 |
+| WEB-15 | The menu, first page and buttons follow the person's role; a page outside the role says so | ACC-06, ORG-08 |
+| WEB-16 | Daily entries: feed, water, check tray, deaths, sampling, and the reason for a late task | OPS-10 (part) |
+| WEB-17 | A supervisor marks entries checked or refuses them with a reason; held entries are accepted or removed | OPS-13 |
+| WEB-18 | Store: add a product, record a delivery or purchase, add a missing price, issue stock to a pond | INV-01 to INV-04 |
+| WEB-19 | Money: add an expense, add a dealer, record a payment to a dealer | MNY-01, MNY-04 (part) |
+| WEB-20 | Team: see members and open invitations, invite, cancel an invitation, remove a member | ACC-05 (part) |
+
+### Roles
+
+| Role | First page | Other pages | Can save |
+|---|---|---|---|
+| Owner | Overview with "Needs you" | all | everything listed above |
+| Manager | Overview with "Needs you" | follows the permissions the API returns | follows the permissions the API returns |
+| Supervisor | Work to do | Today's work, Review, Stock without values | daily entries, checks, held entries, store |
+| Worker, technician | Work to do | Today's work | daily entries |
+| Storekeeper | Work to do | Stock without values | products, deliveries without a price, issues |
+| Accountant | Overview with "Needs you" | Review, comparisons, Money, Stock | prices, expenses, dealers, payments, held money |
+
+The table is a summary. The rule is the permission list in `apps/web/lib/access.ts`, which only chooses what to show. A crop page is open to anyone who can see the crop; its money parts need `money.view`.
 
 ## 3. Architecture
 
@@ -42,9 +61,11 @@ flowchart LR
 | `apps/web/app` pages and components | layout, charts, words, theme | calculate business figures |
 | `packages/farm-ts` | dataset, stock cost, crop summary, alerts, ledger, comparisons, CSV | touch the network or the screen |
 | `packages/calc-ts` | formulas | – |
-| `apps/web/app/api` | sign-in, cookies, token refresh, one snapshot request | decide permissions (the API does) |
+| `apps/web/app/api` | sign-in, cookies, token refresh, snapshot, changes, team | decide permissions (the API does) |
 
-**Data path.** The dashboard reads the same feed as the phone (`GET /sync/pull`) and computes in the browser. It needs no new API, and a bill entered late corrects the web exactly as it corrects the phone (ADR-016, ADR-017). The cost is a full download on each load; see limits.
+**Data path.** The dashboard reads the same feed as the phone (`GET /sync/pull`) and computes in the browser. A bill entered late corrects the web exactly as it corrects the phone (ADR-016, ADR-017). The cost is a full download on each load; see limits.
+
+**Write path.** A form builds the same operation the phone would, and `/api/ops` forwards at most 10 whitelisted operations to `POST /sync/push`. The answer is applied, held for review, or rejected with a reason, which the form shows. If the server cannot be reached, saving again reuses the same operation id, so nothing is stored twice. There is no offline queue: saving needs a connection.
 
 ## 4. Security
 
@@ -56,7 +77,9 @@ flowchart LR
 | Cached private data | snapshot replies are `no-store` |
 | Spreadsheet formula injection | text cells beginning `= + - @`, tab or return are prefixed with `'` |
 | Framing and content sniffing | `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` |
-| Money shown to someone without permission | the API omits money for them; today only owners exist |
+| Money shown to someone without permission | the API omits money rows and dealers for them; the pages also hide values |
+| A person does more than their role allows | the API authorises every operation and team request; hidden buttons are not the control |
+| The web is used to send other kinds of change | `/api/ops` accepts only the operation types the pages use |
 
 ## 5. Measures and comparison rules
 
@@ -90,11 +113,15 @@ Known weakness: comparing running ponds of different ages on weight or FCR can m
 
 A plain admin console: clarity comes before appearance. Neutral surfaces, hairline borders, one accent; no images, gradients or motion.
 
-**Frame.** The menu is grouped: Monitor (overview), Compare (ponds, crops, farms), Business (money, stock). Every page has the same top bar: farm filter, time the figures were loaded, Refresh, the language switch (English, తెలుగు; also on the sign-in page), and "Account and display" (light or dark, theme, print, sign out). The farm filter is not offered on Farms, which compares all farms, or on a crop page. A failed refresh keeps the older figures and says so. At 900 px and below the menu folds behind one button that keeps the group names, and the top bar is one row with the load time under it. A crop page links back to the page it was opened from, which stays marked in the menu.
+**Frame.** The menu is grouped: Monitor (overview), Daily work (today, review), Compare (ponds, crops, farms), Business (money, stock, team), showing only what the role may open. Every page has the same top bar: farm filter, time the figures were loaded, Refresh, the language switch (English, తెలుగు; also on the sign-in page), and "Account and display" (light or dark, theme, print, sign out). The farm filter is not offered on Farms, which compares all farms, or on a crop page. A failed refresh keeps the older figures and says so. At 900 px and below the menu folds behind one button that keeps the group names, and the top bar is one row with the load time under it. A crop page links back to the page it was opened from, which stays marked in the menu.
 
 | Page | Question | Main view, in order |
 |---|---|---|
-| Overview | What must I do, and how is the business? | needs attention; running crops; finished crops; what is owed; pond list with search and status filter |
+| Overview | What must I do, and how is the business? | needs you (counts and quick actions); needs attention; running crops; finished crops; what is owed; pond list with search and status filter |
+| Work to do (roles without money) | What must I do now? | counts of waiting work and the role's actions |
+| Today's work | What is due and what was entered? | entries waiting for a check; today's tasks; today's entries |
+| Review | Which entries were held? | each with its reason, and accept or remove for those who may decide |
+| Team | Who can sign in, and where do they work? | members; open invitations; invite |
 | Ponds | Which running pond is behind? | answer in words (best, worst, median), ranked bars, table |
 | Crops | Did this crop do better than that one? | answer in words against the baseline, crop picker, side-by-side differences, growth and feed lines |
 | Crop | What happened in this pond? | matters waiting; measures grouped as growth, feed and survival, money; charts, water, cost; entries written in words, filtered by type, latest 30 first |
@@ -107,7 +134,7 @@ A plain admin console: clarity comes before appearance. Neutral surfaces, hairli
 | Priority | Matter |
 |---|---|
 | Urgent | water value past its critical limit |
-| Important | water value outside its range; entry held for review (decided in the phone app); stocked pond with no entry today; expired purchase |
+| Important | water value outside its range; entry held for review; stocked pond with no entry today; expired purchase |
 | Check | purchase expiring within 90 days; closed crop whose stock cost differs from today's bills; stock used without a purchase |
 
 **Pond status** is one word: water danger, watch water, preparing, no entry today, no recent water reading (none today or yesterday), water in range, or no running crop. "Water in range" speaks only of water.
@@ -137,8 +164,15 @@ All colour is written once, in `lib/theme.ts`, which produces the CSS variables:
 
 Signed in against the local API with the test company made on the phone: closed-crop profit, revenue, cost, survival, return on cost, stock, pond use and dealer balance equalled the phone's figures. A post from another origin was refused, four requests with an expired access token all succeeded, and cookies stopped working after sign-out. Sample farm pages did not scroll sideways at 375 px in Telugu. Not checked: printing, the CSV files opened in a spreadsheet, a screen reader, other browsers, a company with several farms of real data.
 
+### Checked on 3 December 2026, roles and saving
+
+Against a local API with invented data: worker, supervisor, storekeeper, accountant, technician and owner each signed in and saw their own menu. Saved from the web: a late feed, a water reading, a check by the supervisor, accepting a held sampling, removing a held expense, a delivery and an issue to a pond, a price, a dealer payment, an invitation, its cancellation and removing a member. A worker's data contained no money rows or dealers, and the team request was refused. A technician joined from the sign-in page. Today's work did not scroll sideways at 375 px in English and Telugu. Not tried in the browser: the manager role, adding a product, a dealer or an expense, a check tray, deaths or sampling entry, refusing an entry, and the sample farm after these changes.
+
 ## 9. Limits and next steps
 
+- Not on the web: adding farms or ponds, starting, stocking, harvesting or closing a crop, medicine doses, expected price and survival, editing the pond schedule, changing safe water ranges.
+- Team has no "change role" button; a member is invited again or removed. No invitation message is sent.
+- Saving needs a connection.
 - The whole history downloads on each load (500 changes a page). Measure at pilot size; add server read models when it exceeds about 2 s.
 - One web server instance is assumed for the shared refresh.
 - Excel files, server PDFs, branch and team comparison, Hindi, and dealer and admin areas are not built.

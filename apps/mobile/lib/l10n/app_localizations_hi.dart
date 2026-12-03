@@ -589,6 +589,31 @@ class AppLocalizationsHi extends AppLocalizations {
   String get purchase => 'खरीद';
 
   @override
+  String get delivery => 'डिलीवरी';
+
+  @override
+  String get deliveries => 'डिलीवरी सूची';
+
+  @override
+  String get addDelivery => 'डिलीवरी दर्ज करें';
+
+  @override
+  String get deliveryNote => 'बिल देखकर मालिक या अकाउंटेंट कीमत जोड़ेंगे।';
+
+  @override
+  String get addPrice => 'कीमत जोड़ें';
+
+  @override
+  String get waitingPrice => 'कीमत बाकी है';
+
+  @override
+  String get waitingPriceNote =>
+      'स्टॉक में गिना जा चुका है। कीमत जोड़ने तक स्टॉक मूल्य और फसल लागत कम दिखेगी।';
+
+  @override
+  String get reasonAlreadyPriced => 'इस डिलीवरी की कीमत पहले से दर्ज है।';
+
+  @override
   String get addPurchase => 'खरीद दर्ज करें';
 
   @override
@@ -685,7 +710,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get costIncomplete =>
-      'कुछ इस्तेमाल स्टॉक की खरीद दर्ज नहीं है, इसलिए लागत कम दिख रही है।';
+      'कुछ इस्तेमाल स्टॉक की खरीद कीमत अभी दर्ज नहीं है, इसलिए लागत कम दिख रही है।';
 
   @override
   String get farmLimits => 'पानी की सीमा और रिमाइंडर';
@@ -864,4 +889,193 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get roleAccountant => 'लेखाकार';
+
+  @override
+  String get myWorkToday => 'आज का मेरा काम';
+
+  @override
+  String get teamToday => 'आज का काम';
+
+  @override
+  String get tasksDone => 'पूरे';
+
+  @override
+  String get tasksDoneMeaning =>
+      'आज जिन कामों की प्रविष्टि सेव हुई, कुल कामों में से।';
+
+  @override
+  String get tasksLate => 'देर';
+
+  @override
+  String get tasksLateMeaning =>
+      'समय निकल गया और रिकॉर्ड नहीं आया। काम हुआ भी हो सकता है।';
+
+  @override
+  String get nextTask => 'अगला काम';
+
+  @override
+  String get noNextTask => 'आज और कोई काम बाकी नहीं।';
+
+  @override
+  String get toCheck => 'जाँचने हैं';
+
+  @override
+  String get toCheckMeaning =>
+      'दूसरों की प्रविष्टियाँ जिन्हें आपको मानना या लौटाना है।';
+
+  @override
+  String get onTime => 'समय पर';
+
+  @override
+  String get onTimeMeaning =>
+      'पूरे या समय पार कर चुके कामों में से समय के भीतर दर्ज।';
+
+  @override
+  String get onTimeNothing => 'अभी कोई काम पूरा या समय पार नहीं हुआ।';
+
+  @override
+  String get stillDue => 'आगे के काम';
+
+  @override
+  String get stillDueMeaning => 'जिन कामों का समय अभी बाकी है।';
+
+  @override
+  String get waterAlertsMeaning => 'आज या कल सुरक्षित सीमा से बाहर की रीडिंग।';
+
+  @override
+  String get noTasks =>
+      'आपके तालाबों के लिए काम तय नहीं हैं। सुपरवाइज़र से पूछें या मेरे तालाब से दर्ज करें।';
+
+  @override
+  String get noTasksYet => 'अभी कोई काम तय नहीं।';
+
+  @override
+  String taskLine(String done, String total, String late) {
+    return '$total में से $done पूरे · $late देर';
+  }
+
+  @override
+  String dueAt(String time) {
+    return '$time बजे करना है';
+  }
+
+  @override
+  String lateSince(String time) {
+    return 'देर · $time बजे था · रिकॉर्ड नहीं आया';
+  }
+
+  @override
+  String doneAt(String time) {
+    return '$time बजे पूरा';
+  }
+
+  @override
+  String doneLateAt(String time) {
+    return 'देर से $time बजे पूरा';
+  }
+
+  @override
+  String get checked => 'जाँचा गया';
+
+  @override
+  String get waitingCheck => 'जाँच बाकी';
+
+  @override
+  String get enterNow => 'अभी दर्ज करें';
+
+  @override
+  String get explainDelay => 'देरी का कारण बताएँ';
+
+  @override
+  String delayGiven(String reason) {
+    return 'बताया गया कारण: $reason';
+  }
+
+  @override
+  String rejectedBecause(String reason) {
+    return 'प्रविष्टि लौटाई गई: $reason';
+  }
+
+  @override
+  String get doneToday => 'आज पूरे हुए';
+
+  @override
+  String get lateHeading => 'देर: रिकॉर्ड नहीं आया';
+
+  @override
+  String get allToday => 'आज के सभी काम';
+
+  @override
+  String get verify => 'पुष्टि करें';
+
+  @override
+  String get reject => 'लौटाएँ';
+
+  @override
+  String get rejectWhy => 'यह प्रविष्टि क्यों लौटा रहे हैं?';
+
+  @override
+  String get setSchedule => 'रोज़ की समय-सारणी';
+
+  @override
+  String get scheduleNote => 'हर तालाब पर रोज़ के काम तय करें। समय आप चुनें।';
+
+  @override
+  String get addTask => 'काम जोड़ें';
+
+  @override
+  String get taskTime => 'समय (HH:MM)';
+
+  @override
+  String get minutesAllowed => 'मिनट की छूट';
+
+  @override
+  String get minutesAllowedHint => 'समय के कितने मिनट बाद काम देर दिखे।';
+
+  @override
+  String allowedMinutes(String minutes) {
+    return '$minutes मिनट बाद देर';
+  }
+
+  @override
+  String get needsCheck => 'सुपरवाइज़र की जाँच ज़रूरी';
+
+  @override
+  String get taskExists => 'यह काम पहले से सारणी में है';
+
+  @override
+  String taskFeed(String n) {
+    return 'चारा, खुराक $n';
+  }
+
+  @override
+  String taskTray(String n) {
+    return 'चेक ट्रे, खुराक $n';
+  }
+
+  @override
+  String get taskWaterAm => 'सुबह पानी की जाँच';
+
+  @override
+  String get taskWaterPm => 'शाम पानी की जाँच';
+
+  @override
+  String get taskDeaths => 'मृत्यु जाँच';
+
+  @override
+  String get signInHelp =>
+      'अपना मोबाइल नंबर डालें। उस पर 6 अंकों का कोड भेजा जाएगा। पासवर्ड की ज़रूरत नहीं।';
+
+  @override
+  String get enterCodeTitle => 'कोड डालें';
+
+  @override
+  String get codeRules =>
+      'कोड 5 मिनट तक चलता है। 5 बार गलत होने पर नया कोड मँगाएँ।';
+
+  @override
+  String get checkingCode => 'कोड जाँचा जा रहा है…';
+
+  @override
+  String get newCodeSent => 'नया कोड भेजा गया। पुराना कोड अब नहीं चलेगा।';
 }

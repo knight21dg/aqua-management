@@ -9,6 +9,8 @@ export const MODES = ['system', 'light', 'dark'] as const;
 export type Mode = (typeof MODES)[number];
 
 export const ACCENTS = {
+  // The greens of the logo.
+  aquaflow: { light: { accent: '#00513b', onAccent: '#ffffff' }, dark: { accent: '#97d46a', onAccent: '#0d2108' } },
   lagoon: { light: { accent: '#0f6e6e', onAccent: '#ffffff' }, dark: { accent: '#5fd0cd', onAccent: '#06201f' } },
   ocean: { light: { accent: '#1f5fb0', onAccent: '#ffffff' }, dark: { accent: '#8cbcff', onAccent: '#08182e' } },
   mangrove: { light: { accent: '#2e6b34', onAccent: '#ffffff' }, dark: { accent: '#8bd492', onAccent: '#0b200e' } },
@@ -19,6 +21,8 @@ export type Accent = keyof typeof ACCENTS;
 /** Surfaces, ink and chart colours (the validated reference palette of the charts). */
 export const SURFACES = {
   light: {
+    brandInk: '#00402f',
+    brandLeaf: '#318a28',
     page: '#f3f4f2',
     surface: '#fcfcfb',
     ink: '#0b0b0b',
@@ -37,6 +41,8 @@ export const SURFACES = {
     statusCritical: '#d03b3b',
   },
   dark: {
+    brandInk: '#e3f1ea',
+    brandLeaf: '#97d46a',
     page: '#0d0d0d',
     surface: '#1a1a19',
     ink: '#f0efec',
@@ -68,7 +74,7 @@ export function themeCss(): string {
     const accents = Object.entries(ACCENTS)
       .map(([name, a]) => `${root}[data-accent="${name}"]{${variables(a[mode])}}`)
       .join('');
-    return `${root}{color-scheme:${mode};${variables(SURFACES[mode])}${variables(ACCENTS.lagoon[mode])}}${accents}`;
+    return `${root}{color-scheme:${mode};${variables(SURFACES[mode])}${variables(ACCENTS.aquaflow[mode])}}${accents}`;
   };
   return [
     block('light', ':root'),

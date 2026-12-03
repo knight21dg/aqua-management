@@ -23,6 +23,7 @@ class CompanyScreen extends ConsumerWidget {
     final text = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
+        leading: brandMark(context),
         title: Text(text.chooseCompany),
         actions: const [LanguageButton()],
       ),

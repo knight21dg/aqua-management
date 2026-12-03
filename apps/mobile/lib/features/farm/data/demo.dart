@@ -111,4 +111,21 @@ void loadDemoFarm(FarmRepository repo) {
     deductionsPaise: 900000,
     buyer: 'Sample buyer',
   );
+
+  for (final (pond, type, slot, time) in [
+    (0, 'water', 'morning', '06:00'),
+    (0, 'feed', '1', '07:00'),
+    (1, 'feed', '1', '07:30'),
+    (2, 'water', 'evening', '17:00'),
+    (3, 'feed', '2', '12:00'),
+  ]) {
+    repo.savePlan(
+      ponds[pond],
+      type: type,
+      slot: slot,
+      time: time,
+      graceMinutes: 30,
+      needsCheck: type == 'water',
+    );
+  }
 }

@@ -11,7 +11,7 @@ interface Choices {
   accent: Accent;
 }
 
-const DEFAULTS: Choices = { language: 'en', mode: 'system', accent: 'lagoon' };
+const DEFAULTS: Choices = { language: 'en', mode: 'system', accent: 'aquaflow' };
 
 function saved(): Choices {
   try {
@@ -91,6 +91,7 @@ export function LanguageSwitch() {
 export function ViewControls() {
   const { t, mode, accent, choose } = useView();
   const accentName = {
+    aquaflow: t('accentAquaflow'),
     lagoon: t('accentLagoon'),
     ocean: t('accentOcean'),
     mangrove: t('accentMangrove'),

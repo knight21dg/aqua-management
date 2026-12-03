@@ -148,12 +148,17 @@ describe('roles', () => {
 
     const { ids } = b;
     const water = () => record(ids.crop1, 'water', { session: 'other', doMgL: 5 });
+    const plan = () => ({
+      type: 'plan.save',
+      data: { id: randomUUID(), pondId: ids.pond2, type: 'sampling', slot: '', time: '07:00', graceMinutes: 30, needsCheck: false },
+    });
     // Each operation is built afresh, so one role's success cannot upset the next.
     const ops: [string, () => { type: string; data: object }, Set<Role>][] = [
       ['add a farm', () => ({ type: 'farm.create', data: { id: randomUUID(), name: 'F' } }), allowed('owner', 'manager')],
       ['add a pond', () => ({ type: 'pond.create', data: { id: randomUUID(), farmId: ids.north, name: 'p', areaM2: 1 } }), allowed('owner', 'manager')],
       ['farm limits', () => ({ type: 'settings.save', data: { farmId: ids.north, limits: {} } }), allowed('owner', 'manager')],
       ['recost', () => ({ type: 'crop.recost', data: { cropId: ids.crop1 } }), allowed('owner', 'manager')],
+      ['schedule', plan, allowed('owner', 'manager', 'supervisor')],
       ['daily entry', water, allowed('owner', 'manager', 'supervisor', 'worker', 'technician')],
       ['survival figure', () => record(ids.crop3, 'survival', { survivalBp: 9000 }), allowed('owner', 'manager', 'supervisor')],
       ['issue stock', () => record(ids.crop1, 'issue', { productId: ids.feed, quantity: 1 }), allowed('owner', 'manager', 'supervisor', 'storekeeper')],
@@ -161,6 +166,17 @@ describe('roles', () => {
       ['priced harvest', () => record(ids.crop1, 'harvest', { weightG: 1, countPerKg: 40, final: false }, { money: { id: randomUUID(), pricePerKgPaise: 1, deductionsPaise: 0 } }), allowed('owner')],
       ['expense', () => expense(ids.crop1, 1 + Math.floor(Math.random() * 1e6)), allowed('owner', 'accountant')],
       ['dealer', () => ({ type: 'dealer.create', data: { id: randomUUID(), name: 'D' } }), allowed('owner', 'accountant')],
+      ['delivery without a price', () => ({
+        type: 'record.create',
+        data: {
+          id: randomUUID(), farmId: ids.north, type: 'receipt', localDate: today, occurredAt: now(),
+          data: { productId: ids.feed, quantity: 1 + Math.floor(Math.random() * 1e6) },
+        },
+      }), allowed('owner', 'manager', 'supervisor', 'storekeeper')],
+      ['price a delivery', () => ({
+        type: 'money.price',
+        data: { id: randomUUID(), recordId: ids.receipt, totalPaise: 1, payment: 'cash' },
+      }), allowed('owner', 'accountant')],
       ['product', () => ({ type: 'product.create', data: { id: randomUUID(), name: 'P', type: 'other', unit: 'kg' } }), allowed('owner', 'manager', 'supervisor', 'storekeeper')],
     ];
     for (const [name, make, who] of ops) {
@@ -277,5 +293,58 @@ describe('roles', () => {
     const actions = entries.map((e: any) => e.action);
     for (const action of ['member.invite', 'member.join', 'money.create', 'record.create']) assert.ok(actions.includes(action), action);
     assert.ok(entries.every((e: any) => e.by.startsWith('+91')));
+  });
+});
+
+describe('daily tasks', () => {
+  const plan = (pondId: string, change: object = {}) => ({
+    type: 'plan.save',
+    data: { id: randomUUID(), pondId, type: 'feed', slot: '1', time: '07:00', graceMinutes: 30, needsCheck: true, ...change },
+  });
+
+  test('a schedule reaches the workers of that pond only, and one slot is planned once', async () => {
+    const b = await business();
+    const supervisor = await b.join('supervisor');
+    const mine = await b.join('worker', [{ kind: 'pond', targetId: b.ids.pond1 }]);
+    const other = await b.join('worker', [{ kind: 'pond', targetId: b.ids.pond2 }]);
+    const morning = plan(b.ids.pond1);
+    assert.deepEqual(
+      await supervisor.send(morning, plan(b.ids.pond1), plan(b.ids.pond1, { slot: 'morning' }), plan(b.ids.pond1, { time: '25:00', slot: '2' })),
+      ['applied', 'plan_exists', 'invalid', 'invalid'],
+    );
+    assert.deepEqual((await mine.of('plan')).map((p) => [p.type, p.slot, p.time, p.deleted]), [['feed', '1', '07:00', false]]);
+    assert.deepEqual(await other.of('plan'), []);
+    await supervisor.send({ type: 'plan.remove', data: { id: morning.data.id } });
+    assert.equal((await mine.of('plan'))[0].deleted, true);
+    assert.deepEqual(await supervisor.send(plan(b.ids.pond1)), ['applied']);
+  });
+
+  test('an entry is checked by someone else; a rejected one stops counting and says why', async () => {
+    const b = await business();
+    const worker = await b.join('worker');
+    const supervisor = await b.join('supervisor');
+    const entry = record(b.ids.crop1, 'water', { session: 'morning', doMgL: 5 });
+    await worker.send(entry);
+    const verify = { type: 'record.verify', data: { id: entry.data.id } };
+    assert.deepEqual(await worker.send(verify), ['forbidden']);
+    const own = record(b.ids.crop1, 'mortality', { count: 1 });
+    assert.deepEqual(await supervisor.send(own, { type: 'record.verify', data: { id: own.data.id } }), ['applied', 'own_entry']);
+    assert.deepEqual(await supervisor.send(verify), ['applied']);
+    const saved = async () => (await worker.of('record')).find((r) => r.id === entry.data.id)!;
+    assert.ok((await saved()).verifiedAt);
+    assert.ok((await saved()).createdBy);
+
+    assert.deepEqual(
+      await supervisor.send({ type: 'record.reject', data: { id: entry.data.id, reason: 'meter not rinsed' } }),
+      ['applied'],
+    );
+    assert.deepEqual(
+      [(await saved()).status, (await saved()).reviewReason, (await saved()).verifiedAt],
+      ['void', 'rejected: meter not rinsed', null],
+    );
+    // The same session can be entered again.
+    assert.deepEqual(await worker.send(record(b.ids.crop1, 'water', { session: 'morning', doMgL: 4.8 })), ['applied']);
+    const note = record(b.ids.crop1, 'delay', { planId: randomUUID(), reason: 'power cut' });
+    assert.deepEqual(await worker.send(note), ['applied']);
   });
 });

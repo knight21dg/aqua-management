@@ -39,8 +39,24 @@ export interface Fact {
   occurredAt: string;
   data: Record<string, unknown>;
   status: string;
-  /** Why the server holds a row whose status is "review". */
+  /** Why the server holds a row whose status is "review", or why an entry was refused. */
   reviewReason?: string | null;
+  createdBy?: string | null;
+  /** When a supervisor checked it. */
+  verifiedAt?: string | null;
+}
+
+/** One line of a pond's daily schedule. */
+export interface Plan {
+  id: string;
+  pondId: string;
+  type: string;
+  slot: string;
+  /** HH:MM in the farm's time. */
+  time: string;
+  graceMinutes: number;
+  needsCheck: boolean;
+  deleted?: boolean;
 }
 
 /** A money fact. A harvest's or purchase's price points at its record. */
@@ -77,6 +93,7 @@ export interface Rows {
   product: Product;
   dealer: Dealer;
   settings: Settings;
+  plan: Plan;
 }
 
 export type Change = { [E in keyof Rows]: { entity: E; data: Rows[E] } }[keyof Rows];

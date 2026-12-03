@@ -156,6 +156,8 @@ model FactRecord {
   reviewReason String?  @map("review_reason")
   farmId       String?  @map("farm_id") @db.Uuid
   naturalKey   String?  @map("natural_key")
+  verifiedBy   String?  @map("verified_by") @db.Uuid
+  verifiedAt   DateTime? @map("verified_at") @db.Timestamptz(6)
 
   @@unique([tenantId, id])
   @@map("records")
@@ -285,4 +287,19 @@ model AuditLog {
   at       DateTime @default(now()) @db.Timestamptz(6)
 
   @@map("audit_log")
+}
+
+model Plan {
+  id           String  @id @db.Uuid
+  tenantId     String  @map("tenant_id") @db.Uuid
+  pondId       String  @map("pond_id") @db.Uuid
+  type         String
+  slot         String
+  dueTime      String  @map("due_time")
+  graceMinutes Int     @map("grace_minutes")
+  needsCheck   Boolean @map("needs_check")
+  active       Boolean @default(true)
+  createdBy    String  @map("created_by") @db.Uuid
+
+  @@map("plans")
 }

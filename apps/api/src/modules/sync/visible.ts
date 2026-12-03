@@ -42,6 +42,8 @@ export async function visibleRows(
         return farm(r.farmId);
       case 'pond':
         return pond(r.id);
+      case 'plan':
+        return pond(r.pondId);
       case 'crop':
         return pond(r.pondId);
       case 'record':

@@ -123,10 +123,39 @@ aside > div {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--accent);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--brand-ink);
+}
+
+.brand .flow {
+  color: var(--brand-leaf);
+}
+
+/* The logo is drawn for white, so it keeps a white ground in the dark theme too. */
+.brand img {
+  background: #fff;
+  border-radius: 10px;
+  padding: 2px;
+}
+
+.brand-logo {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+/* A leaf-to-water line along the top of the menu. */
+.shell > aside {
+  background: linear-gradient(90deg, #8dc54c, #318a28 45%, #038076) top / 100% 4px no-repeat, var(--surface);
 }
 
 .company {
@@ -903,6 +932,121 @@ main.sign-in {
   margin: 0;
 }
 
+/* Actions: a short form in a box of its own. */
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.buttons.quick {
+  margin-top: 0.75rem;
+}
+
+.buttons:empty {
+  display: none;
+}
+
+button {
+  min-height: 44px;
+}
+
+dialog {
+  width: min(440px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 1.25rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--axis);
+  border-radius: 12px;
+  text-align: left;
+  white-space: normal;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+dialog h2,
+dialog p {
+  margin: 0;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 44px;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--bad) !important;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--status-good);
+}
+
+.notice-box:empty {
+  display: none;
+}
+
+/* Tasks and held entries: when, what, how it stands and what to do. */
+.tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tasks li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--grid);
+}
+
+.tasks li:first-child {
+  border-top: 0;
+}
+
+.tasks .time {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.tasks .buttons {
+  justify-content: flex-end;
+}
+
+.needs li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--grid);
+}
+
+.needs .badge {
+  white-space: normal;
+}
+
 /* Tablets and phones */
 @media (max-width: 900px) {
   .shell {
@@ -1042,6 +1186,19 @@ main.sign-in {
 
   .stat-value {
     font-size: 1.25rem;
+  }
+
+  .tasks li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .tasks .what,
+  .tasks .buttons {
+    grid-column: 1 / -1;
+  }
+
+  .tasks .buttons {
+    justify-content: flex-start;
   }
 
   .attention li,

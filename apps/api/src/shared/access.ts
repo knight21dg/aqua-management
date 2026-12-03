@@ -8,6 +8,7 @@ export const PERMISSIONS = [
   'crop.manage',
   'entry.create',
   'entry.correct',
+  'task.manage',
   'stock.manage',
   'money.view',
   'money.edit',

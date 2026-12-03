@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Bars, Lines, Series } from '../../../../components/charts';
+import { AddEntry } from '../../../../components/actions';
 import { useFarmData } from '../../../../components/data';
 import {
   AttentionList,
@@ -35,7 +36,8 @@ export default function CropPage() {
   const { id } = useParams<{ id: string }>();
   const { t } = useView();
   // Any crop can be opened, whichever farm is chosen elsewhere.
-  const { data, stock, today, allViews: views } = useFarmData();
+  const { data, stock, today, allViews: views, can } = useFarmData();
+  const money = can('money.view');
   const names = useNames();
   const measureName = useMeasureName();
   const [from, fromName] = useOrigin();
@@ -104,13 +106,13 @@ export default function CropPage() {
           </div>
         </Section>
       )}
-      {summary.costIncomplete && <p className="warning-note">{t('incompleteNote')}</p>}
-      {summary.stockCostNowPaise !== null && (
+      {money && summary.costIncomplete && <p className="warning-note">{t('incompleteNote')}</p>}
+      {money && summary.stockCostNowPaise !== null && (
         <p className="warning-note">{t('stockCostNow', { amount: rupees(summary.stockCostNowPaise) })}</p>
       )}
-      {!summary.closed && <p className="note">{t('runningNote')}</p>}
+      {money && !summary.closed && <p className="note">{t('runningNote')}</p>}
 
-      {measureGroups(view).map((g) => (
+      {measureGroups(view).filter((g) => money || g.group !== 'money').map((g) => (
         <Section key={g.group} title={t(`grp_${g.group}`)}>
           {g.shown.length > 0 && (
             <Stats columns={g.group === 'money' ? 3 : undefined}>
@@ -163,16 +165,18 @@ export default function CropPage() {
         <Lines label={t(`p_${parameter}`)} xLabel={t('day')} series={waterLines} limits={lines} fromZero={false} />
       </Card>
 
-      <Card title={t('costByCategory')}>
-        <Bars
-          format={rupees}
-          bars={costBreakdown(data, stock, [crop.id]).map((row) => ({
-            id: row.category,
-            label: t(`c_${row.category}`),
-            value: row.paise,
-          }))}
-        />
-      </Card>
+      {money && (
+        <Card title={t('costByCategory')}>
+          <Bars
+            format={rupees}
+            bars={costBreakdown(data, stock, [crop.id]).map((row) => ({
+              id: row.category,
+              label: t(`c_${row.category}`),
+              value: row.paise,
+            }))}
+          />
+        </Card>
+      )}
 
       {others.length > 0 && (
         <Card title={t('otherCrops')}>
@@ -184,8 +188,17 @@ export default function CropPage() {
               </li>
             ))}
           </ul>
-          <Link href="/crops">{t('navCrops')}</Link>
+          {money && <Link href="/crops">{t('navCrops')}</Link>}
         </Card>
+      )}
+
+      {!summary.closed && can('entry.create') && (
+        <div className="buttons no-print">
+          <AddEntry type="feed" cropId={crop.id} />
+          <AddEntry type="water" cropId={crop.id} />
+          <AddEntry type="mortality" cropId={crop.id} />
+          <AddEntry type="sampling" cropId={crop.id} />
+        </div>
       )}
 
       <Card title={t('entries')}>

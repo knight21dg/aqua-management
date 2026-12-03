@@ -63,10 +63,10 @@ class FakeServer implements HttpClientAdapter {
 
   void expireAccessTokens() => _validAccess.clear();
 
-  void addCompany(String name) => companies.add({
+  void addCompany(String name, {String role = 'owner'}) => companies.add({
     'tenantId': 'tenant-${companies.length + 1}',
     'name': name,
-    'role': 'owner',
+    'role': role,
   });
 
   int count(String call) => calls.where((c) => c == call).length;

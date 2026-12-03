@@ -7,7 +7,9 @@ import {
   CropView,
   cropViews,
   Dataset,
+  dayTasks,
   dealerDues,
+  toCheck,
   demoChanges,
   expiringPurchases,
   farmAnswer,
@@ -208,6 +210,50 @@ function troubled() {
   const book = stockBook(d);
   return { d, book, all: cropViews(d, book, today) };
 }
+
+test('stock used from a delivery with no price yet leaves the cost incomplete', () => {
+  const receipt = (id: string, quantity: number, localDate: string) =>
+    ({ entity: 'record', data: { id, type: 'receipt', farmId: 'f', localDate, occurredAt: localDate, data: { productId: 'p', quantity }, status: 'active' } }) as Change;
+  const changes: Change[] = [
+    { entity: 'pond', data: { id: 'pond', farmId: 'f', name: 'P', areaM2: 1 } },
+    { entity: 'crop', data: { id: 'c', pondId: 'pond', species: 'vannamei', status: 'stocked', startDate: today } },
+    receipt('priced', 1000, '2026-01-01'),
+    receipt('waiting', 1000, '2026-01-02'),
+    { entity: 'money', data: { id: 'm', recordId: 'priced', type: 'purchase', localDate: today, occurredAt: today, data: { totalPaise: 500 }, status: 'active' } },
+    { entity: 'record', data: { id: 'use', cropId: 'c', type: 'issue', localDate: today, occurredAt: today, data: { productId: 'p', quantity: 1500 }, status: 'active' } },
+  ];
+  const book = stockBook(new Dataset(changes));
+  assert.deepEqual(book.uses.get('use'), { costPaise: 500, shortQuantity: 500 });
+  assert.deepEqual([book.lines[0]!.quantity, book.lines[0]!.shortQuantity], [500, 0]);
+});
+
+test('tasks: due, late, done and done late follow from the schedule and the entries', () => {
+  const plan = (id: string, type: string, slot: string, time: string, needsCheck = false) =>
+    ({ entity: 'plan', data: { id, pondId: 'pond', type, slot, time, graceMinutes: 30, needsCheck } }) as Change;
+  const at = (h: number, m = 0) => new Date(2026, 11, 1, h, m);
+  const entry = (id: string, type: string, data: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+    ({ entity: 'record', data: { id, cropId: 'c', type, localDate: today, occurredAt: at(6, 15).toISOString(), data, status: 'active', createdBy: 'worker', ...extra } }) as Change;
+  const data = new Dataset([
+    { entity: 'pond', data: { id: 'pond', farmId: 'f', name: 'P', areaM2: 1 } },
+    { entity: 'crop', data: { id: 'c', pondId: 'pond', species: 'vannamei', status: 'stocked', startDate: today } },
+    plan('feed1', 'feed', '1', '06:00', true),
+    plan('feed2', 'feed', '2', '07:00'),
+    plan('water', 'water', 'morning', '05:00'),
+    plan('dead', 'mortality', '', '18:00'),
+    entry('a', 'feed', { mealNo: 1 }),
+    entry('b', 'water', { session: 'morning' }),
+    entry('refused', 'feed', { mealNo: 2 }, { status: 'void', reviewReason: 'rejected: wrong pond' }),
+    entry('why', 'delay', { planId: 'feed2', reason: 'no power' }),
+  ]);
+  const tasks = dayTasks(data, today, at(9));
+  assert.deepEqual(
+    tasks.map((t) => [t.plan.id, t.state]),
+    [['water', 'doneLate'], ['feed1', 'done'], ['feed2', 'late'], ['dead', 'due']],
+  );
+  assert.deepEqual([tasks[2]!.refused, tasks[2]!.delayReason], ['wrong pond', 'no power']);
+  assert.deepEqual(toCheck(tasks, 'supervisor').map((t) => t.record!.id), ['a']);
+  assert.deepEqual(toCheck(tasks, 'worker'), []);
+});
 
 test('attention: most pressing first, one row for each matter', () => {
   const { d, all } = troubled();

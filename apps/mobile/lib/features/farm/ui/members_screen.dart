@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api_client.dart';
 import '../../../core/widgets.dart';
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/session_controller.dart';
 import '../../auth/ui/invites.dart';
@@ -74,7 +75,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
         onRefresh: _load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Aqua.gutter),
           children: [
             if (_error != null) ...[
               ErrorText(describeError(context, _error!)),
@@ -245,7 +246,7 @@ class _InviteFormState extends State<_InviteForm> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(Aqua.gutter),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

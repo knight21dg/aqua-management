@@ -74,8 +74,26 @@ async function needOf(tx: Prisma.TransactionClient, userId: string, op: string, 
       if (row.type === 'harvest' || row.type === 'receipt') needs.permissions.push('money.edit');
       return needs;
     }
+    case 'plan.save':
+      return need(await atPond(tx, id(data.pondId)), 'task.manage');
+    case 'plan.remove': {
+      const key = id(data.id);
+      const row = key ? await tx.plan.findUnique({ where: { id: key } }) : null;
+      return need(await atPond(tx, row?.pondId ?? null), 'task.manage');
+    }
+    case 'record.verify':
+    case 'record.reject': {
+      const key = id(data.id);
+      const row = key ? await tx.factRecord.findUnique({ where: { id: key } }) : null;
+      return need(await atCrop(tx, row?.cropId ?? null), 'entry.correct');
+    }
     case 'money.create':
       return need(data.cropId ? await atCrop(tx, id(data.cropId)) : 'company', 'money.edit');
+    case 'money.price': {
+      const key = id(data.recordId);
+      const row = key ? await tx.factRecord.findUnique({ where: { id: key } }) : null;
+      return need(atFarm(row?.farmId ?? null), 'money.edit');
+    }
     case 'money.void':
     case 'money.accept': {
       const key = id(data.id);

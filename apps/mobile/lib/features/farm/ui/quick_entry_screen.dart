@@ -2,6 +2,7 @@ import 'package:aquaflow_calc/aquaflow_calc.dart' as calc;
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets.dart';
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/repository.dart';
 import '../data/workspace.dart';
@@ -15,10 +16,20 @@ const _stepG = 500;
 /// Feed, check tray, water and mortality on one screen. Only the parts the user
 /// touched are saved. Choosing something already recorded today corrects it.
 class QuickEntryScreen extends StatefulWidget {
-  const QuickEntryScreen({super.key, required this.ws, required this.cropId});
+  const QuickEntryScreen({
+    super.key,
+    required this.ws,
+    required this.cropId,
+    this.meal,
+    this.session,
+  });
 
   final Workspace ws;
   final String cropId;
+
+  /// Set when opened from a task, so that the entry completes it.
+  final int? meal;
+  final String? session;
 
   @override
   State<QuickEntryScreen> createState() => _QuickEntryScreenState();
@@ -28,7 +39,7 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
   late final FarmRepository _repo = widget.ws.repo;
   late final String _date = _repo.today;
 
-  late int _meal = _nextMeal();
+  late int _meal = widget.meal ?? _nextMeal();
   final _feed = TextEditingController();
 
   /// A pre-filled quantity is saved only after the user chooses to.
@@ -43,7 +54,8 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
       (_repo.latest(widget.cropId, 'feed')?['data'] as Map?)?['productId']
           as String? ??
       (_feeds.length == 1 ? _feeds.single['id'] as String : null);
-  late String _session = _repo.now().hour < 12 ? 'morning' : 'evening';
+  late String _session =
+      widget.session ?? (_repo.now().hour < 12 ? 'morning' : 'evening');
   final _water = <String, TextEditingController>{
     for (final p in parameters) p.key: TextEditingController(),
   };
@@ -210,7 +222,7 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
       final count = int.tryParse(_dead.text.trim());
       if (count == null || count < 0 || count > 100000000) {
         errors.add('dead');
-      } else if (count > 0) {
+      } else if (count > 0 || _recorded('mortality', (_) => true) == null) {
         final symptoms = _symptoms.text.trim();
         records.add(
           NewRecord('mortality', {
@@ -266,7 +278,7 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(Aqua.gutter),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

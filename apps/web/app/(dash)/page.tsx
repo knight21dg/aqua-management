@@ -15,6 +15,8 @@ import {
 import Link from 'next/link';
 import { useState } from 'react';
 import { useFarmData } from '../../components/data';
+import { NeedsYou } from '../../components/work';
+import { WorkHome } from '../../components/work-home';
 import {
   AttentionList,
   DuesStat,
@@ -35,7 +37,12 @@ const SHOWN = ['days', 'abw', 'survival', 'fcr', 'costPerKg', 'profit'] as const
 /** More rows than this are folded, so that the figures stay in reach. */
 const FIRST = 8;
 
-export default function Overview() {
+export default function Home() {
+  const { can } = useFarmData();
+  return can('money.view') ? <Overview /> : <WorkHome />;
+}
+
+function Overview() {
   const { t } = useView();
   const { data, views, allViews, farmId, today } = useFarmData();
   const names = useNames();
@@ -140,6 +147,8 @@ export default function Overview() {
   return (
     <>
       <PageHead title={t('navOverview')} />
+
+      <NeedsYou />
 
       <Section title={t('attention')} note={attention.length ? t('priorityNote') : undefined}>
         <div className="card">

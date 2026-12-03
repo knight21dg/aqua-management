@@ -18,6 +18,14 @@ As of 3 December 2026. Local development only: nothing is deployed, no SMS provi
 
 ACC-05 partial (invitation in the app; no WhatsApp, no team), ACC-06 done, ORG-03 partial (no branch scope), ORG-07 and ORG-10 done for what exists, ORG-11 partial (log kept; no screen), OPS-13 partial (supervisor correction enforced; no verification). Details in [application flow](application-flow.md).
 
+## Daily tasks (3 December 2026)
+
+OPS-10 partial (daily by time, not by day of culture), OPS-13 done for daily entries (confirm or refuse, history kept), ORG-08 done (worker's own first screen). No task reminders or escalation yet.
+
+## Brand (3 December 2026)
+
+The Android app opens with a short animation of the mark, the name and water (about 2.4 seconds; a tap skips it, and phones set to remove animations do not play it). The supplied AquaFlow logo is used for the Android launcher icon, start screen, sign-in and top bars, for the website's icon, sign-in page and menu, and on the design canvas. Files are in [`docs/brand`](../brand). They are cut from a 2000 × 667 raster image; a vector original is still needed for print and large sizes.
+
 ## R1a demo requirements
 
 | ID | State | What is missing or different |
@@ -62,11 +70,13 @@ ACC-05 partial (invitation in the app; no WhatsApp, no team), ACC-06 done, ORG-0
 | NTF-01 | Not met | no push or WhatsApp: needs a Firebase project, a WhatsApp business account and server-side alert evaluation |
 | NTF-03 | Partial | a reminder on this phone at the farm's time; it reaches only the phone that has the app signed in, not other staff |
 
+**Deliveries without a price (3 December 2026):** someone who may manage stock but not edit money records what arrived; it counts in stock at once. Someone who may edit money adds the price, payment and dealer later, dated as the delivery. Until then, stock used from it has no cost and the crop is flagged cost incomplete; a closed crop keeps its figure until the owner updates it. The price can be added in the phone app or on the website; nothing alerts anyone that a price is waiting beyond the lists shown there.
+
 **Cost rule applied (proposed, not signed off):** a purchase adds stock and, on credit, a dealer debt. It becomes pond cost when the stock is used, first in, first out. Stock used beyond what was bought carries no cost and is flagged. Once a kind of product has been bought into stock, it cannot also be typed in as an expense. Cost is worked out on the phone from the entries; the server stores no stock cost (this differs from the posting design in [money and calculations](../02-staff/money-and-calculations.md)).
 
 ## Web dashboard
 
-Read-only owner dashboard (WEB-01 to WEB-14 in [web dashboard](../02-staff/web-dashboard.md)), working locally: overview, pond, crop and farm comparison, crop page, money, stock, four themes with light and dark, English by default with Telugu as an option. Partial against the reports requirements: RPT-01 and RPT-02 have no PDF layout of their own, RPT-02 lacks lease, partner and labour, RPT-04 lacks branch and team, RPT-05 gives CSV and browser printing, not Excel.
+Role-based dashboard (WEB-01 to WEB-20 in [web dashboard](../02-staff/web-dashboard.md)), working locally: overview or work-to-do first page, today's work, review, pond, crop and farm comparison, crop page, money, stock, team, four themes with light and dark, English by default with Telugu as an option. Partial against the reports requirements: RPT-01 and RPT-02 have no PDF layout of their own, RPT-02 lacks lease, partner and labour, RPT-04 lacks branch and team, RPT-05 gives CSV and browser printing, not Excel. Farm, pond and crop set-up, harvest, medicine doses and schedules are not on the web, and saving there needs a connection.
 
 ## Built from later increments
 
@@ -75,7 +85,7 @@ Corrections that keep history (part of OPS-13), review queue for conflicting ent
 ## Not built
 
 - **Rest of R1b:** push and WhatsApp alerts, reports and PDF or Excel export, teams, branch scope, custom roles, audit screen, super admin.
-- **R2, R3:** as listed in [traceability](traceability.md). On the web: data entry, dealer view, super admin and billing.
+- **R2, R3:** as listed in [traceability](traceability.md). On the web: set-up, crop start to close, offline saving, dealer view, super admin and billing.
 - **Security and operations:** PIN lock, remote logout, background sync, photo upload, backups, deployment, monitoring.
 - **Sync limits:** sync runs when the app opens, after a save and on request; no scope changes, because only owners exist. The home screen reads all records of each active crop, which has not been measured at 50 ponds on a 2 GB phone.
 

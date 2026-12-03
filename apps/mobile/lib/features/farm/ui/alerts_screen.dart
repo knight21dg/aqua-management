@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
 import '../domain/alerts.dart';
@@ -34,7 +35,7 @@ class AlertsScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(text.waterAlerts)),
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(Aqua.gutter),
             children: [
               if (alerts.isEmpty) Text(text.noAlerts),
               for (final a in alerts)

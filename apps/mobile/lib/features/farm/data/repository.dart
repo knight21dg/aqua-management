@@ -24,8 +24,15 @@ class NewRecord {
 /// Every change the user makes. Each one writes the local copy and queues the
 /// matching operation in one transaction, so it works without network.
 class FarmRepository {
-  FarmRepository(this.db, {DateTime Function()? clock, this.owner = true})
-    : now = clock ?? DateTime.now;
+  FarmRepository(
+    this.db, {
+    DateTime Function()? clock,
+    this.owner = true,
+    this.userId,
+  }) : now = clock ?? DateTime.now;
+
+  /// The signed-in person; null in the demo.
+  final String? userId;
 
   /// Used until the server has said what this person may do.
   final bool owner;
@@ -241,25 +248,16 @@ class FarmRepository {
     String? batchNo,
     String? expiryDate,
   }) {
-    final record = {
-      'id': newId(),
-      'farmId': farmId,
-      'type': 'receipt',
-      'localDate': date,
-      'occurredAt': _stamp(),
-      'data': {
-        'productId': productId,
-        'quantity': quantity,
-        'batchNo': ?batchNo,
-        'expiryDate': ?expiryDate,
-      },
-    };
-    final price = {
-      'totalPaise': totalPaise,
-      'payment': credit ? 'credit' : 'cash',
-      'dealerId': ?dealerId,
-    };
+    final record = _receipt(
+      farmId,
+      date,
+      productId: productId,
+      quantity: quantity,
+      batchNo: batchNo,
+      expiryDate: expiryDate,
+    );
     final moneyId = newId();
+    final price = _price(totalPaise, credit, dealerId);
     _commit(
       () => _apply(
         'record.create',
@@ -269,19 +267,115 @@ class FarmRepository {
         },
         [
           Entity('record', {...record, 'status': 'active'}),
-          Entity('money', {
-            'id': moneyId,
-            'type': 'purchase',
-            'recordId': record['id'],
-            'localDate': date,
-            'occurredAt': record['occurredAt'],
-            'status': 'active',
-            'data': price,
-          }),
+          _purchaseMoney(moneyId, record, price),
         ],
       ),
     );
   }
+
+  /// Stock coming in, recorded by someone who does not handle its price. The
+  /// quantity counts at once; [priceDelivery] adds the price later.
+  void addDelivery(
+    String farmId,
+    String date, {
+    required String productId,
+    required int quantity,
+    String? batchNo,
+    String? expiryDate,
+  }) {
+    final record = _receipt(
+      farmId,
+      date,
+      productId: productId,
+      quantity: quantity,
+      batchNo: batchNo,
+      expiryDate: expiryDate,
+    );
+    _commit(
+      () => _apply('record.create', record, [
+        Entity('record', {...record, 'status': 'active'}),
+      ]),
+    );
+  }
+
+  void priceDelivery(
+    String recordId, {
+    required int totalPaise,
+    required bool credit,
+    String? dealerId,
+  }) {
+    final record = db.find('record', recordId)!;
+    final moneyId = newId();
+    final price = _price(totalPaise, credit, dealerId);
+    _commit(
+      () => _apply(
+        'money.price',
+        {'id': moneyId, 'recordId': recordId, ...price},
+        [_purchaseMoney(moneyId, record, price)],
+      ),
+    );
+  }
+
+  /// Deliveries with no price yet, newest first. Only someone who may see money
+  /// is sent prices, so only for them does the list mean anything.
+  List<Map<String, dynamic>> get unpricedDeliveries {
+    final priced = {
+      for (final m in db.list('money', type: 'purchase'))
+        if (m['status'] != 'void') m['recordId'],
+    };
+    return [
+      for (final r in db.list(
+        'record',
+        type: 'receipt',
+        status: 'active',
+        newest: true,
+      ))
+        if (!priced.contains(r['id'])) r,
+    ];
+  }
+
+  Map<String, dynamic> _receipt(
+    String farmId,
+    String date, {
+    required String productId,
+    required int quantity,
+    String? batchNo,
+    String? expiryDate,
+  }) => {
+    'id': newId(),
+    'farmId': farmId,
+    'type': 'receipt',
+    'localDate': date,
+    'occurredAt': _stamp(),
+    'data': {
+      'productId': productId,
+      'quantity': quantity,
+      'batchNo': ?batchNo,
+      'expiryDate': ?expiryDate,
+    },
+  };
+
+  Map<String, dynamic> _price(int totalPaise, bool credit, String? dealerId) =>
+      {
+        'totalPaise': totalPaise,
+        'payment': credit ? 'credit' : 'cash',
+        'dealerId': ?dealerId,
+      };
+
+  /// A purchase is dated as its delivery, not as the day the price was typed.
+  Entity _purchaseMoney(
+    String id,
+    Map<String, dynamic> record,
+    Map<String, dynamic> price,
+  ) => Entity('money', {
+    'id': id,
+    'type': 'purchase',
+    'recordId': record['id'],
+    'localDate': record['localDate'],
+    'occurredAt': record['occurredAt'],
+    'status': 'active',
+    'data': price,
+  });
 
   void payDealer(
     String dealerId,
@@ -467,7 +561,109 @@ class FarmRepository {
     changed();
   }
 
+  /// Adds a task to a pond's daily schedule.
+  void savePlan(
+    String pondId, {
+    required String type,
+    required String slot,
+    required String time,
+    required int graceMinutes,
+    required bool needsCheck,
+  }) {
+    final data = {
+      'id': newId(),
+      'pondId': pondId,
+      'type': type,
+      'slot': slot,
+      'time': time,
+      'graceMinutes': graceMinutes,
+      'needsCheck': needsCheck,
+    };
+    _commit(
+      () => _apply('plan.save', data, [
+        Entity('plan', {...data, 'deleted': false}),
+      ]),
+    );
+  }
+
+  void removePlan(String id) {
+    final plan = db.find('plan', id)!;
+    _commit(
+      () => _apply(
+        'plan.remove',
+        {'id': id},
+        [
+          Entity('plan', {...plan, 'deleted': true}),
+        ],
+      ),
+    );
+  }
+
+  /// A supervisor confirms someone's entry.
+  void verify(String recordId) {
+    final row = db.find('record', recordId)!;
+    _commit(
+      () => _apply(
+        'record.verify',
+        {'id': recordId},
+        [
+          Entity('record', {...row, 'verifiedAt': _stamp()}),
+        ],
+      ),
+    );
+  }
+
+  /// A supervisor refuses an entry: it stops counting and its task opens again.
+  void reject(String recordId, String reason) {
+    final row = db.find('record', recordId)!;
+    _commit(
+      () => _apply(
+        'record.reject',
+        {'id': recordId, 'reason': reason},
+        [
+          Entity('record', {
+            ...row,
+            'status': 'void',
+            'reviewReason': 'rejected: $reason',
+          }),
+        ],
+      ),
+    );
+  }
+
+  /// Why a task is late, kept with the day's records.
+  void explainDelay(String cropId, String planId, String reason) {
+    final old = records(
+      cropId,
+      type: 'delay',
+      date: today,
+    ).where((r) => (r['data'] as Map)['planId'] == planId).lastOrNull;
+    addRecords(cropId, today, [
+      NewRecord('delay', {
+        'planId': planId,
+        'reason': reason,
+      }, supersedes: old?['id'] as String?),
+    ]);
+  }
+
   // Queries
+
+  List<Map<String, dynamic>> plans(String pondId) =>
+      db
+          .list('plan', parent: pondId)
+          .where((p) => p['deleted'] != true)
+          .toList()
+        ..sort((a, b) => (a['time'] as String).compareTo(b['time'] as String));
+
+  /// Entries of one kind and day that a supervisor refused, oldest first.
+  List<Map<String, dynamic>> rejectedEntries(
+    String cropId,
+    String type,
+    String date,
+  ) => db
+      .list('record', parent: cropId, type: type, date: date, status: 'void')
+      .where((r) => '${r['reviewReason']}'.startsWith('rejected: '))
+      .toList();
 
   List<Map<String, dynamic>> get farms => db.list('farm');
 

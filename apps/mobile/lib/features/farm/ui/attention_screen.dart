@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
 import 'format.dart';
@@ -36,6 +37,7 @@ class AttentionScreen extends StatelessWidget {
           'duplicate_purchase' => text.reasonDuplicatePurchase,
           'duplicate_money' => text.reasonDuplicateMoney,
           'bought_into_stock' => text.reasonBoughtIntoStock,
+          'already_priced' => text.reasonAlreadyPriced,
           'pond_has_newer_crop' => text.reasonNewerCrop,
           _ => '${text.reasonOther} (${code ?? '?'})',
         };
@@ -45,7 +47,7 @@ class AttentionScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(text.needsAttention)),
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(Aqua.gutter),
             children: [
               if (held.isEmpty && rejected.isEmpty) Text(text.nothingWaiting),
               for (final (kind, entry) in held)

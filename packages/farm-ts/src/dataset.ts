@@ -1,4 +1,4 @@
-import type { Change, Crop, Dealer, Fact, Farm, Money, Pond, Product, Rows, Settings } from './types';
+import type { Change, Crop, Dealer, Fact, Farm, Money, Plan, Pond, Product, Rows, Settings } from './types';
 
 /** Plain code-point order, which is how the phone's database sorts. */
 export const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
@@ -19,6 +19,9 @@ function grouped<T>(rows: T[], key: (row: T) => string | null | undefined): Map<
   return map;
 }
 
+/** How the server marks the reason on an entry a supervisor refused. */
+export const REFUSED = 'rejected: ';
+
 /** One company's data, indexed for reading. Only counted ("active") facts are returned by queries. */
 export class Dataset {
   readonly farms: Farm[];
@@ -32,6 +35,10 @@ export class Dataset {
   /** Held for the owner to decide. Not counted anywhere. Oldest first. */
   readonly heldRecords: Fact[];
   readonly heldMoney: Money[];
+  /** The daily schedule, by time. */
+  readonly plans: Plan[];
+  /** Entries a supervisor refused. Their tasks are open again. */
+  readonly refusedRecords: Fact[];
 
   private readonly index: { [E in keyof Rows]: Map<string, Rows[E]> };
   private readonly recordsByCrop: Map<string, Fact[]>;
@@ -49,6 +56,7 @@ export class Dataset {
       product: new Map(),
       dealer: new Map(),
       settings: new Map(),
+      plan: new Map(),
     } as Dataset['index'];
     for (const c of changes) (index[c.entity] as Map<string, unknown> | undefined)?.set(c.data.id, c.data);
     this.index = index;
@@ -67,6 +75,10 @@ export class Dataset {
     this.activeMoney = [...index.money.values()].filter((m) => m.status === 'active').sort(byTime);
     this.heldRecords = [...index.record.values()].filter((r) => r.status === 'review').sort(byTime);
     this.heldMoney = [...index.money.values()].filter((m) => m.status === 'review').sort(byTime);
+    this.plans = [...index.plan.values()].filter((p) => !p.deleted).sort((a, b) => byText(a.time, b.time) || byText(a.id, b.id));
+    this.refusedRecords = [...index.record.values()]
+      .filter((r) => r.status === 'void' && r.reviewReason?.startsWith(REFUSED))
+      .sort(byTime);
     this.recordsByCrop = grouped(this.activeRecords, (r) => r.cropId);
     this.moneyByCrop = grouped(this.activeMoney, (m) => m.cropId);
     this.cropsByPond = grouped(this.crops, (c) => c.pondId);

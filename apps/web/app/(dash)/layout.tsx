@@ -4,35 +4,31 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { chooseDemo, DataProvider, useFarmData } from '../../components/data';
-import { FarmFilter, Origin } from '../../components/domain';
+import { FarmFilter, Origin, roleName } from '../../components/domain';
+import { NoticeProvider } from '../../components/forms';
 import { LanguageSwitch, useView, ViewControls } from '../../components/view';
+import { mayOpen, PAGES } from '../../lib/access';
 import { clock } from '../../lib/format';
 import type { Key } from '../../lib/i18n';
 import { BRAND } from '../../lib/theme';
 
-const GROUPS: [Key, [string, Key][]][] = [
-  ['grpMonitor', [['/', 'navOverview']]],
-  [
-    'grpCompare',
-    [
-      ['/ponds', 'navPonds'],
-      ['/crops', 'navCrops'],
-      ['/farms', 'navFarms'],
-    ],
-  ],
-  [
-    'grpBusiness',
-    [
-      ['/money', 'navMoney'],
-      ['/stock', 'navStock'],
-    ],
-  ],
-];
+/** The menu holds only what this person's role works with. */
+function useMenu(): [Key, [string, Key][]][] {
+  const { can } = useFarmData();
+  const groups = new Map<Key, [string, Key][]>();
+  for (const page of PAGES) {
+    if (!page.open(can)) continue;
+    // Those who see money have an overview of it; the others have their day's work.
+    const label = page.href === '/' && can('money.view') ? 'navOverview' : page.label;
+    groups.set(page.group, [...(groups.get(page.group) ?? []), [page.href, label]]);
+  }
+  return [...groups];
+}
 
 /** Colours, printing and signing out: needed now and then, so folded away. */
 function Account() {
   const { t } = useView();
-  const { demo } = useFarmData();
+  const { demo, role } = useFarmData();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -70,6 +66,7 @@ function Account() {
       </button>
       {open && (
         <div id="account" className="panel">
+          <p className="note">{t('yourRole', { role: roleName(t, role) })}</p>
           <ViewControls />
           <button
             type="button"
@@ -134,7 +131,8 @@ function TopBar() {
 
 function Frame({ children }: { children: ReactNode }) {
   const { t } = useView();
-  const { company, demo } = useFarmData();
+  const { company, demo, role, can } = useFarmData();
+  const groups = useMenu();
   const path = usePathname();
   // On narrow screens the menu is folded behind one button.
   const [menu, setMenu] = useState(false);
@@ -146,20 +144,26 @@ function Frame({ children }: { children: ReactNode }) {
   if (!cropPage) last.current = path;
   const here = cropPage ? last.current : path;
   const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(href));
-  const current = GROUPS.flatMap(([, pages]) => pages).find(([href]) => isHere(href)) ?? ['/', 'navOverview' as Key];
+  const home: [string, Key] = ['/', can('money.view') ? 'navOverview' : 'navHome'];
+  const current = groups.flatMap(([, pages]) => pages).find(([href]) => isHere(href)) ?? home;
 
   return (
     <div className="shell">
       <aside onKeyDown={(e) => e.key === 'Escape' && setMenu(false)}>
         <div className="identity">
-          <p className="brand">{BRAND.name}</p>
-          <p className="company">{demo ? t('demoBadge') : company}</p>
+          <p className="brand">
+            <img src="/brand/mark.png" width={40} height={40} alt="" />
+            <span>
+              Aqua<span className="flow">Flow</span>
+            </span>
+          </p>
+          <p className="company">{demo ? t('demoBadge') : `${company} · ${roleName(t, role)}`}</p>
         </div>
         <button type="button" className="menu-toggle" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
           {t('menu')}: <strong>{t(current[1])}</strong> <span aria-hidden="true">{menu ? '▴' : '▾'}</span>
         </button>
         <nav id="menu" className={menu ? 'open' : undefined} aria-label={t('mainMenu')}>
-          {GROUPS.map(([group, pages]) => (
+          {groups.map(([group, pages]) => (
             <div key={group} className="nav-group">
               <p>{t(group)}</p>
               {pages.map(([href, key]) => (
@@ -174,7 +178,18 @@ function Frame({ children }: { children: ReactNode }) {
       <div className="content">
         <TopBar />
         <Origin.Provider value={current}>
-          <main>{children}</main>
+          <main>
+            <NoticeProvider>
+              {mayOpen(path, can) ? (
+                children
+              ) : (
+                <div className="center">
+                  <p>{t('notYourRole')}</p>
+                  <Link href="/">{t(home[1])}</Link>
+                </div>
+              )}
+            </NoticeProvider>
+          </main>
         </Origin.Provider>
       </div>
     </div>

@@ -162,6 +162,51 @@ void main() {
     expect(repo.attentionCount, 1);
   });
 
+  test('a delivery counts at once and costs nothing until priced', () async {
+    final crop = startCrop();
+    final farm = repo.farms.single['id'] as String;
+    final product = repo.addProduct('Feed 2mm', 'feed', 'kg');
+    repo.addDelivery(farm, repo.today, productId: product, quantity: 100000);
+    repo.addRecords(crop, repo.today, [
+      NewRecord('feed', {
+        'mealNo': 1,
+        'quantityG': 25000,
+        'productId': product,
+      }),
+    ]);
+    CropSummary summary() =>
+        CropSummary.of(repo, repo.db.find('crop', crop)!, 4046.86);
+    expect(repo.stock.lines.single.quantity, 75000);
+    expect(summary().costIncomplete, isTrue);
+    final delivery = repo.unpricedDeliveries.single;
+    await engine.sync();
+    expect(server.ops.where((o) => o['type'] == 'record.create'), hasLength(2));
+    expect((server.ops[server.ops.length - 2]['data'] as Map)['money'], isNull);
+
+    // A price someone else added first: ours is undone and listed.
+    server.answers['money.price'] = 'rejected:already_priced';
+    repo.priceDelivery(delivery['id'] as String, totalPaise: 1, credit: false);
+    await engine.sync();
+    expect(repo.unpricedDeliveries, hasLength(1));
+    expect(repo.db.rejected().single.reason, 'already_priced');
+
+    server.answers.remove('money.price');
+    final dealer = repo.addDealer('Sri');
+    repo.priceDelivery(
+      delivery['id'] as String,
+      totalPaise: 900000,
+      credit: true,
+      dealerId: dealer,
+    );
+    await engine.sync();
+    expect(repo.unpricedDeliveries, isEmpty);
+    expect(summary().costIncomplete, isFalse);
+    expect(repo.stock.lines.single.valuePaise, 675000);
+    expect(repo.dealerBalance(dealer), 900000);
+    expect(server.ops.last['type'], 'money.price');
+    expect((server.ops.last['data'] as Map)['recordId'], delivery['id']);
+  });
+
   test('a rejected correction restores the old value', () async {
     final crop = startCrop();
     repo.addRecords(crop, repo.today, [feed]);

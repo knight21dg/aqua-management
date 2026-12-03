@@ -77,7 +77,7 @@ final workspaceProvider = FutureProvider<Workspace>((ref) async {
     throw StateError('unexpected id');
   }
   final db = await ref.watch(dbOpenerProvider)('farm_${tenantId}_$userId');
-  final repo = FarmRepository(db, owner: role == 'owner');
+  final repo = FarmRepository(db, owner: role == 'owner', userId: userId);
   final engine = SyncEngine(
     ref.watch(apiProvider),
     repo,

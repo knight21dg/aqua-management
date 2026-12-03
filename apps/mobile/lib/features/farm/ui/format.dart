@@ -143,7 +143,8 @@ String describe(
       '${categoryName(text, data['category'] as String)}: ${rupees(data['amountPaise'] as num)}',
     'expected_price' =>
       '${text.expectedPrice}: ${rupees(data['pricePerKgPaise'] as num)}/kg',
-    'receipt' => stockItem(text.purchase),
+    'delay' => '${data['reason']}',
+    'receipt' => stockItem(text.delivery),
     'issue' => stockItem(text.issueStock),
     'treatment' => stockItem(text.medicineDose),
     'purchase' =>

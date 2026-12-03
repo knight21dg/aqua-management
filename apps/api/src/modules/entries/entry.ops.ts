@@ -3,10 +3,18 @@ import { IsIn, IsISO8601, IsObject, IsOptional, IsUUID, Matches } from 'class-va
 import { logChange } from '../../shared/change-log';
 import { APPLIED, OpContext, Outcome, parse, Rejected, review, toDate } from '../../shared/operation';
 import { closeCrop, reopenCrop } from '../crop/crop.ops';
-import { addLinkedMoney, HarvestMoney, holdTypedExpenses, PurchaseMoney, setLinkedMoneyStatus } from '../finance/money.ops';
+import {
+  addLinkedMoney,
+  checkPurchase,
+  HarvestMoney,
+  holdTypedExpenses,
+  PurchaseMoney,
+  setLinkedMoneyStatus,
+} from '../finance/money.ops';
 import { freezeStockCost } from '../inventory/stock.cost';
 import {
   CheckTrayData,
+  DelayData,
   FeedData,
   HarvestData,
   IssueData,
@@ -39,6 +47,7 @@ const TYPES: Record<string, RecordType<any>> = {
   receipt: type(ReceiptData, (d) => `receipt:${d.productId}:${d.quantity}`),
   issue: type(IssueData, () => null),
   treatment: type(TreatmentData, () => null),
+  delay: type(DelayData, (d) => `delay:${d.planId}`),
 };
 
 class RecordCreate {
@@ -50,7 +59,8 @@ class RecordCreate {
   @Matches(/^\d{4}-\d{2}-\d{2}$/) localDate!: string;
   @IsISO8601() occurredAt!: string;
   @IsOptional() @IsUUID() supersedesId?: string;
-  /** Price of a harvest or a receipt; only from a user who may edit money. Validated by type. */
+  /** Price of a harvest or a receipt; only from a user who may edit money. Validated by type.
+   * A receipt without it is a delivery waiting for its price (money.price). */
   @IsOptional() @IsObject() money?: Record<string, unknown>;
 }
 
@@ -70,17 +80,10 @@ export async function recordCreate(context: OpContext, payload: unknown): Promis
   const receipt = d.type === 'receipt';
   if (receipt ? !d.farmId || d.cropId : !d.cropId || d.farmId) throw new Rejected('invalid', ['cropId', 'farmId']);
   if (d.money && d.type !== 'harvest' && !receipt) throw new Rejected('invalid', ['money']);
-  // A receipt always carries its price, so stock is never bought at an unknown cost.
-  if (receipt && !d.money) throw new Rejected('invalid', ['money']);
   const money = d.money
     ? parse<HarvestMoney | PurchaseMoney>(receipt ? PurchaseMoney : HarvestMoney, d.money)
     : undefined;
-  if (money instanceof PurchaseMoney) {
-    if (money.payment === 'credit' && !money.dealerId) throw new Rejected('invalid', ['money.dealerId']);
-    if (money.dealerId && !(await tx.dealer.findUnique({ where: { id: money.dealerId } }))) {
-      throw new Rejected('unknown_dealer');
-    }
-  }
+  if (money instanceof PurchaseMoney) await checkPurchase(context, money);
 
   const crop = receipt ? null : await tx.crop.findUnique({ where: { id: d.cropId! } });
   if (!receipt && !crop) throw new Rejected('unknown_crop');

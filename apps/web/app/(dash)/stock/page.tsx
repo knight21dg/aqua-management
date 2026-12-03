@@ -1,11 +1,13 @@
 'use client';
 
-import { addDays, expiringPurchases, PondUse, pondUse, StockLine, stockTotals } from '@aquaflow/farm';
+import { addDays, expiringPurchases, Fact, PondUse, pondUse, StockLine, stockTotals } from '@aquaflow/farm';
 import { useState } from 'react';
+import { AddDelivery, AddPrice, AddProduct, IssueStock } from '../../../components/actions';
 import { useFarmData } from '../../../components/data';
 import { PondName, useNames, useQuantity, useUnits } from '../../../components/domain';
 import { Badge, Card, Column, DataTable, PageHead, Select, Stat, Stats, Tone } from '../../../components/ui';
 import { useView } from '../../../components/view';
+import { useWork } from '../../../components/work';
 import { bare, number, rupees } from '../../../lib/format';
 import type { Key } from '../../../lib/i18n';
 
@@ -16,7 +18,10 @@ const lineState = (l: StockLine): [Tone, Key] =>
 
 export default function Stock() {
   const { t } = useView();
-  const { data, stock, farmId, today } = useFarmData();
+  const { data, stock, farmId, today, can } = useFarmData();
+  // Quantities are for the store; what they cost is for those who may see money.
+  const money = can('money.view');
+  const { unpriced } = useWork();
   const names = useNames();
   const { head } = useUnits();
   const [period, setPeriod] = useState('0');
@@ -135,25 +140,76 @@ export default function Stock() {
     { key: 'farm', label: t('farm'), csvOnly: true, render: (e) => farmName(e.farmId), csv: (e) => farmName(e.farmId) },
   ];
 
+  const moneyOnly = <Row,>(columns: Column<Row>[]) => (money ? columns : columns.filter((c) => c.key !== 'value'));
+
+  const deliveries = data.activeRecords.filter((r) => r.type === 'receipt' && here(r.farmId!)).reverse();
+  const received = (r: Fact) => amount(r.data.productId as string, r.data.quantity as number);
+  const about = (r: Fact) => `${product(r.data.productId as string)} · ${received(r)} · ${r.localDate}`;
+  const deliveryColumns: Column<Fact>[] = [
+    { key: 'date', label: t('date'), render: (r) => r.localDate, csv: (r) => r.localDate },
+    {
+      key: 'product',
+      label: t('product'),
+      render: (r) => (
+        <span className="name">
+          <span>{product(r.data.productId as string)}</span>
+          <small>{farmName(r.farmId!)}</small>
+        </span>
+      ),
+      csv: (r) => product(r.data.productId as string),
+    },
+    { key: 'quantity', label: t('quantity'), align: 'right', render: received, csv: (r) => (r.data.quantity as number) / 1000 },
+    {
+      key: 'batch',
+      label: t('batch'),
+      render: (r) => (r.data.batchNo as string | undefined) ?? '–',
+      csv: (r) => (r.data.batchNo as string | undefined) ?? null,
+    },
+    { key: 'farm', label: t('farm'), csvOnly: true, render: (r) => farmName(r.farmId!), csv: (r) => farmName(r.farmId!) },
+  ];
+  const waitingColumns: Column<Fact>[] = [
+    ...deliveryColumns,
+    ...(can('money.edit') ? [{ key: 'price', label: t('action'), render: (r: Fact) => <AddPrice record={r} about={about(r)} /> }] : []),
+  ];
+
   const from = period === '0' ? '' : addDays(today, -Number(period));
   const count = (label: Key, n: number, help: string) => <Stat label={t(label)} value={number(n)} help={help} />;
 
   return (
     <>
-      <PageHead title={t('navStock')} />
+      <PageHead title={t('navStock')}>
+        <AddDelivery />
+        <IssueStock />
+        <AddProduct />
+      </PageHead>
       <Stats>
-        <Stat label={t('k_storeValue')} value={rupees(totals.valuePaise)} help={t('h_storeValue')} />
+        {money && <Stat label={t('k_storeValue')} value={rupees(totals.valuePaise)} help={t('h_storeValue')} />}
         {count('k_inStore', totals.linesInStore, t('h_inStore', { n: totals.productsInStore }))}
         {count('k_short', totals.linesShort, t('h_short'))}
         {count('k_expired', totals.expired, t('h_expired'))}
         {count('k_expiring', totals.expiringSoon, t('h_expiring'))}
       </Stats>
+      {money && unpriced.length > 0 && (
+        <Card title={t('waitingPrice')} note={t('waitingPriceNote')}>
+          <DataTable columns={waitingColumns} rows={unpriced} rowKey={(r) => r.id} file={`waiting-for-price-${today}`} />
+        </Card>
+      )}
       <Card title={t('stockNow')}>
         <DataTable
-          columns={stockColumns}
+          columns={moneyOnly(stockColumns)}
           rows={stock.lines.filter((l) => here(l.farmId))}
           rowKey={(l) => `${l.farmId}/${l.productId}`}
           file={`stock-${today}`}
+        />
+      </Card>
+      <Card title={t('deliveries')}>
+        <DataTable
+          columns={deliveryColumns}
+          rows={deliveries}
+          rowKey={(r) => r.id}
+          file={`deliveries-${today}`}
+          limit={8}
+          empty={t('noDeliveries')}
         />
       </Card>
       <Card title={t('expiry')} note={t('expiryNote')}>
@@ -176,7 +232,7 @@ export default function Stock() {
           ]}
         />
         <DataTable
-          columns={useColumns}
+          columns={moneyOnly(useColumns)}
           rows={pondUse(data, stock, from).filter((u) => here(data.find('pond', u.pondId)?.farmId ?? ''))}
           rowKey={(u) => `${u.pondId}/${u.productId}`}
           file={`stock-use-${today}`}

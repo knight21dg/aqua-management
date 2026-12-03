@@ -1,5 +1,7 @@
 # AquaFlow
 
+<img src="docs/brand/aquaflow-logo.png" width="420" alt="AquaFlow, aquaculture farm management">
+
 Offline-capable shrimp and fish farm management, in English with Telugu as an option. Working name.
 
 Start with [docs/README.md](docs/README.md). What works today: [status](docs/03-senior/status.md). Designs there are **proposed**, not approved.
@@ -9,7 +11,7 @@ Start with [docs/README.md](docs/README.md). What works today: [status](docs/03-
 | Path | What it is | State |
 |---|---|---|
 | `apps/api` | NestJS API, SQL migrations, tenant isolation | login, sign-up, crops, daily entries, stock, money, sync, tenant isolation |
-| `apps/web` | Next.js dashboard | owner dashboard, read-only; dealer and admin not built |
+| `apps/web` | Next.js dashboard | role-based dashboard with daily work, store, money and team; dealer and admin not built |
 | `packages/farm-ts` | crop figures, comparisons and ledger used by the web | tested against the phone on a shared fixture |
 | `apps/mcp` | read-only MCP server and Claude API example over the sample farm | experiment; see the AI and MCP guide |
 | `apps/mobile` | Flutter Android app | offline daily entry, crop figures, sync and demo farm in English, Telugu, Hindi |

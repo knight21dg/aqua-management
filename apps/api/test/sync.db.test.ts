@@ -399,7 +399,6 @@ describe('sync', () => {
       { type: 'product.create', data: { id: randomUUID(), name: 'Feed', type: 'feed', unit: 'piece' } },
       { type: 'product.create', data: { id: mineral, name: 'Mineral', type: 'mineral', unit: 'kg' } },
       crop.op,
-      receipt({ money: undefined }),
       receipt({ money: { ...money, payment: 'credit' } }),
       receipt({ money: { ...money, payment: 'credit', dealerId: randomUUID() } }),
       receipt({ money: { ...money, totalPaise: -1 } }),
@@ -419,7 +418,7 @@ describe('sync', () => {
     );
     assert.deepEqual(
       results.map((r) => r.reason ?? r.status),
-      ['invalid', 'applied', 'applied', 'invalid', 'invalid', 'unknown_dealer', 'invalid', 'invalid', 'unknown_farm',
+      ['invalid', 'applied', 'applied', 'invalid', 'unknown_dealer', 'invalid', 'invalid', 'unknown_farm',
         'unknown_product', 'invalid', 'invalid', 'unknown_dealer', 'applied'],
     );
     assert.equal((await f.all('record')).length, 1);
@@ -491,6 +490,51 @@ describe('pilot fixes', () => {
     await f.send({ type: 'product.create', data: { id: product, name: 'Feed', type: 'feed', unit: 'kg' } });
     return { f, farmId, product };
   }
+
+  test('a delivery waits for its price, which is added once', async () => {
+    const { f, farmId, product } = await store();
+    const crop = f.startCrop();
+    const priced = receipt(farmId, product, 0);
+    const delivery = { type: 'record.create', data: { ...priced.data, money: undefined } };
+    const use = f.record(crop.id, 'feed', { mealNo: 1, quantityG: 40_000, productId: product });
+    await f.send(crop.op, delivery, use, { type: 'crop.close', data: { cropId: crop.id } });
+    const frozen = async () => (await f.all('crop'))[0]!.frozenStock;
+    // In the store at once, but what was used from it has no cost yet.
+    assert.equal((await f.all('record')).filter((r) => r.type === 'receipt').length, 1);
+    assert.equal((await f.all('money')).length, 0);
+    assert.deepEqual(await frozen(), { [use.data.id]: [0, 40_000] });
+
+    const price = (extra: object = {}) => ({
+      type: 'money.price',
+      data: { id: randomUUID(), recordId: delivery.data.id, totalPaise: 500_000, payment: 'cash', ...extra },
+    });
+    const results = await f.send(
+      price({ payment: 'credit' }),
+      price({ payment: 'credit', dealerId: randomUUID() }),
+      price({ totalPaise: -1 }),
+      price({ recordId: use.data.id }),
+      price({ recordId: randomUUID() }),
+      price(),
+      price(),
+    );
+    assert.deepEqual(outcomes(results),
+      ['invalid', 'unknown_dealer', 'invalid', 'unknown_record', 'unknown_record', 'applied', 'already_priced']);
+    const [saved] = await f.all('money');
+    assert.deepEqual([saved!.type, saved!.recordId, saved!.localDate, saved!.status],
+      ['purchase', delivery.data.id, today, 'active']);
+
+    // The closed crop keeps what it was closed with until the owner updates it.
+    assert.deepEqual(await frozen(), { [use.data.id]: [0, 40_000] });
+    await f.send({ type: 'crop.recost', data: { cropId: crop.id } });
+    assert.deepEqual(await frozen(), { [use.data.id]: [200_000, 0] });
+  });
+
+  test('a delivery and the same purchase typed again are not both counted', async () => {
+    const { f, farmId, product } = await store();
+    const priced = receipt(farmId, product, 900_000);
+    const delivery = { type: 'record.create', data: { ...priced.data, money: undefined } };
+    assert.deepEqual(outcomes(await f.send(delivery, receipt(farmId, product, 900_000))), ['applied', 'duplicate_purchase']);
+  });
 
   test('H1: removing a final harvest entered by mistake opens the crop again', async () => {
     const f = await farm();

@@ -12,6 +12,7 @@ import {
 } from '@aquaflow/farm';
 import { useState } from 'react';
 import { Bars } from '../../../components/charts';
+import { AddDealer, AddExpense, PayDealer } from '../../../components/actions';
 import { useFarmData } from '../../../components/data';
 import { DuesStat, Figure, PondName, useMeasureName, useNames, useUnits } from '../../../components/domain';
 import { Card, Choice, Column, DataTable, PageHead, Select, Stat, Stats } from '../../../components/ui';
@@ -106,7 +107,11 @@ export default function MoneyPage() {
 
   return (
     <>
-      <PageHead title={t('navMoney')} />
+      <PageHead title={t('navMoney')}>
+        <AddExpense />
+        <PayDealer />
+        <AddDealer />
+      </PageHead>
 
       <Stats>
         <DuesStat />

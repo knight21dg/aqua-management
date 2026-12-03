@@ -1210,6 +1210,54 @@ abstract class AppLocalizations {
   /// **'Purchase'**
   String get purchase;
 
+  /// No description provided for @delivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get delivery;
+
+  /// No description provided for @deliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get deliveries;
+
+  /// No description provided for @addDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Record delivery'**
+  String get addDelivery;
+
+  /// No description provided for @deliveryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner or accountant adds the price from the bill.'**
+  String get deliveryNote;
+
+  /// No description provided for @addPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Add price'**
+  String get addPrice;
+
+  /// No description provided for @waitingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a price'**
+  String get waitingPrice;
+
+  /// No description provided for @waitingPriceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Already counted in stock. Value and crop cost stay low until priced.'**
+  String get waitingPriceNote;
+
+  /// No description provided for @reasonAlreadyPriced.
+  ///
+  /// In en, this message translates to:
+  /// **'This delivery already has a price.'**
+  String get reasonAlreadyPriced;
+
   /// No description provided for @addPurchase.
   ///
   /// In en, this message translates to:
@@ -1393,7 +1441,7 @@ abstract class AppLocalizations {
   /// No description provided for @costIncomplete.
   ///
   /// In en, this message translates to:
-  /// **'Some stock used has no purchase entered, so cost is too low.'**
+  /// **'Some stock used has no purchase price yet, so cost is too low.'**
   String get costIncomplete;
 
   /// No description provided for @farmLimits.
@@ -1701,6 +1749,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accountant'**
   String get roleAccountant;
+
+  /// No description provided for @myWorkToday.
+  ///
+  /// In en, this message translates to:
+  /// **'My work today'**
+  String get myWorkToday;
+
+  /// No description provided for @teamToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s work'**
+  String get teamToday;
+
+  /// No description provided for @tasksDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get tasksDone;
+
+  /// No description provided for @tasksDoneMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks with an entry saved today, out of all scheduled.'**
+  String get tasksDoneMeaning;
+
+  /// No description provided for @tasksLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get tasksLate;
+
+  /// No description provided for @tasksLateMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Time has passed and no record is here. The work may still have been done.'**
+  String get tasksLateMeaning;
+
+  /// No description provided for @nextTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Next task'**
+  String get nextTask;
+
+  /// No description provided for @noNextTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing more is due today.'**
+  String get noNextTask;
+
+  /// No description provided for @toCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'To check'**
+  String get toCheck;
+
+  /// No description provided for @toCheckMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries by others waiting for you to confirm or refuse.'**
+  String get toCheckMeaning;
+
+  /// No description provided for @onTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get onTime;
+
+  /// No description provided for @onTimeMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded within the time allowed, out of tasks finished or past their time.'**
+  String get onTimeMeaning;
+
+  /// No description provided for @onTimeNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No task is finished or past its time yet.'**
+  String get onTimeNothing;
+
+  /// No description provided for @stillDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to come'**
+  String get stillDue;
+
+  /// No description provided for @stillDueMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks whose time has not passed yet.'**
+  String get stillDueMeaning;
+
+  /// No description provided for @waterAlertsMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings outside the farm’s safe range today or yesterday.'**
+  String get waterAlertsMeaning;
+
+  /// No description provided for @noTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks are scheduled for your ponds. Ask your supervisor, or enter from My ponds.'**
+  String get noTasks;
+
+  /// No description provided for @noTasksYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks scheduled yet.'**
+  String get noTasksYet;
+
+  /// No description provided for @taskLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done · {late} late'**
+  String taskLine(String done, String total, String late);
+
+  /// No description provided for @dueAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {time}'**
+  String dueAt(String time);
+
+  /// No description provided for @lateSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Late · was due {time} · no record received'**
+  String lateSince(String time);
+
+  /// No description provided for @doneAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Done {time}'**
+  String doneAt(String time);
+
+  /// No description provided for @doneLateAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Done late, {time}'**
+  String doneLateAt(String time);
+
+  /// No description provided for @checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked'**
+  String get checked;
+
+  /// No description provided for @waitingCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for check'**
+  String get waitingCheck;
+
+  /// No description provided for @enterNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter now'**
+  String get enterNow;
+
+  /// No description provided for @explainDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain delay'**
+  String get explainDelay;
+
+  /// No description provided for @delayGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason given: {reason}'**
+  String delayGiven(String reason);
+
+  /// No description provided for @rejectedBecause.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry refused: {reason}'**
+  String rejectedBecause(String reason);
+
+  /// No description provided for @doneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get doneToday;
+
+  /// No description provided for @lateHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Late: no record received'**
+  String get lateHeading;
+
+  /// No description provided for @allToday.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks today'**
+  String get allToday;
+
+  /// No description provided for @verify.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get verify;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse'**
+  String get reject;
+
+  /// No description provided for @rejectWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is this entry refused?'**
+  String get rejectWhy;
+
+  /// No description provided for @setSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily schedule'**
+  String get setSchedule;
+
+  /// No description provided for @scheduleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Set what is expected on each pond every day. The times are your own choice.'**
+  String get scheduleNote;
+
+  /// No description provided for @addTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Add task'**
+  String get addTask;
+
+  /// No description provided for @taskTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time (HH:MM)'**
+  String get taskTime;
+
+  /// No description provided for @minutesAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes allowed'**
+  String get minutesAllowed;
+
+  /// No description provided for @minutesAllowedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After the time, how long before the task shows as late.'**
+  String get minutesAllowedHint;
+
+  /// No description provided for @allowedMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Late after {minutes} minutes'**
+  String allowedMinutes(String minutes);
+
+  /// No description provided for @needsCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'A supervisor must check it'**
+  String get needsCheck;
+
+  /// No description provided for @taskExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This task is already on the schedule'**
+  String get taskExists;
+
+  /// No description provided for @taskFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed, meal {n}'**
+  String taskFeed(String n);
+
+  /// No description provided for @taskTray.
+  ///
+  /// In en, this message translates to:
+  /// **'Check tray, meal {n}'**
+  String taskTray(String n);
+
+  /// No description provided for @taskWaterAm.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning water test'**
+  String get taskWaterAm;
+
+  /// No description provided for @taskWaterPm.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening water test'**
+  String get taskWaterPm;
+
+  /// No description provided for @taskDeaths.
+  ///
+  /// In en, this message translates to:
+  /// **'Mortality check'**
+  String get taskDeaths;
+
+  /// No description provided for @signInHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile number. A 6-digit code is sent to it. There is no password.'**
+  String get signInHelp;
+
+  /// No description provided for @enterCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get enterCodeTitle;
+
+  /// No description provided for @codeRules.
+  ///
+  /// In en, this message translates to:
+  /// **'The code works for 5 minutes. After 5 wrong tries, ask for a new one.'**
+  String get codeRules;
+
+  /// No description provided for @checkingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the code…'**
+  String get checkingCode;
+
+  /// No description provided for @newCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code was sent. The earlier one no longer works.'**
+  String get newCodeSent;
 }
 
 class _AppLocalizationsDelegate
