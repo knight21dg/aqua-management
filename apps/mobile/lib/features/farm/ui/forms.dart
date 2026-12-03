@@ -228,6 +228,8 @@ void showHarvest(BuildContext context, Workspace ws, String cropId) {
 
 void showExpense(BuildContext context, Workspace ws, String cropId) {
   final t = AppLocalizations.of(context);
+  final pondId = ws.repo.db.find('crop', cropId)!['pondId'] as String;
+  final farmId = ws.repo.db.find('pond', pondId)!['farmId'] as String;
   _open(
     context,
     FormScreen(
@@ -238,8 +240,9 @@ void showExpense(BuildContext context, Workspace ws, String cropId) {
           t.category,
           kind: FieldKind.choice,
           choices: {for (final c in expenseCategories) c: categoryName(t, c)},
-          check: (value, _) =>
-              ws.repo.boughtIntoStock(value as String) ? t.useStock : null,
+          check: (value, _) => ws.repo.boughtIntoStock(farmId, value as String)
+              ? t.useStock
+              : null,
         ),
         FormItem(
           'amount',

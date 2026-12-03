@@ -24,7 +24,7 @@ The first release **reads only**. All entry stays on the phone, so there is one 
 | WEB-10 | Filter by farm; crops also by status and stocking date | RPT-05 |
 | WEB-11 | Every table downloads as a spreadsheet file (CSV) and pages print to PDF | RPT-05 (part) |
 | WEB-12 | Theme: light, dark or system; four colour themes; remembered on the device | requested |
-| WEB-13 | Telugu (default) and English | product rule |
+| WEB-13 | English by default; Telugu as an option, chosen on the sign-in page or the top bar and remembered on the device | changed at the user's request (was Telugu by default) |
 | WEB-14 | Figures equal those on the phone for the same entries | architecture driver 1 |
 
 ## 3. Architecture
@@ -88,15 +88,35 @@ Known weakness: comparing running ponds of different ages on weight or FCR can m
 
 ## 6. Information design
 
-| Page | Question | Main view |
+A plain admin console: clarity comes before appearance. Neutral surfaces, hairline borders, one accent; no images, gradients or motion.
+
+**Frame.** The menu is grouped: Monitor (overview), Compare (ponds, crops, farms), Business (money, stock). Every page has the same top bar: farm filter, time the figures were loaded, Refresh, the language switch (English, తెలుగు; also on the sign-in page), and "Account and display" (light or dark, theme, print, sign out). The farm filter is not offered on Farms, which compares all farms, or on a crop page. A failed refresh keeps the older figures and says so. At 900 px and below the menu folds behind one button that keeps the group names, and the top bar is one row with the load time under it. A crop page links back to the page it was opened from, which stays marked in the menu.
+
+| Page | Question | Main view, in order |
 |---|---|---|
-| Overview | What needs attention? | figures, alerts, pond table |
-| Ponds | Which running pond is behind? | ranked bars with median, then table |
-| Crops | Did this crop do better than that one? | side-by-side table with differences, growth lines |
-| Crop | What happened in this pond? | growth, feed, water, cost |
-| Farms | Which farm earns more per acre? | weighted table |
-| Money | Where did the money go, what is owed? | cost bars, pond profit and loss, dealers |
-| Stock | What is in the store? | stock, use by pond, expiry |
+| Overview | What must I do, and how is the business? | needs attention; running crops; finished crops; what is owed; pond list with search and status filter |
+| Ponds | Which running pond is behind? | answer in words (best, worst, median), ranked bars, table |
+| Crops | Did this crop do better than that one? | answer in words against the baseline, crop picker, side-by-side differences, growth and feed lines |
+| Crop | What happened in this pond? | matters waiting; measures grouped as growth, feed and survival, money; charts, water, cost; entries written in words, filtered by type, latest 30 first |
+| Farms | Which farm earns more per acre? | answer in words (profit per acre, cost per kg), weighted table, bars |
+| Money | Where did the money go, what is owed? | summary figures; cost by category; profit and loss of running and of finished crops, apart; dealers and ledger |
+| Stock | What is in the store? | summary figures; stock; expiry; use by pond |
+
+**Needs attention** is one list from `attentionList` in `packages/farm-ts`, most urgent first. Each row gives a priority word, the pond or store, a sentence and a link. Eight rows show until the reader asks for all.
+
+| Priority | Matter |
+|---|---|
+| Urgent | water value past its critical limit |
+| Important | water value outside its range; entry held for review (decided in the phone app); stocked pond with no entry today; expired purchase |
+| Check | purchase expiring within 90 days; closed crop whose stock cost differs from today's bills; stock used without a purchase |
+
+**Pond status** is one word: water danger, watch water, preparing, no entry today, no recent water reading (none today or yesterday), water in range, or no running crop. "Water in range" speaks only of water.
+
+**Words, not marks.**
+- Each headline figure has a label, its unit, a line saying what it means, "From N of M" when some are left out, and "Cost incomplete" when so. A figure nobody has entries for shows a dash.
+- "Estimate" is explained once in each section of running crops, and written beside the value where running and finished crops stand together. A table that mixes them does not sort its estimated columns.
+- A figure keeps one name on every page, and a measure keeps its decimals: FCR, weight and daily growth 2; ₹ per kg 2; percent and kg 1; rupees none.
+- Table headings carry the unit; numbers are right-aligned; the name column stays in view when a table scrolls sideways.
 
 Charts: one axis each; one hue for one measure; at most three series, in fixed colour order; tooltip on hover or keyboard focus; a table with the same numbers. Status colours are used only for status and always with a word.
 
@@ -109,7 +129,7 @@ All colour is written once, in `lib/theme.ts`, which produces the CSS variables:
 | Level | Proves |
 |---|---|
 | `crop-fixtures.json` run by Dart and TypeScript | WEB-14 |
-| farm package unit tests | comparison rules, CSV safety, demo data |
+| farm package unit tests | comparison rules, attention list, pond status, totals, CSV safety, demo data |
 | web unit tests | theme contrast, same-origin check, single refresh, both languages complete |
 | browser check against a local API | sign-in, pages, themes, phone width |
 

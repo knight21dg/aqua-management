@@ -57,8 +57,11 @@ class _SessionGate extends ConsumerWidget {
         body: Center(child: CircularProgressIndicator()),
       ),
       SignedOut() => const LoginScreen(),
-      NeedsCompany() => const SignupScreen(),
-      ChooseCompany(:final companies) => CompanyScreen(companies: companies),
+      NeedsCompany(:final invites) => SignupScreen(invites: invites),
+      ChooseCompany(:final companies, :final invites) => CompanyScreen(
+        companies: companies,
+        invites: invites,
+      ),
       // The key gives each company and the demo its own screens.
       Ready(:final company) => HomeScreen(
         key: ValueKey(company.tenantId),

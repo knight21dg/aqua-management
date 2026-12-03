@@ -3,7 +3,7 @@
 /** The viewer's own choices: language, light or dark, colour theme. Kept in this browser. */
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { Language, LANGUAGES, translator, Translate } from '../lib/i18n';
-import { Accent, ACCENTS, Mode, MODES, STORAGE_KEY } from '../lib/theme';
+import { Accent, ACCENTS, LANGUAGE_KEY, Mode, MODES, STORAGE_KEY } from '../lib/theme';
 
 interface Choices {
   language: Language;
@@ -11,13 +11,14 @@ interface Choices {
   accent: Accent;
 }
 
-const DEFAULTS: Choices = { language: 'te', mode: 'system', accent: 'lagoon' };
+const DEFAULTS: Choices = { language: 'en', mode: 'system', accent: 'lagoon' };
 
 function saved(): Choices {
   try {
     const v = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Choices>;
+    const language = localStorage.getItem(LANGUAGE_KEY);
     return {
-      language: v.language && v.language in LANGUAGES ? v.language : DEFAULTS.language,
+      language: language && language in LANGUAGES ? (language as Language) : DEFAULTS.language,
       mode: v.mode && MODES.includes(v.mode) ? v.mode : DEFAULTS.mode,
       accent: v.accent && v.accent in ACCENTS ? v.accent : DEFAULTS.accent,
     };
@@ -44,18 +45,23 @@ export function ViewProvider({ children }: { children: ReactNode }) {
     root.lang = choices.language;
     root.dataset.mode = choices.mode;
     root.dataset.accent = choices.accent;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(choices));
-    } catch {
-      // Private windows may refuse; the choice then lasts until reload.
-    }
   }, [choices, ready]);
 
   const value = useMemo(
     () => ({
       ...choices,
       t: translator(choices.language),
-      choose: (c: Partial<Choices>) => setChoices((old) => ({ ...old, ...c })),
+      // Saved only here, when the viewer picks something; a default is never written down as a choice.
+      choose: (c: Partial<Choices>) => {
+        const { language, mode, accent } = { ...choices, ...c };
+        setChoices({ language, mode, accent });
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, accent }));
+          if (c.language) localStorage.setItem(LANGUAGE_KEY, c.language);
+        } catch {
+          // Private windows may refuse; the choice then lasts until reload.
+        }
+      },
     }),
     [choices],
   );
@@ -68,8 +74,22 @@ export function useView() {
   return value;
 }
 
+/** Both languages on show, each named in its own script, so that it can be found from either. */
+export function LanguageSwitch() {
+  const { t, language, choose } = useView();
+  return (
+    <div className="choice language" role="group" aria-label={t('language')}>
+      {(Object.keys(LANGUAGES) as Language[]).map((key) => (
+        <button key={key} type="button" lang={key} aria-pressed={key === language} onClick={() => choose({ language: key })}>
+          {LANGUAGES[key]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function ViewControls() {
-  const { t, language, mode, accent, choose } = useView();
+  const { t, mode, accent, choose } = useView();
   const accentName = {
     lagoon: t('accentLagoon'),
     ocean: t('accentOcean'),
@@ -79,16 +99,6 @@ export function ViewControls() {
   const modeName = { system: t('modeSystem'), light: t('modeLight'), dark: t('modeDark') };
   return (
     <div className="controls">
-      <label>
-        <span>{t('language')}</span>
-        <select value={language} onChange={(e) => choose({ language: e.target.value as Language })}>
-          {Object.entries(LANGUAGES).map(([key, name]) => (
-            <option key={key} value={key}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
       <label>
         <span>{t('mode')}</span>
         <select value={mode} onChange={(e) => choose({ mode: e.target.value as Mode })}>

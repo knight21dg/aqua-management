@@ -2,7 +2,9 @@ import { Prisma } from '@prisma/client';
 import { IsIn, IsISO8601, IsObject, IsOptional, IsUUID, Matches } from 'class-validator';
 import { logChange } from '../../shared/change-log';
 import { APPLIED, OpContext, Outcome, parse, Rejected, review, toDate } from '../../shared/operation';
-import { addLinkedMoney, HarvestMoney, PurchaseMoney, setLinkedMoneyStatus } from '../finance/money.ops';
+import { closeCrop, reopenCrop } from '../crop/crop.ops';
+import { addLinkedMoney, HarvestMoney, holdTypedExpenses, PurchaseMoney, setLinkedMoneyStatus } from '../finance/money.ops';
+import { freezeStockCost } from '../inventory/stock.cost';
 import {
   CheckTrayData,
   FeedData,
@@ -33,7 +35,8 @@ const TYPES: Record<string, RecordType<any>> = {
   sampling: type(SamplingData, () => 'sampling'),
   harvest: type(HarvestData, () => null),
   survival: type(SurvivalData, () => 'survival'),
-  receipt: type(ReceiptData, () => null),
+  // The same quantity of one product, bought for one farm on one day, is probably one bill entered twice.
+  receipt: type(ReceiptData, (d) => `receipt:${d.productId}:${d.quantity}`),
   issue: type(IssueData, () => null),
   treatment: type(TreatmentData, () => null),
 };
@@ -106,10 +109,21 @@ export async function recordCreate(context: OpContext, payload: unknown): Promis
     else replaced = target.id;
   }
   if (!reason && naturalKey) {
-    const same = await tx.factRecord.findFirst({
-      where: { cropId: crop!.id, localDate, naturalKey, status: 'active', NOT: replaced ? { id: replaced } : undefined },
+    const same = await tx.factRecord.findMany({
+      where: {
+        cropId: crop?.id ?? null,
+        farmId: d.farmId ?? null,
+        localDate,
+        naturalKey,
+        status: 'active',
+        NOT: replaced ? { id: replaced } : undefined,
+      },
     });
-    if (same) reason = 'duplicate';
+    if (receipt) {
+      // Two different batch numbers show two deliveries.
+      const batch = (r: { data: Prisma.JsonValue }) => (r.data as { batchNo?: string }).batchNo;
+      if (same.some((r) => !body.batchNo || !batch(r) || batch(r) === body.batchNo)) reason = 'duplicate_purchase';
+    } else if (same.length) reason = 'duplicate';
   }
   if (!reason && replaced) {
     await tx.factRecord.update({ where: { id: replaced }, data: { status: 'superseded' } });
@@ -145,6 +159,7 @@ export async function recordCreate(context: OpContext, payload: unknown): Promis
       money,
     );
   }
+  if (!reason && receipt) await holdTypedExpenses(context, d.farmId!, body.productId);
   if (!reason && d.type === 'harvest' && body.final) await closeCrop(context, crop!.id);
   return reason ? review(reason) : APPLIED;
 }
@@ -155,11 +170,17 @@ export async function recordVoid(context: OpContext, payload: unknown): Promise<
   const row = await tx.factRecord.findUnique({ where: { id } });
   if (!row) throw new Rejected('unknown_record');
   const crop = row.cropId ? await tx.crop.findUnique({ where: { id: row.cropId } }) : null;
+  // A final harvest entered by mistake must be removable, which opens the crop again.
+  const closing = row.status === 'active' && row.type === 'harvest' && isFinal(row.data);
   // Discarding something that was never counted is always allowed.
-  if (row.status !== 'review' && crop?.status === 'closed') throw new Rejected('crop_closed');
+  if (row.status !== 'review' && crop?.status === 'closed' && !closing) throw new Rejected('crop_closed');
   await tx.factRecord.update({ where: { id }, data: { status: 'void' } });
   await logChange(tx, tenantId, 'record', id);
   await setLinkedMoneyStatus(context, id, 'void');
+  if (closing && crop?.status === 'closed') {
+    const others = await tx.factRecord.findMany({ where: { cropId: crop.id, type: 'harvest', status: 'active' } });
+    if (!others.some((h) => isFinal(h.data))) await reopenCrop(context, crop.id);
+  }
   return APPLIED;
 }
 
@@ -171,12 +192,15 @@ export async function recordAccept(context: OpContext, payload: unknown): Promis
   if (!row) throw new Rejected('unknown_record');
   if (row.status !== 'review') throw new Rejected('not_in_review');
 
+  // Accepting a purchase that looked like a repeat means it was a second delivery: both count.
+  const sameFact = row.naturalKey && row.type !== 'receipt';
   const clashes = await tx.factRecord.findMany({
     where: {
       cropId: row.cropId,
+      farmId: row.farmId,
       status: 'active',
       OR: [
-        ...(row.naturalKey ? [{ localDate: row.localDate, naturalKey: row.naturalKey }] : []),
+        ...(sameFact ? [{ localDate: row.localDate, naturalKey: row.naturalKey }] : []),
         ...(row.supersedesId ? [{ id: row.supersedesId }] : []),
       ],
     },
@@ -190,14 +214,16 @@ export async function recordAccept(context: OpContext, payload: unknown): Promis
   await tx.factRecord.update({ where: { id }, data: { status: 'active', reviewReason: null } });
   await logChange(tx, tenantId, 'record', id);
   await setLinkedMoneyStatus(context, id, 'active');
-  if (row.type === 'harvest' && (row.data as { final?: boolean }).final) await closeCrop(context, row.cropId!);
+  if (row.type === 'receipt') {
+    await holdTypedExpenses(context, row.farmId!, (row.data as { productId: string }).productId);
+  }
+  if (row.cropId) {
+    const crop = await tx.crop.findUniqueOrThrow({ where: { id: row.cropId } });
+    // The owner has just added something to a closed crop, so its stock cost is worked out again.
+    if (crop.status === 'closed') await freezeStockCost(context, crop.id);
+    else if (row.type === 'harvest' && isFinal(row.data)) await closeCrop(context, crop.id);
+  }
   return APPLIED;
 }
 
-async function closeCrop({ tx, tenantId }: OpContext, cropId: string) {
-  const changed = await tx.crop.updateMany({
-    where: { id: cropId, status: { not: 'closed' } },
-    data: { status: 'closed', closedAt: new Date() },
-  });
-  if (changed.count) await logChange(tx, tenantId, 'crop', cropId);
-}
+const isFinal = (data: Prisma.JsonValue) => (data as { final?: boolean }).final === true;

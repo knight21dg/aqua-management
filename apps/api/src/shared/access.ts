@@ -1,11 +1,74 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 
-/** Starter catalogue; grows with the modules. Only the owner role exists so far. */
-export type Permission = 'farm.manage' | 'crop.manage' | 'entry.create' | 'money.view' | 'money.edit' | 'stock.manage';
+/** What a person may do. Roles are rows in the database that group these. */
+export const PERMISSIONS = [
+  'farm.view',
+  'farm.manage',
+  'crop.manage',
+  'entry.create',
+  'entry.correct',
+  'stock.manage',
+  'money.view',
+  'money.edit',
+  'staff.manage',
+  'audit.view',
+] as const;
+export type Permission = (typeof PERMISSIONS)[number];
 
-export const ROLE_PERMISSIONS: Readonly<Record<string, readonly Permission[]>> = {
-  owner: ['farm.manage', 'crop.manage', 'entry.create', 'money.view', 'money.edit', 'stock.manage'],
-};
+export type ScopeKind = 'company' | 'farm' | 'pond';
+export interface ScopeRow {
+  kind: ScopeKind;
+  targetId: string | null;
+}
+
+/** Where a person may work. */
+export class Scope {
+  readonly company: boolean;
+  private readonly farms: Set<string>;
+  private readonly ponds: Set<string>;
+
+  constructor(rows: readonly ScopeRow[]) {
+    this.company = rows.some((r) => r.kind === 'company');
+    const of = (kind: ScopeKind) => new Set(rows.flatMap((r) => (r.kind === kind && r.targetId ? [r.targetId] : [])));
+    this.farms = of('farm');
+    this.ponds = of('pond');
+  }
+
+  /** All of a farm, including its store. A pond scope is not enough. */
+  wholeFarm(farmId: string): boolean {
+    return this.company || this.farms.has(farmId);
+  }
+
+  pond(pondId: string, farmId: string): boolean {
+    return this.wholeFarm(farmId) || this.ponds.has(pondId);
+  }
+
+  /** Changes whenever the scope does. */
+  key(): string {
+    return this.company ? 'company' : [...this.farms, ...this.ponds].sort().join(',');
+  }
+}
+
+export interface Access {
+  role: string;
+  permissions: readonly Permission[];
+  scope: Scope;
+}
+
+/** Read for every request, so a change or a removal takes effect at once. */
+export async function accessOf(
+  tx: Prisma.TransactionClient,
+  tenantId: string,
+  membershipId: string,
+  role: string,
+): Promise<Access> {
+  const stored = await tx.role.findUnique({ where: { tenantId_key: { tenantId, key: role } } });
+  const permissions =
+    role === 'owner' ? PERMISSIONS : PERMISSIONS.filter((p) => stored?.permissions.includes(p));
+  const rows = await tx.memberScope.findMany({ where: { membershipId } });
+  return { role, permissions, scope: new Scope(rows as ScopeRow[]) };
+}
 
 export type AccessRule =
   | { kind: 'public' }
@@ -24,7 +87,7 @@ export interface Auth {
   userId: string;
   sessionId: string;
   /** Present on permission routes: verified against the database for this request. */
-  tenant?: { tenantId: string; membershipId: string; role: string };
+  tenant?: Access & { tenantId: string; membershipId: string };
 }
 
 export const CurrentAuth = createParamDecorator(

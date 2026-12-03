@@ -1,6 +1,6 @@
 # AquaFlow mobile app
 
-Android. Telugu by default; English and Hindi. All text comes from `lib/l10n/*.arb`; the Telugu and Hindi strings need a native speaker's review.
+Android. English by default; Telugu and Hindi as choices. All text comes from `lib/l10n/*.arb`; the Telugu and Hindi strings need a native speaker's review.
 
 ## What works
 

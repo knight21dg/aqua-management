@@ -1,15 +1,15 @@
 'use client';
 
 import {
+  attentionList,
   costBreakdown,
-  Fact,
   feedSeries,
   growthSeries,
   limitsOf,
-  METRICS,
+  measureGroups,
   ParameterKey,
   PARAMETERS,
-  waterAlerts,
+  pondRows,
   waterSeries,
 } from '@aquaflow/farm';
 import Link from 'next/link';
@@ -17,11 +17,19 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Bars, Lines, Series } from '../../../../components/charts';
 import { useFarmData } from '../../../../components/data';
-import { Figure, metricName, PondStatus, useNames } from '../../../../components/domain';
-import { Card, Column, DataTable, PageHead, Select } from '../../../../components/ui';
+import {
+  AttentionList,
+  Figure,
+  metricHelp,
+  PondStatus,
+  useMeasureName,
+  useNames,
+  useOrigin,
+} from '../../../../components/domain';
+import { Entries } from '../../../../components/entries';
+import { Card, PageHead, Section, Select, Stat, Stats } from '../../../../components/ui';
 import { useView } from '../../../../components/view';
 import { number, rupees } from '../../../../lib/format';
-import type { Key } from '../../../../lib/i18n';
 
 export default function CropPage() {
   const { id } = useParams<{ id: string }>();
@@ -29,11 +37,26 @@ export default function CropPage() {
   // Any crop can be opened, whichever farm is chosen elsewhere.
   const { data, stock, today, allViews: views } = useFarmData();
   const names = useNames();
+  const measureName = useMeasureName();
+  const [from, fromName] = useOrigin();
   const [parameter, setParameter] = useState<ParameterKey>('doMgL');
 
   const view = views.find((v) => v.crop.id === id);
-  if (!view) return <p className="center">{t('notFound')}</p>;
+  if (!view) {
+    return (
+      <div className="center">
+        <p>{t('notFound')}</p>
+        <Link href="/">{t('navOverview')}</Link>
+      </div>
+    );
+  }
   const { crop, pond, summary } = view;
+
+  const state = pondRows(data, views, today).find((r) => r.pond.id === pond.id)?.state;
+  // The cost matters have their own notes below.
+  const attention = attentionList(data, views, today).filter(
+    (i) => i.cropId === crop.id && i.kind !== 'stockCost' && i.kind !== 'unbought',
+  );
 
   const limits = limitsOf(data, pond.farmId);
   const rule = PARAMETERS.find((p) => p.key === parameter)!;
@@ -53,56 +76,65 @@ export default function CropPage() {
   ];
 
   const others = views.filter((v) => v.pond.id === pond.id && v.crop.id !== crop.id);
+  const label = (key: string) => measureName(key, !summary.closed);
 
-  const describe = (r: Fact): string => {
-    const d = r.data as Record<string, number | string | boolean>;
-    const item = () => `${data.nameOf('product', d.productId as string)} ${number((d.quantity as number) / 1000)}`;
-    switch (r.type) {
-      case 'feed':
-        return `${d.mealNo}: ${number((d.quantityG as number) / 1000)} kg`;
-      case 'check_tray':
-        return `${d.mealNo}: ${d.result}`;
-      case 'water':
-        return PARAMETERS.flatMap((p) => (d[p.key] === undefined ? [] : [`${t(`p_${p.key}`)} ${d[p.key]}`])).join(' · ');
-      case 'mortality':
-        return number(d.count as number);
-      case 'sampling':
-        return `${d.count} = ${number(d.totalWeightG as number)} g`;
-      case 'harvest':
-        return `${number((d.weightG as number) / 1000)} kg · ${d.countPerKg}/kg`;
-      case 'survival':
-        return `${number((d.survivalBp as number) / 100)}%`;
-      default:
-        return item();
-    }
-  };
-  const typeName = (r: Fact) => t(`e_${r.type}` as Key);
-  const columns: Column<Fact>[] = [
-    { key: 'date', label: t('date'), render: (r) => r.localDate, csv: (r) => r.localDate },
-    { key: 'type', label: t('type'), render: typeName, csv: typeName },
-    { key: 'details', label: t('details'), render: describe, csv: describe },
+  const farm = names.farmOf(pond);
+  const back = (
+    <p className="back no-print">
+      <Link href={from}>← {t('backTo', { page: t(fromName) })}</Link>
+    </p>
+  );
+  const facts = [
+    farm && `${t('farmPage')}: ${farm}`,
+    `${t('stocked')}: ${crop.stockingDate ?? '–'}`,
+    `${t('stage')}: ${summary.closed ? t('closed') : t('running')}`,
   ];
 
   return (
     <>
-      <PageHead
-        title={names.pond(pond)}
-        note={`${t('stocked')}: ${crop.stockingDate ?? '–'} · ${summary.closed ? t('closed') : t('running')}`}
-      >
-        {!summary.closed && <PondStatus pondId={pond.id} alerts={waterAlerts(data, today)} />}
+      {back}
+      <PageHead title={pond.name} note={facts.filter(Boolean).join(' · ')}>
+        {!summary.closed && state && <PondStatus state={state} />}
       </PageHead>
 
-      <div className="stats">
-        {METRICS.filter((m) => m.value(view) !== null).map((m) => (
-          <div className="stat" key={m.key}>
-            <span className="stat-label">{t(metricName(m.key))}</span>
-            <strong>
-              <Figure metric={m} value={m.value(view)} view={view} />
-            </strong>
+      {attention.length > 0 && (
+        <Section title={t('cropAttention')}>
+          <div className="card">
+            <AttentionList items={attention} here />
           </div>
-        ))}
-      </div>
+        </Section>
+      )}
       {summary.costIncomplete && <p className="warning-note">{t('incompleteNote')}</p>}
+      {summary.stockCostNowPaise !== null && (
+        <p className="warning-note">{t('stockCostNow', { amount: rupees(summary.stockCostNowPaise) })}</p>
+      )}
+      {!summary.closed && <p className="note">{t('runningNote')}</p>}
+
+      {measureGroups(view).map((g) => (
+        <Section key={g.group} title={t(`grp_${g.group}`)}>
+          {g.shown.length > 0 && (
+            <Stats columns={g.group === 'money' ? 3 : undefined}>
+              {g.shown.map(({ metric, value }) => (
+                <Stat
+                  key={metric.key}
+                  label={`${label(metric.key)}${!summary.closed && metric.estimatedWhileRunning ? ` (${t('estimate')})` : ''}`}
+                  value={<Figure metric={metric} value={value} view={view} unit />}
+                  help={t(
+                    metric.key === 'survival' && !summary.closed
+                      ? summary.survivalByOwner
+                        ? 'survivalOwner'
+                        : 'survivalDeaths'
+                      : metricHelp(metric.key),
+                  )}
+                />
+              ))}
+            </Stats>
+          )}
+          {g.waiting.length > 0 && (
+            <p className="note">{t('waiting', { list: g.waiting.map((x) => label(x.metric.key)).join(', ') })}</p>
+          )}
+        </Section>
+      ))}
 
       <div className="two">
         <Card title={t('growth')}>
@@ -157,14 +189,7 @@ export default function CropPage() {
       )}
 
       <Card title={t('entries')}>
-        <div className="short">
-          <DataTable
-            columns={columns}
-            rows={[...data.records(crop.id)].reverse()}
-            rowKey={(r) => r.id}
-            file={`entries-${pond.name}-${crop.stockingDate ?? crop.startDate}`}
-          />
-        </div>
+        <Entries key={crop.id} cropId={crop.id} file={`entries-${pond.name}-${crop.stockingDate ?? crop.startDate}`} />
       </Card>
     </>
   );

@@ -53,14 +53,18 @@ final workspaceProvider = FutureProvider<Workspace>((ref) async {
   final identity = ref.watch(
     sessionProvider.select(
       (state) => switch (state) {
-        Ready(:final userId, :final company) => (userId, company.tenantId),
-        DemoSession() => ('demo', 'demo'),
+        Ready(:final userId, :final company) => (
+          userId,
+          company.tenantId,
+          company.role,
+        ),
+        DemoSession() => ('demo', 'demo', 'owner'),
         _ => null,
       },
     ),
   );
   if (identity == null) throw StateError('no session');
-  final (userId, tenantId) = identity;
+  final (userId, tenantId, role) = identity;
 
   if (tenantId == 'demo') {
     final repo = FarmRepository(LocalDb.memory());
@@ -73,7 +77,7 @@ final workspaceProvider = FutureProvider<Workspace>((ref) async {
     throw StateError('unexpected id');
   }
   final db = await ref.watch(dbOpenerProvider)('farm_${tenantId}_$userId');
-  final repo = FarmRepository(db);
+  final repo = FarmRepository(db, owner: role == 'owner');
   final engine = SyncEngine(
     ref.watch(apiProvider),
     repo,

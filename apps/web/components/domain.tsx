@@ -1,14 +1,68 @@
 'use client';
 
 /** Pieces that show farm facts, shared by several pages. */
-import { CropView, Metric, Pond, WaterAlert } from '@aquaflow/farm';
-import { byUnit, number } from '../lib/format';
+import { AttentionItem, CropView, dealerDues, Metric, Pond, PondState, Priority, Unit, WaterAlert } from '@aquaflow/farm';
+import Link from 'next/link';
+import { createContext, useContext } from 'react';
+import { bare, byUnit, decimals1, number, rupees } from '../lib/format';
 import type { Key } from '../lib/i18n';
 import { useFarmData } from './data';
-import { Badge, Select } from './ui';
+import { Badge, Select, Stat, Tone } from './ui';
 import { useView } from './view';
 
 export const metricName = (key: string) => `m_${key}` as Key;
+
+const HELP: Record<string, Key> = { cost: 'h_costOne', revenue: 'h_revenueOne', profit: 'h_profitOne' };
+/** The line that says what a measure means. */
+export const metricHelp = (key: string) => HELP[key] ?? (`h_${key}` as Key);
+
+/** The name of a measure, saying so when a running crop's figure means something narrower. */
+export function useMeasureName() {
+  const { t } = useView();
+  const running: Record<string, Key> = { profit: 'expectedProfit', profitPerAcre: 'expectedPerAcre', cost: 'costSoFar' };
+  return (key: string, isRunning: boolean) => t((isRunning && running[key]) || metricName(key));
+}
+
+/** Stock amounts: thousandths of the product's unit, with the unit in words. */
+export function useQuantity() {
+  const { t } = useView();
+  const { data } = useFarmData();
+  return (productId: string, thousandths: number) => ({
+    quantity: decimals1(thousandths / 1000),
+    unit: t(`unit_${data.find('product', productId)?.unit ?? 'kg'}` as Key),
+  });
+}
+
+/** The page a crop was opened from, for the way back and the menu mark. */
+export const Origin = createContext<[string, Key]>(['/', 'navOverview']);
+export const useOrigin = () => useContext(Origin);
+
+export function useUnits() {
+  const { t } = useView();
+  const unit: Record<Unit, string> = {
+    days: '',
+    g: 'g',
+    gPerDay: t('u_gPerDay'),
+    percent: '%',
+    kg: 'kg',
+    ratio: '',
+    paisePerKg: '₹/kg',
+    paise: '₹',
+  };
+  const head = (label: string, u: Unit) => (unit[u] ? `${label} (${unit[u]})` : label);
+  return {
+    /** A column or row heading: the label and its unit. */
+    head,
+    metricHead: (m: Metric, label = t(metricName(m.key))) => head(label, m.unit),
+    /** A value standing on its own, with its unit. */
+    show: (u: Unit, value: number) =>
+      u === 'gPerDay'
+        ? `${number(value)} ${t('u_gPerDay')}`
+        : u === 'days'
+          ? `${bare(u, value)} ${t('u_days')}`
+          : byUnit(u, value),
+  };
+}
 
 export function FarmFilter() {
   const { t } = useView();
@@ -30,47 +84,66 @@ export function useNames() {
   return {
     pond: (pond: Pond) => (data.farms.length > 1 ? `${pond.name} · ${data.nameOf('farm', pond.farmId)}` : pond.name),
     crop: (v: CropView) => `${v.pond.name} · ${v.crop.stockingDate ?? v.crop.startDate}`,
+    /** The farm, when there is more than one to tell apart. */
+    farmOf: (pond: Pond) => (data.farms.length > 1 ? data.nameOf('farm', pond.farmId) : undefined),
   };
 }
 
-/** A figure with its marks: an estimate, or cost that is incomplete. */
+/** A pond's name on one line, with the farm or crop date under it. */
+export function PondName({ pond, href, under }: { pond: Pond; href?: string; under?: string }) {
+  const names = useNames();
+  const second = under ?? names.farmOf(pond);
+  return (
+    <span className="name">
+      {href ? <Link href={href}>{pond.name}</Link> : <span>{pond.name}</span>}
+      {second && <small>{second}</small>}
+    </span>
+  );
+}
+
+/** A figure, with words under it when it is an estimate or its cost is incomplete. */
 export function Figure({
   metric,
   value,
   view,
+  mark = false,
+  unit = false,
 }: {
   metric: Metric;
   value: number | null;
   view: CropView;
+  /** Say "Estimate" here, where estimates and final results stand side by side. */
+  mark?: boolean;
+  /** Write the unit with the value, where no heading names it. */
+  unit?: boolean;
 }) {
   const { t } = useView();
+  const { show } = useUnits();
   if (value === null) return <span className="missing">–</span>;
   return (
     <>
-      {byUnit(metric.unit, value)}
-      {!view.summary.closed && metric.estimatedWhileRunning && (
-        <abbr className="flag" title={t('estimate')}>
-          ≈
-        </abbr>
-      )}
-      {metric.fromCost && view.summary.costIncomplete && (
-        <abbr className="flag" title={t('incompleteNote')}>
-          !
-        </abbr>
-      )}
+      {unit ? show(metric.unit, value) : bare(metric.unit, value)}
+      {mark && !view.summary.closed && metric.estimatedWhileRunning && <small>{t('estimate')}</small>}
+      {metric.fromCost && view.summary.costIncomplete && <small className="short-cost">{t('incomplete')}</small>}
     </>
   );
 }
 
-export function PondStatus({ pondId, alerts }: { pondId: string; alerts: WaterAlert[] }) {
+export const STATE_TONE: Record<PondState, Tone> = {
+  danger: 'critical',
+  watch: 'warning',
+  noEntry: 'warning',
+  noReading: 'none',
+  good: 'good',
+  preparing: 'none',
+  idle: 'none',
+};
+
+export const stateName = (state: PondState) => `st_${state}` as Key;
+
+export function PondStatus({ state }: { state: PondState }) {
   const { t } = useView();
-  const { data } = useFarmData();
-  const mine = alerts.filter((a) => a.pondId === pondId);
-  if (mine.some((a) => a.severity === 'critical')) return <Badge tone="critical">{t('danger')}</Badge>;
-  if (mine.length) return <Badge tone="warning">{t('watch')}</Badge>;
-  const crop = data.activeCrop(pondId);
-  if (!crop || !data.records(crop.id, 'water').length) return <Badge tone="none">{t('noReading')}</Badge>;
-  return <Badge tone="good">{t('good')}</Badge>;
+  return <Badge tone={STATE_TONE[state]}>{t(stateName(state))}</Badge>;
 }
 
 export function useAlertText() {
@@ -80,4 +153,112 @@ export function useAlertText() {
     const what = a.breach === 'low' ? t('below', values) : a.breach === 'high' ? t('above', values) : t('swing', values);
     return `${t(`p_${a.parameter}`)}: ${what}`;
   };
+}
+
+const PRIORITY_TONE: Record<Priority, Tone> = { urgent: 'critical', important: 'warning', check: 'none' };
+
+/** What happened, in a sentence. */
+function useSentence() {
+  const { t } = useView();
+  const { data } = useFarmData();
+  const alertText = useAlertText();
+  /** The words for a code the server sent, if this dashboard knows it. */
+  const known = (key: string) => {
+    const text = t(key as Key) as string | undefined;
+    return text ?? undefined;
+  };
+  return (item: AttentionItem): string => {
+    switch (item.kind) {
+      case 'water':
+        return t('saWater', { what: alertText(item.alert), date: item.alert.date });
+      case 'review':
+        return [
+          t('saReview', { type: known(`e_${item.type}`) ?? t('e_other'), date: item.date }),
+          item.reason ? known(`r_${item.reason}`) : undefined,
+          t('saDecide'),
+        ]
+          .filter(Boolean)
+          .join(' ');
+      case 'noEntry':
+        return t('saNoEntry');
+      case 'expiry': {
+        const name = data.nameOf('product', item.productId);
+        const product = item.batchNo ? t('saBatch', { product: name, batch: item.batchNo }) : name;
+        return t(item.expired ? 'saExpired' : 'saExpiring', { product, date: item.expiryDate });
+      }
+      case 'stockCost':
+        return t('saStockCost', { closed: rupees(item.closedPaise), now: rupees(item.nowPaise) });
+      case 'unbought':
+        return t('saUnbought');
+    }
+  };
+}
+
+/** Matters waiting for the owner, most pressing first: how urgent, where, what, and where to look. */
+export function AttentionList({ items, here = false }: { items: AttentionItem[]; here?: boolean }) {
+  const { t } = useView();
+  const { data } = useFarmData();
+  const sentence = useSentence();
+
+  const link = (item: AttentionItem): [string, Key] => {
+    if (item.cropId) return [`/crops/${item.cropId}`, 'openCrop'];
+    if (item.kind === 'review' && item.entry === 'money') return ['/money', 'openMoney'];
+    return ['/stock', 'openStock'];
+  };
+
+  return (
+    <ol className={here ? 'attention here' : 'attention'}>
+      {items.map((item, i) => {
+        const pond = data.find('pond', item.pondId);
+        const farm = item.farmId ? data.nameOf('farm', item.farmId) : null;
+        const [href, label] = link(item);
+        return (
+          <li key={i} className={item.priority}>
+            <Badge tone={PRIORITY_TONE[item.priority]}>{t(`pr_${item.priority}`)}</Badge>
+            {!here && (
+              <span className="where">
+                {pond ? <PondName pond={pond} /> : farm ? t('farmStore', { farm }) : t('wholeCompany')}
+              </span>
+            )}
+            <span className="what">{sentence(item)}</span>
+            {!here && <Link href={href}>{t(label)}</Link>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** What the company owes its dealers, or has paid them ahead. */
+export function DuesStat() {
+  const { t } = useView();
+  const { data } = useFarmData();
+  const { netPaise, advancePaise } = dealerDues(data);
+  const ahead = netPaise < 0;
+  return (
+    <Stat
+      label={t(ahead ? 'k_ahead' : 'k_dues')}
+      value={rupees(Math.abs(netPaise))}
+      help={t('h_dues')}
+      basis={!ahead && advancePaise > 0 ? t('advanceNote', { amount: rupees(advancePaise) }) : undefined}
+    />
+  );
+}
+
+/** What each measure of a page means. */
+export function Meanings({ metrics }: { metrics: readonly (readonly [string, Key])[] }) {
+  const { t } = useView();
+  return (
+    <details className="meanings">
+      <summary>{t('meanings')}</summary>
+      <dl>
+        {metrics.map(([label, help]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{t(help)}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
 }

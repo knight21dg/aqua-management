@@ -6,13 +6,17 @@ import 'package:uuid/uuid.dart';
 import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/session_controller.dart';
+import '../../auth/domain/session_state.dart';
+import '../../auth/ui/invites.dart';
 import '../domain/area.dart';
 
 const maxPonds = 200;
 
 /// ACC-03: farm name, number of ponds, pond sizes, species and language.
 class SignupScreen extends ConsumerStatefulWidget {
-  const SignupScreen({super.key});
+  const SignupScreen({super.key, this.invites = const []});
+
+  final List<Invite> invites;
 
   @override
   ConsumerState<SignupScreen> createState() => _SignupScreenState();
@@ -89,6 +93,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     const gap = SizedBox(height: 16);
 
     final header = <Widget>[
+      Invites(invites: widget.invites),
       TextFormField(
         key: const Key('company'),
         initialValue: _company,

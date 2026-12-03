@@ -1,124 +1,249 @@
 'use client';
 
-import { CropView, dealerBalance, metricByKey, pondsMissingEntry, waterAlerts } from '@aquaflow/farm';
+import {
+  attentionList,
+  dealerDues,
+  groupTotals,
+  metricByKey,
+  POND_STATES,
+  PondRow,
+  pondRows,
+  PondState,
+  PRIORITIES,
+  Total,
+} from '@aquaflow/farm';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useFarmData } from '../../components/data';
-import { FarmFilter, Figure, metricName, PondStatus, useAlertText, useNames } from '../../components/domain';
-import { Badge, Card, Column, DataTable, PageHead, Stat } from '../../components/ui';
+import {
+  AttentionList,
+  DuesStat,
+  Figure,
+  PondName,
+  PondStatus,
+  stateName,
+  useMeasureName,
+  useNames,
+  useUnits,
+} from '../../components/domain';
+import { Badge, Column, DataTable, PageHead, Section, Select, Stat, Stats } from '../../components/ui';
 import { useView } from '../../components/view';
-import { number, rupees } from '../../lib/format';
+import { bare, byUnit, decimals2, forCsv, number, rupees, rupeesExact } from '../../lib/format';
+import type { Key } from '../../lib/i18n';
 
 const SHOWN = ['days', 'abw', 'survival', 'fcr', 'costPerKg', 'profit'] as const;
+/** More rows than this are folded, so that the figures stay in reach. */
+const FIRST = 8;
 
 export default function Overview() {
   const { t } = useView();
-  const { data, views, farmId, today } = useFarmData();
+  const { data, views, allViews, farmId, today } = useFarmData();
   const names = useNames();
-  const alertText = useAlertText();
+  const { metricHead, head } = useUnits();
+  const measureName = useMeasureName();
+  const [all, setAll] = useState(false);
+  const [search, setSearch] = useState('');
+  const [state, setState] = useState<PondState | ''>('');
 
-  const running = views.filter((v) => !v.summary.closed);
-  const closed = views.filter((v) => v.summary.closed);
-  const inFarm = new Set(data.ponds.filter((p) => !farmId || p.farmId === farmId).map((p) => p.id));
-  const alerts = waterAlerts(data, today).filter((a) => inFarm.has(a.pondId));
-  const missing = pondsMissingEntry(data, today).filter((m) => inFarm.has(m.pond.id));
+  const attention = attentionList(data, allViews, today, farmId);
+  const running = groupTotals(views.filter((v) => !v.summary.closed));
+  const finished = groupTotals(views.filter((v) => v.summary.closed));
+  const dues = dealerDues(data);
+  const ponds = pondRows(data, allViews, today, farmId);
 
-  /** A total over the crops that have the figure, saying how many that is. */
-  const total = (list: CropView[], pick: (v: CropView) => number | null, format: (n: number) => string) => {
-    const values = list.flatMap((v) => pick(v) ?? []);
-    return {
-      value: values.length ? format(values.reduce((a, b) => a + b, 0)) : '–',
-      note: values.length < list.length ? t('basedOn', { n: values.length, total: list.length }) : undefined,
-    };
-  };
-  const short = running.concat(closed).some((v) => v.summary.costIncomplete);
+  if (!data.ponds.length && !attention.length) {
+    return (
+      <>
+        <PageHead title={t('navOverview')} />
+        <p className="empty">{t('noPonds')}</p>
+      </>
+    );
+  }
 
-  const columns: Column<CropView>[] = [
+  /** A headline figure with what it leaves out. */
+  const figure = (
+    label: Key,
+    help: Key,
+    total: Total,
+    format: (n: number) => string,
+    from: Key,
+    short = false,
+  ) => (
+    <Stat
+      label={t(label)}
+      help={t(help)}
+      value={total.value === null ? '–' : format(total.value)}
+      basis={
+        total.value === null
+          ? t('noFigure')
+          : total.counted < total.of
+            ? t(from, { n: total.counted, total: total.of })
+            : undefined
+      }
+      warning={short ? t('incomplete') : undefined}
+    />
+  );
+  const shortNote = (n: number) => n > 0 && <p className="warning-note">{`${t('shortCrops', { n })}. ${t('incompleteNote')}`}</p>;
+  const kg = (n: number) => byUnit('kg', n);
+
+  const wanted = search.trim().toLocaleLowerCase();
+  const matching = ponds.filter(
+    (r) =>
+      (!state || r.state === state) &&
+      (!wanted || `${r.pond.name} ${r.farm?.name ?? ''}`.toLocaleLowerCase().includes(wanted)),
+  );
+  const present = POND_STATES.filter((s) => s === state || ponds.some((r) => r.state === s));
+
+  const columns: Column<PondRow>[] = [
     {
       key: 'pond',
       label: t('pond'),
-      render: (v) => <Link href={`/crops/${v.crop.id}`}>{names.pond(v.pond)}</Link>,
-      csv: (v) => names.pond(v.pond),
+      render: (r) => <PondName pond={r.pond} href={r.latest ? `/crops/${r.latest.crop.id}` : undefined} />,
+      csv: (r) => names.pond(r.pond),
     },
-    { key: 'status', label: t('status'), render: (v) => <PondStatus pondId={v.pond.id} alerts={alerts} /> },
-    ...SHOWN.map((key): Column<CropView> => {
+    {
+      key: 'status',
+      label: t('status'),
+      render: (r) => <PondStatus state={r.state} />,
+      csv: (r) => t(stateName(r.state)),
+      sort: (r) => POND_STATES.indexOf(r.state),
+    },
+    ...SHOWN.map((key): Column<PondRow> => {
       const m = metricByKey(key);
+      const value = (r: PondRow) => (r.current ? m.value(r.current) : null);
       return {
         key,
-        label: t(key === 'profit' ? 'expectedProfit' : metricName(key)),
+        label: metricHead(m, measureName(key, true)),
         align: 'right',
-        render: (v) => <Figure metric={m} value={m.value(v)} view={v} />,
-        csv: (v) => {
-          const value = m.value(v);
-          return value === null ? null : m.unit === 'paise' || m.unit === 'paisePerKg' ? value / 100 : value;
-        },
+        render: (r) => (r.current ? <Figure metric={m} value={value(r)} view={r.current} /> : <span className="missing">–</span>),
+        csv: (r) => forCsv(m.unit, value(r)),
       };
     }),
   ];
 
+  const dealerColumns: Column<(typeof dues.dealers)[number]>[] = [
+    { key: 'dealer', label: t('dealer'), render: (d) => d.dealer.name, csv: (d) => d.dealer.name },
+    {
+      key: 'owed',
+      label: head(t('owed'), 'paise'),
+      align: 'right',
+      render: (d) => (
+        <>
+          {bare('paise', d.paise)}
+          {d.paise < 0 && <small>{t('paidAhead')}</small>}
+        </>
+      ),
+      csv: (d) => d.paise / 100,
+    },
+  ];
+
   return (
     <>
-      <PageHead title={t('navOverview')} note={today}>
-        <FarmFilter />
-      </PageHead>
+      <PageHead title={t('navOverview')} />
 
-      <div className="stats">
-        <Stat label={t('runningPonds')} value={number(running.length)} />
-        <Stat label={t('biomass')} {...total(running, (v) => v.summary.biomassG, (g) => `≈ ${number(g / 1000)} kg`)} />
-        <Stat label={t('costRunning')} {...total(running, (v) => v.summary.costPaise, rupees)} />
-        <Stat label={t('expectedProfit')} {...total(running, (v) => v.summary.expectedProfitPaise, rupees)} />
-        <Stat label={t('realisedProfit')} {...total(closed, (v) => v.summary.profitPaise, rupees)} />
-        {/* Dealer accounts belong to the company, not to one farm. */}
-        <Stat
-          label={t('dealerDues')}
-          value={rupees(data.dealers.reduce((sum, d) => sum + dealerBalance(data, d.id), 0))}
-          note={farmId ? t('allFarms') : undefined}
-        />
-      </div>
-      {short && <p className="warning-note">{t('incompleteNote')}</p>}
-
-      <div className="two">
-        <Card title={`${t('waterAlerts')} (${alerts.length})`}>
-          {alerts.length === 0 ? (
-            <p className="empty">{t('noAlerts')}</p>
+      <Section title={t('attention')} note={attention.length ? t('priorityNote') : undefined}>
+        <div className="card">
+          {attention.length === 0 ? (
+            <p className="empty">{t('attentionNone')}</p>
           ) : (
-            <ul className="alerts">
-              {alerts.map((a) => {
-                const pond = data.find('pond', a.pondId)!;
-                const crop = data.activeCrop(a.pondId)!;
-                return (
-                  <li key={`${a.pondId}-${a.parameter}-${a.breach}`}>
-                    <Badge tone={a.severity}>
-                      {a.severity === 'critical' ? t('danger') : t('watch')}
-                    </Badge>
-                    <span>
-                      <Link href={`/crops/${crop.id}`}>{names.pond(pond)}</Link>
-                      <br />
-                      {alertText(a)} <small>({a.date})</small>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              <p className="counts">
+                {PRIORITIES.map((p) => (
+                  <Badge key={p} tone={p === 'urgent' ? 'critical' : p === 'important' ? 'warning' : 'none'}>
+                    {t(`pr_${p}`)}: <strong>{attention.filter((i) => i.priority === p).length}</strong>
+                  </Badge>
+                ))}
+              </p>
+              <AttentionList items={all ? attention : attention.slice(0, FIRST)} />
+              {attention.length > FIRST && (
+                <button type="button" className="link no-print" aria-expanded={all} onClick={() => setAll(!all)}>
+                  {all ? t('showFewer') : t('showAll', { n: attention.length })}
+                </button>
+              )}
+            </>
           )}
-        </Card>
-        <Card title={`${t('missingEntry')} (${missing.length})`}>
-          {missing.length === 0 ? (
-            <p className="empty">{t('allEntered')}</p>
-          ) : (
-            <ul className="plain">
-              {missing.map((m) => (
-                <li key={m.pond.id}>
-                  <Link href={`/crops/${m.crop.id}`}>{names.pond(m.pond)}</Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </div>
+        </div>
+      </Section>
 
-      <Card title={t('runningPonds')} note={`≈ ${t('estimateNote')}`}>
-        <DataTable columns={columns} rows={running} rowKey={(v) => v.crop.id} file={`ponds-${today}`} />
-      </Card>
+      <Section title={t('secRunning')} note={running.crops ? t('runningNote') : undefined}>
+        {running.crops === 0 ? (
+          <p className="empty">{t('noRunning')}</p>
+        ) : (
+          <>
+            <Stats>
+              <Stat label={t('k_pondsRunning')} value={number(running.ponds)} help={t('h_pondsRunning', { total: ponds.length })} />
+              {figure('k_biomass', 'h_biomassAll', running.biomassKg, kg, 'fromPonds')}
+              {figure('k_costRunning', 'h_costRunning', running.costPaise, rupees, 'fromPonds', running.cropsCostIncomplete > 0)}
+              {figure('k_fcrRunning', 'h_fcrRunning', running.fcr, decimals2, 'fromPonds')}
+              {figure('k_expected', 'h_expected', running.profitPaise, rupees, 'fromPonds', running.cropsCostIncomplete > 0)}
+            </Stats>
+            {shortNote(running.cropsCostIncomplete)}
+          </>
+        )}
+      </Section>
+
+      <Section title={t('secFinished')} note={finished.crops ? t('finishedNote') : undefined}>
+        {finished.crops === 0 ? (
+          <p className="empty">{t('noFinished')}</p>
+        ) : (
+          <>
+            {/* Money first, then how well it was done. */}
+            <Stats>
+              {figure('k_profit', 'h_profit', finished.profitPaise, rupees, 'fromCrops', finished.cropsCostIncomplete > 0)}
+              {figure('k_revenue', 'h_revenue', finished.revenuePaise, rupees, 'fromCrops')}
+              {figure('k_cost', 'h_cost', finished.costPaise, rupees, 'fromCrops', finished.cropsCostIncomplete > 0)}
+              {figure('k_costPerKg', 'h_costPerKgAll', finished.costPerKgPaise, (n) => `${rupeesExact(n)}/kg`, 'fromCrops', finished.cropsCostIncomplete > 0)}
+            </Stats>
+            <Stats>
+              <Stat label={t('k_cropsClosed')} value={number(finished.crops)} help={t('h_cropsClosed')} />
+              {figure('k_fcr', 'h_fcrAll', finished.fcr, decimals2, 'fromCrops')}
+              {figure('k_perAcre', 'h_perAcreAll', finished.profitPerAcrePaise, rupees, 'fromCrops', finished.cropsCostIncomplete > 0)}
+            </Stats>
+            {shortNote(finished.cropsCostIncomplete)}
+          </>
+        )}
+      </Section>
+
+      {/* Dealer accounts belong to the company, not to one farm. */}
+      <Section title={t('secOwe')}>
+        <Stats>
+          <DuesStat />
+        </Stats>
+        <div className="card">
+          <DataTable
+            columns={dealerColumns}
+            rows={dues.dealers}
+            rowKey={(d) => d.dealer.id}
+            file={`dealers-${today}`}
+            empty={t('noDealers')}
+            more={<Link href="/money">{t('openMoney')}</Link>}
+          />
+        </div>
+      </Section>
+
+      <Section title={t('secPonds')} note={`${t('pondsNote')}`}>
+        <div className="card">
+          <div className="filters table-filters">
+            <label className="field">
+              <span>{t('searchPond')}</span>
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </label>
+            <Select
+              label={t('status')}
+              value={state}
+              onChange={(v) => setState(v as PondState | '')}
+              options={[
+                ['', `${t('allStatuses')} (${ponds.length})`],
+                ...present.map((s): [string, string] => [s, `${t(stateName(s))} (${ponds.filter((r) => r.state === s).length})`]),
+              ]}
+            />
+          </div>
+          <p className="note" role="status">
+            {t('shownOf', { n: matching.length, total: ponds.length })}
+          </p>
+          <DataTable columns={columns} rows={matching} rowKey={(r) => r.pond.id} file={`ponds-${today}`} empty={t('noMatch')} />
+        </div>
+      </Section>
     </>
   );
 }

@@ -2,6 +2,8 @@
 
 Owner dashboard, read-only. Requirements, comparison rules and design: [web dashboard](../../docs/02-staff/web-dashboard.md).
 
+The dashboard opens in English; Telugu is an option on the sign-in page and the top bar. (The phone app's language is separate.)
+
 ## Run locally
 
 1. Start the database and API (see `../api/README.md`).

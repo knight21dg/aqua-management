@@ -1,6 +1,22 @@
 # Implementation status
 
-As of 2 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and no CI result has been checked.
+As of 3 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and no CI result has been checked.
+
+## Audit of commit 95a6777 (2 December 2026)
+
+| Finding | State |
+|---|---|
+| H1 mistaken final harvest cannot be undone | Fixed: removing it opens the crop (ADR rules in offline sync). A crop closed with "close crop" still cannot be reopened |
+| H2 same purchase or money entered twice | Fixed: held for review |
+| H3 typed expense stays when stock buying starts | Fixed: held for review; the rule is now per farm |
+| H4 closed crop's profit changes silently | Fixed: stock cost fixed at close (ADR-018). Crops closed before this change stay live until updated |
+| H5 lost refresh reply signs the user out | Fixed for retries within 60 seconds |
+| H6 nothing can be deployed | Open: needs the identity decision (ADR-008), an SMS provider, hosting and a signing key |
+| M1 to M7, L1 to L6 | Open |
+
+## Roles and scopes (3 December 2026)
+
+ACC-05 partial (invitation in the app; no WhatsApp, no team), ACC-06 done, ORG-03 partial (no branch scope), ORG-07 and ORG-10 done for what exists, ORG-11 partial (log kept; no screen), OPS-13 partial (supervisor correction enforced; no verification). Details in [application flow](application-flow.md).
 
 ## R1a demo requirements
 
@@ -8,7 +24,7 @@ As of 2 December 2026. Local development only: nothing is deployed, no SMS provi
 |---|---|---|
 | ACC-01 | Done | codes are printed to the server console |
 | ACC-03 | Done | pond names are created in English |
-| ACC-04 | Done | Telugu and Hindi need native review |
+| ACC-04 | Done | opens in English since 2 December 2026 (owner decision; the source documents say Telugu first); Telugu and Hindi need native review |
 | ACC-09 | Done | leaving the demo resets it |
 | FRM-01 | Partial | name and place; no map location |
 | FRM-02 | Done | |
@@ -50,7 +66,7 @@ As of 2 December 2026. Local development only: nothing is deployed, no SMS provi
 
 ## Web dashboard
 
-Read-only owner dashboard (WEB-01 to WEB-14 in [web dashboard](../02-staff/web-dashboard.md)), working locally: overview, pond, crop and farm comparison, crop page, money, stock, four themes with light and dark, Telugu and English. Partial against the reports requirements: RPT-01 and RPT-02 have no PDF layout of their own, RPT-02 lacks lease, partner and labour, RPT-04 lacks branch and team, RPT-05 gives CSV and browser printing, not Excel.
+Read-only owner dashboard (WEB-01 to WEB-14 in [web dashboard](../02-staff/web-dashboard.md)), working locally: overview, pond, crop and farm comparison, crop page, money, stock, four themes with light and dark, English by default with Telugu as an option. Partial against the reports requirements: RPT-01 and RPT-02 have no PDF layout of their own, RPT-02 lacks lease, partner and labour, RPT-04 lacks branch and team, RPT-05 gives CSV and browser printing, not Excel.
 
 ## Built from later increments
 
@@ -58,7 +74,7 @@ Corrections that keep history (part of OPS-13), review queue for conflicting ent
 
 ## Not built
 
-- **Rest of R1b:** push and WhatsApp alerts, reports and PDF or Excel export, teams, roles other than owner, scopes, audit screen, super admin.
+- **Rest of R1b:** push and WhatsApp alerts, reports and PDF or Excel export, teams, branch scope, custom roles, audit screen, super admin.
 - **R2, R3:** as listed in [traceability](traceability.md). On the web: data entry, dealer view, super admin and billing.
 - **Security and operations:** PIN lock, remote logout, background sync, photo upload, backups, deployment, monitoring.
 - **Sync limits:** sync runs when the app opens, after a save and on request; no scope changes, because only owners exist. The home screen reads all records of each active crop, which has not been measured at 50 ponds on a 2 GB phone.

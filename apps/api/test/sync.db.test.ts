@@ -290,7 +290,7 @@ describe('sync', () => {
   test('a role without permission neither pushes nor pulls', async () => {
     const f = await farm();
     await withTenant(prisma, f.tenantId, (tx) =>
-      tx.membership.updateMany({ where: { userId: f.me.userId }, data: { roleKey: 'worker' } }),
+      tx.membership.updateMany({ where: { userId: f.me.userId }, data: { roleKey: 'nobody' } }),
     );
     assert.equal((await api.call('GET', '/sync/pull?cursor=0', { token: f.token })).status, 403);
     const push = await api.call('POST', '/sync/push', {
@@ -461,5 +461,144 @@ describe('sync', () => {
     const stolen = await other.send(save({ doMin: 1 }));
     assert.equal(stolen[0]!.reason, 'unknown_farm');
     assert.equal((await other.all('settings')).length, 0);
+  });
+});
+
+describe('pilot fixes', () => {
+  const now = () => new Date().toISOString();
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const outcomes = (results: { status: string; reason?: string }[]) => results.map((r) => r.reason ?? r.status);
+
+  const harvest = (f: Awaited<ReturnType<typeof farm>>, cropId: string) =>
+    f.record(cropId, 'harvest', { weightG: 1000, countPerKg: 40, final: true }, {
+      money: { id: randomUUID(), pricePerKgPaise: 30000, deductionsPaise: 0 },
+    });
+  const money = (type: string, data: object, extra: object = {}) => ({
+    type: 'money.create',
+    data: { id: randomUUID(), type, localDate: today, occurredAt: now(), data, ...extra },
+  });
+  const receipt = (farmId: string, productId: string, paise: number, extra: object = {}, quantity = 100_000) => ({
+    type: 'record.create',
+    data: {
+      id: randomUUID(), farmId, type: 'receipt', localDate: today, occurredAt: now(),
+      data: { productId, quantity, ...extra }, money: { id: randomUUID(), totalPaise: paise, payment: 'cash' },
+    },
+  });
+  async function store() {
+    const f = await farm();
+    const farmId = (await f.all('farm'))[0]!.id as string;
+    const product = randomUUID();
+    await f.send({ type: 'product.create', data: { id: product, name: 'Feed', type: 'feed', unit: 'kg' } });
+    return { f, farmId, product };
+  }
+
+  test('H1: removing a final harvest entered by mistake opens the crop again', async () => {
+    const f = await farm();
+    const crop = f.startCrop();
+    const wrong = harvest(f, crop.id);
+    await f.send(crop.op, wrong);
+    assert.deepEqual(outcomes(await f.send({ type: 'record.void', data: { id: wrong.data.id } })), ['applied']);
+    const saved = (await f.all('crop'))[0]!;
+    assert.deepEqual([saved.status, saved.frozenStock], ['stocked', null]);
+    assert.equal((await f.all('money'))[0]!.status, 'void');
+    assert.deepEqual(outcomes(await f.send(f.record(crop.id, 'feed', feed))), ['applied']);
+  });
+
+  test('H1: not once the pond has a newer crop', async () => {
+    const f = await farm();
+    const crop = f.startCrop();
+    const old = harvest(f, crop.id);
+    await f.send(crop.op, old, f.startCrop().op);
+    assert.deepEqual(outcomes(await f.send({ type: 'record.void', data: { id: old.data.id } })), ['pond_has_newer_crop']);
+    assert.equal((await f.all('record'))[0]!.status, 'active');
+  });
+
+  test('H2: the same purchase from two phones is held; accepting it counts both', async () => {
+    const { f, farmId, product } = await store();
+    const second = receipt(farmId, product, 900_000);
+    const results = await f.send(
+      receipt(farmId, product, 900_000),
+      second,
+      receipt(farmId, product, 900_000, { batchNo: 'A' }, 5000),
+      receipt(farmId, product, 900_000, { batchNo: 'B' }, 5000),
+    );
+    assert.deepEqual(outcomes(results), ['applied', 'duplicate_purchase', 'applied', 'applied']);
+    const price = (await f.all('money')).filter((m) => m.status === 'review');
+    assert.equal(price.length, 1);
+    await f.send({ type: 'record.accept', data: { id: second.data.id } });
+    assert.ok((await f.all('record')).every((r) => r.status === 'active'));
+    assert.ok((await f.all('money')).every((m) => m.status === 'active'));
+  });
+
+  test('H2: the same payment or expense twice is held', async () => {
+    const f = await farm();
+    const crop = f.startCrop();
+    const dealerId = randomUUID();
+    const pay = () => money('dealer_payment', { dealerId, amountPaise: 5000 });
+    const bill = () => money('expense', { category: 'labour', amountPaise: 700 }, { cropId: crop.id });
+    const held = pay();
+    const results = await f.send(
+      crop.op,
+      { type: 'dealer.create', data: { id: dealerId, name: 'D' } },
+      pay(), held, bill(), bill(),
+      money('expense', { category: 'labour', amountPaise: 701 }, { cropId: crop.id }),
+    );
+    assert.deepEqual(outcomes(results), ['applied', 'applied', 'applied', 'duplicate_money', 'applied', 'duplicate_money', 'applied']);
+    await f.send({ type: 'money.accept', data: { id: held.data.id } });
+    assert.equal((await f.all('money')).filter((m) => m.type === 'dealer_payment' && m.status === 'active').length, 2);
+  });
+
+  test('H3: the first purchase holds that kind of expense already typed on the farm', async () => {
+    const { f, farmId, product } = await store();
+    const crop = f.startCrop();
+    const typed = money('expense', { category: 'feed', amountPaise: 1000 }, { cropId: crop.id });
+    const labour = money('expense', { category: 'labour', amountPaise: 1000 }, { cropId: crop.id });
+    await f.send(crop.op, typed, labour, receipt(farmId, product, 900_000));
+    const status = async (id: string) => (await f.all('money')).find((m) => m.id === id)!;
+    assert.deepEqual([(await status(typed.data.id)).status, (await status(typed.data.id)).reviewReason],
+      ['review', 'bought_into_stock']);
+    assert.equal((await status(labour.data.id)).status, 'active');
+
+    // The owner may say it was bought outside the store, and is not asked again.
+    await f.send({ type: 'money.accept', data: { id: typed.data.id } }, receipt(farmId, product, 800_000, {}, 7000));
+    assert.equal((await status(typed.data.id)).status, 'active');
+  });
+
+  test('H3: the rule is per farm', async () => {
+    const { f, product } = await store();
+    const [otherFarm, pond] = [randomUUID(), randomUUID()];
+    const crop = f.startCrop();
+    const results = await f.send(
+      { type: 'farm.create', data: { id: otherFarm, name: 'Second' } },
+      { type: 'pond.create', data: { id: pond, farmId: otherFarm, name: 'P', areaM2: 1000 } },
+      receipt(otherFarm, product, 900_000),
+      crop.op,
+      money('expense', { category: 'feed', amountPaise: 1 }, { cropId: crop.id }),
+    );
+    assert.deepEqual(outcomes(results), Array(5).fill('applied'));
+  });
+
+  test('H4: a closed crop keeps its stock cost until the owner updates it', async () => {
+    const { f, farmId, product } = await store();
+    const crop = f.startCrop();
+    const first = receipt(farmId, product, 800_000);
+    const use = f.record(crop.id, 'feed', { mealNo: 1, quantityG: 150_000, productId: product });
+    await f.send(crop.op, first, use, { type: 'crop.close', data: { cropId: crop.id } });
+    const frozen = async () => (await f.all('crop'))[0]!.frozenStock;
+    // 100 kg bought at 8,000 rupees; 50 kg used without a bill.
+    assert.deepEqual(await frozen(), { [use.data.id]: [800_000, 50_000] });
+
+    const late = receipt(farmId, product, 450_000, {}, 50_000);
+    const dated = { ...late, data: { ...late.data, localDate: yesterday } };
+    await f.send(dated, { type: 'record.void', data: { id: first.data.id } });
+    assert.deepEqual(await frozen(), { [use.data.id]: [800_000, 50_000] });
+
+    assert.deepEqual(outcomes(await f.send({ type: 'crop.recost', data: { cropId: crop.id } })), ['applied']);
+    assert.deepEqual(await frozen(), { [use.data.id]: [450_000, 100_000] });
+    const running = f.startCrop();
+    assert.deepEqual(
+      outcomes(await f.send(running.op, { type: 'crop.recost', data: { cropId: running.id } })),
+      ['applied', 'crop_not_closed'],
+    );
   });
 });

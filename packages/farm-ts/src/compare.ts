@@ -225,55 +225,160 @@ export function sideBySide(views: readonly CropView[], baseline: number) {
   });
 }
 
-export interface FarmRollup {
-  farm: Farm;
-  crops: number;
-  /** Crops with weight and feed, which the weighted ratios use. */
-  cropsInRatios: number;
-  areaAcres: number;
-  costPaise: number;
-  revenuePaise: number;
-  profitPaise: number | null;
-  /** Crops that have a profit figure. */
-  cropsWithProfit: number;
-  fcr: number | null;
-  costPerKgPaise: number | null;
-  profitPerAcrePaise: number | null;
-  costIncomplete: boolean;
+const sum = <T>(rows: readonly T[], pick: (row: T) => number) => rows.reduce((total, row) => total + pick(row), 0);
+
+/** Weighted figures of one group of crops: ratios of sums, over the crops that have both sides. */
+function weigh(list: readonly CropView[]) {
+  const weight = (v: CropView) => v.summary.harvestedG + (v.summary.closed ? 0 : (v.summary.biomassG ?? 0));
+  const known = (v: CropView) => (v.summary.closed || v.summary.biomassG !== null) && weight(v) > 0;
+  const fed = list.filter((v) => known(v) && v.summary.feedG > 0);
+  const costed = list.filter((v) => known(v) && v.summary.costPaise > 0);
+  const earned = list.filter((v) => profitOf(v) !== null);
+  const profit = earned.length ? sum(earned, (v) => profitOf(v)!) : null;
+  const earningArea = sum(earned, (v) => v.pond.areaM2);
+  return {
+    crops: list.length,
+    /** Crops with weight and feed, which the weighted FCR uses. */
+    cropsInRatios: fed.length,
+    /** Crops with weight and cost, which the weighted cost per kg uses. */
+    cropsInCostPerKg: costed.length,
+    areaAcres: sum(list, (v) => v.pond.areaM2) / SQ_M_PER_ACRE,
+    costPaise: sum(list, (v) => v.summary.costPaise),
+    revenuePaise: sum(list, (v) => v.summary.revenuePaise),
+    profitPaise: profit,
+    /** Crops that have a profit figure. */
+    cropsWithProfit: earned.length,
+    fcr: calc.fcrFinal(sum(fed, (v) => v.summary.feedG), sum(fed, weight)).value,
+    costPerKgPaise: calc.costPerKgFinal(sum(costed, (v) => v.summary.costPaise), sum(costed, weight)).value,
+    profitPerAcrePaise: profit === null ? null : calc.profitPerAcre(profit, earningArea).value,
+    costIncomplete: list.some((v) => v.summary.costIncomplete),
+  };
 }
 
-/** Weighted totals by farm: ratios of sums, never means of ratios (WEB-06). */
-export function farmRollups(views: readonly CropView[]): FarmRollup[] {
+function oneStage(views: readonly CropView[]) {
   if (new Set(views.map((v) => v.summary.closed)).size > 1) {
     throw new RangeError('estimates and final results are not added together');
   }
+}
+
+export type FarmRollup = ReturnType<typeof weigh> & { farm: Farm };
+
+/** Weighted totals by farm: ratios of sums, never means of ratios (WEB-06). */
+export function farmRollups(views: readonly CropView[]): FarmRollup[] {
+  oneStage(views);
   const byFarm = new Map<string, CropView[]>();
   for (const v of views) {
     if (!v.farm) continue;
     byFarm.set(v.farm.id, [...(byFarm.get(v.farm.id) ?? []), v]);
   }
-  const sum = <T>(rows: T[], pick: (row: T) => number) => rows.reduce((total, row) => total + pick(row), 0);
-  return [...byFarm.values()].map((list) => {
-    const weight = (v: CropView) => v.summary.harvestedG + (v.summary.closed ? 0 : (v.summary.biomassG ?? 0));
-    const known = (v: CropView) => (v.summary.closed || v.summary.biomassG !== null) && weight(v) > 0;
-    const fed = list.filter((v) => known(v) && v.summary.feedG > 0);
-    const costed = list.filter((v) => known(v) && v.summary.costPaise > 0);
-    const earned = list.filter((v) => profitOf(v) !== null);
-    const profit = earned.length ? sum(earned, (v) => profitOf(v)!) : null;
-    const earningArea = sum(earned, (v) => v.pond.areaM2);
+  return [...byFarm.values()].map((list) => ({ farm: list[0]!.farm!, ...weigh(list) }));
+}
+
+/** A figure of a group, with the number of crops that have it. Null when none has it. */
+export interface Total {
+  value: number | null;
+  counted: number;
+  of: number;
+}
+
+/** Headline figures of a group that is all running or all finished. */
+export function groupTotals(views: readonly CropView[]) {
+  oneStage(views);
+  const total = (key: string): Total => {
+    const m = metricByKey(key);
+    // A cost of zero means nothing was entered, not that the crop was free.
+    const values = views.flatMap((v) => {
+      const value = m.value(v);
+      return value === null || (key === 'cost' && value === 0) ? [] : [value];
+    });
+    return { value: values.length ? sum(values, (x) => x) : null, counted: values.length, of: views.length };
+  };
+  const w = weigh(views);
+  const weighted = (value: number | null, counted: number): Total => ({ value, counted, of: views.length });
+  return {
+    crops: views.length,
+    ponds: new Set(views.map((v) => v.pond.id)).size,
+    biomassKg: total('biomass'),
+    harvestedKg: total('harvested'),
+    costPaise: total('cost'),
+    revenuePaise: total('revenue'),
+    /** Final profit of finished crops; expected profit of running ones. */
+    profitPaise: total('profit'),
+    fcr: weighted(w.fcr, w.cropsInRatios),
+    costPerKgPaise: weighted(w.costPerKgPaise, w.cropsInCostPerKg),
+    profitPerAcrePaise: weighted(w.profitPerAcrePaise, w.cropsWithProfit),
+    cropsCostIncomplete: views.filter((v) => v.summary.costIncomplete).length,
+  };
+}
+
+/** What a ranking says, for stating it in words. */
+export function rankAnswer(key: string, ranked: { median: number | null; rows: RankedRow[] }) {
+  const m = metricByKey(key);
+  const usable = ranked.rows.filter((r) => r.value !== null && !r.unreliable);
+  const values = usable.map((r) => r.value!);
+  const high = Math.max(...values);
+  const low = Math.min(...values);
+  const first = m.better === 'lower' ? low : high;
+  const last = m.better === 'lower' ? high : low;
+  return {
+    median: ranked.median,
+    counted: usable.length,
+    /** Every value is the same, so nothing leads. */
+    level: usable.length > 1 && high === low,
+    /** The best crops, or the largest when the measure has no better direction. */
+    first: usable.filter((r) => r.value === first),
+    /** The weakest, or the smallest. */
+    last: usable.filter((r) => r.value === last),
+    missing: ranked.rows.filter((r) => r.value === null).length,
+    unreliable: ranked.rows.filter((r) => r.value !== null && r.unreliable).length,
+  };
+}
+
+/** Which farm leads and which trails on profit per acre and cost per kg. Farms with short cost take no part. */
+export function farmAnswer(rows: readonly FarmRollup[]) {
+  const usable = rows.filter((r) => !r.costIncomplete);
+  const ends = (pick: (r: FarmRollup) => number | null, better: 'higher' | 'lower') => {
+    const sorted = usable
+      .filter((r) => pick(r) !== null)
+      .sort((a, b) => (better === 'higher' ? pick(b)! - pick(a)! : pick(a)! - pick(b)!));
+    return sorted.length ? { counted: sorted.length, first: sorted[0]!, last: sorted.at(-1)! } : null;
+  };
+  return {
+    profitPerAcre: ends((r) => r.profitPerAcrePaise, 'higher'),
+    costPerKg: ends((r) => r.costPerKgPaise, 'lower'),
+    unreliable: rows.length - usable.length,
+  };
+}
+
+/** The measures one compared crop does better or worse on than the baseline. */
+export function verdicts(rows: ReturnType<typeof sideBySide>, index: number) {
+  const pick = (verdict: Cell['verdict']) =>
+    rows.filter((row) => row.cells[index]?.verdict === verdict).map((row) => row.metric.key);
+  return { better: pick('better'), worse: pick('worse') };
+}
+
+/** The measures of one crop, grouped for reading. Measures that cannot apply to its stage are left out. */
+export function measureGroups(view: CropView) {
+  const closed = view.summary.closed;
+  const groups = [
+    ['growth', ['days', 'abw', 'adg', 'biomass', 'harvested']],
+    ['feed', ['feed', 'fcr', 'survival']],
+    ['money', ['cost', 'revenue', 'costPerKg', 'profit', 'profitPerAcre', 'roi']],
+  ] as const;
+  return groups.map(([group, keys]) => {
+    const measures = keys.map((key) => {
+      const metric = metricByKey(key);
+      return { metric, value: metric.value(view) };
+    });
     return {
-      farm: list[0]!.farm!,
-      crops: list.length,
-      cropsInRatios: fed.length,
-      areaAcres: sum(list, (v) => v.pond.areaM2) / SQ_M_PER_ACRE,
-      costPaise: sum(list, (v) => v.summary.costPaise),
-      revenuePaise: sum(list, (v) => v.summary.revenuePaise),
-      profitPaise: profit,
-      cropsWithProfit: earned.length,
-      fcr: calc.fcrFinal(sum(fed, (v) => v.summary.feedG), sum(fed, weight)).value,
-      costPerKgPaise: calc.costPerKgFinal(sum(costed, (v) => v.summary.costPaise), sum(costed, weight)).value,
-      profitPerAcrePaise: profit === null ? null : calc.profitPerAcre(profit, earningArea).value,
-      costIncomplete: list.some((v) => v.summary.costIncomplete),
+      group,
+      shown: measures.filter((x) => x.value !== null),
+      /** Would apply, but the entries for it are not there yet. */
+      waiting: measures.filter((x) => {
+        if (x.value !== null) return false;
+        // A running crop has no return yet and need not have harvested; a closed one holds no stock.
+        return closed ? x.metric.key !== 'biomass' : !['roi', 'harvested', 'revenue'].includes(x.metric.key);
+      }),
     };
   });
 }

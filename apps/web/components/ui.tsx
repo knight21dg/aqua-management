@@ -1,7 +1,7 @@
 'use client';
 
 import { CsvValue, toCsv } from '@aquaflow/farm';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { useView } from './view';
 
 export function PageHead({ title, note, children }: { title: string; note?: string; children?: ReactNode }) {
@@ -16,6 +16,17 @@ export function PageHead({ title, note, children }: { title: string; note?: stri
   );
 }
 
+/** A part of a page that answers one question. */
+export function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <section className="section">
+      <h2>{title}</h2>
+      {note && <p className="note">{note}</p>}
+      {children}
+    </section>
+  );
+}
+
 export function Card({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
   return (
     <section className="card">
@@ -26,15 +37,36 @@ export function Card({ title, note, children }: { title?: string; note?: string;
   );
 }
 
-export function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
+/** One headline figure: what it is, the value, how it is worked out and what it leaves out. */
+export function Stat({
+  label,
+  value,
+  help,
+  basis,
+  warning,
+}: {
+  label: string;
+  value: ReactNode;
+  help?: string;
+  /** For example "From 3 of 5 ponds". */
+  basis?: string;
+  warning?: string;
+}) {
   return (
     <div className="stat">
-      <span className="stat-label">{label}</span>
-      <strong>{value}</strong>
-      {note && <span className="note">{note}</span>}
+      <dt>{label}</dt>
+      <dd className="stat-value">{value}</dd>
+      {basis && <dd className="stat-basis">{basis}</dd>}
+      {warning && <dd className="stat-warning">{warning}</dd>}
+      {help && <dd className="stat-help">{help}</dd>}
     </div>
   );
 }
+
+/** Headline figures; a row fills its width. `columns` keeps a larger set in even rows. */
+export const Stats = ({ columns, children }: { columns?: 3; children: ReactNode }) => (
+  <dl className={columns ? 'stats three' : 'stats'}>{children}</dl>
+);
 
 /** One of a few choices, shown as buttons. */
 export function Choice<T extends string>({
@@ -86,16 +118,39 @@ export function Select({
 
 export type Tone = 'good' | 'warning' | 'critical' | 'none';
 
-/** State is always an icon and a word, never colour alone. */
+/** State is always a word; the colour only repeats it. */
 export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
-  const icon = { good: '✓', warning: '▲', critical: '!', none: '–' }[tone];
   return (
-    <span className="badge">
-      <i className={`dot ${tone}`} aria-hidden="true">
-        {icon}
-      </i>
+    <span className={`badge ${tone}`}>
+      <i aria-hidden="true" />
       {children}
     </span>
+  );
+}
+
+/** Scrolls a wide table inside its own box, and says so when it does. */
+export function TableWrap({ className = '', children }: { className?: string; children: ReactNode }) {
+  const { t } = useView();
+  const box = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+
+  useEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const measure = () => setWide(element.scrollWidth > element.clientWidth + 1);
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      {wide && <p className="scroll-hint no-print">{t('scrollHint')}</p>}
+      <div ref={box} className={`table-wrap ${className}`} tabIndex={wide ? 0 : undefined}>
+        {children}
+      </div>
+    </>
   );
 }
 
@@ -106,12 +161,16 @@ export interface Column<Row> {
   /** The value in the spreadsheet; also used to sort unless `sort` is given. Omit to leave the column out. */
   csv?: (row: Row) => CsvValue;
   sort?: (row: Row) => CsvValue;
+  /** Not offered for sorting, because its rows must not be ranked together. */
+  fixed?: boolean;
+  /** In the spreadsheet only; the screen shows it another way. */
+  csvOnly?: boolean;
   align?: 'right';
 }
 
 function save(name: string, content: string) {
   // The mark at the start makes spreadsheets read Telugu correctly.
-  const url = URL.createObjectURL(new Blob(['﻿', content], { type: 'text/csv;charset=utf-8' }));
+  const url = URL.createObjectURL(new Blob(['\uFEFF', content], { type: 'text/csv;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
   link.download = name;
@@ -119,24 +178,41 @@ function save(name: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-/** A table that sorts by any column and downloads what it shows. */
+/** A table that sorts by its columns and downloads what it shows. */
 export function DataTable<Row>({
   columns,
   rows,
   rowKey,
   file,
+  empty,
+  limit,
+  more,
 }: {
   columns: Column<Row>[];
   rows: Row[];
   rowKey: (row: Row) => string;
   /** Name of the download, without extension. */
   file: string;
+  /** Said when there is no row. */
+  empty?: string;
+  /** Rows shown until all are asked for. The download always holds every row. */
+  limit?: number;
+  /** A link or button beside the download. */
+  more?: ReactNode;
 }) {
   const { t } = useView();
   const [order, setOrder] = useState<{ key: string; down: boolean } | null>(null);
-  if (!rows.length) return <p className="empty">{t('noData')}</p>;
+  const [all, setAll] = useState(false);
+  if (!rows.length) {
+    return (
+      <>
+        <p className="empty">{empty ?? t('noData')}</p>
+        {more}
+      </>
+    );
+  }
 
-  const sorter = columns.find((c) => c.key === order?.key);
+  const sorter = columns.find((c) => c.key === order?.key && !c.fixed);
   const read = sorter?.sort ?? sorter?.csv;
   const shown = read
     ? [...rows].sort((a, b) => {
@@ -148,38 +224,35 @@ export function DataTable<Row>({
       })
     : rows;
   const exported = columns.filter((c) => c.csv);
+  const visible = columns.filter((c) => !c.csvOnly);
 
   return (
     <>
-      <div className="table-wrap">
+      <TableWrap>
         <table>
           <thead>
             <tr>
-              {columns.map((c) => (
-                <th
-                  key={c.key}
-                  className={c.align}
-                  aria-sort={order?.key === c.key ? (order.down ? 'descending' : 'ascending') : undefined}
-                >
-                  {c.csv || c.sort ? (
-                    <button
-                      type="button"
-                      onClick={() => setOrder({ key: c.key, down: order?.key === c.key && !order.down })}
-                    >
-                      {c.label}
-                      {order?.key === c.key && <span aria-hidden="true">{order.down ? ' ↓' : ' ↑'}</span>}
-                    </button>
-                  ) : (
-                    c.label
-                  )}
-                </th>
-              ))}
+              {visible.map((c) => {
+                const on = sorter?.key === c.key;
+                return (
+                  <th key={c.key} className={c.align} aria-sort={on ? (order!.down ? 'descending' : 'ascending') : undefined}>
+                    {!c.fixed && (c.csv || c.sort) ? (
+                      <button type="button" onClick={() => setOrder({ key: c.key, down: on && !order!.down })}>
+                        {c.label}
+                        {on && <span aria-hidden="true">{order!.down ? ' ↓' : ' ↑'}</span>}
+                      </button>
+                    ) : (
+                      c.label
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
-            {shown.map((row) => (
+            {(limit && !all ? shown.slice(0, limit) : shown).map((row) => (
               <tr key={rowKey(row)}>
-                {columns.map((c) => (
+                {visible.map((c) => (
                   <td key={c.key} className={c.align}>
                     {c.render(row)}
                   </td>
@@ -188,22 +261,30 @@ export function DataTable<Row>({
             ))}
           </tbody>
         </table>
+      </TableWrap>
+      <div className="table-actions no-print">
+        {limit !== undefined && rows.length > limit && (
+          <button type="button" className="link" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? t('showFewer') : t('showAll', { n: rows.length })}
+          </button>
+        )}
+        <button
+          type="button"
+          className="link"
+          onClick={() =>
+            save(
+              `${file}.csv`,
+              toCsv(
+                exported.map((c) => c.label),
+                shown.map((row) => exported.map((c) => c.csv!(row))),
+              ),
+            )
+          }
+        >
+          {t('download')}
+        </button>
+        {more}
       </div>
-      <button
-        type="button"
-        className="link no-print"
-        onClick={() =>
-          save(
-            `${file}.csv`,
-            toCsv(
-              exported.map((c) => c.label),
-              shown.map((row) => exported.map((c) => c.csv!(row))),
-            ),
-          )
-        }
-      >
-        {t('download')}
-      </button>
     </>
   );
 }

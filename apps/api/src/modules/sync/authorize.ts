@@ -1,0 +1,110 @@
+/**
+ * May this person send this operation? One place, so that it can be read as a whole. The handlers check
+ * that the things named exist; this checks the permission and that they lie inside the person's scope.
+ */
+import { Prisma } from '@prisma/client';
+import { Access, Permission } from '../../shared/access';
+
+type Body = Record<string, unknown>;
+
+/** Where an operation lands. `unknown` is for ids that do not exist. */
+type Target = { pondId: string; farmId: string } | { farmId: string } | 'company' | 'anywhere' | 'unknown';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const id = (value: unknown) => (typeof value === 'string' && UUID.test(value) ? value : null);
+
+async function atPond(tx: Prisma.TransactionClient, pondId: string | null): Promise<Target> {
+  const pond = pondId ? await tx.pond.findUnique({ where: { id: pondId } }) : null;
+  return pond ? { pondId: pond.id, farmId: pond.farmId } : 'unknown';
+}
+
+async function atCrop(tx: Prisma.TransactionClient, cropId: string | null): Promise<Target> {
+  const crop = cropId ? await tx.crop.findUnique({ where: { id: cropId } }) : null;
+  return crop ? atPond(tx, crop.pondId) : 'unknown';
+}
+
+const atFarm = (farmId: string | null): Target => (farmId ? { farmId } : 'unknown');
+
+/** Which permissions a new daily or stock entry needs depends on what it is. */
+function toRecord(type: unknown): Permission {
+  if (type === 'receipt' || type === 'issue') return 'stock.manage';
+  // A final harvest closes the crop; a survival figure overrides the recorded deaths.
+  if (type === 'harvest') return 'crop.manage';
+  if (type === 'survival') return 'entry.correct';
+  return 'entry.create';
+}
+
+interface Need {
+  permissions: Permission[];
+  target: Target;
+}
+
+async function needOf(tx: Prisma.TransactionClient, userId: string, op: string, data: Body): Promise<Need | null> {
+  const need = (target: Target, ...permissions: Permission[]): Need => ({ target, permissions });
+  switch (op) {
+    case 'farm.create':
+      return need('company', 'farm.manage');
+    case 'pond.create':
+    case 'settings.save':
+      return need(atFarm(id(data.farmId)), 'farm.manage');
+    case 'crop.start':
+      return need(await atPond(tx, id(data.pondId)), 'crop.manage');
+    case 'crop.stock':
+    case 'crop.close':
+    case 'crop.recost':
+      return need(await atCrop(tx, id(data.cropId)), 'crop.manage');
+    case 'record.create': {
+      const target = data.cropId ? await atCrop(tx, id(data.cropId)) : atFarm(id(data.farmId));
+      const needs = need(target, toRecord(data.type));
+      if (data.money !== undefined) needs.permissions.push('money.edit');
+      // Replacing what someone else entered is a supervisor's correction (OPS-13).
+      const old = id(data.supersedesId);
+      const replaced = old ? await tx.factRecord.findUnique({ where: { id: old } }) : null;
+      if (replaced && replaced.createdBy !== userId) needs.permissions.push('entry.correct');
+      return needs;
+    }
+    case 'record.void':
+    case 'record.accept': {
+      const key = id(data.id);
+      const row = key ? await tx.factRecord.findUnique({ where: { id: key } }) : null;
+      if (!row) return need('unknown', 'entry.correct');
+      const target = row.cropId ? await atCrop(tx, row.cropId) : atFarm(row.farmId);
+      const needs = need(target, 'entry.correct', toRecord(row.type));
+      // Its price goes with it.
+      if (row.type === 'harvest' || row.type === 'receipt') needs.permissions.push('money.edit');
+      return needs;
+    }
+    case 'money.create':
+      return need(data.cropId ? await atCrop(tx, id(data.cropId)) : 'company', 'money.edit');
+    case 'money.void':
+    case 'money.accept': {
+      const key = id(data.id);
+      const row = key ? await tx.moneyRecord.findUnique({ where: { id: key } }) : null;
+      if (!row) return need('unknown', 'money.edit');
+      return need(row.cropId ? await atCrop(tx, row.cropId) : 'company', 'money.edit');
+    }
+    case 'product.create':
+      return need('anywhere', 'stock.manage');
+    case 'dealer.create':
+      return need('company', 'money.edit');
+    default:
+      return null;
+  }
+}
+
+/** Null for an operation that does not exist; otherwise whether it is allowed. */
+export async function allowed(
+  tx: Prisma.TransactionClient,
+  access: Access,
+  userId: string,
+  op: string,
+  data: unknown,
+): Promise<boolean | null> {
+  const need = await needOf(tx, userId, op, (typeof data === 'object' && data !== null ? data : {}) as Body);
+  if (!need) return null;
+  if (!need.permissions.every((p) => access.permissions.includes(p))) return false;
+  const { target } = need;
+  if (access.scope.company || target === 'anywhere') return true;
+  if (target === 'company' || target === 'unknown') return false;
+  return 'pondId' in target ? access.scope.pond(target.pondId, target.farmId) : access.scope.wholeFarm(target.farmId);
+}

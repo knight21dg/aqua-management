@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { CONFIG, Config } from '../../shared/config';
 import { AppError } from '../../shared/errors';
 import { PrismaService } from '../../shared/prisma.service';
@@ -35,8 +36,9 @@ export class AuthService {
   }
 
   /**
-   * Each refresh token works once. Presenting a used one means it was copied (or a reply was lost),
-   * so the whole session is revoked.
+   * Each refresh token works once. Presenting a used one means it was copied, so the whole session is
+   * revoked. The exception is a reply lost on a weak network: for a short time, and only while the
+   * replacement has never been used, the same token gets a new replacement and the lost one is retired.
    */
   async refresh(refreshToken: string, tenantId?: string) {
     const tokenHash = this.tokens.hashRefreshToken(refreshToken);
@@ -50,7 +52,7 @@ export class AuthService {
       });
       const row = await tx.refreshToken.findUnique({ where: { tokenHash } });
       if (!row) return null;
-      if (claimed.count !== 1) {
+      if (claimed.count !== 1 && !(await this.retireLostSuccessor(tx, row))) {
         await tx.session.updateMany({ where: { id: row.sessionId, revokedAt: null }, data: { revokedAt: new Date() } });
         return null;
       }
@@ -60,6 +62,7 @@ export class AuthService {
       });
       if (live.count !== 1) return null;
       await tx.refreshToken.create({ data: { tokenHash: next.hash, sessionId: row.sessionId } });
+      await tx.refreshToken.update({ where: { tokenHash }, data: { successorHash: next.hash } });
       return tx.session.findUnique({ where: { id: row.sessionId } });
     });
     if (!session) throw new AppError('UNAUTHENTICATED');
@@ -76,6 +79,23 @@ export class AuthService {
       refreshToken: next.token,
       tenantId: membership?.tenantId ?? null,
     };
+  }
+
+  /**
+   * True when a used token is being sent again soon after, and its replacement was never used: the reply
+   * was probably lost. The replacement is marked used, so that sending it later still ends the session.
+   */
+  private async retireLostSuccessor(
+    tx: Prisma.TransactionClient,
+    row: { usedAt: Date | null; successorHash: string | null },
+  ): Promise<boolean> {
+    const age = Date.now() - (row.usedAt?.getTime() ?? 0);
+    if (!row.successorHash || age > this.config.refreshGraceSeconds * 1000) return false;
+    const retired = await tx.refreshToken.updateMany({
+      where: { tokenHash: row.successorHash, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    return retired.count === 1;
   }
 
   /** Returns an access token for one of the user's own companies. */
@@ -99,6 +119,7 @@ export class AuthService {
     });
     const companies = await withUser(this.prisma, userId, async (tx) => {
       const memberships = await tx.membership.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } });
+      // The invitation policy also lets invited companies be read, so only memberships are listed here.
       const tenants = await tx.tenant.findMany({ where: { id: { in: memberships.map((m) => m.tenantId) } } });
       return memberships.map((m) => ({
         tenantId: m.tenantId,
@@ -106,7 +127,16 @@ export class AuthService {
         role: m.roleKey,
       }));
     });
-    return { user, companies };
+    // Invitations to this number that are still open.
+    const invites = await withUser(this.prisma, userId, async (tx) => {
+      const open = await tx.invite.findMany({
+        where: { mobile: user.mobile, acceptedAt: null, cancelledAt: null, expiresAt: { gt: new Date() } },
+        orderBy: { createdAt: 'asc' },
+      });
+      const tenants = await tx.tenant.findMany({ where: { id: { in: open.map((i) => i.tenantId) } } });
+      return open.map((i) => ({ id: i.id, company: tenants.find((t) => t.id === i.tenantId)?.name ?? '', role: i.roleKey }));
+    });
+    return { user, companies, invites };
   }
 
   private membership(userId: string, tenantId: string) {

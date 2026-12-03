@@ -78,17 +78,23 @@ export async function moneyCreate({ tx, tenantId, userId }: OpContext, payload: 
   if (d.type === 'dealer_payment' && !(await tx.dealer.findUnique({ where: { id: body.dealerId } }))) {
     throw new Rejected('unknown_dealer');
   }
-  // One rupee is counted once (G-17): what is bought into stock becomes pond cost when it is used.
-  if (d.type === 'expense' && (await boughtIntoStock(tx, body.category))) throw new Rejected('use_stock');
+  // One rupee is counted once (G-17): what a farm buys into stock becomes pond cost when it is used.
+  if (d.type === 'expense') {
+    const pond = await tx.pond.findUniqueOrThrow({ where: { id: crop!.pondId } });
+    if (await boughtIntoStock(tx, pond.farmId, body.category)) throw new Rejected('use_stock');
+  }
   if (await tx.moneyRecord.findUnique({ where: { id: d.id } })) throw new Rejected('id_conflict');
 
   let reason: string | undefined = crop?.status === 'closed' ? 'crop_closed' : undefined;
+  if (!reason && (await looksRepeated(tx, d.type, crop?.id ?? null, d.localDate, body, d.supersedesId))) {
+    reason = 'duplicate_money';
+  }
   if (d.supersedesId) {
     const target = await tx.moneyRecord.findFirst({
       where: { id: d.supersedesId, cropId: crop?.id ?? null, type: d.type },
     });
     if (!target) throw new Rejected('unknown_record');
-    if (target.status !== 'active') reason ??= 'already_corrected';
+    if (target.status !== 'active') reason = reason === 'crop_closed' ? reason : 'already_corrected';
     else if (!reason) {
       await tx.moneyRecord.update({ where: { id: target.id }, data: { status: 'superseded' } });
       await logChange(tx, tenantId, 'money', target.id);
@@ -120,19 +126,75 @@ const STOCK_TYPES: Record<string, string[]> = {
   diesel: ['diesel'],
 };
 
-async function boughtIntoStock(tx: Prisma.TransactionClient, category: string): Promise<boolean> {
+async function boughtIntoStock(tx: Prisma.TransactionClient, farmId: string, category: string): Promise<boolean> {
   const types = STOCK_TYPES[category];
   if (!types) return false;
+  return (await receiptsOf(tx, farmId, types)) > 0;
+}
+
+/** How many counted purchases of these kinds of product a farm has. */
+async function receiptsOf(tx: Prisma.TransactionClient, farmId: string, types: string[]): Promise<number> {
   const products = await tx.product.findMany({ where: { type: { in: types } }, select: { id: true } });
-  if (!products.length) return false;
-  const receipt = await tx.factRecord.findFirst({
+  const wanted = new Set(products.map((p) => p.id));
+  const receipts = await tx.factRecord.findMany({
+    where: { farmId, type: 'receipt', status: 'active' },
+    select: { data: true },
+  });
+  return receipts.filter((r) => wanted.has((r.data as { productId: string }).productId)).length;
+}
+
+/**
+ * When a farm first buys a kind of product into stock, expenses of that kind already typed on its running
+ * crops would be counted again once the stock is used. They are held for the owner to decide. Closed crops
+ * are left as they were reported. Later purchases do not ask again about an expense the owner accepted.
+ */
+export async function holdTypedExpenses({ tx, tenantId }: OpContext, farmId: string, productId: string) {
+  const product = await tx.product.findUniqueOrThrow({ where: { id: productId } });
+  const category = Object.keys(STOCK_TYPES).find((c) => STOCK_TYPES[c]!.includes(product.type));
+  if (!category || (await receiptsOf(tx, farmId, STOCK_TYPES[category]!)) !== 1) return;
+
+  const ponds = await tx.pond.findMany({ where: { farmId }, select: { id: true } });
+  const crops = await tx.crop.findMany({
+    where: { pondId: { in: ponds.map((p) => p.id) }, status: { not: 'closed' } },
+    select: { id: true },
+  });
+  const typed = await tx.moneyRecord.findMany({
     where: {
-      type: 'receipt',
+      cropId: { in: crops.map((c) => c.id) },
+      type: 'expense',
       status: 'active',
-      OR: products.map((p) => ({ data: { path: ['productId'], equals: p.id } })),
+      data: { path: ['category'], equals: category },
     },
   });
-  return receipt !== null;
+  for (const row of typed) {
+    await tx.moneyRecord.update({ where: { id: row.id }, data: { status: 'review', reviewReason: 'bought_into_stock' } });
+    await logChange(tx, tenantId, 'money', row.id);
+  }
+}
+
+/** The same payment or expense, for the same day and amount, is probably one entered on two phones. */
+async function looksRepeated(
+  tx: Prisma.TransactionClient,
+  type: string,
+  cropId: string | null,
+  localDate: string,
+  body: { amountPaise?: number; dealerId?: string; category?: string },
+  correcting?: string,
+): Promise<boolean> {
+  if (type === 'expected_price') return false;
+  const same = await tx.moneyRecord.findMany({
+    where: {
+      cropId,
+      type,
+      localDate: toDate(localDate),
+      status: 'active',
+      NOT: correcting ? { id: correcting } : undefined,
+    },
+  });
+  return same.some((row) => {
+    const other = row.data as { amountPaise?: number; dealerId?: string; category?: string };
+    return other.amountPaise === body.amountPaise && other.dealerId === body.dealerId && other.category === body.category;
+  });
 }
 
 /** Called by the entries module so that a record and its price are saved together. */

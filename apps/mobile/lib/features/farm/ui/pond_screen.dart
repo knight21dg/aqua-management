@@ -35,7 +35,7 @@ class PondScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 32),
             children: [
               SyncChip(ws: ws),
-              if (crop == null)
+              if (crop == null && ws.repo.can('crop.manage'))
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: FilledButton.icon(
@@ -45,7 +45,7 @@ class PondScreen extends StatelessWidget {
                     label: Text(text.startCrop),
                   ),
                 )
-              else
+              else if (crop != null)
                 _ActiveCrop(ws: ws, crop: crop, areaM2: area),
               if (past.isNotEmpty) ...[
                 Padding(
@@ -99,6 +99,14 @@ class _ActiveCrop extends StatelessWidget {
       label: Text(label),
     );
 
+    final can = ws.repo.can;
+    final money = can('money.view');
+    bool removable(String kind, Map<String, dynamic> entry) => kind == 'money'
+        ? can('money.edit')
+        : can('entry.correct') &&
+              (entry['type'] != 'harvest' ||
+                  can('crop.manage') && can('money.edit'));
+
     final entries =
         [
           for (final r in ws.repo.records(id)) ('record', r),
@@ -118,7 +126,7 @@ class _ActiveCrop extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (preparing) ...[
+              if (preparing && can('crop.manage')) ...[
                 Text(
                   text.inPreparation,
                   style: Theme.of(context).textTheme.titleMedium,
@@ -134,7 +142,7 @@ class _ActiveCrop extends StatelessWidget {
                   ),
                   child: Text(text.recordStocking),
                 ),
-              ] else
+              ] else if (!preparing && can('entry.create'))
                 FilledButton.icon(
                   key: const Key('daily-entry'),
                   onPressed: () {
@@ -152,63 +160,66 @@ class _ActiveCrop extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  if (!preparing) ...[
+                  if (!preparing && can('entry.create'))
                     action(
                       'sampling',
                       Icons.scale,
                       text.sampling,
                       () => showSampling(context, ws, id),
                     ),
+                  if (!preparing && can('crop.manage') && can('money.edit'))
                     action(
                       'harvest',
                       Icons.agriculture,
                       text.harvest,
                       () => showHarvest(context, ws, id),
                     ),
-                  ],
-                  if (!preparing)
+                  if (!preparing && can('entry.create'))
                     action(
                       'treatment',
                       Icons.medication,
                       text.medicineDose,
                       () => showStockUse(context, ws, id, treatment: true),
                     ),
-                  action(
-                    'issue',
-                    Icons.outbox,
-                    text.issueStock,
-                    () => showStockUse(context, ws, id),
-                  ),
-                  action(
-                    'expense',
-                    Icons.currency_rupee,
-                    text.addExpense,
-                    () => showExpense(context, ws, id),
-                  ),
-                  if (!preparing) ...[
+                  if (can('stock.manage'))
+                    action(
+                      'issue',
+                      Icons.outbox,
+                      text.issueStock,
+                      () => showStockUse(context, ws, id),
+                    ),
+                  if (can('money.edit'))
+                    action(
+                      'expense',
+                      Icons.currency_rupee,
+                      text.addExpense,
+                      () => showExpense(context, ws, id),
+                    ),
+                  if (!preparing && can('money.edit'))
                     action(
                       'price',
                       Icons.sell,
                       text.expectedPrice,
                       () => showExpectedPrice(context, ws, id),
                     ),
+                  if (!preparing && can('entry.correct'))
                     action(
                       'survival',
                       Icons.percent,
                       text.survival,
                       () => showSurvival(context, ws, id),
                     ),
-                  ],
-                  action('close-crop', Icons.block, text.closeCrop, () async {
-                    if (await confirm(
-                      context,
-                      text.closeCropQuestion,
-                      text.closeCrop,
-                    )) {
-                      ws.repo.closeCrop(id);
-                      ws.save();
-                    }
-                  }),
+                  if (can('crop.manage'))
+                    action('close-crop', Icons.block, text.closeCrop, () async {
+                      if (await confirm(
+                        context,
+                        text.closeCropQuestion,
+                        text.closeCrop,
+                      )) {
+                        ws.repo.closeCrop(id);
+                        ws.save();
+                      }
+                    }),
                 ],
               ),
               const SizedBox(height: 16),
@@ -243,31 +254,33 @@ class _ActiveCrop extends StatelessWidget {
               ),
               Metric(text.feedUsed, '${kg(s.feedG)} kg'),
               Metric('FCR', map(s.fcr, number), missing: text.needsSampling),
-              Metric(text.costSoFar, rupees(s.costPaise)),
-              if (s.stockCostPaise > 0)
+              if (money) Metric(text.costSoFar, rupees(s.costPaise)),
+              if (money && s.stockCostPaise > 0)
                 Metric(text.fromStock, rupees(s.stockCostPaise)),
-              if (s.costIncomplete)
+              if (money && s.costIncomplete)
                 Text(
                   text.costIncomplete,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-              Metric(
-                text.costPerKg,
-                map(s.costPerKgPaise, rupees),
-                missing: text.needsSampling,
-              ),
+              if (money)
+                Metric(
+                  text.costPerKg,
+                  map(s.costPerKgPaise, rupees),
+                  missing: text.needsSampling,
+                ),
               if (s.harvestedG > 0) ...[
                 Metric(text.harvested, '${kg(s.harvestedG)} kg'),
-                Metric(text.revenue, rupees(s.revenuePaise)),
+                if (money) Metric(text.revenue, rupees(s.revenuePaise)),
               ],
-              Metric(
-                text.expectedProfit,
-                map(s.expectedProfitPaise, rupees),
-                missing: s.biomassG == null
-                    ? text.needsSampling
-                    : text.needsPrice,
-              ),
-              if (s.expectedProfitPaise != null)
+              if (money)
+                Metric(
+                  text.expectedProfit,
+                  map(s.expectedProfitPaise, rupees),
+                  missing: s.biomassG == null
+                      ? text.needsSampling
+                      : text.needsPrice,
+                ),
+              if (money && s.expectedProfitPaise != null)
                 Text(
                   text.expectedProfitNote,
                   style: Theme.of(context).textTheme.bodySmall,
@@ -279,20 +292,22 @@ class _ActiveCrop extends StatelessWidget {
           ListTile(
             title: Text(describe(text, entry, ws.repo)),
             subtitle: Text(entry['localDate'] as String),
-            trailing: IconButton(
-              tooltip: text.remove,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () async {
-                if (await confirm(
-                  context,
-                  '${text.removeQuestion}\n\n${describe(text, entry, ws.repo)}',
-                  text.remove,
-                )) {
-                  ws.repo.voidEntry(kind, entry['id'] as String);
-                  ws.save();
-                }
-              },
-            ),
+            trailing: !removable(kind, entry)
+                ? null
+                : IconButton(
+                    tooltip: text.remove,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () async {
+                      if (await confirm(
+                        context,
+                        '${text.removeQuestion}\n\n${describe(text, entry, ws.repo)}',
+                        text.remove,
+                      )) {
+                        ws.repo.voidEntry(kind, entry['id'] as String);
+                        ws.save();
+                      }
+                    },
+                  ),
           ),
       ],
     );
@@ -317,27 +332,64 @@ class _ClosedCrop extends StatelessWidget {
     String? map(num? value, String Function(num) show) =>
         value == null ? null : show(value);
 
+    final money = ws.repo.can('money.view');
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: ExpansionTile(
         title: Text('${crop['startDate']}'),
-        subtitle: Text('${text.profit}: ${rupees(s.profitPaise ?? 0)}'),
+        subtitle: Text(
+          money
+              ? '${text.profit}: ${rupees(s.profitPaise ?? 0)}'
+              : '${text.harvested}: ${kg(s.harvestedG)} kg',
+        ),
         childrenPadding: const EdgeInsets.all(16),
         children: [
           Metric(text.harvested, '${kg(s.harvestedG)} kg'),
-          Metric(text.revenue, rupees(s.revenuePaise)),
-          Metric(text.totalCost, rupees(s.costPaise)),
-          if (s.costIncomplete) Text(text.costIncomplete),
-          Metric(text.profit, map(s.profitPaise, rupees)),
-          Metric(text.costPerKg, map(s.costPerKgPaise, rupees)),
-          Metric(text.profitPerAcre, map(s.profitPerAcrePaise, rupees)),
-          Metric('ROI', map(s.roiPercent, (v) => '${number(v)}%')),
+          if (money) Metric(text.revenue, rupees(s.revenuePaise)),
+          if (money) Metric(text.totalCost, rupees(s.costPaise)),
+          if (money && s.costIncomplete) Text(text.costIncomplete),
+          if (money) Metric(text.profit, map(s.profitPaise, rupees)),
+          if (money) Metric(text.costPerKg, map(s.costPerKgPaise, rupees)),
+          if (money)
+            Metric(text.profitPerAcre, map(s.profitPerAcrePaise, rupees)),
+          if (money) Metric('ROI', map(s.roiPercent, (v) => '${number(v)}%')),
           Metric('FCR', map(s.fcr, number)),
           Metric(
             text.survival,
             map(s.finalSurvivalPercent, (v) => '${number(v)}%'),
           ),
           Metric(text.feedUsed, '${kg(s.feedG)} kg'),
+          if (s.stockCostNowPaise case final now?
+              when money && ws.repo.can('crop.manage')) ...[
+            Text(text.stockCostNow(rupees(now))),
+            TextButton(
+              key: const Key('recost'),
+              onPressed: () {
+                ws.repo.recost(crop['id'] as String);
+                ws.save();
+              },
+              child: Text(text.updateStockCost),
+            ),
+          ],
+          if (ws.repo.canReopen(crop) &&
+              ws.repo.can('entry.correct') &&
+              ws.repo.can('money.edit'))
+            TextButton(
+              key: const Key('undo-harvest'),
+              onPressed: () async {
+                if (await confirm(
+                  context,
+                  text.undoHarvestQuestion,
+                  text.undoHarvest,
+                )) {
+                  final harvest = ws.repo.finalHarvest(crop['id'] as String)!;
+                  ws.repo.voidEntry('record', harvest['id'] as String);
+                  ws.save();
+                }
+              },
+              child: Text(text.undoHarvest),
+            ),
         ],
       ),
     );

@@ -19,6 +19,14 @@ class FakeServer implements HttpClientAdapter {
   /// What a pull returns, in order; the cursor is the position in this list.
   final changes = <Map<String, Object?>>[];
 
+  /// What the person may do; sent with every pull when set.
+  Map<String, Object?>? access;
+
+  final invites = <Map<String, Object?>>[];
+
+  void allow(List<String> permissions) =>
+      access = {'permissions': permissions, 'key': permissions.join(' ')};
+
   /// Operations received, and the answer to give for a type (default applied).
   final ops = <Map<String, dynamic>>[];
   final answers = <String, String>{};
@@ -113,6 +121,7 @@ class FakeServer implements HttpClientAdapter {
           'refreshToken': refreshToken,
           'user': {'id': 'u1'},
           'companies': companies,
+          'invites': invites,
         });
       case 'POST /auth/refresh':
         // Let concurrent callers pile up.
@@ -136,6 +145,7 @@ class FakeServer implements HttpClientAdapter {
     if (options.method == 'GET' && options.path.startsWith('/sync/pull')) {
       final cursor = int.parse(options.path.split('=').last);
       return reply(200, {
+        'access': ?access,
         'changes': changes.sublist(cursor),
         'cursor': changes.length,
         'more': false,
@@ -146,7 +156,39 @@ class FakeServer implements HttpClientAdapter {
         return reply(200, {
           'user': {'id': 'u1'},
           'companies': companies,
+          'invites': invites,
         });
+      case 'POST /me/invites/i1/accept':
+        invites.clear();
+        companies.add({
+          'tenantId': 'tenant-1',
+          'name': 'Ravi Aqua',
+          'role': 'worker',
+        });
+        return reply(200, {'tenantId': 'tenant-1'});
+      case 'GET /members':
+        return reply(200, {
+          'members': [
+            {
+              'id': 'm1',
+              'mobile': '+919000000001',
+              'role': 'owner',
+              'you': true,
+              'scopes': [
+                {'kind': 'company', 'targetId': null},
+              ],
+            },
+          ],
+          'invites': invites,
+        });
+      case 'POST /invites':
+        invites.add({
+          'id': 'i1',
+          'mobile': '+91${body['mobile']}',
+          'role': body['role'],
+          'scopes': body['scopes'],
+        });
+        return reply(201, {'id': 'i1'});
       case 'POST /tenants':
         if (companies.isEmpty) {
           addCompany(body['companyName'] as String);

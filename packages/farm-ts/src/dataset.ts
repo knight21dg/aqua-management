@@ -29,6 +29,9 @@ export class Dataset {
   /** Counted facts, oldest first. */
   readonly activeRecords: Fact[];
   readonly activeMoney: Money[];
+  /** Held for the owner to decide. Not counted anywhere. Oldest first. */
+  readonly heldRecords: Fact[];
+  readonly heldMoney: Money[];
 
   private readonly index: { [E in keyof Rows]: Map<string, Rows[E]> };
   private readonly recordsByCrop: Map<string, Fact[]>;
@@ -62,6 +65,8 @@ export class Dataset {
     this.crops = [...index.crop.values()].sort((a, b) => byText(b.startDate, a.startDate) || byText(b.id, a.id));
     this.activeRecords = [...index.record.values()].filter((r) => r.status === 'active').sort(byTime);
     this.activeMoney = [...index.money.values()].filter((m) => m.status === 'active').sort(byTime);
+    this.heldRecords = [...index.record.values()].filter((r) => r.status === 'review').sort(byTime);
+    this.heldMoney = [...index.money.values()].filter((m) => m.status === 'review').sort(byTime);
     this.recordsByCrop = grouped(this.activeRecords, (r) => r.cropId);
     this.moneyByCrop = grouped(this.activeMoney, (m) => m.cropId);
     this.cropsByPond = grouped(this.crops, (c) => c.pondId);

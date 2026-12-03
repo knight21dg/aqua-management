@@ -43,7 +43,7 @@ class SessionController extends Notifier<SessionState> {
       }
       final me = await _api.authed('GET', '/me');
       if (epoch != _epoch) return;
-      await _route(_userId(me), _companies(me));
+      await _route(_userId(me), _companies(me), _invites(me));
     } on SessionExpired {
       await _signedOut();
     } on NetworkError {
@@ -70,7 +70,9 @@ class SessionController extends Notifier<SessionState> {
       reply['accessToken'] as String,
       reply['refreshToken'] as String,
     );
-    await _afterSignIn(() => _route(_userId(reply), _companies(reply)));
+    await _afterSignIn(
+      () => _route(_userId(reply), _companies(reply), _invites(reply)),
+    );
   }
 
   /// [key] stays the same across retries, so only one company is created.
@@ -86,6 +88,25 @@ class SessionController extends Notifier<SessionState> {
         reply['tenantId'] as String,
         reply['accessToken'] as String,
       );
+    } on SessionExpired {
+      await _signedOut();
+      return;
+    }
+    await load();
+  }
+
+  /// Joins the company that sent the invitation and opens it. Throws for the
+  /// screen to show.
+  Future<void> acceptInvite(String id) async {
+    try {
+      final reply = await _api.authed('POST', '/me/invites/$id/accept');
+      final tenantId = reply['tenantId'] as String;
+      final switched = await _api.authed(
+        'POST',
+        '/auth/tenants/switch',
+        body: {'tenantId': tenantId},
+      );
+      await _api.useTenant(tenantId, switched['accessToken'] as String);
     } on SessionExpired {
       await _signedOut();
       return;
@@ -136,19 +157,23 @@ class SessionController extends Notifier<SessionState> {
     }
   }
 
-  Future<void> _route(String userId, List<Company> companies) async {
+  Future<void> _route(
+    String userId,
+    List<Company> companies, [
+    List<Invite> invites = const [],
+  ]) async {
     _lastUserId = userId;
     if (companies.isEmpty) {
-      state = const NeedsCompany();
+      state = NeedsCompany(invites);
       return;
     }
     final saved = await _api.tenantId();
     final current = companies.where((c) => c.tenantId == saved).firstOrNull;
     if (current != null) return _open(userId, current, companies);
-    if (companies.length == 1) {
+    if (companies.length == 1 && invites.isEmpty) {
       return _open(userId, companies.single, companies);
     }
-    state = ChooseCompany(companies);
+    state = ChooseCompany(companies, invites);
   }
 
   Future<void> _open(String userId, Company company, List<Company> all) async {
@@ -201,6 +226,11 @@ class SessionController extends Notifier<SessionState> {
   static List<Company> _companies(Map<String, dynamic> json) => [
     for (final c in json['companies'] as List)
       Company.fromJson(c as Map<String, dynamic>),
+  ];
+
+  static List<Invite> _invites(Map<String, dynamic> json) => [
+    for (final i in json['invites'] as List? ?? const [])
+      Invite.fromJson(i as Map<String, dynamic>),
   ];
 
   static String _userId(Map<String, dynamic> json) =>

@@ -1,7 +1,9 @@
+import { Prisma } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, Min, ValidateNested } from 'class-validator';
 import { logChange } from '../../shared/change-log';
 import { APPLIED, OpContext, Outcome, parse, Rejected, toDate } from '../../shared/operation';
+import { freezeStockCost } from '../inventory/stock.cost';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -65,12 +67,52 @@ export async function cropStock({ tx, tenantId }: OpContext, payload: unknown): 
 }
 
 /** Closes a crop that ends without a final harvest, for example after a disease loss. */
-export async function cropClose({ tx, tenantId }: OpContext, payload: unknown): Promise<Outcome> {
+export async function cropClose(context: OpContext, payload: unknown): Promise<Outcome> {
+  const { tx } = context;
   const d = parse(CropClose, payload);
   const crop = await tx.crop.findUnique({ where: { id: d.cropId } });
   if (!crop) throw new Rejected('unknown_crop');
-  if (crop.status === 'closed') return APPLIED;
-  await tx.crop.update({ where: { id: crop.id }, data: { status: 'closed', closedAt: new Date() } });
-  await logChange(tx, tenantId, 'crop', crop.id);
+  await closeCrop(context, crop.id);
   return APPLIED;
+}
+
+/** Closes a crop, once, and fixes its stock cost as it stands. */
+export async function closeCrop(context: OpContext, cropId: string) {
+  const changed = await context.tx.crop.updateMany({
+    where: { id: cropId, status: { not: 'closed' } },
+    data: { status: 'closed', closedAt: new Date() },
+  });
+  if (changed.count) await freezeStockCost(context, cropId);
+}
+
+/** The owner chooses to bring a closed crop's stock cost up to date, for example after a late bill. */
+export async function cropRecost(context: OpContext, payload: unknown): Promise<Outcome> {
+  const d = parse(CropClose, payload);
+  const crop = await context.tx.crop.findUnique({ where: { id: d.cropId } });
+  if (!crop) throw new Rejected('unknown_crop');
+  if (crop.status !== 'closed') throw new Rejected('crop_not_closed');
+  await freezeStockCost(context, crop.id);
+  return APPLIED;
+}
+
+/**
+ * Undoes a close that came from a final harvest entered by mistake. Refused once the pond has a newer
+ * crop, because a pond has one running crop at a time.
+ */
+export async function reopenCrop({ tx, tenantId }: OpContext, cropId: string) {
+  const crop = await tx.crop.findUniqueOrThrow({ where: { id: cropId } });
+  const newer = await tx.crop.findFirst({
+    where: {
+      pondId: crop.pondId,
+      id: { not: cropId },
+      deletedAt: null,
+      OR: [{ status: { not: 'closed' } }, { createdAt: { gt: crop.createdAt } }],
+    },
+  });
+  if (newer) throw new Rejected('pond_has_newer_crop');
+  await tx.crop.update({
+    where: { id: cropId },
+    data: { status: 'stocked', closedAt: null, frozenStock: Prisma.DbNull },
+  });
+  await logChange(tx, tenantId, 'crop', cropId);
 }

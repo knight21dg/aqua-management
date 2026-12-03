@@ -1,23 +1,33 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  attentionList,
   Change,
   costBreakdown,
   CropView,
   cropViews,
   Dataset,
+  dealerDues,
   demoChanges,
   expiringPurchases,
+  farmAnswer,
   farmRollups,
+  groupTotals,
   growthSeries,
+  measureGroups,
   median,
   metricByKey,
   METRICS,
+  pondRows,
   pondUse,
+  rankAnswer,
   rankGroup,
   sideBySide,
   stockBook,
+  stockTotals,
+  weightOf,
   toCsv,
+  verdicts,
   waterAlerts,
 } from '../src';
 
@@ -160,4 +170,155 @@ test('rows the server marks superseded, void or held are not counted', () => {
 test('spreadsheet files cannot run formulas, and keep commas, quotes and negative numbers', () => {
   const csv = toCsv(['name', 'n'], [['=HYPERLINK("x")', -5], ['@a', null], ['Pond, "one"', 1.5]]);
   assert.equal(csv, 'name,n\r\n"\'=HYPERLINK(""x"")",-5\r\n\'@a,\r\n"Pond, ""one""",1.5\r\n');
+});
+
+/** A farm with one troubled pond, one quiet pond, an empty pond and entries waiting for the owner. */
+function troubled() {
+  const crop = (id: string, pondId: string, status: 'stocked' | 'closed') =>
+    ({ entity: 'crop', data: { id, pondId, species: 'vannamei', status, startDate: '2026-09-01', stockingDate: '2026-09-01', plCount: 1000 } }) as const;
+  const pond = (id: string, farmId: string) =>
+    ({ entity: 'pond', data: { id, farmId, name: id, areaM2: 4046.86 } }) as const;
+  const record = (id: string, type: string, data: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+    ({ entity: 'record', data: { id, type, localDate: today, occurredAt: today, data, status: 'active', ...extra } }) as Change;
+  const changes: Change[] = [
+    { entity: 'farm', data: { id: 'f1', name: 'One' } },
+    { entity: 'farm', data: { id: 'f2', name: 'Two' } },
+    pond('bad', 'f1'),
+    pond('quiet', 'f1'),
+    pond('empty', 'f2'),
+    crop('c-bad', 'bad', 'stocked'),
+    crop('c-quiet', 'quiet', 'stocked'),
+    { entity: 'product', data: { id: 'p', name: 'Feed', type: 'feed', unit: 'kg' } },
+    { entity: 'dealer', data: { id: 'd1', name: 'Owed' } },
+    { entity: 'dealer', data: { id: 'd2', name: 'Advance' } },
+    record('water', 'water', { session: 'morning', doMgL: 2 }, { cropId: 'c-bad' }),
+    // Used, never bought.
+    record('used', 'feed', { mealNo: 1, quantityG: 5000, productId: 'p' }, { cropId: 'c-bad' }),
+    // An expired batch of another farm.
+    record('old', 'receipt', { productId: 'p', quantity: 1000, expiryDate: '2026-01-01' }, { farmId: 'f2' }),
+    // A held harvest and its price are one matter.
+    record('held', 'harvest', {}, { cropId: 'c-quiet', status: 'review', reviewReason: 'duplicate' }),
+    { entity: 'money', data: { id: 'price', recordId: 'held', cropId: 'c-quiet', type: 'harvest_money', localDate: today, occurredAt: today, data: {}, status: 'review' } },
+    // A dealer payment belongs to the company.
+    { entity: 'money', data: { id: 'pay-held', type: 'dealer_payment', localDate: today, occurredAt: today, data: { dealerId: 'd1', amountPaise: 5 }, status: 'review' } },
+    { entity: 'money', data: { id: 'buy', type: 'purchase', localDate: today, occurredAt: today, data: { dealerId: 'd1', payment: 'credit', totalPaise: 900 }, status: 'active' } },
+    { entity: 'money', data: { id: 'pay', type: 'dealer_payment', localDate: today, occurredAt: today, data: { dealerId: 'd2', amountPaise: 100 }, status: 'active' } },
+  ];
+  const d = new Dataset(changes);
+  const book = stockBook(d);
+  return { d, book, all: cropViews(d, book, today) };
+}
+
+test('attention: most pressing first, one row for each matter', () => {
+  const { d, all } = troubled();
+  const list = attentionList(d, all, today);
+  assert.deepEqual(
+    list.map((i) => [i.priority, i.kind, i.pondId]),
+    [
+      ['urgent', 'water', 'bad'],
+      ['important', 'review', 'quiet'],
+      ['important', 'review', null],
+      ['important', 'noEntry', 'quiet'],
+      ['important', 'expiry', null],
+      ['check', 'unbought', 'bad'],
+    ],
+  );
+  const held = list[1]!;
+  assert.equal(held.kind === 'review' && held.reason, 'duplicate');
+});
+
+test('attention: a chosen farm keeps its own matters and those of the whole company', () => {
+  const { d, all } = troubled();
+  assert.deepEqual(attentionList(d, all, today, 'f2').map((i) => i.kind), ['review', 'expiry']);
+  assert.ok(attentionList(d, all, today, 'f1').every((i) => i.kind !== 'expiry'));
+});
+
+test('attention: a closed crop whose stock cost has moved is listed', () => {
+  const v = view('done', { stockCostPaise: 100, stockCostNowPaise: 140 });
+  const items = attentionList(new Dataset([]), [v], today);
+  assert.deepEqual(items.map((i) => [i.priority, i.kind]), [['check', 'stockCost']]);
+});
+
+test('pond states: the most pressing word; empty ponds are listed too', () => {
+  const { d, all } = troubled();
+  assert.deepEqual(
+    pondRows(d, all, today).map((r) => [r.pond.id, r.state]).sort(),
+    [['bad', 'danger'], ['empty', 'idle'], ['quiet', 'noEntry']],
+  );
+  assert.equal(pondRows(d, all, today, 'f2').length, 1);
+});
+
+test('dealer dues: money paid in advance is shown apart and taken off', () => {
+  const dues = dealerDues(troubled().d);
+  assert.deepEqual([dues.netPaise, dues.advancePaise, dues.owedTo], [800, 100, 1]);
+});
+
+test('store totals follow the chosen farm', () => {
+  const { d, book } = troubled();
+  assert.deepEqual(stockTotals(d, book, today, 'f1'), {
+    valuePaise: 0, linesInStore: 0, productsInStore: 0, linesShort: 1, expired: 0, expiringSoon: 0,
+  });
+  assert.equal(stockTotals(d, book, today, 'f2').expired, 1);
+});
+
+test('group totals: missing is not zero, ratios are weighted, stages are not mixed', () => {
+  const t = groupTotals([
+    view('big', { feedG: 1_500_000, harvestedG: 1_000_000, fcr: 1.5, costPaise: 100, revenuePaise: 400, profitPaise: 300 }),
+    view('small', { feedG: 100_000, harvestedG: 100_000, fcr: 1, costPaise: 100, revenuePaise: 200, profitPaise: 100 }),
+    view('none', { feedG: 0, harvestedG: 0, fcr: null, costPaise: 0, revenuePaise: 0, profitPaise: null }),
+  ]);
+  assert.deepEqual(t.profitPaise, { value: 400, counted: 2, of: 3 });
+  assert.deepEqual(t.costPaise, { value: 200, counted: 2, of: 3 });
+  assert.deepEqual(t.fcr, { value: 1.4545, counted: 2, of: 3 });
+  assert.equal(groupTotals([]).profitPaise.value, null);
+  assert.throws(() => groupTotals([running[0]!, closed[0]!]), RangeError);
+});
+
+test('a ranking answered in words: leaders, laggards and what was left out', () => {
+  const group = [
+    view('a', { costPerKgPaise: 300, costPaise: 1 }),
+    view('b', { costPerKgPaise: 250, costPaise: 1 }),
+    view('none', { costPerKgPaise: null, costPaise: 1 }),
+    view('short', { costPerKgPaise: 10, costPaise: 1, costIncomplete: true }),
+  ];
+  const answer = rankAnswer('costPerKg', rankGroup(group, 'costPerKg'));
+  assert.deepEqual(answer.first.map((r) => r.view.crop.id), ['b']);
+  assert.deepEqual(answer.last.map((r) => r.view.crop.id), ['a']);
+  assert.deepEqual([answer.counted, answer.missing, answer.unreliable, answer.level], [2, 1, 1, false]);
+});
+
+test('verdicts name the measures a crop does better and worse on', () => {
+  const rows = sideBySide(
+    [view('base', { fcr: 1.5, feedG: 1, abwG: 30 }), view('new', { fcr: 1.2, feedG: 1, abwG: 20 })],
+    0,
+  );
+  const v = verdicts(rows, 1);
+  assert.ok(v.better.includes('fcr'));
+  assert.ok(v.worse.includes('abw'));
+});
+
+test('crop measures are grouped; those that cannot apply are not waited for', () => {
+  const keys = (list: { metric: { key: string } }[]) => list.map((x) => x.metric.key);
+  const open = view('run', { closed: false, roiPercent: null, biomassG: null, harvestedG: 0 });
+  const [growth, , money] = measureGroups(open);
+  assert.ok(keys(growth!.waiting).includes('biomass'));
+  assert.ok(!keys(money!.waiting).includes('roi'));
+  assert.ok(!keys(measureGroups(view('done', {}))[0]!.waiting).includes('biomass'));
+});
+
+test('farms answered in words: leader and trailer; short cost takes no part', () => {
+  const rows = farmRollups([
+    view('a', { harvestedG: 1000, costPaise: 500, profitPaise: 100 }, 'low'),
+    view('b', { harvestedG: 1000, costPaise: 200, profitPaise: 900 }, 'high'),
+    view('c', { harvestedG: 1000, costPaise: 1, profitPaise: 9999, costIncomplete: true }, 'short'),
+  ]);
+  const answer = farmAnswer(rows);
+  assert.deepEqual([answer.profitPerAcre!.first.farm.id, answer.profitPerAcre!.last.farm.id], ['high', 'low']);
+  assert.deepEqual([answer.costPerKg!.first.farm.id, answer.costPerKg!.counted, answer.unreliable], ['high', 2, 1]);
+  assert.equal(farmAnswer([]).costPerKg, null);
+});
+
+test('the average of one sample', () => {
+  const sample = { id: 's', type: 'sampling', localDate: today, occurredAt: today, status: 'active', data: { count: 100, totalWeightG: 2288 } };
+  assert.equal(weightOf(sample), 22.88);
 });

@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { ACCESS_RULE, AccessRule, Auth, ROLE_PERMISSIONS } from '../../shared/access';
+import { ACCESS_RULE, AccessRule, Auth, accessOf } from '../../shared/access';
 import { AppError } from '../../shared/errors';
 import { PrismaService } from '../../shared/prisma.service';
 import { withTenant } from '../../shared/tenancy';
@@ -41,13 +41,14 @@ export class AccessGuard implements CanActivate {
 
     const { tenantId, membershipId } = claims;
     if (!tenantId || !membershipId) throw new AppError('TENANT_REQUIRED');
-    const membership = await withTenant(this.prisma, tenantId, (tx) =>
-      tx.membership.findFirst({ where: { id: membershipId, userId: claims.userId, tenantId, revokedAt: null } }),
-    );
-    if (!membership || !ROLE_PERMISSIONS[membership.roleKey]?.includes(rule.permission)) {
-      throw new AppError('FORBIDDEN');
-    }
-    request.auth.tenant = { tenantId, membershipId, role: membership.roleKey };
+    const access = await withTenant(this.prisma, tenantId, async (tx) => {
+      const membership = await tx.membership.findFirst({
+        where: { id: membershipId, userId: claims.userId, tenantId, revokedAt: null },
+      });
+      return membership && accessOf(tx, tenantId, membershipId, membership.roleKey);
+    });
+    if (!access?.permissions.includes(rule.permission)) throw new AppError('FORBIDDEN');
+    request.auth.tenant = { tenantId, membershipId, ...access };
     return true;
   }
 }

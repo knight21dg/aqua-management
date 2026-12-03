@@ -12,6 +12,7 @@ import '../domain/summary.dart';
 import 'alerts_screen.dart';
 import 'attention_screen.dart';
 import 'format.dart';
+import 'members_screen.dart';
 import 'forms.dart';
 import 'pond_screen.dart';
 import 'reminder_scheduler.dart';
@@ -89,18 +90,26 @@ class _Ponds extends ConsumerWidget {
         title: Text(text.myPonds),
         actions: [
           const LanguageButton(),
-          PopupMenuButton<String>(
-            key: const Key('add-menu'),
-            icon: const Icon(Icons.add),
-            tooltip: text.add,
-            onSelected: (value) => value == 'pond'
-                ? showAddPond(context, ws)
-                : showAddFarm(context, ws),
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'pond', child: Text(text.addPond)),
-              PopupMenuItem(value: 'farm', child: Text(text.addFarm)),
-            ],
-          ),
+          if (ws.sync != null && ws.repo.can('staff.manage'))
+            IconButton(
+              key: const Key('members'),
+              icon: const Icon(Icons.group),
+              tooltip: text.members,
+              onPressed: () => open(MembersScreen(ws: ws)),
+            ),
+          if (ws.repo.can('farm.manage'))
+            PopupMenuButton<String>(
+              key: const Key('add-menu'),
+              icon: const Icon(Icons.add),
+              tooltip: text.add,
+              onSelected: (value) => value == 'pond'
+                  ? showAddPond(context, ws)
+                  : showAddFarm(context, ws),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'pond', child: Text(text.addPond)),
+                PopupMenuItem(value: 'farm', child: Text(text.addFarm)),
+              ],
+            ),
           IconButton(
             key: const Key('sign-out'),
             icon: const Icon(Icons.logout),
@@ -120,16 +129,17 @@ class _Ponds extends ConsumerWidget {
               child: Text(title, style: Theme.of(context).textTheme.titleLarge),
             ),
             SyncChip(ws: ws),
-            Card(
-              margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-              child: ListTile(
-                key: const Key('stock'),
-                leading: const Icon(Icons.inventory_2_outlined),
-                title: Text(text.stockAndDealers),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => open(StockScreen(ws: ws)),
+            if (ws.repo.can('stock.manage') || ws.repo.can('money.view'))
+              Card(
+                margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: ListTile(
+                  key: const Key('stock'),
+                  leading: const Icon(Icons.inventory_2_outlined),
+                  title: Text(text.stockAndDealers),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => open(StockScreen(ws: ws)),
+                ),
               ),
-            ),
             if (attention > 0)
               Card(
                 margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -187,13 +197,14 @@ class _Ponds extends ConsumerWidget {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
-                    IconButton(
-                      key: Key('limits-${farm['name']}'),
-                      icon: const Icon(Icons.tune),
-                      tooltip: text.farmLimits,
-                      onPressed: () =>
-                          showFarmSettings(context, ws, farm['id'] as String),
-                    ),
+                    if (ws.repo.can('farm.manage'))
+                      IconButton(
+                        key: Key('limits-${farm['name']}'),
+                        icon: const Icon(Icons.tune),
+                        tooltip: text.farmLimits,
+                        onPressed: () =>
+                            showFarmSettings(context, ws, farm['id'] as String),
+                      ),
                   ],
                 ),
               ),

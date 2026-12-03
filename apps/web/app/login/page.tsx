@@ -1,9 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { chooseDemo } from '../../components/data';
-import { useView, ViewControls } from '../../components/view';
+import { LanguageSwitch, useView, ViewControls } from '../../components/view';
 import type { Key } from '../../lib/i18n';
 import { BRAND } from '../../lib/theme';
 
@@ -30,6 +30,11 @@ export default function SignIn() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [error, setError] = useState<Key | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Sent back here because this person may not see money.
+  useEffect(() => {
+    if (window.location.search.includes('denied=1')) setError('errWebMoney');
+  }, []);
 
   async function post<T>(path: string, body: object): Promise<T | null> {
     setBusy(true);
@@ -72,7 +77,10 @@ export default function SignIn() {
 
   return (
     <main className="sign-in">
-      <p className="brand">{BRAND.name}</p>
+      <div className="sign-in-head">
+        <p className="brand">{BRAND.name}</p>
+        <LanguageSwitch />
+      </div>
       <h1>{step === 'company' ? t('chooseCompany') : t('signIn')}</h1>
 
       {(step === 'mobile' || step === 'code') && (

@@ -1,6 +1,6 @@
 # AquaFlow
 
-Telugu-first, offline-capable shrimp and fish farm management. Working name.
+Offline-capable shrimp and fish farm management, in English with Telugu as an option. Working name.
 
 Start with [docs/README.md](docs/README.md). What works today: [status](docs/03-senior/status.md). Designs there are **proposed**, not approved.
 
@@ -11,7 +11,8 @@ Start with [docs/README.md](docs/README.md). What works today: [status](docs/03-
 | `apps/api` | NestJS API, SQL migrations, tenant isolation | login, sign-up, crops, daily entries, stock, money, sync, tenant isolation |
 | `apps/web` | Next.js dashboard | owner dashboard, read-only; dealer and admin not built |
 | `packages/farm-ts` | crop figures, comparisons and ledger used by the web | tested against the phone on a shared fixture |
-| `apps/mobile` | Flutter Android app | offline daily entry, crop figures, sync and demo farm in Telugu, English, Hindi |
+| `apps/mcp` | read-only MCP server and Claude API example over the sample farm | experiment; see the AI and MCP guide |
+| `apps/mobile` | Flutter Android app | offline daily entry, crop figures, sync and demo farm in English, Telugu, Hindi |
 | `packages/calc-spec` | golden test vectors for the formulas | in use |
 | `packages/calc-ts`, `packages/calc-dart` | the two calculation libraries | implemented |
 | `packages/api-contract` | OpenAPI document and generated clients | not started |

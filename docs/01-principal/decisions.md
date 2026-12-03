@@ -53,3 +53,7 @@ All are **Proposed** until the technical lead accepts them, unless marked otherw
 ### ADR-017 Web dashboard reads the sync feed — Proposed
 **Decision:** the first web dashboard is read-only. The Next.js server holds the session in `httpOnly` cookies and fetches the same feed the phone pulls; the browser computes figures with `packages/farm-ts`, which a shared fixture holds equal to the phone's Dart code. Styling is plain CSS with variables and the charts are hand-written; no UI, chart or data-fetching library is added. **Why:** no second set of read APIs or formulas to keep in step, and one write path. **Cost:** the whole history downloads on each load, and the crop rules exist in two languages. **Revisit:** when a load takes over about 2 s at pilot size (add server read models), or when the web must write.
 
+### ADR-018 Stock cost is fixed when a crop closes — Proposed (amends ADR-016)
+**Decision:** at close the server stores the first-in-first-out cost of each stock use of that crop; phone and web show those figures. If today's bills would give another cost, both say so, and the owner may update it from the phone. **Why:** a reported profit must not move unseen, and a bill that arrives after closing must still be able to complete it. **Cost:** until updated, closed-crop costs and the store's value may not add up to what was bought. A crop closed offline shows live figures until it syncs.
+
+Note (2 December 2026): the owner asked how to add AI and MCP. `apps/mcp` is an experiment on invented data; ADR-014 stands until the owner changes it.

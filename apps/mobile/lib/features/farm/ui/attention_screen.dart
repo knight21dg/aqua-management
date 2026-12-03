@@ -32,6 +32,11 @@ class AttentionScreen extends StatelessWidget {
           'already_corrected' => text.reasonCorrected,
           'pond_has_active_crop' => text.reasonActiveCrop,
           'use_stock' => text.useStock,
+          'forbidden' => text.reasonForbidden,
+          'duplicate_purchase' => text.reasonDuplicatePurchase,
+          'duplicate_money' => text.reasonDuplicateMoney,
+          'bought_into_stock' => text.reasonBoughtIntoStock,
+          'pond_has_newer_crop' => text.reasonNewerCrop,
           _ => '${text.reasonOther} (${code ?? '?'})',
         };
 
@@ -61,23 +66,32 @@ class AttentionScreen extends StatelessWidget {
                         Wrap(
                           spacing: 8,
                           children: [
-                            FilledButton.tonal(
-                              onPressed: () {
-                                ws.repo.acceptEntry(
-                                  kind,
-                                  entry['id'] as String,
-                                );
-                                ws.save();
-                              },
-                              child: Text(text.useThis),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                ws.repo.voidEntry(kind, entry['id'] as String);
-                                ws.save();
-                              },
-                              child: Text(text.discard),
-                            ),
+                            if (ws.repo.can(
+                              kind == 'money' ? 'money.edit' : 'entry.correct',
+                            ))
+                              FilledButton.tonal(
+                                onPressed: () {
+                                  ws.repo.acceptEntry(
+                                    kind,
+                                    entry['id'] as String,
+                                  );
+                                  ws.save();
+                                },
+                                child: Text(text.useThis),
+                              ),
+                            if (ws.repo.can(
+                              kind == 'money' ? 'money.edit' : 'entry.correct',
+                            ))
+                              TextButton(
+                                onPressed: () {
+                                  ws.repo.voidEntry(
+                                    kind,
+                                    entry['id'] as String,
+                                  );
+                                  ws.save();
+                                },
+                                child: Text(text.discard),
+                              ),
                           ],
                         ),
                       ],

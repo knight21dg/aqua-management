@@ -6,11 +6,10 @@ import { FarmService } from './farm.service';
 export class FarmController {
   constructor(private readonly farms: FarmService) {}
 
-  // Owner only until member scopes exist, so nobody sees farms outside their scope.
   // Not paginated yet.
-  @RequirePermission('farm.manage')
+  @RequirePermission('farm.view')
   @Get()
   list(@CurrentAuth() me: Auth) {
-    return this.farms.list(me.tenant!.tenantId);
+    return this.farms.list(me.tenant!.tenantId, me.tenant!.scope);
   }
 }

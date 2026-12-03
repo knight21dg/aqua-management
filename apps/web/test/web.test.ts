@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { bare, byUnit } from '../lib/format';
 import { sameOrigin, singleFlight } from '../lib/server/security';
 import { DICTIONARIES, translator } from '../lib/i18n';
-import { ACCENTS, SURFACES, themeCss } from '../lib/theme';
+import { ACCENTS, BOOT_SCRIPT, LANGUAGE_KEY, STORAGE_KEY, SURFACES, themeCss } from '../lib/theme';
 
 /** WCAG 2 contrast ratio of two #rrggbb colours. */
 function contrast(a: string, b: string): number {
@@ -49,7 +50,7 @@ test('both languages fill the same placeholders', () => {
     assert.ok(DICTIONARIES.te[key].trim(), key);
     assert.deepEqual(names(DICTIONARIES.te[key]), names(DICTIONARIES.en[key]), key);
   }
-  assert.equal(translator('en')('basedOn', { n: 2, total: 5 }), 'From 2 of 5');
+  assert.equal(translator('en')('fromPonds', { n: 2, total: 5 }), 'From 2 of 5 ponds');
 });
 
 test('only this site may post', () => {
@@ -68,4 +69,21 @@ test('requests that arrive together share one refresh; a failure is not kept', a
   assert.equal(await once('b', work), 2);
   await assert.rejects(once('c', async () => Promise.reject(new Error('no'))));
   assert.equal(await once('c', work), 3);
+});
+
+test('each measure keeps its decimals, so that columns line up', () => {
+  assert.deepEqual([bare('ratio', 1.3), bare('g', 6.8), bare('percent', 83.57), bare('paisePerKg', 17600)], ['1.30', '6.80', '83.6', '176.00']);
+  assert.equal(byUnit('gPerDay', 0.2), '0.20 g');
+});
+
+test('the first paint is English unless the viewer picked Telugu', () => {
+  const paint = (saved: Record<string, string>) => {
+    const root = { lang: 'en', dataset: {} as Record<string, string> };
+    new Function('localStorage', 'document', BOOT_SCRIPT)({ getItem: (k: string) => saved[k] ?? null }, { documentElement: root });
+    return root.lang;
+  };
+  assert.equal(paint({}), 'en');
+  // Saved without being asked by earlier versions.
+  assert.equal(paint({ [STORAGE_KEY]: '{"language":"te","mode":"dark"}' }), 'en');
+  assert.equal(paint({ [LANGUAGE_KEY]: 'te' }), 'te');
 });

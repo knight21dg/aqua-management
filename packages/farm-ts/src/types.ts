@@ -25,6 +25,8 @@ export interface Crop {
   stockingDate?: string | null;
   plCount?: number | null;
   hatchery?: string | null;
+  /** Stock cost fixed when the crop closed: record id to [paise, quantity without a purchase]. */
+  frozenStock?: Record<string, [number, number]> | null;
 }
 
 /** A daily or stock fact. `data` depends on `type`. */
@@ -37,6 +39,8 @@ export interface Fact {
   occurredAt: string;
   data: Record<string, unknown>;
   status: string;
+  /** Why the server holds a row whose status is "review". */
+  reviewReason?: string | null;
 }
 
 /** A money fact. A harvest's or purchase's price points at its record. */

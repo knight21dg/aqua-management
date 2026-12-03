@@ -55,24 +55,27 @@ class StockScreen extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _action(
-                    'add-purchase',
-                    Icons.add_shopping_cart,
-                    text.addPurchase,
-                    () => showPurchase(context, ws),
-                  ),
-                  _action(
-                    'add-product',
-                    Icons.add_box_outlined,
-                    text.addProduct,
-                    () => showAddProduct(context, ws),
-                  ),
-                  _action(
-                    'dealers',
-                    Icons.store,
-                    text.dealers,
-                    () => _push(context, DealersScreen(ws: ws)),
-                  ),
+                  if (ws.repo.can('stock.manage') && ws.repo.can('money.edit'))
+                    _action(
+                      'add-purchase',
+                      Icons.add_shopping_cart,
+                      text.addPurchase,
+                      () => showPurchase(context, ws),
+                    ),
+                  if (ws.repo.can('stock.manage'))
+                    _action(
+                      'add-product',
+                      Icons.add_box_outlined,
+                      text.addProduct,
+                      () => showAddProduct(context, ws),
+                    ),
+                  if (ws.repo.can('money.view'))
+                    _action(
+                      'dealers',
+                      Icons.store,
+                      text.dealers,
+                      () => _push(context, DealersScreen(ws: ws)),
+                    ),
                 ],
               ),
               if (lines.isEmpty)
@@ -96,7 +99,8 @@ class StockScreen extends StatelessWidget {
                         subtitle: Text(
                           [
                             '${number(line.quantity / 1000)} ${unitOf(line.productId)}',
-                            '${text.stockValue}: ${rupees(line.valuePaise)}',
+                            if (ws.repo.can('money.view'))
+                              '${text.stockValue}: ${rupees(line.valuePaise)}',
                             if (line.shortQuantity > 0)
                               text.usedWithoutBill(
                                 '${number(line.shortQuantity / 1000)} ${unitOf(line.productId)}',
@@ -116,20 +120,24 @@ class StockScreen extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   title: Text(describe(text, p, ws.repo)),
                   subtitle: Text('${p['localDate']}'),
-                  trailing: IconButton(
-                    tooltip: text.remove,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      if (await confirm(
-                        context,
-                        '${text.removeQuestion}\n\n${describe(text, p, ws.repo)}',
-                        text.remove,
-                      )) {
-                        ws.repo.voidEntry('record', p['id'] as String);
-                        ws.save();
-                      }
-                    },
-                  ),
+                  trailing:
+                      !(ws.repo.can('entry.correct') &&
+                          ws.repo.can('money.edit'))
+                      ? null
+                      : IconButton(
+                          tooltip: text.remove,
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () async {
+                            if (await confirm(
+                              context,
+                              '${text.removeQuestion}\n\n${describe(text, p, ws.repo)}',
+                              text.remove,
+                            )) {
+                              ws.repo.voidEntry('record', p['id'] as String);
+                              ws.save();
+                            }
+                          },
+                        ),
                 ),
             ],
           ),
@@ -160,12 +168,13 @@ class DealersScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              _action(
-                'add-dealer',
-                Icons.person_add,
-                text.addDealer,
-                () => showAddDealer(context, ws),
-              ),
+              if (ws.repo.can('money.edit'))
+                _action(
+                  'add-dealer',
+                  Icons.person_add,
+                  text.addDealer,
+                  () => showAddDealer(context, ws),
+                ),
               if (dealers.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
@@ -221,19 +230,22 @@ class DealerScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 12),
-              FilledButton.icon(
-                key: const Key('pay'),
-                onPressed: () => showPayDealer(context, ws, dealerId),
-                icon: const Icon(Icons.payments),
-                label: Text(text.payDealer),
-              ),
+              if (ws.repo.can('money.edit'))
+                FilledButton.icon(
+                  key: const Key('pay'),
+                  onPressed: () => showPayDealer(context, ws, dealerId),
+                  icon: const Icon(Icons.payments),
+                  label: Text(text.payDealer),
+                ),
               for (final entry in ws.repo.dealerEntries(dealerId).reversed)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(describe(text, entry, ws.repo)),
                   subtitle: Text('${entry['localDate']}'),
                   // A purchase is removed on the stock screen, with its stock.
-                  trailing: entry['type'] != 'dealer_payment'
+                  trailing:
+                      entry['type'] != 'dealer_payment' ||
+                          !ws.repo.can('money.edit')
                       ? null
                       : IconButton(
                           tooltip: text.remove,

@@ -27,7 +27,9 @@ export class SignupService {
         await tx.tenant.create({
           data: { id: tenantId, name: input.companyName.trim(), createdBy: userId, signupKey },
         });
-        await tx.membership.create({ data: { tenantId, userId, roleKey: 'owner' } });
+        await tx.$executeRaw`SELECT seed_roles(${tenantId}::uuid)`;
+        const owner = await tx.membership.create({ data: { tenantId, userId, roleKey: 'owner' } });
+        await tx.memberScope.create({ data: { tenantId, membershipId: owner.id, kind: 'company' } });
         await this.farms.createWithPonds(tx, tenantId, {
           name: input.farmName.trim(),
           species: input.species,

@@ -38,6 +38,7 @@ interface Loaded {
   changes: Change[];
   today: string;
   demo: boolean;
+  at: Date;
 }
 
 export interface FarmData {
@@ -53,6 +54,10 @@ export interface FarmData {
   farmId: string;
   setFarmId: (id: string) => void;
   reload: () => void;
+  loadedAt: Date;
+  refreshing: boolean;
+  /** The last refresh failed; the figures shown are the older ones. */
+  refreshFailed: boolean;
 }
 
 const Context = createContext<FarmData | null>(null);
@@ -70,25 +75,33 @@ export function DataProvider({
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState(false);
   const [farmId, setFarmId] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const reload = useCallback(async () => {
     setError(false);
     const today = localToday();
     if (isDemoChosen()) {
-      setLoaded({ company: '', changes: demoChanges(today), today, demo: true });
+      setLoaded({ company: '', changes: demoChanges(today), today, demo: true, at: new Date() });
       return;
     }
+    setBusy(true);
     try {
       const response = await fetch('/api/snapshot', { cache: 'no-store' });
       if (response.status === 401) {
         router.replace('/login');
         return;
       }
+      if (response.status === 403) {
+        router.replace('/login?denied=1');
+        return;
+      }
       if (!response.ok) throw new Error(String(response.status));
       const body = (await response.json()) as { company: string; changes: Change[] };
-      setLoaded({ ...body, today, demo: false });
+      setLoaded({ ...body, today, demo: false, at: new Date() });
     } catch {
       setError(true);
+    } finally {
+      setBusy(false);
     }
   }, [router]);
 
@@ -116,8 +129,11 @@ export function DataProvider({
       farmId,
       setFarmId,
       reload: () => void reload(),
+      loadedAt: loaded.at,
+      refreshing: busy,
+      refreshFailed: error,
     };
-  }, [loaded, computed, farmId, reload]);
+  }, [loaded, computed, farmId, reload, busy, error]);
 
   // A failed refresh keeps the figures already shown.
   if (!value) return <>{error ? failed(() => void reload()) : loading}</>;

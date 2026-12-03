@@ -778,4 +778,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderTitle => 'Today\'s pond entry is due';
+
+  @override
+  String get undoHarvest => 'Undo the final harvest';
+
+  @override
+  String get undoHarvestQuestion =>
+      'Remove the final harvest and open this crop again?';
+
+  @override
+  String stockCostNow(String amount) {
+    return 'Bills changed after this crop closed. Its stock cost would now be $amount.';
+  }
+
+  @override
+  String get updateStockCost => 'Update stock cost';
+
+  @override
+  String get reasonDuplicatePurchase =>
+      'A purchase like this is already recorded. Use this only if it is a second delivery.';
+
+  @override
+  String get reasonDuplicateMoney =>
+      'The same amount is already recorded for this day. Use this only if it was paid twice.';
+
+  @override
+  String get reasonBoughtIntoStock =>
+      'This is now bought into stock, so it may be counted twice. Use this only if it was bought separately.';
+
+  @override
+  String get reasonNewerCrop => 'The pond already has a newer crop.';
+
+  @override
+  String get members => 'People';
+
+  @override
+  String get inviteMember => 'Invite a person';
+
+  @override
+  String get wholeCompany => 'Whole company';
+
+  @override
+  String get choosePlace => 'Choose at least one farm or pond';
+
+  @override
+  String get invitesWaiting => 'Invitations waiting';
+
+  @override
+  String get inviteNote =>
+      'Ask the person to sign in with this number within 7 days. No message is sent yet.';
+
+  @override
+  String removeMemberQuestion(String mobile) {
+    return 'Remove $mobile from the company?';
+  }
+
+  @override
+  String get you => 'you';
+
+  @override
+  String invitedAs(String company, String role) {
+    return '$company invited you as $role';
+  }
+
+  @override
+  String get joinCompany => 'Join';
+
+  @override
+  String get reasonForbidden => 'You do not have access to make this change.';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleManager => 'Manager';
+
+  @override
+  String get roleSupervisor => 'Supervisor';
+
+  @override
+  String get roleWorker => 'Pond worker';
+
+  @override
+  String get roleTechnician => 'Technician';
+
+  @override
+  String get roleStorekeeper => 'Storekeeper';
+
+  @override
+  String get roleAccountant => 'Accountant';
 }

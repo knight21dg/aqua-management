@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 const MAX_PAGES = 400;
 
 interface Page {
+  access: { permissions: string[] };
   changes: Change[];
   cursor: number;
   more: boolean;
@@ -25,6 +26,8 @@ export const GET = (request: NextRequest) =>
       if (page === MAX_PAGES) throw new ApiFailure(413, { code: 'TOO_LARGE' });
       // Each page may need the refreshed token, so each goes through the session.
       const next = await withSession((token) => api<Page>(`/sync/pull?cursor=${cursor}`, { token }));
+      // The dashboard is about money; without that permission its figures would be wrong, not just hidden.
+      if (!next.access.permissions.includes('money.view')) throw new ApiFailure(403, { code: 'NO_MONEY' });
       changes.push(...next.changes);
       cursor = next.cursor;
       if (!next.more) break;

@@ -329,16 +329,73 @@ void main() {
     test('removing a purchase removes its price and its debt', () {
       buy('2026-11-01', 100, 9000);
       use('2026-11-20', 10);
-      expect(repo.boughtIntoStock('feed'), isTrue);
-      expect(repo.boughtIntoStock('diesel'), isFalse);
-      expect(repo.boughtIntoStock('labour'), isFalse);
+      expect(repo.boughtIntoStock(farm, 'feed'), isTrue);
+      expect(repo.boughtIntoStock(farm, 'diesel'), isFalse);
+      expect(repo.boughtIntoStock(farm, 'labour'), isFalse);
 
       final receipt = repo.db.list('record', type: 'receipt').single;
       repo.voidEntry('record', receipt['id'] as String);
       expect(repo.dealerBalance(dealer), 0);
       expect(summary().costPaise, 0);
       expect(summary().costIncomplete, isTrue);
-      expect(repo.boughtIntoStock('feed'), isFalse);
+      expect(repo.boughtIntoStock(farm, 'feed'), isFalse);
+    });
+
+    test(
+      'removing a final harvest opens the crop, until a newer one starts',
+      () {
+        repo.addHarvest(
+          crop,
+          repo.today,
+          weightG: 1000000,
+          countPerKg: 40,
+          isFinal: true,
+          pricePerKgPaise: 30000,
+          deductionsPaise: 0,
+        );
+        Map<String, dynamic> row() => repo.db.find('crop', crop)!;
+        expect(repo.canReopen(row()), isTrue);
+
+        repo.voidEntry('record', repo.finalHarvest(crop)!['id'] as String);
+        expect(row()['status'], 'stocked');
+        expect(summary().revenuePaise, 0);
+
+        repo.addHarvest(
+          crop,
+          repo.today,
+          weightG: 1000000,
+          countPerKg: 40,
+          isFinal: true,
+          pricePerKgPaise: 30000,
+          deductionsPaise: 0,
+        );
+        repo.startCrop(row()['pondId'] as String, 'vannamei');
+        expect(repo.canReopen(row()), isFalse);
+      },
+    );
+
+    test('a closed crop keeps its stock cost until it is updated', () {
+      buy('2026-11-01', 100, 9000);
+      use('2026-11-20', 10);
+      repo.closeCrop(crop);
+      // As the server sends it back: the cost at the moment of closing.
+      final record = repo.records(crop, type: 'feed').single['id'] as String;
+      repo.db.put(
+        Entity('crop', {
+          ...repo.db.find('crop', crop)!,
+          'frozenStock': {
+            record: [80000, 0],
+          },
+        }),
+      );
+      repo.changed();
+      expect(summary().costPaise, 80000);
+      expect(summary().stockCostNowPaise, 90000);
+
+      repo.recost(crop);
+      expect(summary().costPaise, 90000);
+      expect(summary().stockCostNowPaise, isNull);
+      expect(repo.db.pending().last.type, 'crop.recost');
     });
 
     test('each farm uses its own store', () {
@@ -376,6 +433,21 @@ void main() {
       }
       expect(repo.withdrawalEnds(crop), '2026-12-04');
     });
+  });
+
+  test('a change of access starts the phone again from nothing', () async {
+    server.allow(['farm.view', 'money.view']);
+    await engine.sync();
+    expect(repo.ponds, hasLength(1));
+    expect(repo.can('money.view'), isTrue);
+
+    // The server now sends less, and says the access changed.
+    server.changes.clear();
+    server.allow(['farm.view']);
+    server.addPond('Pond 9', 1000);
+    await engine.sync();
+    expect(repo.ponds.map((p) => p['name']), ['Pond 9']);
+    expect(repo.can('money.view'), isFalse);
   });
 
   group('water limits and reminders', () {

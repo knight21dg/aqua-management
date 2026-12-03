@@ -33,7 +33,7 @@ A user with several companies selects one; switching issues a new token.
 ## Sessions and offline
 
 - OTP: rate limit per number, device and IP; short expiry; attempt cap.
-- Access token 15 minutes; rotating refresh token bound to the device, with reuse detection.
+- Access token 15 minutes; rotating refresh token bound to the device, with reuse detection. Exception for lost replies: for 60 seconds, while the replacement is unused, the old token gets a new replacement and the lost one is retired.
 - Offline lease (proposed 14 days). After expiry, entry stays possible so no data is lost; money views lock until the app reconnects.
 - Database key is random and held in Android Keystore. The PIN gates access with delay and lockout; it is not the key.
 - Shared phones: one local profile per user, outbox tagged with the author.

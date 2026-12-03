@@ -32,6 +32,7 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
       stockingDate: fromDate(c.stockingDate),
       plCount: c.plCount,
       hatchery: c.hatchery,
+      frozenStock: c.frozenStock,
     });
   }
   const fact = (r: {

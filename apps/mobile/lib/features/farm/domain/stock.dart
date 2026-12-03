@@ -34,12 +34,16 @@ class StockUse {
 /// Stock and its cost, worked out from receipts and use by first in, first out.
 /// Nothing is stored, so a bill entered late corrects every figure.
 class StockBook {
-  const StockBook(this.lines, this.uses);
+  const StockBook(this.lines, this.uses, this.live);
 
   final List<StockLine> lines;
 
-  /// By the id of the record that used the stock.
+  /// By the id of the record that used the stock. A closed crop's uses keep the
+  /// cost it closed with.
   final Map<String, StockUse> uses;
+
+  /// The same, worked out from today's bills.
+  final Map<String, StockUse> live;
 
   factory StockBook.of(LocalDb db) {
     final price = {
@@ -93,6 +97,15 @@ class StockBook {
         ),
       );
     }
-    return StockBook(lines, uses);
+    final live = {...uses};
+    for (final crop in db.list('crop')) {
+      final frozen = crop['frozenStock'] as Map?;
+      for (final MapEntry(:key, :value) in (frozen ?? const {}).entries) {
+        if (!uses.containsKey(key)) continue;
+        final [cost, short] = value as List;
+        uses[key as String] = StockUse(cost as int, short as int);
+      }
+    }
+    return StockBook(lines, uses, live);
   }
 }

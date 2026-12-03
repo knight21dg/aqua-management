@@ -7,6 +7,8 @@ import { FarmService } from './modules/farm/farm.service';
 import { AccessGuard } from './modules/identity/access.guard';
 import { AuthController } from './modules/identity/auth.controller';
 import { AuthService } from './modules/identity/auth.service';
+import { MembersController } from './modules/identity/members.controller';
+import { MembersService } from './modules/identity/members.service';
 import { OTP_SENDER, OtpSender } from './modules/identity/otp.sender';
 import { OtpService } from './modules/identity/otp.service';
 import { TokenService } from './modules/identity/token.service';
@@ -29,7 +31,7 @@ export class AppModule {
   static register({ config, otpSender }: Dependencies): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, AuthController, SignupController, FarmController, SyncController],
+      controllers: [HealthController, AuthController, SignupController, FarmController, SyncController, MembersController],
       providers: [
         { provide: CONFIG, useValue: config },
         { provide: OTP_SENDER, useValue: otpSender },
@@ -40,6 +42,7 @@ export class AppModule {
         FarmService,
         SignupService,
         SyncService,
+        MembersService,
         { provide: APP_GUARD, useClass: AccessGuard },
       ],
     };

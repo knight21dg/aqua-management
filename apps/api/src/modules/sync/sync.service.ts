@@ -1,36 +1,44 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { Permission } from '../../shared/access';
+import { Auth } from '../../shared/access';
+import { audit } from '../../shared/audit';
 import { lockTenant } from '../../shared/change-log';
 import { OpContext, Outcome, Rejected } from '../../shared/operation';
 import { PrismaService } from '../../shared/prisma.service';
 import { withTenant } from '../../shared/tenancy';
-import { cropClose, cropStart, cropStock } from '../crop/crop.ops';
+import { cropClose, cropRecost, cropStart, cropStock } from '../crop/crop.ops';
 import { recordAccept, recordCreate, recordVoid } from '../entries/entry.ops';
 import { farmCreate, pondCreate } from '../farm/farm.ops';
 import { settingsSave } from '../farm/settings.ops';
 import { moneyAccept, moneyCreate, moneyVoid } from '../finance/money.ops';
 import { dealerCreate, productCreate } from '../inventory/inventory.ops';
+import { allowed } from './authorize';
+import { visibleRows } from './visible';
 import { toWire } from './wire';
 
 type Handler = (context: OpContext, data: unknown) => Promise<Outcome>;
 
-export const OPERATIONS: Record<string, { permission: Permission; apply: Handler }> = {
-  'farm.create': { permission: 'farm.manage', apply: farmCreate },
-  'pond.create': { permission: 'farm.manage', apply: pondCreate },
-  'settings.save': { permission: 'farm.manage', apply: settingsSave },
-  'crop.start': { permission: 'crop.manage', apply: cropStart },
-  'crop.stock': { permission: 'crop.manage', apply: cropStock },
-  'crop.close': { permission: 'crop.manage', apply: cropClose },
-  'record.create': { permission: 'entry.create', apply: recordCreate },
-  'record.void': { permission: 'crop.manage', apply: recordVoid },
-  'record.accept': { permission: 'crop.manage', apply: recordAccept },
-  'money.create': { permission: 'money.edit', apply: moneyCreate },
-  'money.void': { permission: 'money.edit', apply: moneyVoid },
-  'money.accept': { permission: 'money.edit', apply: moneyAccept },
-  'product.create': { permission: 'stock.manage', apply: productCreate },
-  'dealer.create': { permission: 'money.edit', apply: dealerCreate },
+/** Who may send each is in authorize.ts. */
+export const OPERATIONS: Record<string, Handler> = {
+  'farm.create': farmCreate,
+  'pond.create': pondCreate,
+  'settings.save': settingsSave,
+  'crop.start': cropStart,
+  'crop.stock': cropStock,
+  'crop.close': cropClose,
+  'crop.recost': cropRecost,
+  'record.create': recordCreate,
+  'record.void': recordVoid,
+  'record.accept': recordAccept,
+  'money.create': moneyCreate,
+  'money.void': moneyVoid,
+  'money.accept': moneyAccept,
+  'product.create': productCreate,
+  'dealer.create': dealerCreate,
 };
+
+/** Kept in the audit log: money, removals, decisions on held entries, and closing or reopening. */
+const AUDITED = /^(money\.|record\.(void|accept)|crop\.(close|recost))/;
 
 export interface Operation {
   opId: string;
@@ -40,6 +48,8 @@ export interface Operation {
 
 const PAGE = 500;
 
+type Member = NonNullable<Auth['tenant']>;
+
 @Injectable()
 export class SyncService {
   private readonly logger = new Logger('Sync');
@@ -47,20 +57,16 @@ export class SyncService {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Applies operations in order, each in its own transaction. */
-  async push(tenantId: string, userId: string, permissions: readonly Permission[], ops: Operation[]) {
+  async push(me: Member, userId: string, ops: Operation[]) {
     const results = [];
     for (const op of ops) {
-      results.push({ opId: op.opId, ...(await this.applyOnce(tenantId, userId, permissions, op)) });
+      results.push({ opId: op.opId, ...(await this.applyOnce(me, userId, op)) });
     }
     return { results };
   }
 
-  private async applyOnce(
-    tenantId: string,
-    userId: string,
-    permissions: readonly Permission[],
-    op: Operation,
-  ): Promise<Outcome & { repeat?: boolean }> {
+  private async applyOnce(me: Member, userId: string, op: Operation): Promise<Outcome & { repeat?: boolean }> {
+    const tenantId = me.tenantId;
     const attempt = (work: (tx: Prisma.TransactionClient) => Promise<Outcome>) =>
       withTenant(this.prisma, tenantId, async (tx) => {
         await lockTenant(tx, tenantId);
@@ -76,12 +82,15 @@ export class SyncService {
     try {
       return await attempt(async (tx) => {
         const handler = Object.hasOwn(OPERATIONS, op.type) ? OPERATIONS[op.type] : undefined;
-        if (!handler) throw new Rejected('unknown_operation');
+        const may = handler ? await allowed(tx, me, userId, op.type, op.data) : null;
+        if (!handler || may === null) throw new Rejected('unknown_operation');
+        if (!may) throw new Rejected('forbidden');
+        const outcome = await handler({ tx, tenantId, userId }, op.data);
         const money = (op.data as { money?: unknown } | null)?.money !== undefined;
-        if (!permissions.includes(handler.permission) || (money && !permissions.includes('money.edit'))) {
-          throw new Rejected('forbidden');
+        if (money || AUDITED.test(op.type)) {
+          await audit(tx, tenantId, userId, op.type, { data: op.data, outcome: outcome.status });
         }
-        return handler.apply({ tx, tenantId, userId }, op.data);
+        return outcome;
       });
     } catch (error) {
       let rejection: Outcome;
@@ -100,21 +109,28 @@ export class SyncService {
     }
   }
 
-  /** Current state of everything that changed after the cursor, oldest change first. */
-  pull(tenantId: string, permissions: readonly Permission[], cursor: number) {
-    return withTenant(this.prisma, tenantId, async (tx) => {
+  /**
+   * Current state of everything that changed after the cursor, oldest change first, as far as this person
+   * may see it. `access.key` changes when their role or scope does; the phone then starts again from zero,
+   * so that it drops what it may no longer hold and receives what it newly may (G-24).
+   */
+  pull(me: Member, cursor: number) {
+    return withTenant(this.prisma, me.tenantId, async (tx) => {
       const log = await tx.changeLog.findMany({
-        where: { tenantId, seq: { gt: cursor } },
+        where: { tenantId: me.tenantId, seq: { gt: cursor } },
         orderBy: { seq: 'asc' },
         take: PAGE,
       });
-      const financial = ['money', 'dealer'];
-      const visible = log.filter((c) => !financial.includes(c.entity) || permissions.includes('money.view'));
       // One entry per entity, in the order of first appearance, so parents come before children.
-      const wanted = new Map(visible.map((c) => [`${c.entity}:${c.entityId}`, c]));
+      const wanted = new Map(log.map((c) => [`${c.entity}:${c.entityId}`, c]));
       const ids = (entity: string) => [...wanted.values()].filter((c) => c.entity === entity).map((c) => c.entityId);
-      const rows = await toWire(tx, ids);
+      const rows = await visibleRows(tx, me, await toWire(tx, ids));
       return {
+        access: {
+          role: me.role,
+          permissions: me.permissions,
+          key: `${me.permissions.join(' ')}|${me.scope.key()}`,
+        },
         changes: [...wanted].flatMap(([key, c]) => {
           const data = rows.get(key);
           return data ? [{ entity: c.entity, data }] : [];

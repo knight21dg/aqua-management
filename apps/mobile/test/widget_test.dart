@@ -91,18 +91,20 @@ void main() {
     await tapKey(tester, 'verify');
   }
 
-  testWidgets('opens in Telugu, switches language and remembers it', (
+  testWidgets('opens in English, switches to Telugu and remembers it', (
     tester,
   ) async {
     await open(tester);
-    expect(find.text('మొబైల్ నంబర్'), findsOneWidget);
+    expect(find.text('Mobile number'), findsOneWidget);
+    // Opening the app does not write down a choice nobody made.
+    expect(store.values['language'], isNull);
 
     await tester.tap(find.byIcon(Icons.language));
     await settle(tester);
-    await tester.tap(find.text('English'));
+    await tester.tap(find.text('తెలుగు'));
     await settle(tester);
-    expect(find.text('Mobile number'), findsOneWidget);
-    expect(store.values['language'], 'en');
+    expect(find.text('మొబైల్ నంబర్'), findsOneWidget);
+    expect(store.values['language'], 'te');
   });
 
   testWidgets('sign in, set up a farm and see the ponds', (tester) async {
@@ -422,6 +424,76 @@ void main() {
     expect(reminders.current, isEmpty);
   });
 
+  testWidgets('an invited worker joins and sees no money or owner actions', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addPond('Pond 1', 4046.86)
+      ..allow(['farm.view', 'entry.create'])
+      ..invites.add({'id': 'i1', 'company': 'Ravi Aqua', 'role': 'worker'});
+    server.change('crop', {
+      'id': 'c1',
+      'pondId': 'p1',
+      'species': 'vannamei',
+      'status': 'stocked',
+      'startDate': '2026-11-01',
+      'stockingDate': '2026-11-01',
+      'plCount': 100000,
+    });
+    await open(tester);
+    await signIn(tester);
+
+    expect(find.text('Ravi Aqua invited you as Pond worker'), findsOneWidget);
+    await tapKey(tester, 'accept-Ravi Aqua');
+
+    expect(find.byKey(const Key('stock')), findsNothing);
+    expect(find.byKey(const Key('members')), findsNothing);
+    expect(find.byKey(const Key('add-menu')), findsNothing);
+    await tapKey(tester, 'pond-card-Pond 1');
+    expect(find.byKey(const Key('daily-entry')), findsOneWidget);
+    expect(find.byKey(const Key('sampling')), findsOneWidget);
+    for (final hidden in [
+      'harvest',
+      'expense',
+      'price',
+      'survival',
+      'close-crop',
+      'issue',
+    ]) {
+      expect(find.byKey(Key(hidden)), findsNothing, reason: hidden);
+    }
+    expect(find.textContaining('₹'), findsNothing);
+    expect(find.text('Cost so far'), findsNothing);
+  });
+
+  testWidgets('the owner invites a worker to one pond', (tester) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua')
+      ..addPond('Pond 1', 4046.86);
+    await open(tester);
+    await signIn(tester);
+
+    await tapKey(tester, 'members');
+    await tapKey(tester, 'invite');
+    await type(tester, 'invite-mobile', '12');
+    await tapKey(tester, 'send-invite');
+    expect(find.text('Enter a 10-digit mobile number'), findsOneWidget);
+    await type(tester, 'invite-mobile', '9876543210');
+    await tapKey(tester, 'send-invite');
+    expect(find.text('Choose at least one farm or pond'), findsOneWidget);
+    await tapKey(tester, 'place-Pond 1');
+    await tapKey(tester, 'send-invite');
+
+    final body = server.bodies['POST /invites'] as Map;
+    expect(body['role'], 'worker');
+    expect(body['scopes'], [
+      {'kind': 'pond', 'targetId': 'p1'},
+    ]);
+    expect(find.textContaining('+919876543210'), findsOneWidget);
+  });
+
   testWidgets('a held entry waits for the owner', (tester) async {
     store.values['language'] = 'en';
     server
@@ -473,6 +545,7 @@ void main() {
   ) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.6;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    store.values['language'] = 'te';
     await open(tester);
     await tapKey(tester, 'demo');
 

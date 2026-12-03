@@ -21,6 +21,8 @@ export interface CropSummary {
   costPaise: number;
   /** The part of costPaise that came from stock used on this pond. */
   stockCostPaise: number;
+  /** Set on a closed crop when today's bills would give its stock a different cost. */
+  stockCostNowPaise: number | null;
   /** True when some stock used has no purchase entered, so cost is too low. */
   costIncomplete: boolean;
   revenuePaise: number;
@@ -33,7 +35,8 @@ export interface CropSummary {
   finalSurvivalPercent: number | null;
 }
 
-const weightOf = (sample: Fact) => calc.abw(num(sample, 'totalWeightG'), num(sample, 'count')).value;
+/** Average weight of one animal in a sample, in grams. */
+export const weightOf = (sample: Fact) => calc.abw(num(sample, 'totalWeightG'), num(sample, 'count')).value;
 
 /**
  * Mirrors apps/mobile/lib/features/farm/domain/summary.dart. packages/calc-spec/crop-fixtures.json holds
@@ -61,6 +64,7 @@ export function cropSummary(
     fcr: null,
     costPaise: 0,
     stockCostPaise: 0,
+    stockCostNowPaise: null,
     costIncomplete: false,
     revenuePaise: 0,
     costPerKgPaise: null,
@@ -104,12 +108,18 @@ export function cropSummary(
   }
 
   s.costPaise = data.money(id, 'expense').reduce((sum, m) => sum + num(m, 'amountPaise'), 0);
+  let now = 0;
+  let nowIncomplete = false;
   for (const r of data.records(id)) {
     const use = stock.uses.get(r.id);
     if (!use) continue;
     s.stockCostPaise += use.costPaise;
     if (use.shortQuantity > 0) s.costIncomplete = true;
+    const live = stock.live.get(r.id)!;
+    now += live.costPaise;
+    if (live.shortQuantity > 0) nowIncomplete = true;
   }
+  if (s.closed && (now !== s.stockCostPaise || nowIncomplete !== s.costIncomplete)) s.stockCostNowPaise = now;
   s.costPaise += s.stockCostPaise;
 
   if (stocked !== null && !s.closed) {

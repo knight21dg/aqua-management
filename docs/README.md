@@ -15,7 +15,7 @@ Built from the two source PDFs in the parent folder (PRD and developer document,
 | Analysis | What do the sources say, and where do they break? | [Gap register](00-analysis/gap-register.md) |
 | Principal | Why this shape, what are the risks and decisions? | [Architecture](01-principal/architecture.md) · [Tech stack](01-principal/tech-stack.md) · [Decisions](01-principal/decisions.md) |
 | Staff | How do the systems work? | [Offline sync](02-staff/offline-sync.md) · [Data model](02-staff/data-model.md) · [Money and calculations](02-staff/money-and-calculations.md) · [Security and tenancy](02-staff/security-and-tenancy.md) · [Alerts and operations](02-staff/alerts-and-operations.md) · [Web dashboard](02-staff/web-dashboard.md) |
-| Senior | What do we build, in what order, to what standard? | [Implementation guide](03-senior/implementation-guide.md) · [Delivery plan](03-senior/delivery-plan.md) · [Status](03-senior/status.md) · [Traceability](03-senior/traceability.md) |
+| Senior | What do we build, in what order, to what standard? | [Implementation guide](03-senior/implementation-guide.md) · [Delivery plan](03-senior/delivery-plan.md) · [Status](03-senior/status.md) · [AI and MCP guide](03-senior/ai-and-mcp-guide.md) · [Application flow](03-senior/application-flow.md) · [Traceability](03-senior/traceability.md) |
 
 ## Who reads what
 

@@ -1,14 +1,23 @@
 'use client';
 
-import { costBreakdown, CropView, Dealer, dealerBalance, dealerEntries, metricByKey, Money } from '@aquaflow/farm';
-import Link from 'next/link';
+import {
+  costBreakdown,
+  CropView,
+  dealerDues,
+  dealerEntries,
+  groupTotals,
+  metricByKey,
+  Money,
+  Total,
+} from '@aquaflow/farm';
 import { useState } from 'react';
 import { Bars } from '../../../components/charts';
 import { useFarmData } from '../../../components/data';
-import { FarmFilter, Figure, metricName, useNames } from '../../../components/domain';
-import { Card, Choice, Column, DataTable, PageHead, Select } from '../../../components/ui';
+import { DuesStat, Figure, PondName, useMeasureName, useNames, useUnits } from '../../../components/domain';
+import { Card, Choice, Column, DataTable, PageHead, Select, Stat, Stats } from '../../../components/ui';
 import { useView } from '../../../components/view';
-import { forCsv, rupees } from '../../../lib/format';
+import { bare, forCsv, rupees } from '../../../lib/format';
+import type { Key } from '../../../lib/i18n';
 
 type Stage = 'running' | 'closed' | 'all';
 
@@ -16,29 +25,45 @@ export default function MoneyPage() {
   const { t } = useView();
   const { data, stock, views, today } = useFarmData();
   const names = useNames();
+  const measureName = useMeasureName();
+  const { head, metricHead } = useUnits();
   const [stage, setStage] = useState<Stage>('all');
   const [dealerId, setDealerId] = useState('');
-  const rows = views.filter((v) => stage === 'all' || v.summary.closed === (stage === 'closed'));
-  const dealer = dealerId || data.dealers[0]?.id || '';
+  const closed = views.filter((v) => v.summary.closed);
+  const running = views.filter((v) => !v.summary.closed);
+  const counted = stage === 'all' ? views : stage === 'closed' ? closed : running;
+  const totals = { running: groupTotals(running), closed: groupTotals(closed) };
+  const dues = dealerDues(data);
+  const dealer = dealerId || dues.dealers[0]?.dealer.id || '';
 
-  const columns: Column<CropView>[] = [
+  const figure = (label: string, help: Key, total: Total, from: Key, short = false) => (
+    <Stat
+      label={label}
+      help={t(help)}
+      value={total.value === null ? '–' : rupees(total.value)}
+      basis={
+        total.value === null
+          ? t('noFigure')
+          : total.counted < total.of
+            ? t(from, { n: total.counted, total: total.of })
+            : undefined
+      }
+      warning={short ? t('incomplete') : undefined}
+    />
+  );
+
+  const columns = (keys: readonly string[], isRunning = false): Column<CropView>[] => [
     {
       key: 'crop',
       label: t('crop'),
-      render: (v) => <Link href={`/crops/${v.crop.id}`}>{names.crop(v)}</Link>,
+      render: (v) => <PondName pond={v.pond} href={`/crops/${v.crop.id}`} under={v.crop.stockingDate ?? v.crop.startDate} />,
       csv: (v) => names.crop(v),
     },
-    {
-      key: 'stage',
-      label: t('stage'),
-      render: (v) => (v.summary.closed ? t('closed') : t('running')),
-      csv: (v) => (v.summary.closed ? t('closed') : t('running')),
-    },
-    ...(['cost', 'revenue', 'profit', 'profitPerAcre', 'roi'] as const).map((key): Column<CropView> => {
+    ...keys.map((key): Column<CropView> => {
       const m = metricByKey(key);
       return {
         key,
-        label: t(metricName(key)),
+        label: metricHead(m, measureName(key, isRunning)),
         align: 'right',
         render: (v) => <Figure metric={m} value={m.value(v)} view={v} />,
         csv: (v) => forCsv(m.unit, m.value(v)),
@@ -46,36 +71,53 @@ export default function MoneyPage() {
     }),
   ];
 
-  const dealerColumns: Column<Dealer>[] = [
-    { key: 'dealer', label: t('dealer'), render: (d) => d.name, csv: (d) => d.name },
+  const dealerColumns: Column<(typeof dues.dealers)[number]>[] = [
+    { key: 'dealer', label: t('dealer'), render: (d) => d.dealer.name, csv: (d) => d.dealer.name },
     {
       key: 'owed',
-      label: t('owed'),
+      label: head(t('owed'), 'paise'),
       align: 'right',
-      render: (d) => rupees(dealerBalance(data, d.id)),
-      csv: (d) => dealerBalance(data, d.id) / 100,
+      render: (d) => (
+        <>
+          {bare('paise', d.paise)}
+          {d.paise < 0 && <small>{t('paidAhead')}</small>}
+        </>
+      ),
+      csv: (d) => d.paise / 100,
     },
   ];
 
   const kind = (m: Money) => (m.type === 'purchase' ? t('purchase') : t('payment'));
-  const paise = (m: Money) => (m.type === 'purchase' ? m.data.totalPaise : m.data.amountPaise) as number;
+  // A payment reduces what is owed.
+  const paise = (m: Money) => (m.type === 'purchase' ? (m.data.totalPaise as number) : -(m.data.amountPaise as number));
   const ledgerColumns: Column<Money>[] = [
     { key: 'date', label: t('date'), render: (m) => m.localDate, csv: (m) => m.localDate },
     { key: 'type', label: t('type'), render: kind, csv: kind },
     {
       key: 'amount',
-      label: t('amount'),
+      label: head(t('amount'), 'paise'),
       align: 'right',
-      // A payment reduces what is owed.
-      render: (m) => rupees(m.type === 'purchase' ? paise(m) : -paise(m)),
-      csv: (m) => (m.type === 'purchase' ? paise(m) : -paise(m)) / 100,
+      render: (m) => bare('paise', paise(m)),
+      csv: (m) => paise(m) / 100,
     },
   ];
 
+  const incomplete = (list: CropView[]) => list.some((v) => v.summary.costIncomplete);
+
   return (
     <>
-      <PageHead title={t('navMoney')}>
-        <FarmFilter />
+      <PageHead title={t('navMoney')} />
+
+      <Stats>
+        <DuesStat />
+        {figure(t('k_costRunning'), 'h_costRunning', totals.running.costPaise, 'fromCrops', incomplete(running))}
+        {figure(t('k_expected'), 'h_expected', totals.running.profitPaise, 'fromPonds', incomplete(running))}
+        {figure(t('k_cost'), 'h_cost', totals.closed.costPaise, 'fromCrops', incomplete(closed))}
+        {figure(t('k_profit'), 'h_profit', totals.closed.profitPaise, 'fromCrops', incomplete(closed))}
+      </Stats>
+      {incomplete(views) && <p className="warning-note">{t('incompleteNote')}</p>}
+
+      <Card title={t('costByCategory')} note={t('costCategoryNote')}>
         <Choice<Stage>
           label={t('stage')}
           value={stage}
@@ -86,42 +128,56 @@ export default function MoneyPage() {
             ['closed', t('closed')],
           ]}
         />
-      </PageHead>
-
-      <Card title={t('costByCategory')}>
         <Bars
           format={rupees}
           bars={costBreakdown(
             data,
             stock,
-            rows.map((v) => v.crop.id),
+            counted.map((v) => v.crop.id),
           ).map((r) => ({ id: r.category, label: t(`c_${r.category}`), value: r.paise }))}
         />
       </Card>
 
-      <Card title={t('profitAndLoss')} note={`≈ ${t('estimateNote')}`}>
-        <DataTable columns={columns} rows={rows} rowKey={(v) => v.crop.id} file={`profit-and-loss-${today}`} />
-        {rows.some((v) => v.summary.costIncomplete) && <p className="warning-note">{t('incompleteNote')}</p>}
+      <Card title={t('plRunning')} note={t('plRunningNote')}>
+        <DataTable
+          columns={columns(['cost', 'revenue', 'profit', 'profitPerAcre'], true)}
+          rows={running}
+          rowKey={(v) => v.crop.id}
+          file={`profit-and-loss-running-${today}`}
+          empty={t('noRunning')}
+        />
+      </Card>
+
+      <Card title={t('plFinished')}>
+        <DataTable
+          columns={columns(['cost', 'revenue', 'profit', 'profitPerAcre', 'roi'])}
+          rows={closed}
+          rowKey={(v) => v.crop.id}
+          file={`profit-and-loss-finished-${today}`}
+          empty={t('noFinished')}
+        />
       </Card>
 
       <div className="two">
-        <Card title={t('dealers')}>
-          <DataTable columns={dealerColumns} rows={data.dealers} rowKey={(d) => d.id} file={`dealers-${today}`} />
+        <Card title={t('dealers')} note={t('h_dues')}>
+          <DataTable columns={dealerColumns} rows={dues.dealers} rowKey={(d) => d.dealer.id} file={`dealers-${today}`} empty={t('noDealers')} />
         </Card>
         {dealer && (
-          <Card title={t('ledger')}>
+          <Card title={t('ledger')} note={t('ledgerNote')}>
             <Select
               label={t('dealer')}
               value={dealer}
               onChange={setDealerId}
               options={data.dealers.map((d): [string, string] => [d.id, d.name])}
             />
-            <DataTable
-              columns={ledgerColumns}
-              rows={dealerEntries(data, dealer)}
-              rowKey={(m) => m.id}
-              file={`ledger-${data.nameOf('dealer', dealer)}-${today}`}
-            />
+            <div className="entries">
+              <DataTable
+                columns={ledgerColumns}
+                rows={dealerEntries(data, dealer)}
+                rowKey={(m) => m.id}
+                file={`ledger-${data.nameOf('dealer', dealer)}-${today}`}
+              />
+            </div>
           </Card>
         )}
       </div>

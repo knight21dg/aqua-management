@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -22,8 +24,21 @@ class NewRecord {
 /// Every change the user makes. Each one writes the local copy and queues the
 /// matching operation in one transaction, so it works without network.
 class FarmRepository {
-  FarmRepository(this.db, {DateTime Function()? clock})
+  FarmRepository(this.db, {DateTime Function()? clock, this.owner = true})
     : now = clock ?? DateTime.now;
+
+  /// Used until the server has said what this person may do.
+  final bool owner;
+
+  /// What the person may do, as the server last said. Only for choosing what to
+  /// show: the server checks every change again.
+  bool can(String permission) {
+    final saved = db.meta('access');
+    if (saved == null) return owner;
+    return ((jsonDecode(saved) as Map)['permissions'] as List).contains(
+      permission,
+    );
+  }
 
   final LocalDb db;
   final DateTime Function() now;
@@ -369,6 +384,43 @@ class FarmRepository {
     );
   }
 
+  /// True when the crop's final harvest can be removed, which opens the crop
+  /// again: only while the pond has no newer crop. The server checks too.
+  bool canReopen(Map<String, dynamic> crop) {
+    final pondId = crop['pondId'] as String;
+    return crop['status'] == 'closed' &&
+        activeCrop(pondId) == null &&
+        cropsOf(pondId).first['id'] == crop['id'] &&
+        finalHarvest(crop['id'] as String) != null;
+  }
+
+  Map<String, dynamic>? finalHarvest(String cropId) => records(
+    cropId,
+    type: 'harvest',
+  ).where((r) => (r['data'] as Map)['final'] == true).firstOrNull;
+
+  /// Brings a closed crop's stock cost up to date with today's bills.
+  void recost(String cropId) {
+    final crop = db.find('crop', cropId)!;
+    final live = stock.live;
+    _commit(
+      () => _apply(
+        'crop.recost',
+        {'cropId': cropId},
+        [
+          Entity('crop', {
+            ...crop,
+            'frozenStock': {
+              for (final r in records(cropId))
+                if (live[r['id']] case final use?)
+                  r['id'] as String: [use.costPaise, use.shortQuantity],
+            },
+          }),
+        ],
+      ),
+    );
+  }
+
   /// Removes an entry, or discards one held for review.
   void voidEntry(String kind, String id) => _setStatus(kind, id, 'void');
 
@@ -386,6 +438,15 @@ class FarmRepository {
                 .where((m) => m['recordId'] == id && m['status'] != 'void')
           : const <Map<String, dynamic>>[];
       final status = action == 'void' ? 'void' : 'active';
+      // Removing the final harvest opens its crop again.
+      final crop = kind == 'record' && row['status'] == 'active'
+          ? db.find('crop', row['cropId'] as String? ?? '')
+          : null;
+      final reopens =
+          action == 'void' &&
+          crop != null &&
+          canReopen(crop) &&
+          finalHarvest(crop['id'] as String)?['id'] == id;
       // Accepting may replace another entry; the server decides which, and the
       // next pull brings it.
       _apply(
@@ -394,6 +455,8 @@ class FarmRepository {
         [
           Entity(kind, {...row, 'status': status}),
           for (final m in linked) Entity('money', {...m, 'status': status}),
+          if (reopens)
+            Entity('crop', {...crop, 'status': 'stocked', 'frozenStock': null}),
         ],
       );
     });
@@ -525,9 +588,9 @@ class FarmRepository {
             : sum - (data['amountPaise'] as int);
       });
 
-  /// True when this expense category is bought into stock, so that typing it as
+  /// True when the farm buys this expense category into stock, so that typing it as
   /// an expense would count it twice (G-17). The server checks the same.
-  bool boughtIntoStock(String category) {
+  bool boughtIntoStock(String farmId, String category) {
     final types = switch (category) {
       'feed' => const ['feed'],
       'medicine' => const ['medicine', 'mineral', 'probiotic', 'chemical'],
@@ -538,6 +601,7 @@ class FarmRepository {
     return db.stockRecords().any(
       (r) =>
           r['type'] == 'receipt' &&
+          r['farmId'] == farmId &&
           types.contains(
             db.find(
               'product',

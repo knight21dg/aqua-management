@@ -5,12 +5,18 @@ import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/session_controller.dart';
 import '../domain/session_state.dart';
+import 'invites.dart';
 
 /// Shown when the user belongs to more than one company.
 class CompanyScreen extends ConsumerWidget {
-  const CompanyScreen({super.key, required this.companies});
+  const CompanyScreen({
+    super.key,
+    required this.companies,
+    this.invites = const [],
+  });
 
   final List<Company> companies;
+  final List<Invite> invites;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,6 +28,7 @@ class CompanyScreen extends ConsumerWidget {
       ),
       body: ListView(
         children: [
+          Invites(invites: invites),
           for (final company in companies)
             ListTile(
               minTileHeight: 64,

@@ -62,6 +62,7 @@ void main() {
           'fcr': s.fcr,
           'costPaise': s.costPaise,
           'stockCostPaise': s.stockCostPaise,
+          'stockCostNowPaise': s.stockCostNowPaise,
           'costIncomplete': s.costIncomplete,
           'revenuePaise': s.revenuePaise,
           'costPerKgPaise': s.costPerKgPaise,

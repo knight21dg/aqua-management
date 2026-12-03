@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/api_client.dart';
@@ -54,6 +56,11 @@ class SyncEngine {
     } on NetworkError {
       return _fail(SyncState.offline);
     } on ApiError catch (error) {
+      if (error.status == 403 && !_stopped) {
+        // Removed from the company: nothing received from it stays readable.
+        _db.transaction(_db.clearSynced);
+        _repo.changed();
+      }
       return _fail(error.status == 403 ? SyncState.noAccess : SyncState.failed);
     } on SessionExpired {
       if (!_stopped) onExpired();
@@ -131,7 +138,23 @@ class SyncEngine {
       final reply = await _api.authed('GET', '/sync/pull?cursor=$cursor');
       if (_stopped) return;
       final changes = reply['changes'] as List;
+      final access = reply['access'] as Map<String, dynamic>?;
+      final known = _db.meta('access');
+      if (access != null &&
+          known != null &&
+          (jsonDecode(known) as Map)['key'] != access['key']) {
+        // The role or the places changed. Start again, so that the phone drops
+        // what it may no longer hold and receives what it newly may (G-24).
+        _db.transaction(() {
+          _db.clearSynced();
+          _db.setMeta('access', jsonEncode(access));
+        });
+        _repo.changed();
+        more = true;
+        continue;
+      }
       _db.transaction(() {
+        if (access != null) _db.setMeta('access', jsonEncode(access));
         for (final c in changes) {
           final change = c as Map<String, dynamic>;
           _db.put(

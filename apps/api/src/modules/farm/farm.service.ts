@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { Scope } from '../../shared/access';
 import { logChange } from '../../shared/change-log';
 import { PrismaService } from '../../shared/prisma.service';
 import { withTenant } from '../../shared/tenancy';
@@ -34,12 +35,14 @@ export class FarmService {
     return created;
   }
 
-  list(tenantId: string) {
+  list(tenantId: string, scope: Scope) {
     return withTenant(this.prisma, tenantId, async (tx) => {
       const farms = await tx.farm.findMany({ where: { deletedAt: null }, orderBy: { createdAt: 'asc' } });
-      const ponds = await tx.pond.findMany({ where: { deletedAt: null }, orderBy: { createdAt: 'asc' } });
+      const all = await tx.pond.findMany({ where: { deletedAt: null }, orderBy: { createdAt: 'asc' } });
+      const ponds = all.filter((p) => scope.pond(p.id, p.farmId));
+      const seen = farms.filter((f) => scope.wholeFarm(f.id) || ponds.some((p) => p.farmId === f.id));
       return {
-        farms: farms.map((f) => ({
+        farms: seen.map((f) => ({
           id: f.id,
           name: f.name,
           species: f.defaultSpecies,

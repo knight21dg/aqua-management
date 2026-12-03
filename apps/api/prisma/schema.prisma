@@ -41,6 +41,7 @@ model Membership {
   revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
 
   @@unique([tenantId, userId])
+  @@unique([tenantId, id])
   @@map("memberships")
 }
 
@@ -96,6 +97,7 @@ model Crop {
   stockingDate DateTime? @map("stocking_date") @db.Date
   plCount      Int?      @map("pl_count")
   hatchery     String?
+  frozenStock  Json?     @map("frozen_stock")
   closedAt     DateTime? @map("closed_at") @db.Timestamptz(6)
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
@@ -134,6 +136,7 @@ model RefreshToken {
   sessionId String    @map("session_id") @db.Uuid
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  successorHash String? @map("successor_hash")
 
   @@map("refresh_tokens")
 }
@@ -236,4 +239,50 @@ model FarmSettings {
 
   @@id([tenantId, farmId])
   @@map("farm_settings")
+}
+
+model Role {
+  tenantId    String   @map("tenant_id") @db.Uuid
+  key         String
+  name        String
+  permissions String[]
+
+  @@id([tenantId, key])
+  @@map("roles")
+}
+
+model MemberScope {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String  @map("tenant_id") @db.Uuid
+  membershipId String  @map("membership_id") @db.Uuid
+  kind         String
+  targetId     String? @map("target_id") @db.Uuid
+
+  @@map("member_scopes")
+}
+
+model Invite {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  mobile      String
+  roleKey     String    @map("role_key")
+  scopes      Json
+  invitedBy   String    @map("invited_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  acceptedAt  DateTime? @map("accepted_at") @db.Timestamptz(6)
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz(6)
+
+  @@map("invites")
+}
+
+model AuditLog {
+  id       BigInt   @id @default(autoincrement())
+  tenantId String   @map("tenant_id") @db.Uuid
+  userId   String   @map("user_id") @db.Uuid
+  action   String
+  detail   Json
+  at       DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("audit_log")
 }

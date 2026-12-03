@@ -22,6 +22,21 @@ class Company {
   };
 }
 
+/// A company asking this person to join.
+class Invite {
+  const Invite(this.id, this.company, this.role);
+
+  factory Invite.fromJson(Map<String, dynamic> json) => Invite(
+    json['id'] as String,
+    json['company'] as String,
+    json['role'] as String,
+  );
+
+  final String id;
+  final String company;
+  final String role;
+}
+
 sealed class SessionState {
   const SessionState();
 }
@@ -35,13 +50,16 @@ class SignedOut extends SessionState {
 }
 
 class NeedsCompany extends SessionState {
-  const NeedsCompany();
+  const NeedsCompany([this.invites = const []]);
+
+  final List<Invite> invites;
 }
 
 class ChooseCompany extends SessionState {
-  const ChooseCompany(this.companies);
+  const ChooseCompany(this.companies, [this.invites = const []]);
 
   final List<Company> companies;
+  final List<Invite> invites;
 }
 
 class Ready extends SessionState {

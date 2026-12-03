@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
 import { PrismaClient } from '@prisma/client';
 import { withTenant, withUser } from '../src/shared/tenancy';
@@ -115,16 +115,47 @@ describe('sessions', () => {
   const refresh = (refreshToken: string, tenantId?: string) =>
     api.call('POST', '/auth/refresh', { body: { refreshToken, tenantId } });
 
-  test('refresh rotates the token; reusing an old one ends the session', async () => {
+  /** The session is dead: neither the newest token nor an access token from it works. */
+  const ended = async (latest: { body: { refreshToken: string; accessToken: string } }) => {
+    assert.equal((await refresh(latest.body.refreshToken)).status, 401);
+    assert.equal((await api.call('GET', '/me', { token: latest.body.accessToken })).status, 401);
+  };
+
+  test('refresh rotates the token; reusing one whose replacement was used ends the session', async () => {
     const me = await api.login();
     const second = await refresh(me.refresh);
     assert.equal(second.status, 200);
     assert.notEqual(second.body.refreshToken, me.refresh);
-    assert.equal((await api.call('GET', '/me', { token: second.body.accessToken })).status, 200);
+    const third = await refresh(second.body.refreshToken);
+    assert.equal((await api.call('GET', '/me', { token: third.body.accessToken })).status, 200);
 
     assert.equal((await refresh(me.refresh)).status, 401);
-    assert.equal((await refresh(second.body.refreshToken)).status, 401);
-    assert.equal((await api.call('GET', '/me', { token: second.body.accessToken })).status, 401);
+    await ended(third);
+  });
+
+  test('a lost reply can be asked for again, and the lost token is then useless', async () => {
+    const me = await api.login();
+    const lost = await refresh(me.refresh);
+    const retry = await refresh(me.refresh);
+    const again = await refresh(me.refresh);
+    assert.deepEqual([lost.status, retry.status, again.status], [200, 200, 200]);
+    const next = await refresh(again.body.refreshToken);
+    assert.equal(next.status, 200);
+
+    // Somebody holding a retired token is treated as a thief.
+    assert.equal((await refresh(lost.body.refreshToken)).status, 401);
+    await ended(next);
+  });
+
+  test('after the grace time a used token ends the session', async () => {
+    const me = await api.login();
+    const second = await refresh(me.refresh);
+    await prisma.refreshToken.updateMany({
+      where: { tokenHash: createHash('sha256').update(me.refresh).digest('hex') },
+      data: { usedAt: new Date(Date.now() - 61_000) },
+    });
+    assert.equal((await refresh(me.refresh)).status, 401);
+    await ended(second);
   });
 
   test('logout takes effect at once', async () => {
@@ -221,7 +252,7 @@ describe('company sign-up and access', () => {
     const setMembership = (data: { roleKey?: string; revokedAt?: Date }) =>
       withTenant(prisma, mine.tenantId, (tx) => tx.membership.updateMany({ where: { userId: me.userId }, data }));
 
-    await setMembership({ roleKey: 'worker' });
+    await setMembership({ roleKey: 'nobody' });
     assert.equal((await api.call('GET', '/farms', { token: mine.accessToken })).status, 403);
 
     await setMembership({ roleKey: 'owner', revokedAt: new Date() });

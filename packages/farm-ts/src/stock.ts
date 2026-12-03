@@ -19,8 +19,10 @@ export interface StockUse {
 
 export interface StockBook {
   lines: StockLine[];
-  /** By the id of the record that used the stock. */
+  /** By the id of the record that used the stock. A closed crop's uses keep the cost it closed with. */
   uses: Map<string, StockUse>;
+  /** The same, worked out from today's bills. */
+  live: Map<string, StockUse>;
 }
 
 /** Mirrors apps/mobile/lib/features/farm/domain/stock.dart: first in, first out. */
@@ -65,5 +67,11 @@ export function stockBook(data: Dataset): StockBook {
       shortQuantity: result.short.reduce((a, b) => a + b, 0),
     });
   }
-  return { lines, uses };
+  const live = new Map(uses);
+  for (const crop of data.crops) {
+    for (const [id, [costPaise, shortQuantity]] of Object.entries(crop.frozenStock ?? {})) {
+      if (uses.has(id)) uses.set(id, { costPaise, shortQuantity });
+    }
+  }
+  return { lines, uses, live };
 }

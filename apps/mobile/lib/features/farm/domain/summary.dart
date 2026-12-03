@@ -30,6 +30,10 @@ class CropSummary {
   /// The part of [costPaise] that came from stock used on this pond.
   int stockCostPaise = 0;
 
+  /// Set on a closed crop when today's bills would give its stock a different
+  /// cost.
+  int? stockCostNowPaise;
+
   /// True when some stock used has no purchase entered, so cost is too low.
   bool costIncomplete = false;
   num revenuePaise = 0;
@@ -109,11 +113,20 @@ class CropSummary {
         .money(id, type: 'expense')
         .fold(0, (sum, m) => sum + (data(m)['amountPaise'] as int));
     final book = repo.stock;
+    var now = 0;
+    var nowIncomplete = false;
     for (final r in repo.records(id)) {
       final use = book.uses[r['id']];
       if (use == null) continue;
       s.stockCostPaise += use.costPaise;
       if (use.shortQuantity > 0) s.costIncomplete = true;
+      final live = book.live[r['id']]!;
+      now += live.costPaise;
+      if (live.shortQuantity > 0) nowIncomplete = true;
+    }
+    if (s.closed &&
+        (now != s.stockCostPaise || nowIncomplete != s.costIncomplete)) {
+      s.stockCostNowPaise = now;
     }
     s.costPaise += s.stockCostPaise;
 

@@ -776,4 +776,92 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reminderTitle => 'आज की तालाब प्रविष्टि बाकी है';
+
+  @override
+  String get undoHarvest => 'आखिरी हार्वेस्ट रद्द करें';
+
+  @override
+  String get undoHarvestQuestion => 'आखिरी हार्वेस्ट हटाकर यह फसल फिर खोलें?';
+
+  @override
+  String stockCostNow(String amount) {
+    return 'फसल बंद होने के बाद बिल बदले हैं। अब स्टॉक का खर्च $amount होगा।';
+  }
+
+  @override
+  String get updateStockCost => 'स्टॉक खर्च अपडेट करें';
+
+  @override
+  String get reasonDuplicatePurchase =>
+      'ऐसी खरीद पहले से दर्ज है। दूसरी डिलीवरी हो तभी इसे लें।';
+
+  @override
+  String get reasonDuplicateMoney =>
+      'इस दिन के लिए यही रकम पहले से दर्ज है। दो बार दी हो तभी इसे लें।';
+
+  @override
+  String get reasonBoughtIntoStock =>
+      'यह अब स्टॉक में खरीदा जाता है, इसलिए दो बार गिना जा सकता है। अलग से खरीदा हो तभी इसे लें।';
+
+  @override
+  String get reasonNewerCrop => 'इस तालाब में पहले से नई फसल है।';
+
+  @override
+  String get members => 'सदस्य';
+
+  @override
+  String get inviteMember => 'व्यक्ति को बुलाएँ';
+
+  @override
+  String get wholeCompany => 'पूरी कंपनी';
+
+  @override
+  String get choosePlace => 'कम से कम एक फार्म या तालाब चुनें';
+
+  @override
+  String get invitesWaiting => 'लंबित निमंत्रण';
+
+  @override
+  String get inviteNote =>
+      '7 दिनों में इसी नंबर से साइन इन करने को कहें। अभी कोई संदेश नहीं भेजा जाता।';
+
+  @override
+  String removeMemberQuestion(String mobile) {
+    return '$mobile को कंपनी से हटाएँ?';
+  }
+
+  @override
+  String get you => 'आप';
+
+  @override
+  String invitedAs(String company, String role) {
+    return '$company ने आपको $role के रूप में बुलाया है';
+  }
+
+  @override
+  String get joinCompany => 'शामिल हों';
+
+  @override
+  String get reasonForbidden => 'यह बदलाव करने की आपको अनुमति नहीं है।';
+
+  @override
+  String get roleOwner => 'मालिक';
+
+  @override
+  String get roleManager => 'मैनेजर';
+
+  @override
+  String get roleSupervisor => 'सुपरवाइज़र';
+
+  @override
+  String get roleWorker => 'तालाब कर्मी';
+
+  @override
+  String get roleTechnician => 'तकनीशियन';
+
+  @override
+  String get roleStorekeeper => 'स्टोरकीपर';
+
+  @override
+  String get roleAccountant => 'लेखाकार';
 }

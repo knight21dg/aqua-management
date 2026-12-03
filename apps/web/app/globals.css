@@ -3,11 +3,24 @@
   box-sizing: border-box;
 }
 
+/* Explaining text is never small; Telugu script needs a little more still. */
+:root {
+  --help: 14px;
+}
+
+:root:lang(te) {
+  --help: 15px;
+}
+
 body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
   font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', 'Nirmala UI', 'Noto Sans Telugu', sans-serif;
+}
+
+body:lang(te) {
+  line-height: 1.6;
 }
 
 h1 {
@@ -17,6 +30,7 @@ h1 {
 
 h2 {
   font-size: 1.05rem;
+  line-height: 1.4;
   margin: 0 0 0.5rem;
 }
 
@@ -27,7 +41,7 @@ a {
 small {
   display: block;
   color: var(--ink-2);
-  font-size: 0.8rem;
+  font-size: var(--help);
   font-weight: 400;
 }
 
@@ -84,47 +98,65 @@ button.link {
   padding-inline: 0;
 }
 
-/* Frame */
+/* Frame: menu on the left, the same top bar above every page. */
 .shell {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: 232px minmax(0, 1fr);
   min-height: 100vh;
 }
 
 aside {
   background: var(--surface);
   border-right: 1px solid var(--border);
-  padding: 1.25rem 1rem;
+  padding: 1.25rem 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
   position: sticky;
   top: 0;
   height: 100vh;
   overflow-y: auto;
 }
 
+aside > div {
+  padding-inline: 0.75rem;
+}
+
 .brand {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--accent);
 }
 
 .company {
-  margin: -0.75rem 0 0;
+  margin: 0;
+  font-size: var(--help);
   color: var(--ink-2);
 }
 
-nav {
+nav,
+.nav-group {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
+nav {
+  gap: 1rem;
+}
+
+.nav-group p {
+  margin: 0;
+  padding: 0 0.75rem;
+  font-size: var(--help);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
 nav a {
-  padding: 0.55rem 0.75rem;
-  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
   color: var(--ink);
   text-decoration: none;
 }
@@ -138,22 +170,77 @@ nav a[aria-current='page'] {
   color: var(--on-accent);
 }
 
-.controls,
-.actions {
+.content {
+  min-width: 0;
+}
+
+.topbar {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.scope .field {
+  flex-direction: row;
+  align-items: center;
   gap: 0.5rem;
 }
 
-.menu {
+.scope .note {
+  margin: 0;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.tools .note {
+  margin: 0;
+}
+
+.account {
+  position: relative;
+}
+
+.panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(280px, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 8px;
+}
+
+.content > .warning-note {
+  margin: 0.75rem 1.5rem 0;
+}
+
+.print-only {
   display: none;
 }
 
-.settings {
-  margin-top: auto;
+.controls {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
 .controls label,
@@ -161,11 +248,12 @@ nav a[aria-current='page'] {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .controls label span,
 .field span {
-  font-size: 0.8rem;
+  font-size: var(--help);
   color: var(--ink-2);
 }
 
@@ -173,8 +261,9 @@ main {
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
   min-width: 0;
+  max-width: 1280px;
 }
 
 .page-head {
@@ -192,6 +281,11 @@ main {
   gap: 0.75rem;
 }
 
+.filters select,
+.field select {
+  max-width: 100%;
+}
+
 .choice {
   display: flex;
 }
@@ -201,18 +295,32 @@ main {
 }
 
 .choice button:first-child {
-  border-radius: 8px 0 0 8px;
+  border-radius: 6px 0 0 6px;
 }
 
 .choice button:last-child {
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 6px 6px 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.section > h2 {
+  margin-bottom: 0.4rem;
+}
+
+.section > .note {
+  margin-top: -0.25rem;
 }
 
 .card,
 .stat {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 .card {
@@ -220,7 +328,8 @@ main {
   min-width: 0;
 }
 
-.card > .field {
+.card > .field,
+.card > .choice {
   max-width: 320px;
   margin-bottom: 0.75rem;
 }
@@ -231,24 +340,73 @@ main {
   gap: 1rem;
 }
 
+/* Cards share a row's width, so that no row ends in a gap. */
 .stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
+  margin: 0;
+}
+
+.stats + .stats,
+.stats + .card {
+  margin-top: 0.75rem;
+}
+
+.stats > .stat {
+  flex: 1 1 195px;
+  min-width: 0;
+}
+
+.stats.three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .stat {
   padding: 0.8rem 1rem;
   display: flex;
   flex-direction: column;
+  gap: 0.2rem;
 }
 
-.stat strong {
-  font-size: 1.5rem;
+.stat dt {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.stat dd {
+  margin: 0;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  line-height: 1.3;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.stat-value small {
+  line-height: 1.4;
+}
+
+.stat-basis,
+.stat-warning {
+  font-size: var(--help);
   font-weight: 600;
 }
 
-.stat-label,
+.stat-warning,
+small.short-cost {
+  color: var(--bad);
+}
+
+.stat-help {
+  font-size: var(--help);
+  color: var(--ink-2);
+}
+
 .note,
 .empty,
 .missing {
@@ -257,14 +415,64 @@ main {
 
 .note {
   margin: 0.25rem 0 0.5rem;
-  font-size: 0.85rem;
+  font-size: var(--help);
+  max-width: 75ch;
 }
 
 .warning-note {
   margin: 0.5rem 0 0;
   padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
   border-left: 4px solid var(--status-warning);
   background: var(--surface);
+}
+
+.answer p {
+  margin: 0.25rem 0;
+}
+
+.answer h3 {
+  font-size: 1rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.answer ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+strong.better {
+  color: var(--good);
+}
+
+strong.worse {
+  color: var(--bad);
+}
+
+.back {
+  margin: 0 0 -0.75rem;
+}
+
+.menu-toggle,
+.narrow-only {
+  display: none;
+}
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+}
+
+/* A written-out entry wraps; it is not a figure. */
+.detail {
+  display: block;
+  min-width: 14rem;
+}
+
+.answer .note {
+  margin-top: 0.5rem;
 }
 
 .center {
@@ -273,26 +481,53 @@ main {
 }
 
 ul.plain,
-ul.alerts,
 ul.companies,
+.attention,
 .bars ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-ul.alerts li {
-  display: flex;
-  gap: 0.75rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--grid);
-}
-
 ul.plain li {
   padding: 0.3rem 0;
 }
 
-/* Status: an icon on a status colour, with a word beside it. */
+/* Needs attention: how urgent, where, what happened, where to look. */
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+.attention li {
+  display: grid;
+  grid-template-columns: 9rem 9rem minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: start;
+  padding: 0.65rem 0 0.65rem 0.75rem;
+  border-top: 1px solid var(--grid);
+  border-left: 3px solid var(--axis);
+}
+
+.attention li.urgent {
+  border-left-color: var(--status-critical);
+}
+
+.attention li.important {
+  border-left-color: var(--status-warning);
+}
+
+.attention.here li {
+  grid-template-columns: 9rem minmax(0, 1fr);
+}
+
+.attention a {
+  white-space: nowrap;
+}
+
+/* Status: a coloured dot, always with a word. */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -300,69 +535,80 @@ ul.plain li {
   white-space: nowrap;
 }
 
-.dot {
-  width: 18px;
-  height: 18px;
+.badge i {
+  flex: none;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  display: inline-grid;
-  place-items: center;
-  font-style: normal;
-  font-size: 0.7rem;
-  font-weight: 700;
-  background: var(--grid);
-  color: var(--ink);
+  background: var(--axis);
 }
 
-.dot.good {
+.badge.good i {
   background: var(--status-good);
-  color: #0b0b0b;
 }
 
-.dot.warning {
+.badge.warning i {
   background: var(--status-warning);
-  color: #0b0b0b;
 }
 
-.dot.critical {
+.badge.critical i {
   background: var(--status-critical);
-  color: #ffffff;
 }
 
 /* Tables */
-.table-wrap {
-  overflow-x: auto;
+/* Long headings keep enough width not to stack word by word. */
+th.right {
+  min-width: 5.5rem;
 }
 
-.short {
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.short,
+.entries .table-wrap {
   max-height: 360px;
   overflow: auto;
 }
 
+.scroll-hint {
+  margin: 0 0 0.25rem;
+  font-size: var(--help);
+  color: var(--ink-2);
+}
+
+.table-filters {
+  margin-bottom: 0.25rem;
+}
+
 table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 
 th,
 td {
-  padding: 0.5rem 0.6rem;
+  padding: 0.55rem 0.6rem;
   border-bottom: 1px solid var(--grid);
   text-align: left;
   vertical-align: top;
 }
 
 th {
-  font-size: 0.8rem;
+  font-size: var(--help);
   color: var(--ink-2);
   font-weight: 600;
+  vertical-align: bottom;
 }
 
 th button {
   background: none;
   border: 0;
   padding: 0;
-  min-height: 0;
+  min-height: 24px;
   text-align: inherit;
   font-weight: 600;
 }
@@ -371,14 +617,55 @@ th button {
   text-align: right;
 }
 
-/* The name column stays on one line; wide tables scroll instead. */
-td:first-child,
-th[scope='row'] {
+/* The name column stays in view, on one line, while the rest scrolls. */
+th:first-child,
+td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.entries thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 2;
+}
+
+td:first-child {
   white-space: nowrap;
 }
 
 td.right {
   white-space: nowrap;
+}
+
+.name {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.name small {
+  white-space: nowrap;
+}
+
+.pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.pick input {
+  flex: none;
+  margin: 2px 0 0;
+}
+
+.side th[scope='row'] {
+  min-width: 7.5rem;
+  max-width: 14rem;
+  text-align: left;
+  vertical-align: top;
 }
 
 .side .baseline {
@@ -397,11 +684,27 @@ small.worse {
   color: var(--bad);
 }
 
-.flag {
-  margin-left: 4px;
+.meanings {
+  margin-top: 0.75rem;
+}
+
+.meanings dl {
+  margin: 0.5rem 0 0;
+  font-size: var(--help);
+}
+
+.meanings dl div {
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--grid);
+}
+
+.meanings dt {
+  font-weight: 600;
+}
+
+.meanings dd {
+  margin: 0;
   color: var(--ink-2);
-  text-decoration: none;
-  cursor: help;
 }
 
 /* Charts */
@@ -422,7 +725,7 @@ small.worse {
   flex-wrap: wrap;
   gap: 1rem;
   margin: 0 0 0.5rem;
-  font-size: 0.85rem;
+  font-size: var(--help);
   color: var(--ink-2);
 }
 
@@ -472,7 +775,7 @@ small.worse {
 
 .tick {
   fill: var(--ink-2);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -500,7 +803,7 @@ small.worse {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.4rem 0.6rem;
-  font-size: 0.8rem;
+  font-size: var(--help);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
   white-space: nowrap;
 }
@@ -512,7 +815,7 @@ small.worse {
 details summary {
   cursor: pointer;
   color: var(--accent);
-  font-size: 0.85rem;
+  font-size: var(--help);
 }
 
 .bars li {
@@ -566,6 +869,14 @@ details summary {
 }
 
 /* Sign in */
+.sign-in-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
 main.sign-in {
   max-width: 380px;
   margin: 8vh auto 0;
@@ -592,8 +903,8 @@ main.sign-in {
   margin: 0;
 }
 
-/* Narrow screens */
-@media (max-width: 800px) {
+/* Tablets and phones */
+@media (max-width: 900px) {
   .shell {
     display: block;
   }
@@ -601,42 +912,158 @@ main.sign-in {
   aside {
     position: static;
     height: auto;
+    overflow: visible;
     border-right: 0;
     border-bottom: 1px solid var(--border);
-  }
-
-  nav {
-    flex-direction: row;
-    overflow-x: auto;
-    white-space: nowrap;
-  }
-
-  .controls,
-  .actions {
+    padding: 0.6rem 1rem;
     flex-direction: row;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
   }
 
-  .menu {
+  aside > .identity {
+    padding: 0;
+    min-width: 0;
+    flex: 1 1 9rem;
+  }
+
+  .brand {
+    font-size: 1.1rem;
+    line-height: 1.3;
+  }
+
+  .company {
+    line-height: 1.35;
+  }
+
+  .menu-toggle {
     display: block;
-    align-self: flex-start;
   }
 
-  .settings:not(.open) {
+  /* The folded menu keeps its three groups, each under its name. */
+  nav {
     display: none;
   }
 
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  nav.open {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    flex-basis: 100%;
+    gap: 0.75rem;
   }
 
-  .stat strong {
-    font-size: 1.2rem;
-    overflow-wrap: anywhere;
+  .nav-group p {
+    padding-inline: 0;
+  }
+
+  nav a {
+    border: 1px solid var(--border);
+  }
+
+  /* One row: farm, refresh, account. The load time sits under them. */
+  .topbar {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.25rem 0.5rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .scope {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .scope .field select {
+    width: 100%;
+    max-width: 20rem;
+  }
+
+  .scope .field {
+    width: 100%;
+  }
+
+  .tools {
+    display: contents;
+  }
+
+  .tools > button {
+    grid-area: 1 / 2;
+  }
+
+  /* The panel hangs from the whole bar, so it cannot leave the screen. */
+  .account {
+    grid-area: 1 / 3;
+    position: static;
+  }
+
+  /* Second row: when the figures were loaded, and the language. */
+  .tools .note {
+    grid-area: 2 / 1;
+    align-self: center;
+    margin: 0;
+  }
+
+  .tools .language {
+    grid-area: 2 / 2 / 3 / -1;
+    justify-self: end;
+  }
+
+  .panel {
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+    max-width: 26rem;
+    margin-left: auto;
+    top: 100%;
+  }
+
+  .content > .warning-note {
+    margin-inline: 1rem;
   }
 
   main {
     padding: 1rem;
+  }
+
+  .stats > .stat {
+    flex-basis: 140px;
+  }
+
+  .stats.three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .stat-value {
+    font-size: 1.25rem;
+  }
+
+  .attention li,
+  .attention.here li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .attention .what {
+    grid-column: 1 / -1;
+  }
+
+  .attention li > a {
+    grid-column: 1 / -1;
+  }
+
+  .attention.here .badge {
+    grid-column: 1 / -1;
+  }
+
+  th,
+  td {
+    padding-inline: 0.45rem;
   }
 
   .bars li {
@@ -649,12 +1076,44 @@ main.sign-in {
   }
 }
 
+/* Phones: the farm and account names are shortened to keep one row. */
+@media (max-width: 560px) {
+  .wide-only {
+    display: none;
+  }
+
+  .narrow-only {
+    display: inline;
+  }
+
+  .scope .field span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .topbar button {
+    padding-inline: 0.55rem;
+  }
+}
+
 @media print {
   aside,
+  .topbar,
+  .back,
   .filters,
+  .scroll-hint,
   .no-print,
   details summary {
     display: none;
+  }
+
+  .print-only {
+    display: block;
+    margin: 0;
+    padding: 0 1.5rem;
   }
 
   .shell {
@@ -667,9 +1126,16 @@ main.sign-in {
   }
 
   .short,
-  .table-wrap {
+  .table-wrap,
+  .entries .table-wrap {
     max-height: none;
     overflow: visible;
+  }
+
+  th:first-child,
+  td:first-child,
+  .entries thead th {
+    position: static;
   }
 
   * {

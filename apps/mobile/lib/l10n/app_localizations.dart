@@ -1545,6 +1545,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today\'s pond entry is due'**
   String get reminderTitle;
+
+  /// No description provided for @undoHarvest.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the final harvest'**
+  String get undoHarvest;
+
+  /// No description provided for @undoHarvestQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the final harvest and open this crop again?'**
+  String get undoHarvestQuestion;
+
+  /// No description provided for @stockCostNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills changed after this crop closed. Its stock cost would now be {amount}.'**
+  String stockCostNow(String amount);
+
+  /// No description provided for @updateStockCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Update stock cost'**
+  String get updateStockCost;
+
+  /// No description provided for @reasonDuplicatePurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'A purchase like this is already recorded. Use this only if it is a second delivery.'**
+  String get reasonDuplicatePurchase;
+
+  /// No description provided for @reasonDuplicateMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'The same amount is already recorded for this day. Use this only if it was paid twice.'**
+  String get reasonDuplicateMoney;
+
+  /// No description provided for @reasonBoughtIntoStock.
+  ///
+  /// In en, this message translates to:
+  /// **'This is now bought into stock, so it may be counted twice. Use this only if it was bought separately.'**
+  String get reasonBoughtIntoStock;
+
+  /// No description provided for @reasonNewerCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'The pond already has a newer crop.'**
+  String get reasonNewerCrop;
+
+  /// No description provided for @members.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get members;
+
+  /// No description provided for @inviteMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a person'**
+  String get inviteMember;
+
+  /// No description provided for @wholeCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole company'**
+  String get wholeCompany;
+
+  /// No description provided for @choosePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one farm or pond'**
+  String get choosePlace;
+
+  /// No description provided for @invitesWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations waiting'**
+  String get invitesWaiting;
+
+  /// No description provided for @inviteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the person to sign in with this number within 7 days. No message is sent yet.'**
+  String get inviteNote;
+
+  /// No description provided for @removeMemberQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {mobile} from the company?'**
+  String removeMemberQuestion(String mobile);
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get you;
+
+  /// No description provided for @invitedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} invited you as {role}'**
+  String invitedAs(String company, String role);
+
+  /// No description provided for @joinCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinCompany;
+
+  /// No description provided for @reasonForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to make this change.'**
+  String get reasonForbidden;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get roleOwner;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get roleManager;
+
+  /// No description provided for @roleSupervisor.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor'**
+  String get roleSupervisor;
+
+  /// No description provided for @roleWorker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pond worker'**
+  String get roleWorker;
+
+  /// No description provided for @roleTechnician.
+  ///
+  /// In en, this message translates to:
+  /// **'Technician'**
+  String get roleTechnician;
+
+  /// No description provided for @roleStorekeeper.
+  ///
+  /// In en, this message translates to:
+  /// **'Storekeeper'**
+  String get roleStorekeeper;
+
+  /// No description provided for @roleAccountant.
+  ///
+  /// In en, this message translates to:
+  /// **'Accountant'**
+  String get roleAccountant;
 }
 
 class _AppLocalizationsDelegate

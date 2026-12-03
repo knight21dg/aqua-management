@@ -96,3 +96,14 @@ Store `occurred_at` (device), `received_at` (server) and the measured device clo
 - Scope narrowed and widened between syncs.
 - Wrong device clock, forward and back.
 - Money tables absent from the database file of a worker login.
+
+## Held as probable repeats, and closing
+
+| Case | Outcome |
+|---|---|
+| A purchase with the same farm, date, product and quantity as a counted one, unless both batch numbers differ | held (`duplicate_purchase`); accepting counts both |
+| An expense (same crop, category) or dealer payment (same dealer) with the same date and amount | held (`duplicate_money`) |
+| A farm's first purchase of feed, medicine-type products or diesel | that category's typed expenses on the farm's running crops are held (`bought_into_stock`); closed crops are untouched |
+| Removing a final harvest | opens the crop again, unless the pond has a newer crop (`pond_has_newer_crop`) |
+| A crop closes | the server saves the stock cost of its uses; later bills do not change it until the owner sends `crop.recost`, or accepts a held entry of that crop |
+

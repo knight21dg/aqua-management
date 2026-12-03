@@ -7,6 +7,8 @@ export interface Config {
   trustProxyHops: number;
   accessTtlSeconds: number;
   sessionTtlDays: number;
+  /** How long a used refresh token may be sent again while its replacement is unused. */
+  refreshGraceSeconds: number;
   otp: {
     ttlSeconds: number;
     maxAttempts: number;
@@ -21,6 +23,7 @@ export const CONFIG = Symbol('CONFIG');
 export const DEFAULTS = {
   accessTtlSeconds: 15 * 60,
   sessionTtlDays: 30,
+  refreshGraceSeconds: 60,
   otp: { ttlSeconds: 300, maxAttempts: 5, resendCooldownSeconds: 30, maxPerMobilePerHour: 5, maxPerIpPerHour: 30 },
 } as const;
 

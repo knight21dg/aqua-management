@@ -80,7 +80,12 @@ export function themeCss(): string {
 }
 
 export const STORAGE_KEY = 'aquaflow-view';
+/**
+ * Written only when the viewer picks a language. Earlier versions saved the default of the day inside
+ * STORAGE_KEY without being asked, so a language found there is not a choice and is ignored.
+ */
+export const LANGUAGE_KEY = 'aquaflow-language';
 
 /** Runs before the first paint so that a saved dark theme does not flash light. */
 export const BOOT_SCRIPT = `try{var v=JSON.parse(localStorage.getItem('${STORAGE_KEY}')||'{}'),e=document.documentElement;
-if(v.mode)e.dataset.mode=v.mode;if(v.accent)e.dataset.accent=v.accent;if(v.language)e.lang=v.language}catch(_){}`;
+if(v.mode)e.dataset.mode=v.mode;if(v.accent)e.dataset.accent=v.accent;if(localStorage.getItem('${LANGUAGE_KEY}')==='te')e.lang='te'}catch(_){}`;

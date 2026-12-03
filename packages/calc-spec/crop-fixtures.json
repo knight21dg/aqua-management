@@ -9,7 +9,7 @@
     {"entity": "product", "data": {"id": "prod-min", "name": "Mineral", "type": "mineral", "unit": "kg"}},
     {"entity": "dealer", "data": {"id": "dealer-1", "name": "Dealer", "mobile": null}},
     {"entity": "crop", "data": {"id": "crop-run", "pondId": "pond-1", "species": "vannamei", "status": "stocked", "startDate": "2026-06-01", "stockingDate": "2026-06-01", "plCount": 100000, "hatchery": null}},
-    {"entity": "crop", "data": {"id": "crop-done", "pondId": "pond-2", "species": "vannamei", "status": "closed", "startDate": "2026-02-01", "stockingDate": "2026-02-01", "plCount": 50000, "hatchery": null}},
+    {"entity": "crop", "data": {"id": "crop-done", "pondId": "pond-2", "species": "vannamei", "status": "closed", "startDate": "2026-02-01", "stockingDate": "2026-02-01", "plCount": 50000, "hatchery": null, "frozenStock": {"record-23": [90000, 0]}}},
     {"entity": "record", "data": {"id": "record-01", "type": "receipt", "localDate": "2026-05-01", "occurredAt": "2026-05-01T06:00:01.000Z", "data": {"productId": "prod-feed", "quantity": 100000}, "status": "active", "farmId": "farm-a"}},
     {"entity": "money", "data": {"id": "money-02", "type": "purchase", "localDate": "2026-05-01", "occurredAt": "2026-05-01T06:00:02.000Z", "data": {"totalPaise": 800000, "payment": "credit", "dealerId": "dealer-1"}, "status": "active", "recordId": "record-01"}},
     {"entity": "record", "data": {"id": "record-03", "type": "receipt", "localDate": "2026-05-20", "occurredAt": "2026-05-20T06:00:03.000Z", "data": {"productId": "prod-feed", "quantity": 100000}, "status": "active", "farmId": "farm-a"}},
@@ -30,12 +30,16 @@
     {"entity": "record", "data": {"id": "record-18", "type": "water", "localDate": "2026-06-29", "occurredAt": "2026-06-29T06:00:18.000Z", "data": {"session": "morning", "doMgL": 3.5, "ph": 7.6}, "status": "active", "cropId": "crop-run"}},
     {"entity": "record", "data": {"id": "record-19", "type": "water", "localDate": "2026-06-29", "occurredAt": "2026-06-29T18:00:19.000Z", "data": {"session": "evening", "ph": 8.4}, "status": "active", "cropId": "crop-run"}},
     {"entity": "record", "data": {"id": "record-20", "type": "water", "localDate": "2026-06-30", "occurredAt": "2026-06-30T06:00:20.000Z", "data": {"session": "morning", "doMgL": 2.5, "tempC": 33}, "status": "active", "cropId": "crop-run"}},
-    {"entity": "record", "data": {"id": "record-21", "type": "feed", "localDate": "2026-03-01", "occurredAt": "2026-03-01T06:00:21.000Z", "data": {"mealNo": 1, "quantityG": 100000}, "status": "active", "cropId": "crop-done"}},
-    {"entity": "record", "data": {"id": "record-22", "type": "feed", "localDate": "2026-04-01", "occurredAt": "2026-04-01T06:00:22.000Z", "data": {"mealNo": 1, "quantityG": 200000}, "status": "active", "cropId": "crop-done"}},
-    {"entity": "money", "data": {"id": "money-23", "type": "expense", "localDate": "2026-02-01", "occurredAt": "2026-02-01T06:00:23.000Z", "data": {"category": "seed", "amountPaise": 500000}, "status": "active", "cropId": "crop-done"}},
-    {"entity": "money", "data": {"id": "money-24", "type": "expense", "localDate": "2026-04-15", "occurredAt": "2026-04-15T06:00:24.000Z", "data": {"category": "labour", "amountPaise": 1500000}, "status": "active", "cropId": "crop-done"}},
-    {"entity": "record", "data": {"id": "record-25", "type": "harvest", "localDate": "2026-05-30", "occurredAt": "2026-05-30T06:00:25.000Z", "data": {"weightG": 250000, "countPerKg": 125, "final": true}, "status": "active", "cropId": "crop-done"}},
-    {"entity": "money", "data": {"id": "money-26", "type": "harvest_money", "localDate": "2026-05-30", "occurredAt": "2026-05-30T06:00:26.000Z", "data": {"pricePerKgPaise": 28000, "deductionsPaise": 0}, "status": "active", "cropId": "crop-done", "recordId": "record-25"}}
+    {"entity": "product", "data": {"id": "prod-old", "name": "Old stock", "type": "other", "unit": "kg"}},
+    {"entity": "record", "data": {"id": "record-21", "type": "receipt", "localDate": "2026-01-15", "occurredAt": "2026-01-15T06:00:21.000Z", "data": {"productId": "prod-old", "quantity": 10000}, "status": "active", "farmId": "farm-a"}},
+    {"entity": "money", "data": {"id": "money-22", "type": "purchase", "localDate": "2026-01-15", "occurredAt": "2026-01-15T06:00:22.000Z", "data": {"totalPaise": 100000, "payment": "cash"}, "status": "active", "recordId": "record-21"}},
+    {"entity": "record", "data": {"id": "record-23", "type": "issue", "localDate": "2026-03-15", "occurredAt": "2026-03-15T06:00:23.000Z", "data": {"productId": "prod-old", "quantity": 10000}, "status": "active", "cropId": "crop-done"}},
+    {"entity": "record", "data": {"id": "record-24", "type": "feed", "localDate": "2026-03-01", "occurredAt": "2026-03-01T06:00:24.000Z", "data": {"mealNo": 1, "quantityG": 100000}, "status": "active", "cropId": "crop-done"}},
+    {"entity": "record", "data": {"id": "record-25", "type": "feed", "localDate": "2026-04-01", "occurredAt": "2026-04-01T06:00:25.000Z", "data": {"mealNo": 1, "quantityG": 200000}, "status": "active", "cropId": "crop-done"}},
+    {"entity": "money", "data": {"id": "money-26", "type": "expense", "localDate": "2026-02-01", "occurredAt": "2026-02-01T06:00:26.000Z", "data": {"category": "seed", "amountPaise": 500000}, "status": "active", "cropId": "crop-done"}},
+    {"entity": "money", "data": {"id": "money-27", "type": "expense", "localDate": "2026-04-15", "occurredAt": "2026-04-15T06:00:27.000Z", "data": {"category": "labour", "amountPaise": 1500000}, "status": "active", "cropId": "crop-done"}},
+    {"entity": "record", "data": {"id": "record-28", "type": "harvest", "localDate": "2026-05-30", "occurredAt": "2026-05-30T06:00:28.000Z", "data": {"weightG": 250000, "countPerKg": 125, "final": true}, "status": "active", "cropId": "crop-done"}},
+    {"entity": "money", "data": {"id": "money-29", "type": "harvest_money", "localDate": "2026-05-30", "occurredAt": "2026-05-30T06:00:29.000Z", "data": {"pricePerKgPaise": 28000, "deductionsPaise": 0}, "status": "active", "cropId": "crop-done", "recordId": "record-28"}}
   ],
   "expected": {
     "crops": {
@@ -52,6 +56,7 @@
         "fcr": 0.1263,
         "costPaise": 2000000,
         "stockCostPaise": 980000,
+        "stockCostNowPaise": null,
         "costIncomplete": true,
         "revenuePaise": 4900000,
         "costPerKgPaise": 2105,
@@ -72,15 +77,16 @@
         "feedG": 300000,
         "harvestedG": 250000,
         "fcr": 1.2,
-        "costPaise": 2000000,
-        "stockCostPaise": 0,
+        "costPaise": 2090000,
+        "stockCostPaise": 90000,
+        "stockCostNowPaise": 100000,
         "costIncomplete": false,
         "revenuePaise": 7000000,
-        "costPerKgPaise": 8000,
+        "costPerKgPaise": 8360,
         "expectedProfitPaise": null,
-        "profitPaise": 5000000,
-        "roiPercent": 250,
-        "profitPerAcrePaise": 5000000,
+        "profitPaise": 4910000,
+        "roiPercent": 234.9282,
+        "profitPerAcrePaise": 4910000,
         "finalSurvivalPercent": 62.5
       }
     },
@@ -98,6 +104,13 @@
         "quantity": 0,
         "valuePaise": 0,
         "shortQuantity": 2000
+      },
+      {
+        "farmId": "farm-a",
+        "productId": "prod-old",
+        "quantity": 0,
+        "valuePaise": 0,
+        "shortQuantity": 0
       }
     ],
     "dealerBalances": {

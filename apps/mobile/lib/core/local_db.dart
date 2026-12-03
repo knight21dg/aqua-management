@@ -121,6 +121,13 @@ class LocalDb {
     );
   }
 
+  /// Drops everything received from the server, so that the next pull starts
+  /// from the beginning. Entries still waiting to be sent are kept.
+  void clearSynced() {
+    _db.execute('DELETE FROM entity');
+    setMeta('cursor', '0');
+  }
+
   void delete(String kind, String id) =>
       _db.execute('DELETE FROM entity WHERE kind = ? AND id = ?', [kind, id]);
 
