@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 import { chooseDemo } from '../../components/data';
@@ -36,12 +37,14 @@ export default function SignIn() {
   const [code, setCode] = useState('');
   const [companies, setCompanies] = useState<Company[]>([]);
   const [invites, setInvites] = useState<Invitation[]>([]);
+  const [admin, setAdmin] = useState(false);
   const [error, setError] = useState<Key | null>(null);
   const [busy, setBusy] = useState(false);
 
   // Sent back here because this person's access was refused.
   useEffect(() => {
     if (window.location.search.includes('denied=1')) setError('errAccess');
+    if (window.location.search.includes('paused=1')) setError('errPaused');
   }, []);
 
   async function post<T>(path: string, body: object): Promise<T | null> {
@@ -76,12 +79,14 @@ export default function SignIn() {
       if (await post('/api/auth/send', { mobile })) setStep('code');
       return;
     }
-    const me = await post<{ chosen: boolean; companies: Company[]; invites: Invitation[] }>('/api/auth/verify', { mobile, code });
+    const me = await post<{ chosen: boolean; companies: Company[]; invites: Invitation[]; admin: boolean }>('/api/auth/verify', { mobile, code });
     if (!me) return;
-    if (me.chosen) return open();
+    // Knight21 staff choose between the admin page and a company of their own.
+    if (me.chosen && !me.admin) return open();
+    setAdmin(me.admin);
     setCompanies(me.companies);
     setInvites(me.invites);
-    setStep(me.companies.length || me.invites.length ? 'company' : 'none');
+    setStep(me.companies.length || me.invites.length || me.admin ? 'company' : 'none');
   }
 
   return (
@@ -173,6 +178,11 @@ export default function SignIn() {
       )}
 
       {step === 'none' && <p>{t('noCompany')}</p>}
+      {admin && (
+        <p>
+          <Link href="/admin">{t('openAdmin')}</Link>
+        </p>
+      )}
 
       <p role="alert" className="error">
         {error && t(error)}

@@ -42,7 +42,10 @@ export default function Today() {
           {task.record?.verifiedAt ? ` · ${t('checked')}` : ''}
         </Badge>
         <span className="buttons">
-          {checking && task.record && <CheckEntry record={task.record} about={`${about}: ${describe(task.record)}`} />}
+          {checking && task.record && (
+            // The description already names the meal or the session.
+            <CheckEntry record={task.record} about={`${task.pond.name} · ${t(`e_${task.plan.type}` as Key)} · ${describe(task.record)}`} />
+          )}
           {!checking && !task.record && (
             <>
               <AddEntry type={task.plan.type as EntryType} task={task} label={t('recordIt')} primary />

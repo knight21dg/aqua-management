@@ -42,7 +42,7 @@ class _ReminderSchedulerState extends ConsumerState<ReminderScheduler> {
     if (!_active) return;
     final repo = widget.ws.repo;
     _reminders.replace([
-      for (final farm in repo.farms)
+      for (final farm in repo.farmPack ? repo.farms : const [])
         if (nextReminder(repo, farm['id'] as String) case (
           final due,
           final ponds,

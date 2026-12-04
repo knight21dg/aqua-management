@@ -1,6 +1,6 @@
 # AquaFlow web dashboard
 
-Web dashboard for every role: pages and buttons follow the person's permissions, and daily work, the store, money and the team can be saved from it. Requirements, comparison rules and design: [web dashboard](../../docs/02-staff/web-dashboard.md).
+Web dashboard for every role: pages and buttons follow the person's permissions, and farms, ponds, crops, daily work, the store, money and the team can be saved from it. Requirements, comparison rules and design: [web dashboard](../../docs/02-staff/web-dashboard.md).
 
 The dashboard opens in English; Telugu is an option on the sign-in page and the top bar. (The phone app's language is separate.)
 
@@ -15,7 +15,7 @@ Settings are in `.env.example`; copy it to `.env.local` to change them. Behind a
 ## Layout
 
 ```text
-app/(dash)/      pages: overview, today, review, ponds, crops, farms, money, stock, team
+app/(dash)/      pages: overview, today, review, setup, ponds, crops, farms, money, stock, team
 app/login/       sign-in
 app/api/         server routes: sign-in, cookies, data snapshot, changes, team
 components/      data and view providers, forms and actions, tables, charts

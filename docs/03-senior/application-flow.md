@@ -282,13 +282,29 @@ Built: a daily schedule per pond (feed, check tray, water, mortality, sampling; 
 - Not built: assigning a task to one person, attendance, task history for past days, reminders and escalation per task, push or WhatsApp, server-side judging of lateness.
 - Differences from section 3: `plans` and two columns on `records` replace `task_templates`, `tasks` and `task_events`. Stored task rows will be needed for assignment and escalation.
 
+## Business types and packs (4 December 2026)
+
+```mermaid
+flowchart TD
+  S[Mobile and code] --> N[Company name]
+  N --> W[What is your work?]
+  W -->|shrimp or fish farm| F[Farm, species, ponds]
+  W -->|other work only| C[Company created]
+  F --> C
+  C --> P{Shrimp farm pack on?}
+  P -->|yes| H[Role's own first screen]
+  P -->|no| X[Coming soon]
+```
+
+Routes: `GET /company` (any member); `POST /company/packs`, `PUT /company/business-types`, `POST /company/branches` (`company.manage`); `GET /admin/companies`, `POST /admin/companies/:id`, `POST /admin/companies/:id/packs` (Knight21 staff). `GET /farms` belongs to `farm_shrimp`. The pack of each sync operation is in `apps/api/src/shared/packs.ts`; a new route or operation names its pack and is tested for a member without the permission, another company and the pack off.
+
 ## 9. Phase report so far
 
 | Item | State |
 |---|---|
 | Implemented | OTP sign-up and sign-in, farms and ponds, crops, daily entries, stock and dealer ledger, expenses, harvest, water alerts, reminder, offline sync, web dashboard |
-| Screens | phone: sign-in, set-up, ponds, pond, daily entry, forms, stock, dealers, alerts, review; web: overview or work to do, today, review, comparisons, crop, farms, money, stock, team |
-| APIs and database | section 6 and section 3; migrations 0001 to 0008 |
-| Tests (3 December) | Node 92, database 65, phone 57 with 1 live test skipped, Dart calculations 46: all pass |
+| Screens | phone: sign-in, set-up, ponds, pond, daily entry, forms, stock, dealers, alerts, review; web: overview or work to do, today, review, ponds and crops, comparisons, crop, farms, money, stock, team |
+| APIs and database | section 6 and section 3; migrations 0001 to 0009 |
+| Tests (4 December) | Node 93, database 74, phone 59 and the live test against a local API, Dart calculations 46: all pass |
 | Outstanding and limits | see [status](status.md); nothing deployed; the latest phone changes were not rechecked on an emulator |
 | Next | section 8, step 1a |

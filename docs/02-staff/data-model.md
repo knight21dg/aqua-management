@@ -42,6 +42,8 @@ erDiagram
 
 Daily entries are in `records` and money entries in `money_records` (ADR-015), not in the per-type tables listed below. Sync uses `change_log`, `tenant_counters` and `applied_ops`; held entries are rows with status `review`.
 
+Packs (4 December 2026, migration 0009): `tenants` has `business_types`, `plan` and `suspended_at`; `company_packs` holds a row only for a switch someone set, otherwise a pack follows the kinds of business; `platform_admins` lists Knight21 staff.
+
 ## Tables by module
 
 The first migration in `apps/api/prisma` creates users, tenants, memberships, branches, farms, ponds and a minimal crops table.

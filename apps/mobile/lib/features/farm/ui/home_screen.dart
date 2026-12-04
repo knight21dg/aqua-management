@@ -54,6 +54,7 @@ class HomeScreen extends ConsumerWidget {
 /// Each kind of work gets its own first screen. Managers and owners, who see
 /// farms or money, start with the ponds.
 Widget _first(BuildContext context, Workspace ws, String title) {
+  if (!ws.repo.farmPack) return _ComingSoon(ws: ws, title: title);
   final can = ws.repo.can;
   final overview = can('farm.manage') || can('money.view');
   if (!overview && can('task.manage')) {
@@ -154,6 +155,72 @@ class _RoleHome extends ConsumerWidget {
               icon: const Icon(Icons.water),
               label: Text(text.myPonds),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The first screen of a company without the shrimp farm pack. Anything still
+/// waiting is sent, and what the server refuses stays in reach.
+class _ComingSoon extends ConsumerWidget {
+  const _ComingSoon({required this.ws, required this.title});
+
+  final Workspace ws;
+  final String title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = AppLocalizations.of(context);
+    final theme = Theme.of(context).textTheme;
+    final attention = ws.repo.attentionCount;
+    void open(Widget screen) => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    return Scaffold(
+      appBar: AppBar(
+        leading: brandMark(context),
+        title: Text(title),
+        actions: [
+          const LanguageButton(),
+          if (ws.repo.can('staff.manage'))
+            IconButton(
+              key: const Key('members'),
+              icon: const Icon(Icons.group),
+              tooltip: text.members,
+              onPressed: () => open(MembersScreen(ws: ws)),
+            ),
+          IconButton(
+            key: const Key('sign-out'),
+            icon: const Icon(Icons.logout),
+            tooltip: text.signOut,
+            onPressed: () => _signOut(context, ref, ws),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async => ws.sync?.sync(),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(Aqua.gutter),
+          children: [
+            SyncChip(ws: ws),
+            if (attention > 0)
+              OutlinedButton.icon(
+                key: const Key('attention'),
+                onPressed: () => open(AttentionScreen(ws: ws)),
+                icon: const Icon(Icons.flag),
+                label: Text(text.attentionCount(attention)),
+              ),
+            const SizedBox(height: 32),
+            Text(
+              text.comingSoonTitle,
+              textAlign: TextAlign.center,
+              style: theme.headlineSmall,
+            ),
+            const SizedBox(height: 12),
+            Text(text.comingSoonBody, textAlign: TextAlign.center),
           ],
         ),
       ),

@@ -1078,4 +1078,70 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get newCodeSent => 'नया कोड भेजा गया। पुराना कोड अब नहीं चलेगा।';
+
+  @override
+  String get setUpCompany => 'अपनी कंपनी सेट करें';
+
+  @override
+  String get createCompany => 'कंपनी बनाएँ';
+
+  @override
+  String get yourWork => 'आपका काम क्या है?';
+
+  @override
+  String get chooseWork => 'कम से कम एक तरह का काम चुनें';
+
+  @override
+  String get workSoon =>
+      'अभी केवल झींगा फार्म की स्क्रीन तैयार हैं। बाकी जल्द आएँगी।';
+
+  @override
+  String get btShrimpFarm => 'झींगा फार्म';
+
+  @override
+  String get btFishFarm => 'मछली फार्म';
+
+  @override
+  String get btHatchery => 'हैचरी';
+
+  @override
+  String get btNursery => 'नर्सरी';
+
+  @override
+  String get btFeedDealer => 'फ़ीड डीलर';
+
+  @override
+  String get btMedicineShop => 'दवा / एक्वा दुकान';
+
+  @override
+  String get btDistributor => 'फ़ीड कंपनी डिस्ट्रीब्यूटर';
+
+  @override
+  String get btTechnician => 'तकनीशियन / सलाहकार';
+
+  @override
+  String get btLab => 'एक्वा लैब';
+
+  @override
+  String get btBuyer => 'फसल खरीदार / व्यापारी';
+
+  @override
+  String get btHarvestServices => 'जाल, बर्फ़, गाड़ियाँ';
+
+  @override
+  String get btProcessing => 'प्रोसेसिंग प्लांट / निर्यातक';
+
+  @override
+  String get comingSoonTitle => 'जल्द आ रहा है';
+
+  @override
+  String get comingSoonBody =>
+      'आपके तरह के काम की स्क्रीन अभी तैयार नहीं हैं। अगर आपकी कंपनी झींगा पालती है, तो मालिक वेबसाइट पर कंपनी पेज से झींगा फार्म चालू कर सकते हैं।';
+
+  @override
+  String get reasonPackOff => 'AquaFlow का यह हिस्सा आपकी कंपनी के लिए बंद है।';
+
+  @override
+  String get companyPaused =>
+      'यह कंपनी रोकी गई है। AquaFlow सहायता से संपर्क करें।';
 }

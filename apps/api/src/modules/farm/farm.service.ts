@@ -8,6 +8,7 @@ import { withTenant } from '../../shared/tenancy';
 export interface NewFarm {
   name: string;
   species?: string;
+  branchId?: string;
   ponds: { name?: string; areaM2: number }[];
 }
 
@@ -18,7 +19,7 @@ export class FarmService {
   /** Runs inside the caller's tenant transaction. Unnamed ponds become "Pond 1" to "Pond N". */
   async createWithPonds(tx: Prisma.TransactionClient, tenantId: string, farm: NewFarm) {
     const created = await tx.farm.create({
-      data: { tenantId, name: farm.name, defaultSpecies: farm.species },
+      data: { tenantId, name: farm.name, defaultSpecies: farm.species, branchId: farm.branchId },
     });
     await logChange(tx, tenantId, 'farm', created.id);
     const ponds = await tx.pond.createManyAndReturn({

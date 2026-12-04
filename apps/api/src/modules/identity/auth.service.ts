@@ -136,7 +136,9 @@ export class AuthService {
       const tenants = await tx.tenant.findMany({ where: { id: { in: open.map((i) => i.tenantId) } } });
       return open.map((i) => ({ id: i.id, company: tenants.find((t) => t.id === i.tenantId)?.name ?? '', role: i.roleKey }));
     });
-    return { user, companies, invites };
+    // Knight21 staff see the way to the admin pages; the server checks the list again on each of them.
+    const admin = (await this.prisma.platformAdmin.findUnique({ where: { userId } })) !== null;
+    return { user, companies, invites, admin };
   }
 
   private membership(userId: string, tenantId: string) {

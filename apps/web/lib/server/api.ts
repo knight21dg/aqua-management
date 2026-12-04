@@ -20,7 +20,7 @@ export class ApiFailure extends Error {
 }
 
 export interface Call {
-  method?: 'GET' | 'POST' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
   token?: string;
   forwardedFor?: string | null;
@@ -99,7 +99,7 @@ export async function withSession<T>(work: (token: string) => Promise<T>): Promi
 
 const NO_STORE = { 'cache-control': 'no-store' };
 
-/** Wraps a route: same-origin check for POSTs, API errors passed through, nothing cached. */
+/** Wraps a route: same-origin check for changes, API errors passed through, nothing cached. */
 export async function route(request: NextRequest, work: () => Promise<unknown>): Promise<NextResponse> {
   if (request.method !== 'GET') {
     const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
@@ -118,6 +118,15 @@ export async function route(request: NextRequest, work: () => Promise<unknown>):
     return NextResponse.json({ code: 'UNREACHABLE' }, { status: 502, headers: NO_STORE });
   }
 }
+
+/** The whole JSON body of a request, for routes whose values are not all text. The API checks each of them. */
+export const json = async (request: NextRequest): Promise<Record<string, unknown>> => {
+  const body: unknown = await request.json().catch(() => null);
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    throw new ApiFailure(400, { code: 'VALIDATION_FAILED' });
+  }
+  return body as Record<string, unknown>;
+};
 
 export const visitorAddress = (request: NextRequest) =>
   process.env.AQUAFLOW_TRUST_PROXY === '1' ? request.headers.get('x-forwarded-for') : null;

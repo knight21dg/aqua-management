@@ -2,6 +2,10 @@ import { DynamicModule, Module, ValidationError, ValidationPipe } from '@nestjs/
 import { APP_GUARD, NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { HealthController } from './health/health.controller';
+import { AdminController } from './modules/company/admin.controller';
+import { AdminService } from './modules/company/admin.service';
+import { CompanyController } from './modules/company/company.controller';
+import { CompanyService } from './modules/company/company.service';
 import { FarmController } from './modules/farm/farm.controller';
 import { FarmService } from './modules/farm/farm.service';
 import { AccessGuard } from './modules/identity/access.guard';
@@ -31,7 +35,7 @@ export class AppModule {
   static register({ config, otpSender }: Dependencies): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, AuthController, SignupController, FarmController, SyncController, MembersController],
+      controllers: [HealthController, AuthController, SignupController, FarmController, SyncController, MembersController, CompanyController, AdminController],
       providers: [
         { provide: CONFIG, useValue: config },
         { provide: OTP_SENDER, useValue: otpSender },
@@ -43,6 +47,8 @@ export class AppModule {
         SignupService,
         SyncService,
         MembersService,
+        CompanyService,
+        AdminService,
         { provide: APP_GUARD, useClass: AccessGuard },
       ],
     };

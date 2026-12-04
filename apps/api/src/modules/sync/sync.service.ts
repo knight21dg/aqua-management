@@ -4,8 +4,10 @@ import { Auth } from '../../shared/access';
 import { audit } from '../../shared/audit';
 import { lockTenant } from '../../shared/change-log';
 import { OpContext, Outcome, Rejected } from '../../shared/operation';
+import { packOfOperation } from '../../shared/packs';
 import { PrismaService } from '../../shared/prisma.service';
 import { withTenant } from '../../shared/tenancy';
+import { packsFor } from '../company/company.packs';
 import { cropClose, cropRecost, cropStart, cropStock } from '../crop/crop.ops';
 import { recordAccept, recordCreate, recordVoid } from '../entries/entry.ops';
 import { farmCreate, pondCreate } from '../farm/farm.ops';
@@ -91,6 +93,9 @@ export class SyncService {
         const may = handler ? await allowed(tx, me, userId, op.type, op.data) : null;
         if (!handler || may === null) throw new Rejected('unknown_operation');
         if (!may) throw new Rejected('forbidden');
+        const company = await tx.tenant.findUniqueOrThrow({ where: { id: tenantId } });
+        const pack = packOfOperation(op.type, op.data);
+        if (!(await packsFor(tx, company)).some((p) => p.pack === pack && p.on)) throw new Rejected('pack_off');
         const outcome = await handler({ tx, tenantId, userId }, op.data);
         const money = (op.data as { money?: unknown } | null)?.money !== undefined;
         if (money || AUDITED.test(op.type)) {

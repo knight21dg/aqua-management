@@ -9,10 +9,12 @@ import '../../auth/data/session_controller.dart';
 import '../../auth/domain/session_state.dart';
 import '../../auth/ui/invites.dart';
 import '../domain/area.dart';
+import '../domain/business.dart';
 
 const maxPonds = 200;
 
-/// ACC-03: farm name, number of ponds, pond sizes, species and language.
+/// ACC-03: company, kind of work and language; for those who farm, the farm
+/// name, species and ponds.
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key, this.invites = const []});
 
@@ -27,6 +29,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   final _signupKey = const Uuid().v4();
 
   String _company = '';
+
+  /// The kinds of work chosen; a shrimp farm unless the person says otherwise.
+  final _types = <String>{'shrimp_farm'};
   String _farm = '';
   String _species = 'vannamei';
   AreaUnit _unit = AreaUnit.acre;
@@ -45,12 +50,16 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     return parseArea(own.isEmpty ? _commonSize : own, _unit);
   }
 
+  bool get _farming => _types.any(farmTypes.contains);
+
   bool get _valid =>
       _company.trim().isNotEmpty &&
-      _farm.trim().isNotEmpty &&
-      _count >= 1 &&
-      _count <= maxPonds &&
-      List.generate(_count, _area).every((a) => a != null);
+      _types.isNotEmpty &&
+      (!_farming ||
+          _farm.trim().isNotEmpty &&
+              _count >= 1 &&
+              _count <= maxPonds &&
+              List.generate(_count, _area).every((a) => a != null));
 
   Future<void> _submit() async {
     if (_busy) return;
@@ -65,12 +74,18 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     try {
       await ref.read(sessionProvider.notifier).createCompany({
         'companyName': _company.trim(),
-        'farmName': _farm.trim(),
-        'species': _species,
-        'language': Localizations.localeOf(context).languageCode,
-        'ponds': [
-          for (var i = 0; i < _count; i++) {'areaM2': _area(i)},
+        'businessTypes': [
+          for (final type in businessTypes)
+            if (_types.contains(type)) type,
         ],
+        'language': Localizations.localeOf(context).languageCode,
+        if (_types.contains('shrimp_farm')) 'species': _species,
+        if (_farming) ...{
+          'farmName': _farm.trim(),
+          'ponds': [
+            for (var i = 0; i < _count; i++) {'areaM2': _area(i)},
+          ],
+        },
       }, _signupKey);
     } catch (error) {
       if (mounted) setState(() => _error = describeError(context, error));
@@ -105,78 +120,104 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         ),
         onChanged: (v) => setState(() => _company = v),
       ),
-      TextFormField(
-        key: const Key('farm'),
-        initialValue: _farm,
-        maxLength: 100,
-        textCapitalization: TextCapitalization.words,
-        decoration: InputDecoration(
-          labelText: text.farmName,
-          errorText: required(_farm),
-        ),
-        onChanged: (v) => setState(() => _farm = v),
-      ),
-      Text(text.species),
+      Text(text.yourWork, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
-      // Chips wrap onto a second line when the names are long.
       Wrap(
         spacing: 8,
         children: [
-          for (final (value, label) in [
-            ('vannamei', text.vannamei),
-            ('black_tiger', text.blackTiger),
-          ])
-            ChoiceChip(
-              label: Text(label),
-              selected: _species == value,
-              onSelected: (_) => setState(() => _species = value),
+          for (final type in businessTypes)
+            FilterChip(
+              key: Key('type-$type'),
+              label: Text(typeName(text, type)),
+              selected: _types.contains(type),
+              onSelected: (on) =>
+                  setState(() => on ? _types.add(type) : _types.remove(type)),
             ),
         ],
       ),
-      gap,
-      TextFormField(
-        key: const Key('count'),
-        initialValue: _count == 0 ? '' : '$_count',
-        keyboardType: TextInputType.number,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(3),
-        ],
-        decoration: InputDecoration(
-          labelText: text.pondCount,
-          errorText: _submitted && (_count < 1 || _count > maxPonds)
-              ? text.pondCountRange(maxPonds)
-              : null,
+      if (_submitted && _types.isEmpty) ErrorText(text.chooseWork),
+      if (_types.any((t) => t != 'shrimp_farm'))
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(text.workSoon),
         ),
-        onChanged: (v) => setState(() => _count = int.tryParse(v) ?? 0),
-      ),
       gap,
-      DropdownButtonFormField<AreaUnit>(
-        initialValue: _unit,
-        isExpanded: true,
-        decoration: InputDecoration(labelText: text.sizeUnit),
-        items: [
-          for (final unit in AreaUnit.values)
-            DropdownMenuItem(value: unit, child: Text(_unitName(text, unit))),
+      if (_farming) ...[
+        TextFormField(
+          key: const Key('farm'),
+          initialValue: _farm,
+          maxLength: 100,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            labelText: text.farmName,
+            errorText: required(_farm),
+          ),
+          onChanged: (v) => setState(() => _farm = v),
+        ),
+        if (_types.contains('shrimp_farm')) ...[
+          Text(text.species),
+          const SizedBox(height: 8),
+          // Chips wrap onto a second line when the names are long.
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final (value, label) in [
+                ('vannamei', text.vannamei),
+                ('black_tiger', text.blackTiger),
+              ])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: _species == value,
+                  onSelected: (_) => setState(() => _species = value),
+                ),
+            ],
+          ),
         ],
-        onChanged: (u) => setState(() => _unit = u ?? _unit),
-      ),
-      gap,
-      TextFormField(
-        key: const Key('common-size'),
-        initialValue: _commonSize,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(labelText: text.sizeOfEachPond),
-        onChanged: (v) => setState(() => _commonSize = v),
-      ),
-      gap,
+        gap,
+        TextFormField(
+          key: const Key('count'),
+          initialValue: _count == 0 ? '' : '$_count',
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(3),
+          ],
+          decoration: InputDecoration(
+            labelText: text.pondCount,
+            errorText: _submitted && (_count < 1 || _count > maxPonds)
+                ? text.pondCountRange(maxPonds)
+                : null,
+          ),
+          onChanged: (v) => setState(() => _count = int.tryParse(v) ?? 0),
+        ),
+        gap,
+        DropdownButtonFormField<AreaUnit>(
+          initialValue: _unit,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: text.sizeUnit),
+          items: [
+            for (final unit in AreaUnit.values)
+              DropdownMenuItem(value: unit, child: Text(_unitName(text, unit))),
+          ],
+          onChanged: (u) => setState(() => _unit = u ?? _unit),
+        ),
+        gap,
+        TextFormField(
+          key: const Key('common-size'),
+          initialValue: _commonSize,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(labelText: text.sizeOfEachPond),
+          onChanged: (v) => setState(() => _commonSize = v),
+        ),
+        gap,
+      ],
     ];
-    final ponds = _count.clamp(0, maxPonds);
+    final ponds = _farming ? _count.clamp(0, maxPonds) : 0;
 
     return Scaffold(
       appBar: AppBar(
         leading: brandMark(context),
-        title: Text(text.setUpFarm),
+        title: Text(_farming ? text.setUpFarm : text.setUpCompany),
         actions: [
           const LanguageButton(),
           IconButton(
@@ -228,7 +269,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   ErrorText(_error),
                   BusyButton(
                     key: const Key('create'),
-                    label: text.createFarm,
+                    label: _farming ? text.createFarm : text.createCompany,
                     busy: _busy,
                     onPressed: _submit,
                   ),

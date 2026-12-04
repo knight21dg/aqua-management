@@ -128,6 +128,8 @@ describe('roles', () => {
     const routes: [string, string, Set<Role>][] = [
       ['GET', '/sync/pull?cursor=0', everyone],
       ['GET', '/farms', everyone],
+      ['GET', '/company', everyone],
+      ['GET', '/admin/companies', allowed()],
       ['GET', '/roles', allowed('owner')],
       ['GET', '/members', allowed('owner')],
       ['GET', '/audit', allowed('owner')],
@@ -144,6 +146,13 @@ describe('roles', () => {
         body: { mobile: randomMobile(), role: 'worker', scopes: company },
       });
       assert.equal(invite.status, 403, `${role} invites`);
+      for (const [method, path, body] of [
+        ['POST', '/company/packs', { pack: 'farm_shrimp', enabled: false }],
+        ['PUT', '/company/business-types', { businessTypes: ['lab'] }],
+        ['POST', '/company/branches', { name: 'East' }],
+      ] as const) {
+        assert.equal((await api.call(method, path, { token: people[role].token, body })).status, 403, `${role} ${path}`);
+      }
     }
 
     const { ids } = b;

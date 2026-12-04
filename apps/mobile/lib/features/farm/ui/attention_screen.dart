@@ -34,6 +34,7 @@ class AttentionScreen extends StatelessWidget {
           'pond_has_active_crop' => text.reasonActiveCrop,
           'use_stock' => text.useStock,
           'forbidden' => text.reasonForbidden,
+          'pack_off' => text.reasonPackOff,
           'duplicate_purchase' => text.reasonDuplicatePurchase,
           'duplicate_money' => text.reasonDuplicateMoney,
           'bought_into_stock' => text.reasonBoughtIntoStock,

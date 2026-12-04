@@ -42,6 +42,7 @@ class SyncChip extends StatelessWidget {
       SyncState.offline => (Icons.cloud_off, text.noNetworkShort),
       SyncState.failed => (Icons.error_outline, text.syncFailed),
       SyncState.noAccess => (Icons.lock_outline, text.noAccess),
+      SyncState.paused => (Icons.pause_circle_outline, text.companyPaused),
       SyncState.idle when waiting > 0 => (
         Icons.smartphone,
         text.savedOnPhoneCount(waiting),

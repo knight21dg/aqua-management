@@ -6,7 +6,7 @@ Status: **built for local use; requirements proposed**. Closes the gap that no r
 
 Each person opens a browser and sees what their role has to do. An owner also answers four questions: *How are my ponds today? Which pond or crop is doing worse, and on what measure? Where did the money go? What do I owe?*
 
-The first release only read. Since 3 December 2026, at the user's request, the web also **saves daily work**, using the same sync operations as the phone, so there is still one set of server rules. Setting up farms, ponds, crops and schedules, and harvest, stay on the phone. Not built: dealer login, super admin, billing.
+The first release only read. Since 3 December 2026, at the user's request, the web also **saves daily work**, using the same sync operations as the phone, so there is still one set of server rules. Since 4 December 2026 farms, ponds and a crop from start to close can also be done on the web; schedules, water limits, medicine doses, expected price and survival stay on the phone. Since the same day an owner changes the company (kinds of business, packs, branches) and Knight21 staff see all companies at `/admin`. Not built: dealer login, billing.
 
 ## 2. Requirements
 
@@ -32,13 +32,18 @@ The first release only read. Since 3 December 2026, at the user's request, the w
 | WEB-18 | Store: add a product, record a delivery or purchase, add a missing price, issue stock to a pond | INV-01 to INV-04 |
 | WEB-19 | Money: add an expense, add a dealer, record a payment to a dealer | MNY-01, MNY-04 (part) |
 | WEB-20 | Team: see members and open invitations, invite, cancel an invitation, remove a member | ACC-05 (part) |
+| WEB-21 | Ponds and crops: add a farm or pond, start a crop, record stocking, record a harvest with its price, close a crop | FRM-01 to FRM-03, FRM-05, HRV-01, HRV-02, OPS-08 |
+
+| WEB-22 | Company: kinds of business, packs and branches; only the owner changes them. Pages of a pack that is off leave the menu and say so | blueprint of 4 December 2026 |
+| WEB-23 | Knight21 admin: companies, plan, pause and resume, packs on, off and locked; each change asks first | blueprint of 4 December 2026 |
 
 ### Roles
 
 | Role | First page | Other pages | Can save |
 |---|---|---|---|
 | Owner | Overview with "Needs you" | all | everything listed above |
-| Manager, supervisor | Work to do | Today's work, Review, Stock without values | daily entries, checks, held entries, store |
+| Manager | Work to do | Today's work, Review, Ponds and crops, Stock without values | what a supervisor saves, and farms, ponds, starting, stocking and closing a crop (no harvest: it carries a price) |
+| Supervisor | Work to do | Today's work, Review, Stock without values | daily entries, checks, held entries, store |
 | Worker, technician | Work to do | Today's work | daily entries |
 | Storekeeper | Work to do | Stock without values | products, deliveries without a price, issues |
 | Accountant | Overview with "Needs you" | Review, comparisons, Money, Stock | prices, expenses, dealers, payments, held money |
@@ -121,6 +126,7 @@ A plain admin console: clarity comes before appearance. Neutral surfaces, hairli
 | Today's work | What is due and what was entered? | entries waiting for a check; today's tasks; today's entries |
 | Review | Which entries were held? | each with its reason, and accept or remove for those who may decide |
 | Team | Who can sign in, and where do they work? | members; open invitations; invite |
+| Ponds and crops | Which pond is free, and what must be set up? | each farm with its ponds, their stage, and start or stocking buttons |
 | Ponds | Which running pond is behind? | answer in words (best, worst, median), ranked bars, table |
 | Crops | Did this crop do better than that one? | answer in words against the baseline, crop picker, side-by-side differences, growth and feed lines |
 | Crop | What happened in this pond? | matters waiting; measures grouped as growth, feed and survival, money; charts, water, cost; entries written in words, filtered by type, latest 30 first |
@@ -167,12 +173,24 @@ Signed in against the local API with the test company made on the phone: closed-
 
 Against a local API with invented data: worker, supervisor, storekeeper, accountant, technician and owner each signed in and saw their own menu. Saved from the web: a late feed, a water reading, a check by the supervisor, accepting a held sampling, removing a held expense, a delivery and an issue to a pond, a price, a dealer payment, an invitation, its cancellation and removing a member. A worker's data contained no money rows or dealers, and the team request was refused. A technician joined from the sign-in page. Today's work did not scroll sideways at 375 px in English and Telugu. Not tried in the browser: the manager role, adding a product, a dealer or an expense, a check tray, deaths or sampling entry, refusing an entry, and the sample farm after these changes.
 
+### Checked on 4 December 2026, ponds and crops
+
+Against a test API and database with invented data, changes in the shapes the web builds: an owner added a farm and ponds, started a crop stocked and one in preparation, recorded stocking, a partial and a final harvest, and closed a crop. The server refused a second crop in a pond, a second stocking, a worker adding a pond or recording a harvest, a manager recording a priced harvest, and a one-farm manager adding a farm or a pond in another farm.
+
+In the browser, on the sample farm with the server's answers imitated in the page (nothing saved): the forms built those changes; the harvest form asked whether it was the last one and stopped inside a withdrawal period until "harvest anyway" was chosen; a manager had no harvest button; a worker saw no menu entry and `/setup` said the page was not part of the role. Ponds and crops, the start form and the harvest form did not scroll sideways at 375 px. Not checked: these forms signed in through the web to a real API.
+
+### Checked on 4 December 2026, packs and admin
+
+Signed in through the web to a local test API with invented data. An owner saw the Company page, switched the shrimp farm off, lost the farm pages from the menu, and `/today` said the part was switched off. A feed shop without a farm opened on Company. A test admin reached `/admin` from the sign-in page and saw the companies. Not tried in the browser: the pause, plan and lock buttons (covered by the database tests), adding a branch or a kind of business, Telugu and phone width on these two pages.
+
 ## 9. Limits and next steps
 
-- Not on the web: adding farms or ponds, starting, stocking, harvesting or closing a crop, medicine doses, expected price and survival, editing the pond schedule, changing safe water ranges.
+- Not on the web: editing or removing a farm or pond, medicine doses, expected price and survival, editing the pond schedule, changing safe water ranges, removing a counted entry such as a mistaken final harvest.
+- A harvest inside a medicine's withdrawal period is warned and needs a second choice, using the same date rule as the phone (`withdrawalEnds`).
+- Buttons follow permissions, not the farms or ponds a person is limited to: a one-farm manager sees "Add farm", and the server refuses it with a message.
 - Team has no "change role" button; a member is invited again or removed. No invitation message is sent.
 - Saving needs a connection.
 - The whole history downloads on each load (500 changes a page). Measure at pilot size; add server read models when it exceeds about 2 s.
 - One web server instance is assumed for the shared refresh.
-- Excel files, server PDFs, branch and team comparison, Hindi, and dealer and admin areas are not built.
+- Excel files, server PDFs, branch and team comparison, Hindi and a dealer area are not built.
 - Telugu text needs native review.

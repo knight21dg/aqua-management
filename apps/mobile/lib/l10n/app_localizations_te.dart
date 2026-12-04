@@ -1082,4 +1082,70 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get newCodeSent => 'కొత్త కోడ్ పంపాం. పాత కోడ్ ఇక పనిచేయదు.';
+
+  @override
+  String get setUpCompany => 'మీ సంస్థను సెటప్ చేయండి';
+
+  @override
+  String get createCompany => 'సంస్థను సృష్టించండి';
+
+  @override
+  String get yourWork => 'మీ పని ఏమిటి?';
+
+  @override
+  String get chooseWork => 'కనీసం ఒక రకం పనిని ఎంచుకోండి';
+
+  @override
+  String get workSoon =>
+      'ప్రస్తుతం రొయ్యల ఫారం స్క్రీన్లు మాత్రమే సిద్ధంగా ఉన్నాయి. మిగతావి త్వరలో వస్తాయి.';
+
+  @override
+  String get btShrimpFarm => 'రొయ్యల ఫారం';
+
+  @override
+  String get btFishFarm => 'చేపల ఫారం';
+
+  @override
+  String get btHatchery => 'హేచరీ';
+
+  @override
+  String get btNursery => 'నర్సరీ';
+
+  @override
+  String get btFeedDealer => 'ఫీడ్ డీలర్';
+
+  @override
+  String get btMedicineShop => 'మందుల / ఆక్వా షాపు';
+
+  @override
+  String get btDistributor => 'ఫీడ్ కంపెనీ డిస్ట్రిబ్యూటర్';
+
+  @override
+  String get btTechnician => 'టెక్నీషియన్ / కన్సల్టెంట్';
+
+  @override
+  String get btLab => 'ఆక్వా ల్యాబ్';
+
+  @override
+  String get btBuyer => 'పంట కొనుగోలుదారు / వ్యాపారి';
+
+  @override
+  String get btHarvestServices => 'వలలు, ఐస్, వాహనాలు';
+
+  @override
+  String get btProcessing => 'ప్రాసెసింగ్ ప్లాంట్ / ఎగుమతిదారు';
+
+  @override
+  String get comingSoonTitle => 'త్వరలో';
+
+  @override
+  String get comingSoonBody =>
+      'మీ రకం పనికి సంబంధించిన స్క్రీన్లు ఇంకా సిద్ధం కాలేదు. మీ సంస్థ రొయ్యలు పెంచుతుంటే, యజమాని వెబ్‌సైట్‌లోని సంస్థ పేజీలో రొయ్యల ఫారంను ఆన్ చేయవచ్చు.';
+
+  @override
+  String get reasonPackOff => 'AquaFlow లో ఈ భాగం మీ సంస్థకు ఆఫ్‌లో ఉంది.';
+
+  @override
+  String get companyPaused =>
+      'ఈ సంస్థను నిలిపివేశారు. AquaFlow సహాయాన్ని సంప్రదించండి.';
 }

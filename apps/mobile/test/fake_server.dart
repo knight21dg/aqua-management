@@ -24,6 +24,10 @@ class FakeServer implements HttpClientAdapter {
 
   final invites = <Map<String, Object?>>[];
 
+  /// Whether the company has the shrimp farm pack on, and whether it is paused.
+  bool farmPack = true;
+  bool paused = false;
+
   void allow(List<String> permissions) =>
       access = {'permissions': permissions, 'key': permissions.join(' ')};
 
@@ -142,6 +146,17 @@ class FakeServer implements HttpClientAdapter {
     if (revoked || !_validAccess.contains(bearer)) {
       return fail(401, 'UNAUTHENTICATED');
     }
+    if (paused &&
+        (options.path == '/company' || options.path.startsWith('/sync/'))) {
+      return fail(403, 'COMPANY_SUSPENDED');
+    }
+    if (call == 'GET /company') {
+      return reply(200, {
+        'packs': [
+          {'pack': 'farm_shrimp', 'on': farmPack},
+        ],
+      });
+    }
     if (options.method == 'GET' && options.path.startsWith('/sync/pull')) {
       final cursor = int.parse(options.path.split('=').last);
       return reply(200, {
@@ -192,7 +207,8 @@ class FakeServer implements HttpClientAdapter {
       case 'POST /tenants':
         if (companies.isEmpty) {
           addCompany(body['companyName'] as String);
-          for (final (i, pond) in (body['ponds'] as List).indexed) {
+          farmPack = (body['businessTypes'] as List).contains('shrimp_farm');
+          for (final (i, pond) in (body['ponds'] as List? ?? []).indexed) {
             addPond(
               'Pond ${i + 1}',
               ((pond as Map)['areaM2'] as num).toDouble(),

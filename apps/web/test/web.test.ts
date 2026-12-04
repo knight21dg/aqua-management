@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Can, mayDecide, mayOpen, PAGES, Permission, PERMISSIONS } from '../lib/access';
+import { Can, mayDecide, mayOpen, menuPages, PAGES, Permission, PERMISSIONS } from '../lib/access';
 import { bare, byUnit } from '../lib/format';
 import { parseScaled } from '../lib/ops';
 import { sameOrigin, singleFlight } from '../lib/server/security';
@@ -92,18 +92,28 @@ test('the first paint is English unless the viewer picked Telugu', () => {
 
 test('each role is offered only its own pages and decisions', () => {
   const of = (...held: Permission[]): Can => (p) => held.includes(p);
-  const menu = (can: Can) => PAGES.filter((p) => p.open(can)).map((p) => p.href);
+  const farmOn = ['core', 'network', 'farm_shrimp'];
+  const menu = (can: Can, packs = farmOn) => menuPages(can, packs).map((p) => p.href);
   const worker = of('farm.view', 'entry.create');
   const storekeeper = of('farm.view', 'stock.manage');
   const accountant = of('farm.view', 'money.view', 'money.edit');
-  assert.deepEqual(menu(worker), ['/', '/today']);
-  assert.deepEqual(menu(storekeeper), ['/', '/stock']);
-  assert.deepEqual(menu(accountant), ['/', '/review', '/ponds', '/crops', '/farms', '/money', '/stock']);
+  assert.deepEqual(menu(worker), ['/', '/today', '/company']);
+  assert.deepEqual(menu(storekeeper), ['/', '/stock', '/company']);
+  assert.deepEqual(menu(accountant), ['/', '/review', '/ponds', '/crops', '/farms', '/money', '/stock', '/company']);
   assert.deepEqual(menu(of(...PERMISSIONS)), PAGES.map((p) => p.href));
-  assert.equal(mayOpen('/money', worker), false);
-  assert.equal(mayOpen('/team', accountant), false);
-  assert.equal(mayOpen('/crops/abc', worker), true);
-  assert.equal(mayOpen('/crops', worker), false);
+  assert.equal(mayOpen('/money', worker, farmOn), false);
+  assert.equal(mayOpen('/team', accountant, farmOn), false);
+  assert.equal(mayOpen('/setup', worker, farmOn), false);
+  const manager = of('farm.view', 'farm.manage', 'crop.manage', 'entry.create', 'entry.correct', 'stock.manage');
+  assert.deepEqual(menu(manager), ['/', '/today', '/review', '/setup', '/stock', '/company']);
+  // With the farm pack off, its pages and their addresses are gone; the shop side stays.
+  const everything = of(...PERMISSIONS);
+  assert.deepEqual(menu(everything, ['core']), ['/money', '/stock', '/team', '/company']);
+  assert.equal(mayOpen('/today', everything, ['core']), false);
+  assert.equal(mayOpen('/crops/abc', everything, ['core']), false);
+  assert.equal(mayOpen('/company', worker, ['core']), true);
+  assert.equal(mayOpen('/crops/abc', worker, farmOn), true);
+  assert.equal(mayOpen('/crops', worker, farmOn), false);
   // A price goes with its delivery, so keeping one needs all three.
   const supervisor = of('farm.view', 'entry.create', 'entry.correct', 'stock.manage');
   assert.equal(mayDecide('record', { type: 'feed' }, supervisor), true);

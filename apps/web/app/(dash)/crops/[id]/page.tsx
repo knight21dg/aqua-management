@@ -17,6 +17,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Bars, Lines, Series } from '../../../../components/charts';
 import { AddEntry } from '../../../../components/actions';
+import { CloseCrop, RecordHarvest, RecordStocking } from '../../../../components/crop-actions';
 import { useFarmData } from '../../../../components/data';
 import {
   AttentionList,
@@ -89,7 +90,7 @@ export default function CropPage() {
   const facts = [
     farm && `${t('farmPage')}: ${farm}`,
     `${t('stocked')}: ${crop.stockingDate ?? '–'}`,
-    `${t('stage')}: ${summary.closed ? t('closed') : t('running')}`,
+    `${t('stage')}: ${summary.closed ? t('closed') : crop.status === 'preparation' ? t('st_preparing') : t('running')}`,
   ];
 
   return (
@@ -192,12 +193,20 @@ export default function CropPage() {
         </Card>
       )}
 
-      {!summary.closed && can('entry.create') && (
+      {!summary.closed && (
         <div className="buttons no-print">
-          <AddEntry type="feed" cropId={crop.id} />
-          <AddEntry type="water" cropId={crop.id} />
-          <AddEntry type="mortality" cropId={crop.id} />
-          <AddEntry type="sampling" cropId={crop.id} />
+          {crop.status === 'preparation' ? (
+            <RecordStocking crop={crop} pondName={pond.name} />
+          ) : (
+            <>
+              <AddEntry type="feed" cropId={crop.id} />
+              <AddEntry type="water" cropId={crop.id} />
+              <AddEntry type="mortality" cropId={crop.id} />
+              <AddEntry type="sampling" cropId={crop.id} />
+              <RecordHarvest crop={crop} pondName={pond.name} />
+            </>
+          )}
+          <CloseCrop crop={crop} pondName={pond.name} />
         </div>
       )}
 

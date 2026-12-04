@@ -13,6 +13,18 @@
 
 A user with several companies selects one; switching issues a new token.
 
+As built (4 December 2026): after membership the guard refuses a paused company (`COMPANY_SUSPENDED`), then checks the permission, then the pack a route belongs to (`PACK_OFF`). Sync operations of a pack that is off are rejected as `pack_off`. Plans are recorded but switch nothing.
+
+### Knight21 admin, as built
+
+A person is Knight21 staff only if their user id is in `platform_admins`. The application may read that table and cannot write it, so a row is added by hand with the schema owner's connection, after the person has signed in once:
+
+```sql
+INSERT INTO platform_admins (user_id) SELECT id FROM users WHERE mobile = '+91XXXXXXXXXX';
+```
+
+Admins see company names, kinds of business, plan, the number of people and packs. Row-level security lets them list companies; they read no farm or money records and are members of no company. Every change is written to that company's audit log. The consented, time-limited support grant below is not built.
+
 ## Permission catalogue (starter)
 
 `farm.manage · crop.manage · entry.create · entry.correct · stock.purchase · stock.issue · task.manage · attendance.mark · money.view · money.edit · harvest.record · report.view · report.export · staff.manage · role.manage · billing.manage · audit.view`

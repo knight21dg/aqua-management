@@ -2073,6 +2073,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A new code was sent. The earlier one no longer works.'**
   String get newCodeSent;
+
+  /// No description provided for @setUpCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your company'**
+  String get setUpCompany;
+
+  /// No description provided for @createCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Create company'**
+  String get createCompany;
+
+  /// No description provided for @yourWork.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your work?'**
+  String get yourWork;
+
+  /// No description provided for @chooseWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one kind of work'**
+  String get chooseWork;
+
+  /// No description provided for @workSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the shrimp farm screens are ready today. The others are coming soon.'**
+  String get workSoon;
+
+  /// No description provided for @btShrimpFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrimp farm'**
+  String get btShrimpFarm;
+
+  /// No description provided for @btFishFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Fish farm'**
+  String get btFishFarm;
+
+  /// No description provided for @btHatchery.
+  ///
+  /// In en, this message translates to:
+  /// **'Hatchery'**
+  String get btHatchery;
+
+  /// No description provided for @btNursery.
+  ///
+  /// In en, this message translates to:
+  /// **'Nursery'**
+  String get btNursery;
+
+  /// No description provided for @btFeedDealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed dealer'**
+  String get btFeedDealer;
+
+  /// No description provided for @btMedicineShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine / aqua shop'**
+  String get btMedicineShop;
+
+  /// No description provided for @btDistributor.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed company distributor'**
+  String get btDistributor;
+
+  /// No description provided for @btTechnician.
+  ///
+  /// In en, this message translates to:
+  /// **'Technician / consultant'**
+  String get btTechnician;
+
+  /// No description provided for @btLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Aqua lab'**
+  String get btLab;
+
+  /// No description provided for @btBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvest buyer / trader'**
+  String get btBuyer;
+
+  /// No description provided for @btHarvestServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Netting, ice, vehicles'**
+  String get btHarvestServices;
+
+  /// No description provided for @btProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing plant / exporter'**
+  String get btProcessing;
+
+  /// No description provided for @comingSoonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoonTitle;
+
+  /// No description provided for @comingSoonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The screens for your kind of work are not ready yet. If your company grows shrimp, the owner can switch the shrimp farm on from the website, under Company.'**
+  String get comingSoonBody;
+
+  /// No description provided for @reasonPackOff.
+  ///
+  /// In en, this message translates to:
+  /// **'This part of AquaFlow is switched off for your company.'**
+  String get reasonPackOff;
+
+  /// No description provided for @companyPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'This company is paused. Contact AquaFlow support.'**
+  String get companyPaused;
 }
 
 class _AppLocalizationsDelegate

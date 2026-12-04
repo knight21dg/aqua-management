@@ -14,7 +14,7 @@ import {
 } from '@aquaflow/farm';
 import { useRouter } from 'next/navigation';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Can, Permission, PERMISSIONS } from '../lib/access';
+import { Can, FARM_PACK, Permission, PERMISSIONS } from '../lib/access';
 import { localToday } from '../lib/format';
 import type { Op } from '../lib/ops';
 
@@ -41,6 +41,8 @@ interface Loaded {
   company: string;
   role: string;
   permissions: string[];
+  /** The packs the company has on. */
+  packs: string[];
   userId: string;
   changes: Change[];
   today: string;
@@ -56,6 +58,7 @@ export interface FarmData {
   role: string;
   userId: string;
   can: Can;
+  packs: string[];
   /** Sends one change, then reads the figures again. */
   send: (op: Op) => Promise<Sent>;
   /** What waits for this person, most pressing first. */
@@ -99,7 +102,7 @@ export function DataProvider({
     const today = localToday();
     if (isDemoChosen()) {
       // The sample shows the owner's view.
-      setLoaded({ company: '', role: 'owner', permissions: [...PERMISSIONS], userId: '', changes: demoChanges(today), today, demo: true, at: new Date() });
+      setLoaded({ company: '', role: 'owner', permissions: [...PERMISSIONS], packs: ['core', 'network', FARM_PACK], userId: '', changes: demoChanges(today), today, demo: true, at: new Date() });
       return;
     }
     setBusy(true);
@@ -110,11 +113,12 @@ export function DataProvider({
         return;
       }
       if (response.status === 403) {
-        router.replace('/login?denied=1');
+        const code = ((await response.json().catch(() => null)) as { code?: string } | null)?.code;
+        router.replace(code === 'COMPANY_SUSPENDED' ? '/login?paused=1' : '/login?denied=1');
         return;
       }
       if (!response.ok) throw new Error(String(response.status));
-      const body = (await response.json()) as Pick<Loaded, 'company' | 'role' | 'permissions' | 'userId' | 'changes'>;
+      const body = (await response.json()) as Pick<Loaded, 'company' | 'role' | 'permissions' | 'packs' | 'userId' | 'changes'>;
       setLoaded({ ...body, today, demo: false, at: new Date() });
     } catch {
       setError(true);
@@ -171,6 +175,7 @@ export function DataProvider({
       role: loaded.role,
       userId: loaded.userId,
       can,
+      packs: loaded.packs,
       send,
       attention,
       company: loaded.company,

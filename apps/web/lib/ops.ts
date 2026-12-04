@@ -8,6 +8,7 @@ export interface Op {
 
 /** What the website offers. Anything else is refused before it reaches the API. */
 export const OP_TYPES = [
+  'farm.create', 'pond.create', 'crop.start', 'crop.stock', 'crop.close',
   'record.create', 'record.accept', 'record.void', 'record.verify', 'record.reject',
   'money.create', 'money.price', 'money.accept', 'money.void', 'product.create', 'dealer.create',
 ] as const;

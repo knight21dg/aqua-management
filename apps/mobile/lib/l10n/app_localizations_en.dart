@@ -1086,4 +1086,71 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get newCodeSent =>
       'A new code was sent. The earlier one no longer works.';
+
+  @override
+  String get setUpCompany => 'Set up your company';
+
+  @override
+  String get createCompany => 'Create company';
+
+  @override
+  String get yourWork => 'What is your work?';
+
+  @override
+  String get chooseWork => 'Choose at least one kind of work';
+
+  @override
+  String get workSoon =>
+      'Only the shrimp farm screens are ready today. The others are coming soon.';
+
+  @override
+  String get btShrimpFarm => 'Shrimp farm';
+
+  @override
+  String get btFishFarm => 'Fish farm';
+
+  @override
+  String get btHatchery => 'Hatchery';
+
+  @override
+  String get btNursery => 'Nursery';
+
+  @override
+  String get btFeedDealer => 'Feed dealer';
+
+  @override
+  String get btMedicineShop => 'Medicine / aqua shop';
+
+  @override
+  String get btDistributor => 'Feed company distributor';
+
+  @override
+  String get btTechnician => 'Technician / consultant';
+
+  @override
+  String get btLab => 'Aqua lab';
+
+  @override
+  String get btBuyer => 'Harvest buyer / trader';
+
+  @override
+  String get btHarvestServices => 'Netting, ice, vehicles';
+
+  @override
+  String get btProcessing => 'Processing plant / exporter';
+
+  @override
+  String get comingSoonTitle => 'Coming soon';
+
+  @override
+  String get comingSoonBody =>
+      'The screens for your kind of work are not ready yet. If your company grows shrimp, the owner can switch the shrimp farm on from the website, under Company.';
+
+  @override
+  String get reasonPackOff =>
+      'This part of AquaFlow is switched off for your company.';
+
+  @override
+  String get companyPaused =>
+      'This company is paused. Contact AquaFlow support.';
 }

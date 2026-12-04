@@ -28,6 +28,7 @@ import {
   stockBook,
   stockTotals,
   weightOf,
+  withdrawalEnds,
   toCsv,
   verdicts,
   waterAlerts,
@@ -367,4 +368,18 @@ test('farms answered in words: leader and trailer; short cost takes no part', ()
 test('the average of one sample', () => {
   const sample = { id: 's', type: 'sampling', localDate: today, occurredAt: today, status: 'active', data: { count: 100, totalWeightG: 2288 } };
   assert.equal(weightOf(sample), 22.88);
+});
+
+test('a harvest is warned until every medicine withdrawal period is over', () => {
+  const dose = (id: string, localDate: string, withdrawalDays: number, status = 'active', cropId = 'c1'): Change => ({
+    entity: 'record',
+    data: { id, cropId, type: 'treatment', localDate, occurredAt: `${localDate}T06:00:00Z`, status, data: { productId: 'p', quantity: 1, withdrawalDays } },
+  });
+  const ends = (...changes: Change[]) => withdrawalEnds(new Dataset(changes), 'c1');
+  assert.equal(ends(), null);
+  assert.equal(ends(dose('a', '2026-11-20', 0)), null);
+  assert.equal(ends(dose('a', '2026-11-25', 7), dose('b', '2026-11-28', 2)), '2026-12-02');
+  // A removed dose and another crop's dose do not count.
+  assert.equal(ends(dose('a', '2026-12-30', 5, 'void'), dose('b', '2026-12-30', 5, 'active', 'c2')), null);
+  assert.equal(ends(dose('a', '2026-12-30', 5)), '2027-01-04');
 });

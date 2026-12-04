@@ -1,6 +1,6 @@
 # Implementation status
 
-As of 3 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and no CI result has been checked.
+As of 4 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and no CI result has been checked.
 
 ## Audit of commit 95a6777 (2 December 2026)
 
@@ -25,6 +25,27 @@ OPS-10 partial (daily by time, not by day of culture), OPS-13 done for daily ent
 ## Brand (3 December 2026)
 
 The Android app opens with a short animation of the mark, the name and water (about 2.4 seconds; a tap skips it, and phones set to remove animations do not play it). The supplied AquaFlow logo is used for the Android launcher icon, start screen, sign-in and top bars, for the website's icon, sign-in page and menu, and on the design canvas. Files are in [`docs/brand`](../brand). They are cut from a 2000 × 667 raster image; a vector original is still needed for print and large sizes.
+
+## Business types and packs (4 December 2026)
+
+Stage 0 of the end-to-end blueprint of 4 December 2026, built on `main`. The branch and commit the blueprint describes as already built were not available, so this is a new build of that stage; the blueprint itself is not in the repository.
+
+| Item | State |
+|---|---|
+| Twelve kinds of business at sign-up (phone) | Done; only a shrimp farm or fish farm is asked for a farm and ponds |
+| Packs per company, switched by the owner; refused writes come back `pack_off`, refused pages `PACK_OFF` | Done for `core`, `network` and `farm_shrimp`. The others are listed as coming soon and cannot be switched on. `network` has a switch and does nothing yet |
+| Company page on the website: kinds of business, packs, branches | Done |
+| Knight21 admin page: companies, plan, pause, packs on, off and locked | Done; people are added to the admin list by hand ([security](../02-staff/security-and-tenancy.md)) |
+| Phone for a company without the shrimp farm pack | A "coming soon" screen. Entries already waiting are still sent and any refusal is listed. A change made on the website reaches the phone at its next sync |
+| Paused company | Server refuses with `COMPANY_SUSPENDED`; the phone keeps its copy and unsent entries and says the company is paused |
+
+Where this differs from the blueprint:
+
+- People are managed through `/members` and `/invites` and the website's Team page, not `/company/members`; adding a person without an invitation is not built.
+- Role and permission names are those already in the code, including a storekeeper. Only `company.manage` was added. The partner, salesman and collection agent roles are not built.
+- Branches can be added but nothing is limited to a branch.
+- `crop.reopen`, parties and the other later-stage operations are not built.
+- The app still opens in English (owner decision of 2 December 2026); the website has no Hindi. New Telugu and Hindi words need native review.
 
 ## R1a demo requirements
 
@@ -76,7 +97,7 @@ The Android app opens with a short animation of the mark, the name and water (ab
 
 ## Web dashboard
 
-Role-based dashboard (WEB-01 to WEB-20 in [web dashboard](../02-staff/web-dashboard.md)), working locally: overview or work-to-do first page, today's work, review, pond, crop and farm comparison, crop page, money, stock, team, four themes with light and dark, English by default with Telugu as an option. Partial against the reports requirements: RPT-01 and RPT-02 have no PDF layout of their own, RPT-02 lacks lease, partner and labour, RPT-04 lacks branch and team, RPT-05 gives CSV and browser printing, not Excel. Farm, pond and crop set-up, harvest, medicine doses and schedules are not on the web, and saving there needs a connection.
+Role-based dashboard (WEB-01 to WEB-21 in [web dashboard](../02-staff/web-dashboard.md)), working locally: overview or work-to-do first page, today's work, review, ponds and crops set-up (start, stocking, harvest, close), pond, crop and farm comparison, crop page, money, stock, team, four themes with light and dark, English by default with Telugu as an option. Partial against the reports requirements: RPT-01 and RPT-02 have no PDF layout of their own, RPT-02 lacks lease, partner and labour, RPT-04 lacks branch and team, RPT-05 gives CSV and browser printing, not Excel. Medicine doses, schedules, water limits and removing counted entries are not on the web, and saving there needs a connection.
 
 ## Built from later increments
 
@@ -84,10 +105,10 @@ Corrections that keep history (part of OPS-13), review queue for conflicting ent
 
 ## Not built
 
-- **Rest of R1b:** push and WhatsApp alerts, reports and PDF or Excel export, teams, branch scope, custom roles, audit screen, super admin.
-- **R2, R3:** as listed in [traceability](traceability.md). On the web: set-up, crop start to close, offline saving, dealer view, super admin and billing.
+- **Rest of R1b:** push and WhatsApp alerts, reports and PDF or Excel export, teams, branch scope, custom roles, audit screen, billing and support access for the super admin.
+- **R2, R3:** as listed in [traceability](traceability.md). On the web: schedules and doses, offline saving, dealer view and billing.
 - **Security and operations:** PIN lock, remote logout, background sync, photo upload, backups, deployment, monitoring.
-- **Sync limits:** sync runs when the app opens, after a save and on request; no scope changes, because only owners exist. The home screen reads all records of each active crop, which has not been measured at 50 ponds on a 2 GB phone.
+- **Sync limits:** sync runs when the app opens, after a save and on request. The home screen reads all records of each active crop, which has not been measured at 50 ponds on a 2 GB phone.
 
 ## Open decisions that affect built code
 

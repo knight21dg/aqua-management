@@ -94,3 +94,19 @@ export function unpricedDeliveries(data: Dataset): Fact[] {
   const priced = new Set([...data.activeMoney, ...data.heldMoney].map((m) => m.recordId));
   return data.activeRecords.filter((r) => r.type === 'receipt' && !priced.has(r.id));
 }
+
+/**
+ * The first day a harvest is free of every medicine's withdrawal period, or null when none applies (OPS-08).
+ * Mirrors withdrawalEnds in the phone's repository.
+ */
+export function withdrawalEnds(data: Dataset, cropId: string): string | null {
+  let end: string | null = null;
+  for (const r of data.activeRecords) {
+    if (r.type !== 'treatment' || r.cropId !== cropId) continue;
+    const days = num(r, 'withdrawalDays');
+    if (!days) continue;
+    const free = new Date(Date.parse(`${r.localDate}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+    if (!end || free > end) end = free;
+  }
+  return end;
+}

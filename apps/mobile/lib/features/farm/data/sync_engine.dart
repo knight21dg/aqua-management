@@ -6,7 +6,7 @@ import '../../../core/api_client.dart';
 import '../../../core/local_db.dart';
 import 'repository.dart';
 
-enum SyncState { idle, syncing, offline, failed, noAccess }
+enum SyncState { idle, syncing, offline, failed, noAccess, paused }
 
 /// Keeps one request small enough for the server, even with long Telugu notes.
 const _batch = 40;
@@ -49,6 +49,7 @@ class SyncEngine {
     if (_stopped) return false;
     state.value = SyncState.syncing;
     try {
+      await _company();
       await _push();
       await _pull();
       if (!_stopped) state.value = SyncState.idle;
@@ -56,6 +57,8 @@ class SyncEngine {
     } on NetworkError {
       return _fail(SyncState.offline);
     } on ApiError catch (error) {
+      // A paused company keeps what is on the phone, and unsent entries wait.
+      if (error.code == 'COMPANY_SUSPENDED') return _fail(SyncState.paused);
       if (error.status == 403 && !_stopped) {
         // Removed from the company: nothing received from it stays readable.
         _db.transaction(_db.clearSynced);
@@ -71,6 +74,18 @@ class SyncEngine {
   bool _fail(SyncState value) {
     if (!_stopped) state.value = value;
     return false;
+  }
+
+  /// Which kinds of work the company has switched on.
+  Future<void> _company() async {
+    final reply = await _api.authed('GET', '/company');
+    final on = (reply['packs'] as List).any(
+      (p) => (p as Map)['pack'] == 'farm_shrimp' && p['on'] == true,
+    );
+    final value = on ? 'on' : 'off';
+    if (_stopped || _db.meta('farm_pack') == value) return;
+    _db.setMeta('farm_pack', value);
+    _repo.changed();
   }
 
   Future<void> _push() async {

@@ -8,6 +8,7 @@ interface Verified {
   refreshToken: string;
   companies: { tenantId: string; name: string }[];
   invites: { id: string; company: string; role: string }[];
+  admin: boolean;
 }
 
 /** Signs in. With exactly one company it is chosen at once; tokens stay in cookies. */
@@ -36,5 +37,6 @@ export const POST = (request: NextRequest) =>
       chosen: only !== null,
       companies: me.companies.map(({ tenantId, name }) => ({ tenantId, name })),
       invites: me.invites,
+      admin: me.admin,
     };
   });

@@ -12,6 +12,8 @@ export type FieldSpec = {
   label: string;
   hint?: string;
   optional?: boolean;
+  /** Leaves out the "(optional)" mark, for a field whose hint says when it is needed. */
+  unmarked?: boolean;
   /** What the field holds when the form opens. */
   value?: string;
 } & (
@@ -174,7 +176,7 @@ function FormDialog({ label, title, note, fields = [], submit, build, blocked, c
               <label key={f.name} className="field">
                 <span>
                   {f.label}
-                  {f.optional && ` (${t('optional')})`}
+                  {f.optional && !f.unmarked && ` (${t('optional')})`}
                 </span>
                 {f.kind === 'select' ? (
                   <select {...common} onChange={(e) => change(e.target.value)}>

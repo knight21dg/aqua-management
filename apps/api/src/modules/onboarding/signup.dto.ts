@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
+  ArrayUnique,
   IsArray,
   IsIn,
   IsNumber,
@@ -11,8 +12,10 @@ import {
   Matches,
   Max,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { BUSINESS_TYPES, BusinessType, FARM_TYPES } from '../../shared/packs';
 
 const NOT_BLANK = /\S/;
 
@@ -30,16 +33,28 @@ export class PondDto {
   areaM2!: number;
 }
 
+/** True when the new company starts with a farm. Phones that send no types are shrimp farms. */
+export const startsWithFarm = (types: unknown) =>
+  !Array.isArray(types) || types.some((t) => (FARM_TYPES as readonly unknown[]).includes(t));
+
 export class SignupDto {
   @IsString()
   @Length(1, 100)
   @Matches(NOT_BLANK)
   companyName!: string;
 
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayUnique()
+  @IsIn(BUSINESS_TYPES, { each: true })
+  businessTypes?: BusinessType[];
+
+  @ValidateIf((o: SignupDto) => startsWithFarm(o.businessTypes))
   @IsString()
   @Length(1, 100)
   @Matches(NOT_BLANK)
-  farmName!: string;
+  farmName?: string;
 
   @IsOptional()
   @IsIn(['vannamei', 'black_tiger'])
@@ -49,10 +64,11 @@ export class SignupDto {
   @IsIn(['te', 'en', 'hi'])
   language?: string;
 
+  @ValidateIf((o: SignupDto) => startsWithFarm(o.businessTypes))
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => PondDto)
-  ponds!: PondDto[];
+  ponds?: PondDto[];
 }

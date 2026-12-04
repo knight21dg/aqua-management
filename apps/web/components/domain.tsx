@@ -161,7 +161,7 @@ const PRIORITY_TONE: Record<Priority, Tone> = { urgent: 'critical', important: '
 /** What happened, in a sentence. */
 function useSentence() {
   const { t } = useView();
-  const { data, can } = useFarmData();
+  const { data, can, packs } = useFarmData();
   const alertText = useAlertText();
   /** The words for a code the server sent, if this dashboard knows it. */
   const known = (key: string) => {
@@ -176,7 +176,7 @@ function useSentence() {
         return [
           t('saReview', { type: known(`e_${item.type}`) ?? t('e_other'), date: item.date }),
           item.reason ? known(`r_${item.reason}`) : undefined,
-          mayOpen('/review', can) ? t('saDecide') : undefined,
+          mayOpen('/review', can, packs) ? t('saDecide') : undefined,
         ]
           .filter(Boolean)
           .join(' ');
@@ -198,14 +198,14 @@ function useSentence() {
 /** Matters waiting for the owner, most pressing first: how urgent, where, what, and where to look. */
 export function AttentionList({ items, here = false }: { items: AttentionItem[]; here?: boolean }) {
   const { t } = useView();
-  const { data, can } = useFarmData();
+  const { data, can, packs } = useFarmData();
   const sentence = useSentence();
 
   const link = (item: AttentionItem): [string, Key] | null => {
     // A held entry is decided in one place, whatever it is.
-    if (item.kind === 'review' && mayOpen('/review', can)) return ['/review', 'openReview'];
+    if (item.kind === 'review' && mayOpen('/review', can, packs)) return ['/review', 'openReview'];
     if (item.cropId) return [`/crops/${item.cropId}`, 'openCrop'];
-    return mayOpen('/stock', can) ? ['/stock', 'openStock'] : null;
+    return mayOpen('/stock', can, packs) ? ['/stock', 'openStock'] : null;
   };
 
   return (

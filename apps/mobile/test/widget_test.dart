@@ -64,6 +64,13 @@ void main() {
 
   Future<void> type(WidgetTester tester, String key, String value) async {
     final field = find.byKey(Key(key));
+    if (field.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        field,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
     await tester.ensureVisible(field);
     await tester.enterText(field, value);
     await tester.pump();
@@ -105,6 +112,46 @@ void main() {
     await settle(tester);
     expect(find.text('మొబైల్ నంబర్'), findsOneWidget);
     expect(store.values['language'], 'te');
+  });
+
+  testWidgets('a shop needs no farm and opens to coming soon', (tester) async {
+    store.values['language'] = 'en';
+    await open(tester);
+    await signIn(tester);
+    await type(tester, 'company', 'Sri Traders');
+    await tapKey(tester, 'type-shrimp_farm');
+    await tapKey(tester, 'create');
+    expect(find.text('Check the highlighted fields'), findsOneWidget);
+    // It sits under the choices, which may be just out of view.
+    expect(
+      find.text('Choose at least one kind of work', skipOffstage: false),
+      findsOneWidget,
+    );
+
+    await tapKey(tester, 'type-feed_dealer');
+    expect(find.text('Set up your company'), findsOneWidget);
+    expect(find.byKey(const Key('farm')), findsNothing);
+    await tapKey(tester, 'create');
+
+    final body = server.bodies['POST /tenants'] as Map;
+    expect(body['businessTypes'], ['feed_dealer']);
+    expect(body.containsKey('ponds'), isFalse);
+    expect(body.containsKey('farmName'), isFalse);
+    expect(find.text('Coming soon'), findsOneWidget);
+  });
+
+  testWidgets('a paused company keeps its ponds on the phone', (tester) async {
+    store.values['language'] = 'en';
+    server.addCompany('Ravi Aqua');
+    server.addPond('Pond 1', 4000);
+    await open(tester);
+    await signIn(tester);
+    expect(find.text('Pond 1'), findsOneWidget);
+
+    server.paused = true;
+    await tapKey(tester, 'sync-chip');
+    expect(find.textContaining('This company is paused'), findsOneWidget);
+    expect(find.text('Pond 1'), findsOneWidget);
   });
 
   testWidgets('sign in, set up a farm and see the ponds', (tester) async {

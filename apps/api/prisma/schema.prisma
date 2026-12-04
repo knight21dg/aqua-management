@@ -28,8 +28,30 @@ model Tenant {
   createdBy String?  @map("created_by") @db.Uuid
   signupKey String?  @map("signup_key") @db.Uuid
 
+  businessTypes String[]  @default([]) @map("business_types")
+  plan          String    @default("free")
+  suspendedAt   DateTime? @map("suspended_at") @db.Timestamptz(6)
+
   @@unique([createdBy, signupKey])
   @@map("tenants")
+}
+
+model CompanyPack {
+  tenantId String  @map("tenant_id") @db.Uuid
+  pack     String
+  enabled  Boolean
+  locked   Boolean @default(false)
+
+  @@id([tenantId, pack])
+  @@map("company_packs")
+}
+
+// platform table; the application may only read it
+model PlatformAdmin {
+  userId    String   @id @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("platform_admins")
 }
 
 model Membership {

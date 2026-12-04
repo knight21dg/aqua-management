@@ -37,6 +37,9 @@ class FarmRepository {
   /// Used until the server has said what this person may do.
   final bool owner;
 
+  /// False once the server has said this company has the shrimp farm pack off.
+  bool get farmPack => db.meta('farm_pack') != 'off';
+
   /// What the person may do, as the server last said. Only for choosing what to
   /// show: the server checks every change again.
   bool can(String permission) {

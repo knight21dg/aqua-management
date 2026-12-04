@@ -1,10 +1,12 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { ACCESS_RULE, AccessRule, Auth, accessOf } from '../../shared/access';
+import { ACCESS_RULE, AccessRule, Auth, REQUIRED_PACK, accessOf } from '../../shared/access';
 import { AppError } from '../../shared/errors';
+import { Pack } from '../../shared/packs';
 import { PrismaService } from '../../shared/prisma.service';
 import { withTenant } from '../../shared/tenancy';
+import { packsFor } from '../company/company.packs';
 import { TokenService } from './token.service';
 
 /**
@@ -38,16 +40,36 @@ export class AccessGuard implements CanActivate {
     if (!session) throw new AppError('UNAUTHENTICATED');
     request.auth = { userId: claims.userId, sessionId: claims.sessionId };
     if (rule.kind === 'signed-in') return true;
+    if (rule.kind === 'admin') {
+      const admin = await this.prisma.platformAdmin.findUnique({ where: { userId: claims.userId } });
+      if (!admin) throw new AppError('FORBIDDEN');
+      return true;
+    }
 
     const { tenantId, membershipId } = claims;
     if (!tenantId || !membershipId) throw new AppError('TENANT_REQUIRED');
-    const access = await withTenant(this.prisma, tenantId, async (tx) => {
+    const pack = this.reflector.getAllAndOverride<Pack | undefined>(REQUIRED_PACK, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    const found = await withTenant(this.prisma, tenantId, async (tx) => {
       const membership = await tx.membership.findFirst({
         where: { id: membershipId, userId: claims.userId, tenantId, revokedAt: null },
       });
-      return membership && accessOf(tx, tenantId, membershipId, membership.roleKey);
+      if (!membership) return null;
+      const company = await tx.tenant.findUniqueOrThrow({ where: { id: tenantId } });
+      const packOn = !pack || (await packsFor(tx, company)).some((p) => p.pack === pack && p.on);
+      return {
+        access: await accessOf(tx, tenantId, membershipId, membership.roleKey),
+        suspended: company.suspendedAt !== null,
+        packOn,
+      };
     });
-    if (!access?.permissions.includes(rule.permission)) throw new AppError('FORBIDDEN');
+    if (!found) throw new AppError('FORBIDDEN');
+    if (found.suspended) throw new AppError('COMPANY_SUSPENDED');
+    const { access } = found;
+    if (rule.kind === 'permission' && !access.permissions.includes(rule.permission)) throw new AppError('FORBIDDEN');
+    if (!found.packOn) throw new AppError('PACK_OFF');
     request.auth.tenant = { tenantId, membershipId, ...access };
     return true;
   }

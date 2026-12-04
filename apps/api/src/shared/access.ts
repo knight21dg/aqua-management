@@ -1,8 +1,11 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import type { Pack } from './packs';
 
 /** What a person may do. Roles are rows in the database that group these. */
 export const PERMISSIONS = [
+  // Only the owner: no stored role carries it.
+  'company.manage',
   'farm.view',
   'farm.manage',
   'crop.manage',
@@ -74,6 +77,10 @@ export async function accessOf(
 export type AccessRule =
   | { kind: 'public' }
   | { kind: 'signed-in' }
+  /** Any active member of the company in the token. */
+  | { kind: 'member' }
+  /** Knight21 staff. */
+  | { kind: 'admin' }
   | { kind: 'permission'; permission: Permission };
 
 export const ACCESS_RULE = 'access-rule';
@@ -81,6 +88,11 @@ export const ACCESS_RULE = 'access-rule';
 /** Every route needs exactly one of these. A route without one is refused. */
 export const Public = () => SetMetadata(ACCESS_RULE, { kind: 'public' } satisfies AccessRule);
 export const SignedIn = () => SetMetadata(ACCESS_RULE, { kind: 'signed-in' } satisfies AccessRule);
+export const Member = () => SetMetadata(ACCESS_RULE, { kind: 'member' } satisfies AccessRule);
+export const PlatformAdminOnly = () => SetMetadata(ACCESS_RULE, { kind: 'admin' } satisfies AccessRule);
+export const REQUIRED_PACK = 'required-pack';
+/** The route belongs to a pack and is refused while the company has it off. */
+export const RequirePack = (pack: Pack) => SetMetadata(REQUIRED_PACK, pack);
 export const RequirePermission = (permission: Permission) =>
   SetMetadata(ACCESS_RULE, { kind: 'permission', permission } satisfies AccessRule);
 

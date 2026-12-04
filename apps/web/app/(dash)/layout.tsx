@@ -1,23 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { chooseDemo, DataProvider, useFarmData } from '../../components/data';
 import { FarmFilter, Origin, roleName } from '../../components/domain';
 import { NoticeProvider } from '../../components/forms';
 import { LanguageSwitch, useView, ViewControls } from '../../components/view';
-import { mayOpen, PAGES } from '../../lib/access';
+import { FARM_PACK, mayOpen, menuPages } from '../../lib/access';
 import { clock } from '../../lib/format';
 import type { Key } from '../../lib/i18n';
 import { BRAND } from '../../lib/theme';
 
 /** The menu holds only what this person's role works with. */
 function useMenu(): [Key, [string, Key][]][] {
-  const { can } = useFarmData();
+  const { can, packs } = useFarmData();
   const groups = new Map<Key, [string, Key][]>();
-  for (const page of PAGES) {
-    if (!page.open(can)) continue;
+  for (const page of menuPages(can, packs)) {
     // Those who see money have an overview of it; the others have their day's work.
     const label = page.href === '/' && can('money.view') ? 'navOverview' : page.label;
     groups.set(page.group, [...(groups.get(page.group) ?? []), [page.href, label]]);
@@ -131,12 +130,18 @@ function TopBar() {
 
 function Frame({ children }: { children: ReactNode }) {
   const { t } = useView();
-  const { company, demo, role, can } = useFarmData();
+  const { company, demo, role, can, packs } = useFarmData();
+  const router = useRouter();
   const groups = useMenu();
   const path = usePathname();
   // On narrow screens the menu is folded behind one button.
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [path]);
+  // A business without a farm has no farm overview: it starts on the company's own page.
+  const farm = packs.includes(FARM_PACK);
+  useEffect(() => {
+    if (!farm && path === '/') router.replace('/company');
+  }, [farm, path, router]);
 
   // A crop belongs to no menu item of its own: the page it was opened from stays marked.
   const cropPage = path.startsWith('/crops/');
@@ -144,7 +149,7 @@ function Frame({ children }: { children: ReactNode }) {
   if (!cropPage) last.current = path;
   const here = cropPage ? last.current : path;
   const isHere = (href: string) => (href === '/' ? here === '/' : here.startsWith(href));
-  const home: [string, Key] = ['/', can('money.view') ? 'navOverview' : 'navHome'];
+  const home: [string, Key] = farm ? ['/', can('money.view') ? 'navOverview' : 'navHome'] : ['/company', 'navCompany'];
   const current = groups.flatMap(([, pages]) => pages).find(([href]) => isHere(href)) ?? home;
 
   return (
@@ -180,12 +185,12 @@ function Frame({ children }: { children: ReactNode }) {
         <Origin.Provider value={current}>
           <main>
             <NoticeProvider>
-              {mayOpen(path, can) ? (
+              {mayOpen(path, can, packs) ? (
                 children
               ) : (
                 <div className="center">
-                  <p>{t('notYourRole')}</p>
-                  <Link href="/">{t(home[1])}</Link>
+                  <p>{t(mayOpen(path, can, [FARM_PACK]) ? 'why_pack_off' : 'notYourRole')}</p>
+                  <Link href={home[0]}>{t(home[1])}</Link>
                 </div>
               )}
             </NoticeProvider>
