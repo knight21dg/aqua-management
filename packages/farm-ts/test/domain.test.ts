@@ -212,6 +212,22 @@ function troubled() {
   return { d, book, all: cropViews(d, book, today) };
 }
 
+test('an opening balance is part of what is owed, whichever way it is signed', () => {
+  const party = (id: string, name: string, openingBalancePaise: number) =>
+    ({ entity: 'party', data: { id, kind: 'dealer', name, openingBalancePaise, hidden: false } }) as Change;
+  const changes: Change[] = [
+    { entity: 'dealer', data: { id: 'o', name: 'Owes us' } },
+    { entity: 'dealer', data: { id: 'w', name: 'We owe' } },
+    party('o', 'Owes us', -300),
+    party('w', 'We owe', 1000),
+    { entity: 'money', data: { id: 'pay', type: 'dealer_payment', localDate: today, occurredAt: today, data: { dealerId: 'w', amountPaise: 400 }, status: 'active' } },
+  ];
+  const d = new Dataset(changes);
+  assert.equal(d.parties.length, 2);
+  assert.deepEqual(dealerDues(d).dealers.map((x) => [x.dealer.id, x.paise]), [['w', 600], ['o', -300]]);
+  assert.equal(dealerDues(d).netPaise, 300);
+});
+
 test('stock used from a delivery with no price yet leaves the cost incomplete', () => {
   const receipt = (id: string, quantity: number, localDate: string) =>
     ({ entity: 'record', data: { id, type: 'receipt', farmId: 'f', localDate, occurredAt: localDate, data: { productId: 'p', quantity }, status: 'active' } }) as Change;

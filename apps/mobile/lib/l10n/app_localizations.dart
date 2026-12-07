@@ -2211,6 +2211,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This company is paused. Contact AquaFlow support.'**
   String get companyPaused;
+
+  /// No description provided for @partiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parties'**
+  String get partiesTitle;
+
+  /// No description provided for @addParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add party'**
+  String get addParty;
+
+  /// No description provided for @partyKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get partyKind;
+
+  /// No description provided for @partyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get partyName;
+
+  /// No description provided for @kindFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer'**
+  String get kindFarmer;
+
+  /// No description provided for @kindDealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Dealer'**
+  String get kindDealer;
+
+  /// No description provided for @kindSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get kindSupplier;
+
+  /// No description provided for @kindBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get kindBuyer;
+
+  /// No description provided for @kindLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab'**
+  String get kindLab;
+
+  /// No description provided for @kindTechnician.
+  ///
+  /// In en, this message translates to:
+  /// **'Technician'**
+  String get kindTechnician;
+
+  /// No description provided for @kindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get kindOther;
+
+  /// No description provided for @village.
+  ///
+  /// In en, this message translates to:
+  /// **'Village'**
+  String get village;
+
+  /// No description provided for @gstin.
+  ///
+  /// In en, this message translates to:
+  /// **'GSTIN'**
+  String get gstin;
+
+  /// No description provided for @invalidGstin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 15-character GSTIN'**
+  String get invalidGstin;
+
+  /// No description provided for @openingSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance is'**
+  String get openingSide;
+
+  /// No description provided for @openNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get openNone;
+
+  /// No description provided for @openWeOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'We owe them'**
+  String get openWeOwe;
+
+  /// No description provided for @openTheyOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'They owe us'**
+  String get openTheyOwe;
+
+  /// No description provided for @openingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening amount (₹)'**
+  String get openingAmount;
+
+  /// No description provided for @creditLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit (₹)'**
+  String get creditLimit;
+
+  /// No description provided for @editParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Change details'**
+  String get editParty;
+
+  /// No description provided for @hideParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hideParty;
+
+  /// No description provided for @showParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Show again'**
+  String get showParty;
+
+  /// No description provided for @hiddenParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get hiddenParty;
+
+  /// No description provided for @showHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Show hidden parties'**
+  String get showHidden;
+
+  /// No description provided for @sharedMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Same number as another party'**
+  String get sharedMobile;
+
+  /// No description provided for @noParties.
+  ///
+  /// In en, this message translates to:
+  /// **'No parties yet'**
+  String get noParties;
+
+  /// No description provided for @theyOweYou.
+  ///
+  /// In en, this message translates to:
+  /// **'They owe you'**
+  String get theyOweYou;
+
+  /// No description provided for @hidePartyQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this party? Its history stays, and no new purchases or payments can be added.'**
+  String get hidePartyQuestion;
+
+  /// No description provided for @nothingChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was changed'**
+  String get nothingChanged;
+
+  /// No description provided for @allKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'All kinds'**
+  String get allKinds;
+
+  /// No description provided for @searchParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, mobile or village'**
+  String get searchParty;
 }
 
 class _AppLocalizationsDelegate

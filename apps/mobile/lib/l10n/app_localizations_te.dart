@@ -1155,4 +1155,101 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get companyPaused =>
       'ఈ సంస్థను నిలిపివేశారు. AquaFlow సహాయాన్ని సంప్రదించండి.';
+
+  @override
+  String get partiesTitle => 'పార్టీలు';
+
+  @override
+  String get addParty => 'పార్టీని జోడించండి';
+
+  @override
+  String get partyKind => 'రకం';
+
+  @override
+  String get partyName => 'పేరు';
+
+  @override
+  String get kindFarmer => 'రైతు';
+
+  @override
+  String get kindDealer => 'డీలర్';
+
+  @override
+  String get kindSupplier => 'సరఫరాదారు';
+
+  @override
+  String get kindBuyer => 'కొనుగోలుదారు';
+
+  @override
+  String get kindLab => 'ల్యాబ్';
+
+  @override
+  String get kindTechnician => 'టెక్నీషియన్';
+
+  @override
+  String get kindOther => 'ఇతర';
+
+  @override
+  String get village => 'గ్రామం';
+
+  @override
+  String get gstin => 'GSTIN';
+
+  @override
+  String get invalidGstin => '15 అక్షరాల GSTIN ఇవ్వండి';
+
+  @override
+  String get openingSide => 'ప్రారంభ బాకీ';
+
+  @override
+  String get openNone => 'లేదు';
+
+  @override
+  String get openWeOwe => 'మనం వారికి ఇవ్వాలి';
+
+  @override
+  String get openTheyOwe => 'వారు మనకు ఇవ్వాలి';
+
+  @override
+  String get openingAmount => 'ప్రారంభ మొత్తం (₹)';
+
+  @override
+  String get creditLimit => 'అప్పు పరిమితి (₹)';
+
+  @override
+  String get editParty => 'వివరాలు మార్చండి';
+
+  @override
+  String get hideParty => 'దాచండి';
+
+  @override
+  String get showParty => 'మళ్లీ చూపించండి';
+
+  @override
+  String get hiddenParty => 'దాచబడింది';
+
+  @override
+  String get showHidden => 'దాచిన పార్టీలను చూపించండి';
+
+  @override
+  String get sharedMobile => 'మరొక పార్టీ నంబర్ ఇదే';
+
+  @override
+  String get noParties => 'ఇంకా పార్టీలు లేరు';
+
+  @override
+  String get theyOweYou => 'వారు మీకు బాకీ';
+
+  @override
+  String get hidePartyQuestion =>
+      'ఈ పార్టీని దాచాలా? చరిత్ర అలాగే ఉంటుంది, కొత్త కొనుగోళ్లు లేదా చెల్లింపులు జోడించలేరు.';
+
+  @override
+  String get nothingChanged => 'ఏమీ మార్చలేదు';
+
+  @override
+  String get allKinds => 'అన్ని రకాలు';
+
+  @override
+  String get searchParty => 'పేరు, మొబైల్ లేదా గ్రామంతో వెతకండి';
 }

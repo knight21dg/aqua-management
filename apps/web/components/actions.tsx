@@ -221,7 +221,7 @@ function usePriceFields(): FieldSpec[] {
       kind: 'select',
       optional: true,
       hint: t('dealerHint'),
-      options: [['', t('noDealerChosen')], ...data.dealers.map((d): [string, string] => [d.id, d.name])],
+      options: [['', t('noDealerChosen')], ...data.dealers.filter((d) => !d.hidden).map((d): [string, string] => [d.id, d.name])],
     },
   ];
 }
@@ -395,9 +395,9 @@ export function PayDealer() {
     <ActionButton
       label={t('payDealer')}
       note={t('payNote')}
-      blocked={data.dealers.length ? undefined : t('needDealer')}
+      blocked={data.dealers.some((d) => !d.hidden) ? undefined : t('needDealer')}
       fields={[
-        { name: 'dealerId', label: t('dealer'), kind: 'select', options: data.dealers.map((d) => [d.id, d.name]) },
+        { name: 'dealerId', label: t('dealer'), kind: 'select', options: data.dealers.filter((d) => !d.hidden).map((d) => [d.id, d.name]) },
         { name: 'amount', label: t('amountRupees'), kind: 'number', scale: 100, min: 0.01, max: 1_000_000_000 },
         { name: 'localDate', label: t('date'), kind: 'date' },
         { name: 'note', label: t('note'), kind: 'text', max: 200, optional: true },

@@ -46,6 +46,8 @@ export function demoChanges(today: string): Change[] {
   const mineral = product('Sample mineral', 'mineral');
   const dealer = { id: id('dealer'), name: 'Sample dealer', mobile: null };
   changes.push({ entity: 'dealer', data: dealer });
+  changes.push({ entity: 'party', data: { id: dealer.id, kind: 'dealer', name: dealer.name, mobile: null, village: 'Bhimavaram', gstin: null, openingBalancePaise: 0, creditLimitPaise: null, hidden: false } });
+  changes.push({ entity: 'party', data: { id: id('buyer'), kind: 'buyer', name: 'Sample buyer', mobile: '+919000000002', village: null, gstin: null, openingBalancePaise: -2_500_000, creditLimitPaise: null, hidden: false } });
 
   const buy = (farmId: string, days: number, productId: string, kg: number, rupees: number, extra = {}) => {
     const receipt = fact('receipt', ago(days), { productId, quantity: kg * 1000, ...extra }, undefined, farmId);

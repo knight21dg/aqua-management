@@ -238,6 +238,96 @@ class FarmRepository {
     return data['id']!;
   }
 
+  static const partyKinds = [
+    'farmer',
+    'dealer',
+    'supplier',
+    'buyer',
+    'lab',
+    'technician',
+    'other',
+  ];
+
+  /// Dealers and suppliers are also kept as dealers, which purchases and payments point at.
+  static bool _hasLedger(String kind) => kind == 'dealer' || kind == 'supplier';
+
+  /// Anyone the company trades with. An opening balance above zero is owed by the company; below zero, to it.
+  /// It is set here and cannot be changed afterwards.
+  String addParty(
+    String kind,
+    String name, {
+    String? mobile,
+    String? village,
+    String? gstin,
+    int openingBalancePaise = 0,
+    int? creditLimitPaise,
+  }) {
+    final id = newId();
+    final data = {
+      'id': id,
+      'kind': kind,
+      'name': name,
+      'mobile': ?mobile,
+      'village': ?village,
+      'gstin': ?gstin,
+      if (openingBalancePaise != 0) 'openingBalancePaise': openingBalancePaise,
+      'creditLimitPaise': ?creditLimitPaise,
+    };
+    _commit(
+      () => _apply('party.create', data, [
+        Entity('party', {
+          ...data,
+          'openingBalancePaise': openingBalancePaise,
+          'hidden': false,
+        }),
+        if (_hasLedger(kind))
+          Entity('dealer', {
+            'id': id,
+            'name': name,
+            'mobile': mobile,
+            'hidden': false,
+          }),
+      ]),
+    );
+    return id;
+  }
+
+  /// A field in [changes] is set; a null value clears it. Fields left out stay as they are.
+  void updateParty(String id, Map<String, dynamic> changes) {
+    final party = db.find('party', id)!;
+    final dealer = db.find('dealer', id);
+    _commit(
+      () => _apply(
+        'party.update',
+        {'id': id, ...changes},
+        [
+          Entity('party', {...party, ...changes}),
+          if (dealer != null)
+            Entity('dealer', {
+              ...dealer,
+              for (final k in const ['name', 'mobile'])
+                if (changes.containsKey(k)) k: changes[k],
+            }),
+        ],
+      ),
+    );
+  }
+
+  void setPartyHidden(String id, bool hidden) {
+    final party = db.find('party', id)!;
+    final dealer = db.find('dealer', id);
+    _commit(
+      () => _apply(
+        hidden ? 'party.hide' : 'party.show',
+        {'id': id},
+        [
+          Entity('party', {...party, 'hidden': hidden}),
+          if (dealer != null) Entity('dealer', {...dealer, 'hidden': hidden}),
+        ],
+      ),
+    );
+  }
+
   /// Stock coming into a farm's store, with its price, as one operation. On
   /// credit, the amount joins the dealer's ledger (INV-03).
   void addPurchase(
@@ -775,6 +865,15 @@ class FarmRepository {
 
   List<Map<String, dynamic>> get dealers => db.list('dealer');
 
+  /// Dealers that can still take a purchase or payment.
+  List<Map<String, dynamic>> get openDealers => [
+    for (final d in dealers)
+      if (d['hidden'] != true) d,
+  ];
+
+  /// Everyone the company trades with, hidden ones too.
+  List<Map<String, dynamic>> get parties => db.list('party');
+
   String nameOf(String kind, String? id) =>
       (id == null ? null : db.find(kind, id)?['name'] as String?) ?? '?';
 
@@ -799,14 +898,17 @@ class FarmRepository {
         m,
   ];
 
-  /// What the company owes the dealer. Negative means paid in advance.
-  int dealerBalance(String dealerId) =>
-      dealerEntries(dealerId).fold(0, (sum, m) {
-        final data = m['data'] as Map;
-        return m['type'] == 'purchase'
-            ? sum + (data['totalPaise'] as int)
-            : sum - (data['amountPaise'] as int);
-      });
+  /// What the company owes the dealer, starting from the opening balance set when the
+  /// party was added. Negative means paid in advance.
+  int dealerBalance(String dealerId) => dealerEntries(dealerId).fold(
+    (db.find('party', dealerId)?['openingBalancePaise'] as int?) ?? 0,
+    (sum, m) {
+      final data = m['data'] as Map;
+      return m['type'] == 'purchase'
+          ? sum + (data['totalPaise'] as int)
+          : sum - (data['amountPaise'] as int);
+    },
+  );
 
   /// True when the farm buys this expense category into stock, so that typing it as
   /// an expense would count it twice (G-17). The server checks the same.

@@ -416,6 +416,41 @@ void main() {
     });
   });
 
+  testWidgets('add a party with an opening balance, change it and hide it', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua')
+      ..addPond('Pond 1', 4046.86);
+    await open(tester);
+    await signIn(tester);
+
+    await tapKey(tester, 'stock');
+    await tapKey(tester, 'parties');
+    expect(find.text('No parties yet'), findsOneWidget);
+    await tapKey(tester, 'add-party');
+    await type(tester, 'name', 'Ravi Traders');
+    await type(tester, 'gstin', 'BAD');
+    await tapKey(tester, 'save');
+    expect(find.text('Enter the 15-character GSTIN'), findsOneWidget);
+    await type(tester, 'gstin', '36ABCDE1234F1Z5');
+    await tapKey(tester, 'save');
+    await tapKey(tester, 'party-Ravi Traders');
+    await tapKey(tester, 'edit-party');
+    await type(tester, 'village', 'Bhimavaram');
+    await tapKey(tester, 'save');
+    expect(find.text('Bhimavaram'), findsOneWidget);
+    await tapKey(tester, 'hide-party');
+    await tapKey(tester, 'confirm');
+    expect(find.text('Hidden'), findsOneWidget);
+
+    expect(
+      server.ops.map((o) => o['type']),
+      containsAllInOrder(['party.create', 'party.update', 'party.hide']),
+    );
+  });
+
   testWidgets('water outside the safe range is marked, listed and cleared', (
     tester,
   ) async {

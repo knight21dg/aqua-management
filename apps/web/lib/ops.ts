@@ -11,6 +11,7 @@ export const OP_TYPES = [
   'farm.create', 'pond.create', 'crop.start', 'crop.stock', 'crop.close', 'crop.reopen',
   'record.create', 'record.accept', 'record.void', 'record.verify', 'record.reject',
   'money.create', 'money.price', 'money.accept', 'money.void', 'product.create', 'dealer.create',
+  'party.create', 'party.update', 'party.hide', 'party.show',
 ] as const;
 export type OpType = (typeof OP_TYPES)[number];
 

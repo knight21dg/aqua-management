@@ -46,11 +46,11 @@ export function dealerEntries(data: Dataset, dealerId: string): Money[] {
   );
 }
 
-/** What the company owes the dealer. Negative means paid in advance. */
+/** What the company owes the dealer, starting from the opening balance set when the party was added. Negative means paid in advance. */
 export function dealerBalance(data: Dataset, dealerId: string): number {
   return dealerEntries(data, dealerId).reduce(
     (sum, m) => (m.type === 'purchase' ? sum + num(m, 'totalPaise') : sum - num(m, 'amountPaise')),
-    0,
+    data.find('party', dealerId)?.openingBalancePaise ?? 0,
   );
 }
 

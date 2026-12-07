@@ -99,7 +99,7 @@ test('each role is offered only its own pages and decisions', () => {
   const accountant = of('farm.view', 'money.view', 'money.edit');
   assert.deepEqual(menu(worker), ['/', '/today', '/company']);
   assert.deepEqual(menu(storekeeper), ['/', '/stock', '/company']);
-  assert.deepEqual(menu(accountant), ['/', '/review', '/ponds', '/crops', '/farms', '/money', '/stock', '/company']);
+  assert.deepEqual(menu(accountant), ['/', '/review', '/ponds', '/crops', '/farms', '/money', '/parties', '/stock', '/company']);
   assert.deepEqual(menu(of(...PERMISSIONS)), PAGES.map((p) => p.href));
   assert.equal(mayOpen('/money', worker, farmOn), false);
   assert.equal(mayOpen('/team', accountant, farmOn), false);
@@ -108,7 +108,7 @@ test('each role is offered only its own pages and decisions', () => {
   assert.deepEqual(menu(manager), ['/', '/today', '/review', '/setup', '/stock', '/company']);
   // With the farm pack off, its pages and their addresses are gone; the shop side stays.
   const everything = of(...PERMISSIONS);
-  assert.deepEqual(menu(everything, ['core']), ['/money', '/stock', '/team', '/company']);
+  assert.deepEqual(menu(everything, ['core']), ['/money', '/parties', '/stock', '/team', '/company']);
   assert.equal(mayOpen('/today', everything, ['core']), false);
   assert.equal(mayOpen('/crops/abc', everything, ['core']), false);
   assert.equal(mayOpen('/company', worker, ['core']), true);

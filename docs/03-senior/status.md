@@ -1,6 +1,6 @@
 # Implementation status
 
-As of 4 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and no CI result has been checked.
+As of 7 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and no CI result has been checked.
 
 ## Audit of commit 95a6777 (2 December 2026)
 
@@ -62,8 +62,19 @@ Blueprint section 5.2. The `dealers` table became `parties` (migration 0010); ev
 | Same mobile on two parties | Allowed (two shops of one owner); the screens are to warn |
 | A party with entries | Cannot be deleted (no delete exists); hidden parties take no new purchases or payments (`party_hidden`) and keep their history |
 | Phones and website that know only dealers | `dealer.create` still works and makes a party of kind dealer; dealers and suppliers are still sent as `dealer` rows, now with `hidden` |
-| Opening balance | Stored and sent, but not yet counted in the dealer ledger (MNY-04) |
-| Not built | Screens for parties on the website and phone; connecting a party who is also on AquaFlow (stage 3); the party statement |
+| Opening balance | Counted in what is owed to a dealer or supplier, on the website and the phone (MNY-04); set once when the party is added |
+| Not built | Connecting a party who is also on AquaFlow (stage 3); the party statement (PDF or WhatsApp) |
+
+## Parties, website and phone screens (7 December 2026)
+
+| Item | State |
+|---|---|
+| Website: Parties page under Business | List with kind, name, mobile, village, GSTIN and balance; filter by kind; search by name, mobile or village; hidden parties on request; add, change details, hide and show again. Offered to everyone who sees money; changing needs `money.edit` |
+| Phone: Parties from the Stock screen | The same list, search and kind filter; a party's page with details, change, hide and show; a dealer or supplier opens its account. The Dealers list stays as the account view |
+| Same mobile on two parties | Allowed; both rows say "Same number as another party" |
+| Hidden parties | Left out of the dealer pickers for purchases and payments, kept in lists on request and in what is owed |
+| Opening balance | Chosen as "we owe them" or "they owe us" and an amount when adding; cannot be changed later; counted in dealer and supplier balances. For other kinds it is shown as the balance |
+| Tried | Shared library, website and phone tests; the website page and add form were looked at on the sample farm. Not tried signed in against a running server, or on a real phone. New Telugu and Hindi words need native review |
 
 ## R1a demo requirements
 

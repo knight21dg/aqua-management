@@ -8,6 +8,8 @@ import 'package:aquaflow/features/farm/data/sync_engine.dart';
 import 'package:aquaflow/features/farm/domain/alerts.dart';
 import 'package:aquaflow/features/farm/domain/summary.dart';
 import 'package:aquaflow/features/farm/ui/format.dart';
+import 'package:aquaflow/features/farm/ui/parties_screen.dart'
+    show partyBalance;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_server.dart';
@@ -432,6 +434,47 @@ void main() {
       repo.closeCrop(crop);
       repo.startCrop(row()['pondId'] as String, 'vannamei');
       expect(repo.canReopen(row()), isFalse);
+    });
+
+    test('a party starts with its opening balance and can be hidden', () {
+      final id = repo.addParty(
+        'dealer',
+        'Lakshmi Feeds',
+        mobile: '+919000000003',
+        openingBalancePaise: 500000,
+      );
+      // A dealer is also a dealer row, which purchases point at.
+      expect(repo.dealers.any((d) => d['id'] == id), isTrue);
+      expect(repo.dealerBalance(id), 500000);
+      expect(repo.db.pending().last.type, 'party.create');
+
+      repo.payDealer(id, 200000);
+      expect(repo.dealerBalance(id), 300000);
+
+      repo.updateParty(id, {'village': 'Bhimavaram', 'mobile': null});
+      expect(
+        repo.parties.firstWhere((p) => p['id'] == id)['village'],
+        'Bhimavaram',
+      );
+      expect(repo.db.pending().last.type, 'party.update');
+      expect(repo.db.find('dealer', id)!['mobile'], isNull);
+
+      repo.setPartyHidden(id, true);
+      expect(repo.openDealers.any((d) => d['id'] == id), isFalse);
+      expect(repo.dealerBalance(id), 300000);
+      repo.setPartyHidden(id, false);
+      expect(repo.openDealers.any((d) => d['id'] == id), isTrue);
+
+      final buyer = repo.addParty(
+        'buyer',
+        'Sample buyer',
+        openingBalancePaise: -250000,
+      );
+      expect(repo.dealers.any((d) => d['id'] == buyer), isFalse);
+      expect(
+        partyBalance(repo, repo.parties.firstWhere((p) => p['id'] == buyer)),
+        -250000,
+      );
     });
 
     test('a closed crop keeps its stock cost until it is updated', () {

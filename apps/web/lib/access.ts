@@ -34,6 +34,7 @@ export const PAGES: Page[] = [
   { href: '/crops', farm: true, label: 'navCrops', group: 'grpCompare', open: money },
   { href: '/farms', farm: true, label: 'navFarms', group: 'grpCompare', open: money },
   { href: '/money', label: 'navMoney', group: 'grpBusiness', open: money },
+  { href: '/parties', label: 'navParties', group: 'grpBusiness', open: money },
   { href: '/stock', label: 'navStock', group: 'grpBusiness', open: (can) => can('stock.manage') || can('money.view') },
   { href: '/team', label: 'navTeam', group: 'grpBusiness', open: (can) => can('staff.manage') },
   { href: '/company', label: 'navCompany', group: 'grpBusiness', open: () => true },

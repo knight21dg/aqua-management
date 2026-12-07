@@ -4,6 +4,7 @@ import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
 import 'format.dart';
+import 'parties_screen.dart';
 import 'stock_forms.dart';
 import 'widgets.dart';
 
@@ -133,6 +134,13 @@ class StockScreen extends StatelessWidget {
                       Icons.store,
                       text.dealers,
                       () => _push(context, DealersScreen(ws: ws)),
+                    ),
+                  if (ws.repo.can('money.view'))
+                    _action(
+                      'parties',
+                      Icons.groups,
+                      text.partiesTitle,
+                      () => _push(context, PartiesScreen(ws: ws)),
                     ),
                 ],
               ),

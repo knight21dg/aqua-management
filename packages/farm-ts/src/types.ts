@@ -75,6 +75,25 @@ export interface Dealer {
   id: string;
   name: string;
   mobile?: string | null;
+  /** Hidden from pickers; keeps its history and what is owed. */
+  hidden?: boolean;
+}
+
+export const PARTY_KINDS = ['farmer', 'dealer', 'supplier', 'buyer', 'lab', 'technician', 'other'] as const;
+export type PartyKind = (typeof PARTY_KINDS)[number];
+
+/** Anyone the company trades with (blueprint 5.2). Dealers and suppliers are also sent as `Dealer`. */
+export interface Party {
+  id: string;
+  kind: PartyKind;
+  name: string;
+  mobile?: string | null;
+  village?: string | null;
+  gstin?: string | null;
+  /** Positive: the company owes the party. Negative: the party owes the company. Set when the party is added. */
+  openingBalancePaise: number;
+  creditLimitPaise?: number | null;
+  hidden: boolean;
 }
 
 export interface Settings {
@@ -92,6 +111,7 @@ export interface Rows {
   money: Money;
   product: Product;
   dealer: Dealer;
+  party: Party;
   settings: Settings;
   plan: Plan;
 }

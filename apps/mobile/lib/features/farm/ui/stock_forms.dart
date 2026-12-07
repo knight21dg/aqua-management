@@ -166,7 +166,7 @@ List<FormItem> _cost(AppLocalizations t, FarmRepository repo) => [
     kind: FieldKind.choice,
     choices: {
       '': t.noDealer,
-      for (final d in repo.dealers) d['id'] as String: d['name'] as String,
+      for (final d in repo.openDealers) d['id'] as String: d['name'] as String,
     },
     check: (v, all) =>
         all['payment'] == 'credit' && v == '' ? t.chooseDealer : null,

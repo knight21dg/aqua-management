@@ -1160,4 +1160,101 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get companyPaused =>
       'This company is paused. Contact AquaFlow support.';
+
+  @override
+  String get partiesTitle => 'Parties';
+
+  @override
+  String get addParty => 'Add party';
+
+  @override
+  String get partyKind => 'Kind';
+
+  @override
+  String get partyName => 'Name';
+
+  @override
+  String get kindFarmer => 'Farmer';
+
+  @override
+  String get kindDealer => 'Dealer';
+
+  @override
+  String get kindSupplier => 'Supplier';
+
+  @override
+  String get kindBuyer => 'Buyer';
+
+  @override
+  String get kindLab => 'Lab';
+
+  @override
+  String get kindTechnician => 'Technician';
+
+  @override
+  String get kindOther => 'Other';
+
+  @override
+  String get village => 'Village';
+
+  @override
+  String get gstin => 'GSTIN';
+
+  @override
+  String get invalidGstin => 'Enter the 15-character GSTIN';
+
+  @override
+  String get openingSide => 'Opening balance is';
+
+  @override
+  String get openNone => 'None';
+
+  @override
+  String get openWeOwe => 'We owe them';
+
+  @override
+  String get openTheyOwe => 'They owe us';
+
+  @override
+  String get openingAmount => 'Opening amount (₹)';
+
+  @override
+  String get creditLimit => 'Credit limit (₹)';
+
+  @override
+  String get editParty => 'Change details';
+
+  @override
+  String get hideParty => 'Hide';
+
+  @override
+  String get showParty => 'Show again';
+
+  @override
+  String get hiddenParty => 'Hidden';
+
+  @override
+  String get showHidden => 'Show hidden parties';
+
+  @override
+  String get sharedMobile => 'Same number as another party';
+
+  @override
+  String get noParties => 'No parties yet';
+
+  @override
+  String get theyOweYou => 'They owe you';
+
+  @override
+  String get hidePartyQuestion =>
+      'Hide this party? Its history stays, and no new purchases or payments can be added.';
+
+  @override
+  String get nothingChanged => 'Nothing was changed';
+
+  @override
+  String get allKinds => 'All kinds';
+
+  @override
+  String get searchParty => 'Search by name, mobile or village';
 }

@@ -1,4 +1,4 @@
-import type { Change, Crop, Dealer, Fact, Farm, Money, Plan, Pond, Product, Rows, Settings } from './types';
+import type { Change, Crop, Dealer, Fact, Farm, Money, Party, Plan, Pond, Product, Rows, Settings } from './types';
 
 /** Plain code-point order, which is how the phone's database sorts. */
 export const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
@@ -28,6 +28,8 @@ export class Dataset {
   readonly ponds: Pond[];
   readonly products: Product[];
   readonly dealers: Dealer[];
+  /** Everyone the company trades with, hidden ones too. */
+  readonly parties: Party[];
   readonly crops: Crop[];
   /** Counted facts, oldest first. */
   readonly activeRecords: Fact[];
@@ -55,6 +57,7 @@ export class Dataset {
       money: new Map(),
       product: new Map(),
       dealer: new Map(),
+      party: new Map(),
       settings: new Map(),
       plan: new Map(),
     } as Dataset['index'];
@@ -69,6 +72,7 @@ export class Dataset {
       .sort((a, b) => byText(a.createdAt ?? a.name, b.createdAt ?? b.name) || byText(a.id, b.id));
     this.products = [...index.product.values()].sort(byName);
     this.dealers = [...index.dealer.values()].sort(byName);
+    this.parties = [...index.party.values()].sort(byName);
     // Newest first.
     this.crops = [...index.crop.values()].sort((a, b) => byText(b.startDate, a.startDate) || byText(b.id, a.id));
     this.activeRecords = [...index.record.values()].filter((r) => r.status === 'active').sort(byTime);

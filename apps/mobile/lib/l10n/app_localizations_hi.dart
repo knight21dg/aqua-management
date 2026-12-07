@@ -1151,4 +1151,101 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get companyPaused =>
       'यह कंपनी रोकी गई है। AquaFlow सहायता से संपर्क करें।';
+
+  @override
+  String get partiesTitle => 'पार्टियां';
+
+  @override
+  String get addParty => 'पार्टी जोड़ें';
+
+  @override
+  String get partyKind => 'प्रकार';
+
+  @override
+  String get partyName => 'नाम';
+
+  @override
+  String get kindFarmer => 'किसान';
+
+  @override
+  String get kindDealer => 'डीलर';
+
+  @override
+  String get kindSupplier => 'सप्लायर';
+
+  @override
+  String get kindBuyer => 'खरीदार';
+
+  @override
+  String get kindLab => 'लैब';
+
+  @override
+  String get kindTechnician => 'टेक्नीशियन';
+
+  @override
+  String get kindOther => 'अन्य';
+
+  @override
+  String get village => 'गांव';
+
+  @override
+  String get gstin => 'GSTIN';
+
+  @override
+  String get invalidGstin => '15 अक्षर का GSTIN डालें';
+
+  @override
+  String get openingSide => 'शुरुआती बकाया';
+
+  @override
+  String get openNone => 'कोई नहीं';
+
+  @override
+  String get openWeOwe => 'हम पर उनका बकाया';
+
+  @override
+  String get openTheyOwe => 'उन पर हमारा बकाया';
+
+  @override
+  String get openingAmount => 'शुरुआती रकम (₹)';
+
+  @override
+  String get creditLimit => 'उधार सीमा (₹)';
+
+  @override
+  String get editParty => 'विवरण बदलें';
+
+  @override
+  String get hideParty => 'छिपाएं';
+
+  @override
+  String get showParty => 'फिर दिखाएं';
+
+  @override
+  String get hiddenParty => 'छिपी हुई';
+
+  @override
+  String get showHidden => 'छिपी पार्टियां दिखाएं';
+
+  @override
+  String get sharedMobile => 'किसी दूसरी पार्टी का यही नंबर है';
+
+  @override
+  String get noParties => 'अभी कोई पार्टी नहीं';
+
+  @override
+  String get theyOweYou => 'उन पर आपका बकाया';
+
+  @override
+  String get hidePartyQuestion =>
+      'इस पार्टी को छिपाएं? इतिहास रहेगा, पर नई खरीद या भुगतान नहीं जुड़ सकेंगे।';
+
+  @override
+  String get nothingChanged => 'कुछ नहीं बदला';
+
+  @override
+  String get allKinds => 'सभी प्रकार';
+
+  @override
+  String get searchParty => 'नाम, मोबाइल या गांव से खोजें';
 }
