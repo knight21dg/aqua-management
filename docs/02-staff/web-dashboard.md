@@ -32,7 +32,7 @@ The first release only read. Since 3 December 2026, at the user's request, the w
 | WEB-18 | Store: add a product, record a delivery or purchase, add a missing price, issue stock to a pond | INV-01 to INV-04 |
 | WEB-19 | Money: add an expense, add a dealer, record a payment to a dealer | MNY-01, MNY-04 (part) |
 | WEB-20 | Team: see members and open invitations, invite, cancel an invitation, remove a member | ACC-05 (part) |
-| WEB-21 | Ponds and crops: add a farm or pond, start a crop, record stocking, record a harvest with its price, close a crop | FRM-01 to FRM-03, FRM-05, HRV-01, HRV-02, OPS-08 |
+| WEB-21 | Ponds and crops: add a farm or pond, start a crop, record stocking, record a harvest with its price, close a crop; the owner reopens a closed one | FRM-01 to FRM-03, FRM-05, HRV-01, HRV-02, OPS-08 |
 
 | WEB-22 | Company: kinds of business, packs and branches; only the owner changes them. Pages of a pack that is off leave the menu and say so | blueprint of 4 December 2026 |
 | WEB-23 | Knight21 admin: companies, plan, pause and resume, packs on, off and locked; each change asks first | blueprint of 4 December 2026 |

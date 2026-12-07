@@ -228,3 +228,20 @@ export function CloseCrop({ crop, pondName }: { crop: Crop; pondName: string }) 
     />
   );
 }
+
+/** The owner opens a closed crop to correct a mistake. */
+export function ReopenCrop({ crop, pondName }: { crop: Crop; pondName: string }) {
+  const { t } = useView();
+  const { data, can } = useFarmData();
+  const run = useRun();
+  if (!can('crop.manage') || !can('company.manage') || !data.canReopen(crop)) return null;
+  return (
+    <ActionButton
+      label={t('reopenCrop')}
+      title={`${t('reopenCrop')} · ${pondName}`}
+      note={t('reopenCropNote')}
+      submit={t('reopenCrop')}
+      build={() => run(op('crop.reopen', { cropId: crop.id }))}
+    />
+  );
+}

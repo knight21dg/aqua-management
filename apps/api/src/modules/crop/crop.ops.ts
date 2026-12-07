@@ -95,9 +95,19 @@ export async function cropRecost(context: OpContext, payload: unknown): Promise<
   return APPLIED;
 }
 
+/** The owner opens a closed crop to correct a mistake. Its entries stay as they are. */
+export async function cropReopen(context: OpContext, payload: unknown): Promise<Outcome> {
+  const d = parse(CropClose, payload);
+  const crop = await context.tx.crop.findUnique({ where: { id: d.cropId } });
+  if (!crop) throw new Rejected('unknown_crop');
+  if (crop.status !== 'closed') throw new Rejected('crop_not_closed');
+  await reopenCrop(context, crop.id);
+  return APPLIED;
+}
+
 /**
- * Undoes a close that came from a final harvest entered by mistake. Refused once the pond has a newer
- * crop, because a pond has one running crop at a time.
+ * Opens a closed crop again, as it stood before closing, with its stock cost worked out live. Refused once
+ * the pond has a newer crop, because a pond has one running crop at a time.
  */
 export async function reopenCrop({ tx, tenantId }: OpContext, cropId: string) {
   const crop = await tx.crop.findUniqueOrThrow({ where: { id: cropId } });
@@ -112,7 +122,7 @@ export async function reopenCrop({ tx, tenantId }: OpContext, cropId: string) {
   if (newer) throw new Rejected('pond_has_newer_crop');
   await tx.crop.update({
     where: { id: cropId },
-    data: { status: 'stocked', closedAt: null, frozenStock: Prisma.DbNull },
+    data: { status: crop.stockingDate ? 'stocked' : 'preparation', closedAt: null, frozenStock: Prisma.DbNull },
   });
   await logChange(tx, tenantId, 'crop', cropId);
 }

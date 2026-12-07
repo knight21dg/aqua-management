@@ -419,6 +419,21 @@ void main() {
       },
     );
 
+    test('a closed crop can be reopened as it stood, until a newer one', () {
+      Map<String, dynamic> row() => repo.db.find('crop', crop)!;
+      repo.closeCrop(crop);
+      expect(repo.canReopen(row()), isTrue);
+      expect(repo.canUndoHarvest(row()), isFalse);
+
+      repo.reopenCrop(crop);
+      expect(row()['status'], 'stocked');
+      expect(repo.db.pending().last.type, 'crop.reopen');
+
+      repo.closeCrop(crop);
+      repo.startCrop(row()['pondId'] as String, 'vannamei');
+      expect(repo.canReopen(row()), isFalse);
+    });
+
     test('a closed crop keeps its stock cost until it is updated', () {
       buy('2026-11-01', 100, 9000);
       use('2026-11-20', 10);

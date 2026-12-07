@@ -53,6 +53,9 @@ async function needOf(tx: Prisma.TransactionClient, userId: string, op: string, 
     case 'crop.close':
     case 'crop.recost':
       return need(await atCrop(tx, id(data.cropId)), 'crop.manage');
+    // Changing what was already closed and counted is the owner's alone.
+    case 'crop.reopen':
+      return need(await atCrop(tx, id(data.cropId)), 'crop.manage', 'company.manage');
     case 'record.create': {
       const target = data.cropId ? await atCrop(tx, id(data.cropId)) : atFarm(id(data.farmId));
       const needs = need(target, toRecord(data.type));

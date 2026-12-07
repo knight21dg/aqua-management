@@ -29,7 +29,7 @@ Login codes are printed to the server console. **No SMS provider is connected, s
 
 ## Sync operations
 
-`farm.create`, `pond.create`, `crop.start`, `crop.stock`, `crop.close`, `crop.recost`, `record.create`, `record.void`, `record.accept`, `money.create`, `money.price`, `money.void`, `money.accept`, `product.create`, `dealer.create`, `plan.save`, `plan.remove`, `record.verify`, `record.reject`, `settings.save` (a farm's water limits and reminder time). Stock arrives as a `receipt` record, with its price or without; `money.price` (`id`, `recordId`, `totalPaise`, `payment`, `dealerId`) prices a delivery once. `issue` and `treatment` records use it. Payloads are defined by the DTO classes in each module. Each operation runs in its own transaction and is applied once per `opId`. Writes of one company run one at a time.
+`farm.create`, `pond.create`, `crop.start`, `crop.stock`, `crop.close`, `crop.recost`, `crop.reopen`, `record.create`, `record.void`, `record.accept`, `money.create`, `money.price`, `money.void`, `money.accept`, `product.create`, `dealer.create`, `plan.save`, `plan.remove`, `record.verify`, `record.reject`, `settings.save` (a farm's water limits and reminder time). Stock arrives as a `receipt` record, with its price or without; `money.price` (`id`, `recordId`, `totalPaise`, `payment`, `dealerId`) prices a delivery once. `issue` and `treatment` records use it. Payloads are defined by the DTO classes in each module. Each operation runs in its own transaction and is applied once per `opId`. Writes of one company run one at a time.
 
 Errors are `{ code, message: { te, en }, fields }`.
 

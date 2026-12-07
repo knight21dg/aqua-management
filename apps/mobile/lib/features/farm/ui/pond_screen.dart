@@ -387,6 +387,23 @@ class _ClosedCrop extends StatelessWidget {
             ),
           ],
           if (ws.repo.canReopen(crop) &&
+              ws.repo.can('crop.manage') &&
+              ws.repo.can('company.manage'))
+            TextButton(
+              key: const Key('reopen-crop'),
+              onPressed: () async {
+                if (await confirm(
+                  context,
+                  text.reopenCropQuestion,
+                  text.reopenCrop,
+                )) {
+                  ws.repo.reopenCrop(crop['id'] as String);
+                  ws.save();
+                }
+              },
+              child: Text(text.reopenCrop),
+            ),
+          if (ws.repo.canUndoHarvest(crop) &&
               ws.repo.can('entry.correct') &&
               ws.repo.can('money.edit'))
             TextButton(

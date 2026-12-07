@@ -6,7 +6,7 @@ As of 4 December 2026. Local development only: nothing is deployed, no SMS provi
 
 | Finding | State |
 |---|---|
-| H1 mistaken final harvest cannot be undone | Fixed: removing it opens the crop (ADR rules in offline sync). A crop closed with "close crop" still cannot be reopened |
+| H1 mistaken final harvest cannot be undone | Fixed: removing it opens the crop (ADR rules in offline sync). A crop closed with "close crop" can be reopened by the owner since 5 December |
 | H2 same purchase or money entered twice | Fixed: held for review |
 | H3 typed expense stays when stock buying starts | Fixed: held for review; the rule is now per farm |
 | H4 closed crop's profit changes silently | Fixed: stock cost fixed at close (ADR-018). Crops closed before this change stay live until updated |
@@ -26,6 +26,10 @@ OPS-10 partial (daily by time, not by day of culture), OPS-13 done for daily ent
 
 The Android app opens with a short animation of the mark, the name and water (about 2.4 seconds; a tap skips it, and phones set to remove animations do not play it). The supplied AquaFlow logo is used for the Android launcher icon, start screen, sign-in and top bars, for the website's icon, sign-in page and menu, and on the design canvas. Files are in [`docs/brand`](../brand). They are cut from a 2000 × 667 raster image; a vector original is still needed for print and large sizes.
 
+## Reopen a closed crop (5 December 2026)
+
+First gap of stage 1. The owner can reopen a closed crop on the phone and the website while its pond has no newer crop (`crop.reopen`, kept in the audit log). The blueprint's operation table gives it to anyone with `crop.manage`; here it also needs `company.manage`, so it is the owner's alone. Reopening drops the stock cost saved at close; closing again saves it as it then stands. Server, shared library, website and app tests pass. The website button and dialog were tried on stubbed data; not tried signed in, or on a real phone. New Telugu and Hindi words need native review.
+
 ## Business types and packs (4 December 2026)
 
 Stage 0 of the end-to-end blueprint of 4 December 2026, built on `main`. The branch and commit the blueprint describes as already built were not available, so this is a new build of that stage; the blueprint itself is not in the repository.
@@ -44,7 +48,7 @@ Where this differs from the blueprint:
 - People are managed through `/members` and `/invites` and the website's Team page, not `/company/members`; adding a person without an invitation is not built.
 - Role and permission names are those already in the code, including a storekeeper. Only `company.manage` was added. The partner, salesman and collection agent roles are not built.
 - Branches can be added but nothing is limited to a branch.
-- `crop.reopen`, parties and the other later-stage operations are not built.
+- Parties and the other later-stage operations are not built.
 - The app still opens in English (owner decision of 2 December 2026); the website has no Hindi. New Telugu and Hindi words need native review.
 
 ## R1a demo requirements

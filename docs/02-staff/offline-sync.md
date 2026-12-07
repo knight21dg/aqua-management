@@ -105,5 +105,6 @@ Store `occurred_at` (device), `received_at` (server) and the measured device clo
 | An expense (same crop, category) or dealer payment (same dealer) with the same date and amount | held (`duplicate_money`) |
 | A farm's first purchase of feed, medicine-type products or diesel | that category's typed expenses on the farm's running crops are held (`bought_into_stock`); closed crops are untouched |
 | Removing a final harvest | opens the crop again, unless the pond has a newer crop (`pond_has_newer_crop`) |
+| `crop.reopen`, by the owner | opens a closed crop as it stood (stocked, or in preparation), keeps its entries including a final harvest, and works its stock cost out live until it closes again. Refused with `crop_not_closed` or `pond_has_newer_crop` |
 | A crop closes | the server saves the stock cost of its uses; later bills do not change it until the owner sends `crop.recost`, or accepts a held entry of that crop |
 

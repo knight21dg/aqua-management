@@ -28,7 +28,7 @@ Also still open from before: how login works (ADR-008), SMS and WhatsApp provide
 |---|---|---|---|
 | 1 Authentication | Partial | OTP, sessions, company sign-up, encrypted phone database | PIN, remote logout, invites, a real SMS sender |
 | 2 Farm | Partial | farms, ponds | branches in use, map location, editing and removal |
-| 3 Crop | Partial | start, stock, close, final harvest undo | opening balances for a running crop, nursery, fish |
+| 3 Crop | Partial | start, stock, close, final harvest undo, owner reopens a closed crop | opening balances for a running crop, nursery, fish |
 | 4 Feeding | Partial | meals, check tray, suggestion | feeding schedules |
 | 5 Water | Mostly | all readings, safe ranges, phone alerts | server-side judging, stored alerts |
 | 6 Sampling | Built | ABW, count, ADG, biomass | survival curve (deaths only today) |

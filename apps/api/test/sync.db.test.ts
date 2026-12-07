@@ -557,6 +557,45 @@ describe('pilot fixes', () => {
     assert.equal((await f.all('record'))[0]!.status, 'active');
   });
 
+  test('the owner reopens a crop that was closed without a harvest', async () => {
+    const f = await farm();
+    const stocked = f.startCrop();
+    const reopen = { type: 'crop.reopen', data: { cropId: stocked.id } };
+    assert.deepEqual(outcomes(await f.send(stocked.op, reopen)), ['applied', 'crop_not_closed']);
+    await f.send({ type: 'crop.close', data: { cropId: stocked.id } });
+    assert.deepEqual(outcomes(await f.send(reopen)), ['applied']);
+    const saved = (await f.all('crop'))[0]!;
+    assert.deepEqual([saved.status, saved.frozenStock], ['stocked', null]);
+    assert.deepEqual(outcomes(await f.send(f.record(stocked.id, 'feed', feed))), ['applied']);
+  });
+
+  test('a reopened crop that was never stocked is in preparation again', async () => {
+    const f = await farm();
+    const crop = f.startCrop(undefined, false);
+    await f.send(crop.op, { type: 'crop.close', data: { cropId: crop.id } });
+    await f.send({ type: 'crop.reopen', data: { cropId: crop.id } });
+    assert.equal((await f.all('crop'))[0]!.status, 'preparation');
+  });
+
+  test('reopening keeps a final harvest to be corrected, and a new final one closes again', async () => {
+    const f = await farm();
+    const crop = f.startCrop();
+    const wrong = harvest(f, crop.id);
+    await f.send(crop.op, wrong);
+    assert.deepEqual(outcomes(await f.send({ type: 'crop.reopen', data: { cropId: crop.id } })), ['applied']);
+    assert.equal((await f.all('record'))[0]!.status, 'active');
+    assert.deepEqual(outcomes(await f.send({ type: 'record.void', data: { id: wrong.data.id } })), ['applied']);
+    assert.deepEqual(outcomes(await f.send(harvest(f, crop.id))), ['applied']);
+    assert.equal((await f.all('crop'))[0]!.status, 'closed');
+  });
+
+  test('no reopening once the pond has a newer crop', async () => {
+    const f = await farm();
+    const old = f.startCrop();
+    await f.send(old.op, { type: 'crop.close', data: { cropId: old.id } }, f.startCrop().op);
+    assert.deepEqual(outcomes(await f.send({ type: 'crop.reopen', data: { cropId: old.id } })), ['pond_has_newer_crop']);
+  });
+
   test('H2: the same purchase from two phones is held; accepting it counts both', async () => {
     const { f, farmId, product } = await store();
     const second = receipt(farmId, product, 900_000);

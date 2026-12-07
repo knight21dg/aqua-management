@@ -110,6 +110,15 @@ export class Dataset {
     return this.cropsOf(pondId).find((c) => c.status !== 'closed');
   }
 
+  /** A closed crop can be opened again only while its pond has no newer crop. The server checks too. */
+  canReopen(crop: Crop): boolean {
+    return (
+      crop.status === 'closed' &&
+      !this.activeCrop(crop.pondId) &&
+      !this.cropsOf(crop.pondId).some((c) => c.startDate > crop.startDate)
+    );
+  }
+
   settings(farmId: string): Settings | undefined {
     return this.index.settings.get(farmId);
   }

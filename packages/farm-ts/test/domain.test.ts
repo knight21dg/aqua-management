@@ -383,3 +383,16 @@ test('a harvest is warned until every medicine withdrawal period is over', () =>
   assert.equal(ends(dose('a', '2026-12-30', 5, 'void'), dose('b', '2026-12-30', 5, 'active', 'c2')), null);
   assert.equal(ends(dose('a', '2026-12-30', 5)), '2027-01-04');
 });
+
+test('only the newest crop of a pond with none running can be reopened', () => {
+  const crop = (id: string, startDate: string, status: string) => ({
+    entity: 'crop',
+    data: { id, pondId: 'p1', species: 'vannamei', startDate, status },
+  }) as unknown as Change;
+  const can = (...changes: Change[]) => {
+    const set = new Dataset(changes);
+    return set.cropsOf('p1').filter((c) => set.canReopen(c)).map((c) => c.id);
+  };
+  assert.deepEqual(can(crop('a', '2026-01-01', 'closed'), crop('b', '2026-06-01', 'closed')), ['b']);
+  assert.deepEqual(can(crop('a', '2026-01-01', 'closed'), crop('b', '2026-06-01', 'stocked')), []);
+});

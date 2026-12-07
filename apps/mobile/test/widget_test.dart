@@ -517,6 +517,7 @@ void main() {
       'price',
       'survival',
       'close-crop',
+      'reopen-crop',
       'issue',
     ]) {
       expect(find.byKey(Key(hidden)), findsNothing, reason: hidden);

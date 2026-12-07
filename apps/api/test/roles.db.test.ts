@@ -167,6 +167,7 @@ describe('roles', () => {
       ['add a pond', () => ({ type: 'pond.create', data: { id: randomUUID(), farmId: ids.north, name: 'p', areaM2: 1 } }), allowed('owner', 'manager')],
       ['farm limits', () => ({ type: 'settings.save', data: { farmId: ids.north, limits: {} } }), allowed('owner', 'manager')],
       ['recost', () => ({ type: 'crop.recost', data: { cropId: ids.crop1 } }), allowed('owner', 'manager')],
+      ['reopen', () => ({ type: 'crop.reopen', data: { cropId: ids.crop1 } }), allowed('owner')],
       ['schedule', plan, allowed('owner', 'manager', 'supervisor')],
       ['daily entry', water, allowed('owner', 'manager', 'supervisor', 'worker', 'technician')],
       ['survival figure', () => record(ids.crop3, 'survival', { survivalBp: 9000 }), allowed('owner', 'manager', 'supervisor')],

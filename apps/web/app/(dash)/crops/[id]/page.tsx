@@ -17,7 +17,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Bars, Lines, Series } from '../../../../components/charts';
 import { AddEntry } from '../../../../components/actions';
-import { CloseCrop, RecordHarvest, RecordStocking } from '../../../../components/crop-actions';
+import { CloseCrop, RecordHarvest, RecordStocking, ReopenCrop } from '../../../../components/crop-actions';
 import { useFarmData } from '../../../../components/data';
 import {
   AttentionList,
@@ -207,6 +207,11 @@ export default function CropPage() {
             </>
           )}
           <CloseCrop crop={crop} pondName={pond.name} />
+        </div>
+      )}
+      {summary.closed && (
+        <div className="buttons no-print">
+          <ReopenCrop crop={crop} pondName={pond.name} />
         </div>
       )}
 

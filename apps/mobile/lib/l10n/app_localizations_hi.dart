@@ -487,7 +487,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get closeCropQuestion =>
-      'अंतिम हार्वेस्ट के बिना फसल बंद करें? बंद फसल बदली नहीं जा सकती।';
+      'अंतिम हार्वेस्ट के बिना फसल बंद करें? इसे केवल मालिक दोबारा खोल सकते हैं।';
+
+  @override
+  String get reopenCrop => 'फसल दोबारा खोलें';
+
+  @override
+  String get reopenCropQuestion =>
+      'गलती सुधारने के लिए बंद फसल दोबारा खोलें? प्रविष्टियाँ बनी रहेंगी।';
 
   @override
   String get pastCrops => 'पिछली फसलें';

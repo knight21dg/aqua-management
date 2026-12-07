@@ -488,7 +488,14 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get closeCropQuestion =>
-      'చివరి హార్వెస్ట్ లేకుండా పంట ముగించాలా? ముగిసిన పంటను మార్చలేరు.';
+      'చివరి హార్వెస్ట్ లేకుండా పంట ముగించాలా? యజమాని మాత్రమే దీన్ని తిరిగి తెరవగలరు.';
+
+  @override
+  String get reopenCrop => 'పంటను తిరిగి తెరవండి';
+
+  @override
+  String get reopenCropQuestion =>
+      'పొరపాటు సరిచేయడానికి ముగిసిన పంటను తిరిగి తెరవాలా? నమోదులు అలాగే ఉంటాయి.';
 
   @override
   String get pastCrops => 'గత పంటలు';

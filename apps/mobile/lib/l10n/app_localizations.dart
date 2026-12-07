@@ -1021,8 +1021,20 @@ abstract class AppLocalizations {
   /// No description provided for @closeCropQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Close this crop without a final harvest? A closed crop cannot be edited.'**
+  /// **'Close this crop without a final harvest? Only the owner can reopen it.'**
   String get closeCropQuestion;
+
+  /// No description provided for @reopenCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen crop'**
+  String get reopenCrop;
+
+  /// No description provided for @reopenCropQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this closed crop again to correct a mistake? Its entries stay.'**
+  String get reopenCropQuestion;
 
   /// No description provided for @pastCrops.
   ///

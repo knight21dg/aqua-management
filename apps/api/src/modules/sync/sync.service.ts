@@ -8,7 +8,7 @@ import { packOfOperation } from '../../shared/packs';
 import { PrismaService } from '../../shared/prisma.service';
 import { withTenant } from '../../shared/tenancy';
 import { packsFor } from '../company/company.packs';
-import { cropClose, cropRecost, cropStart, cropStock } from '../crop/crop.ops';
+import { cropClose, cropRecost, cropReopen, cropStart, cropStock } from '../crop/crop.ops';
 import { recordAccept, recordCreate, recordVoid } from '../entries/entry.ops';
 import { farmCreate, pondCreate } from '../farm/farm.ops';
 import { settingsSave } from '../farm/settings.ops';
@@ -30,6 +30,7 @@ export const OPERATIONS: Record<string, Handler> = {
   'crop.stock': cropStock,
   'crop.close': cropClose,
   'crop.recost': cropRecost,
+  'crop.reopen': cropReopen,
   'record.create': recordCreate,
   'record.void': recordVoid,
   'record.accept': recordAccept,
@@ -46,7 +47,7 @@ export const OPERATIONS: Record<string, Handler> = {
 };
 
 /** Kept in the audit log: money, removals, decisions on held entries, and closing or reopening. */
-const AUDITED = /^(money\.|record\.(void|accept|reject|verify)|crop\.(close|recost))/;
+const AUDITED = /^(money\.|record\.(void|accept|reject|verify)|crop\.(close|reopen|recost))/;
 
 export interface Operation {
   opId: string;

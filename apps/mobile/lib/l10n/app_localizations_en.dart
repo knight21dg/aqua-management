@@ -489,7 +489,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closeCropQuestion =>
-      'Close this crop without a final harvest? A closed crop cannot be edited.';
+      'Close this crop without a final harvest? Only the owner can reopen it.';
+
+  @override
+  String get reopenCrop => 'Reopen crop';
+
+  @override
+  String get reopenCropQuestion =>
+      'Open this closed crop again to correct a mistake? Its entries stay.';
 
   @override
   String get pastCrops => 'Past crops';

@@ -481,14 +481,35 @@ class FarmRepository {
     );
   }
 
-  /// True when the crop's final harvest can be removed, which opens the crop
-  /// again: only while the pond has no newer crop. The server checks too.
+  /// A closed crop can be opened again only while its pond has no newer crop.
+  /// The server checks too.
   bool canReopen(Map<String, dynamic> crop) {
     final pondId = crop['pondId'] as String;
     return crop['status'] == 'closed' &&
         activeCrop(pondId) == null &&
-        cropsOf(pondId).first['id'] == crop['id'] &&
-        finalHarvest(crop['id'] as String) != null;
+        cropsOf(pondId).first['id'] == crop['id'];
+  }
+
+  /// True when removing the crop's final harvest would open the crop again.
+  bool canUndoHarvest(Map<String, dynamic> crop) =>
+      canReopen(crop) && finalHarvest(crop['id'] as String) != null;
+
+  /// The owner opens a closed crop to correct a mistake. Its entries stay.
+  void reopenCrop(String cropId) {
+    final crop = db.find('crop', cropId)!;
+    _commit(
+      () => _apply(
+        'crop.reopen',
+        {'cropId': cropId},
+        [
+          Entity('crop', {
+            ...crop,
+            'status': crop['stockingDate'] == null ? 'preparation' : 'stocked',
+            'frozenStock': null,
+          }),
+        ],
+      ),
+    );
   }
 
   Map<String, dynamic>? finalHarvest(String cropId) => records(
@@ -542,7 +563,7 @@ class FarmRepository {
       final reopens =
           action == 'void' &&
           crop != null &&
-          canReopen(crop) &&
+          canUndoHarvest(crop) &&
           finalHarvest(crop['id'] as String)?['id'] == id;
       // Accepting may replace another entry; the server decides which, and the
       // next pull brings it.
