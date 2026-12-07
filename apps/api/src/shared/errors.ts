@@ -5,6 +5,7 @@ import type { Response } from 'express';
 const MESSAGES = {
   VALIDATION_FAILED: { status: 400, en: 'Check the highlighted fields.', te: 'గుర్తించిన వివరాలను సరిచూడండి.' },
   OTP_INVALID: { status: 401, en: 'The code is wrong or has expired.', te: 'కోడ్ తప్పు లేదా గడువు ముగిసింది.' },
+  TOO_MANY_REQUESTS: { status: 429, en: 'Too many requests. Wait a minute and try again.', te: 'చాలా అభ్యర్థనలు వచ్చాయి. ఒక నిమిషం ఆగి మళ్లీ ప్రయత్నించండి.' },
   OTP_TOO_MANY: { status: 429, en: 'Too many code requests. Try again later.', te: 'చాలాసార్లు కోడ్ కోరారు. కొంతసేపటి తర్వాత ప్రయత్నించండి.' },
   UNAUTHENTICATED: { status: 401, en: 'Please sign in again.', te: 'దయచేసి మళ్లీ లాగిన్ అవ్వండి.' },
   FORBIDDEN: { status: 403, en: 'You do not have access to this.', te: 'దీనికి మీకు అనుమతి లేదు.' },
@@ -20,6 +21,12 @@ const MESSAGES = {
 } as const;
 
 export type ErrorCode = keyof typeof MESSAGES;
+
+/** The JSON body and status every error leaves with; also used outside the exception filter. */
+export function errorBody(code: ErrorCode, fields: string[] = []) {
+  const m = MESSAGES[code];
+  return { status: m.status, body: { code, message: { te: m.te, en: m.en }, fields } };
+}
 
 export class AppError extends Error {
   constructor(

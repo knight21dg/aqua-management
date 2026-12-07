@@ -9,6 +9,8 @@ export interface Config {
   sessionTtlDays: number;
   /** How long a used refresh token may be sent again while its replacement is unused. */
   refreshGraceSeconds: number;
+  /** Requests one client address may make in a minute, over the whole API. */
+  requestsPerMinutePerIp: number;
   otp: {
     ttlSeconds: number;
     maxAttempts: number;
@@ -24,6 +26,7 @@ export const DEFAULTS = {
   accessTtlSeconds: 15 * 60,
   sessionTtlDays: 30,
   refreshGraceSeconds: 60,
+  requestsPerMinutePerIp: 300,
   otp: { ttlSeconds: 300, maxAttempts: 5, resendCooldownSeconds: 30, maxPerMobilePerHour: 5, maxPerIpPerHour: 30 },
 } as const;
 
@@ -45,8 +48,11 @@ function secret(env: NodeJS.ProcessEnv, name: string): string {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const hops = Number(env.TRUST_PROXY_HOPS ?? 0);
   if (!Number.isInteger(hops) || hops < 0) throw new Error('TRUST_PROXY_HOPS must be a whole number');
+  const limit = Number(env.RATE_LIMIT_PER_MINUTE ?? DEFAULTS.requestsPerMinutePerIp);
+  if (!Number.isInteger(limit) || limit < 1) throw new Error('RATE_LIMIT_PER_MINUTE must be a whole number above 0');
   return {
     ...DEFAULTS,
+    requestsPerMinutePerIp: limit,
     nodeEnv: env.NODE_ENV ?? 'production',
     databaseUrl: required(env, 'DATABASE_URL'),
     jwtSecret: secret(env, 'JWT_SECRET'),

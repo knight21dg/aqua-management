@@ -22,6 +22,7 @@ import { SyncController } from './modules/sync/sync.controller';
 import { SyncService } from './modules/sync/sync.service';
 import { CONFIG, Config } from './shared/config';
 import { AppError, ErrorFilter } from './shared/errors';
+import { rateLimit, securityHeaders } from './shared/http-guard';
 import { invalidFields } from './shared/operation';
 import { PrismaService } from './shared/prisma.service';
 
@@ -62,6 +63,9 @@ export async function createApp(dependencies: Dependencies) {
   });
   app.setGlobalPrefix('api/v1');
   app.set('trust proxy', dependencies.config.trustProxyHops);
+  app.disable('x-powered-by');
+  app.use(securityHeaders(dependencies.config));
+  app.use(rateLimit(dependencies.config));
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

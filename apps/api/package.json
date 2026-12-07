@@ -5,7 +5,7 @@
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.json",
     "start": "node dist/src/main.js",
-    "test": "npm run build && node --test dist/test/health.test.js",
+    "test": "npm run build && node --test dist/test/health.test.js dist/test/http-guard.test.js",
     "db:migrate": "node scripts/migrate.js",
     "test:db": "npm run build && node --test dist/test/isolation.db.test.js dist/test/auth.db.test.js dist/test/sync.db.test.js dist/test/roles.db.test.js dist/test/company.db.test.js",
     "dev": "npm run build && node --env-file=.env dist/src/main.js"

@@ -15,6 +15,10 @@ A user with several companies selects one; switching issues a new token.
 
 As built (4 December 2026): after membership the guard refuses a paused company (`COMPANY_SUSPENDED`), then checks the permission, then the pack a route belongs to (`PACK_OFF`). Sync operations of a pack that is off are rejected as `pack_off`. Plans are recorded but switch nothing.
 
+### Transport hardening, as built (7 December 2026)
+
+Every API answer carries `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, a deny-all `Content-Security-Policy` and `Cache-Control: no-store`; `Strict-Transport-Security` is added in production and `X-Powered-By` is removed. One client address may make 300 requests a minute (`RATE_LIMIT_PER_MINUTE`); the next gets `TOO_MANY_REQUESTS` (429) with `Retry-After`. Health checks are not counted. The count is in memory, so it is per process and resets at a restart: a second API instance needs a shared store. Sign-in codes keep their own limits in the database. Not built: a lock-out after repeated wrong tokens, and limits per user.
+
 ### Knight21 admin, as built
 
 A person is Knight21 staff only if their user id is in `platform_admins`. The application may read that table and cannot write it, so a row is added by hand with the schema owner's connection, after the person has signed in once:
