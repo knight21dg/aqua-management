@@ -56,6 +56,7 @@ export async function visibleRows(
         return farmId ? scope.wholeFarm(farmId) : scope.company;
       }
       case 'dealer':
+      case 'party':
         return money && scope.company;
       default:
         return true;

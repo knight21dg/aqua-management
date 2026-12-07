@@ -176,6 +176,10 @@ describe('roles', () => {
       ['priced harvest', () => record(ids.crop1, 'harvest', { weightG: 1, countPerKg: 40, final: false }, { money: { id: randomUUID(), pricePerKgPaise: 1, deductionsPaise: 0 } }), allowed('owner')],
       ['expense', () => expense(ids.crop1, 1 + Math.floor(Math.random() * 1e6)), allowed('owner', 'accountant')],
       ['dealer', () => ({ type: 'dealer.create', data: { id: randomUUID(), name: 'D' } }), allowed('owner', 'accountant')],
+      ['add a party', () => ({ type: 'party.create', data: { id: randomUUID(), kind: 'farmer', name: 'P' } }), allowed('owner', 'accountant')],
+      ['change a party', () => ({ type: 'party.update', data: { id: randomUUID(), name: 'P' } }), allowed('owner', 'accountant')],
+      ['hide a party', () => ({ type: 'party.hide', data: { id: randomUUID() } }), allowed('owner', 'accountant')],
+      ['show a party', () => ({ type: 'party.show', data: { id: randomUUID() } }), allowed('owner', 'accountant')],
       ['delivery without a price', () => ({
         type: 'record.create',
         data: {

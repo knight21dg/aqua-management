@@ -48,8 +48,22 @@ Where this differs from the blueprint:
 - People are managed through `/members` and `/invites` and the website's Team page, not `/company/members`; adding a person without an invitation is not built.
 - Role and permission names are those already in the code, including a storekeeper. Only `company.manage` was added. The partner, salesman and collection agent roles are not built.
 - Branches can be added but nothing is limited to a branch.
-- Parties and the other later-stage operations are not built.
+- Parties: the server part is built (next section); the website and phone screens are not. The other later-stage operations are not built.
 - The app still opens in English (owner decision of 2 December 2026); the website has no Hindi. New Telugu and Hindi words need native review.
+
+## Parties, server part (7 December 2026)
+
+Blueprint section 5.2. The `dealers` table became `parties` (migration 0010); every existing dealer kept its id and became a party of kind dealer, checked on a database that held a dealer before the migration.
+
+| Item | State |
+|---|---|
+| Kinds: farmer, dealer, supplier, buyer, lab, technician, other; name, mobile, village, GSTIN, opening balance, credit limit | Done on the server |
+| Operations `party.create`, `party.update`, `party.hide`, `party.show`; allowed with `money.edit`, kept in the audit log | Done; tests cover bad details, other companies and every role |
+| Same mobile on two parties | Allowed (two shops of one owner); the screens are to warn |
+| A party with entries | Cannot be deleted (no delete exists); hidden parties take no new purchases or payments (`party_hidden`) and keep their history |
+| Phones and website that know only dealers | `dealer.create` still works and makes a party of kind dealer; dealers and suppliers are still sent as `dealer` rows, now with `hidden` |
+| Opening balance | Stored and sent, but not yet counted in the dealer ledger (MNY-04) |
+| Not built | Screens for parties on the website and phone; connecting a party who is also on AquaFlow (stage 3); the party statement |
 
 ## R1a demo requirements
 

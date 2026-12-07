@@ -14,6 +14,7 @@ import { farmCreate, pondCreate } from '../farm/farm.ops';
 import { settingsSave } from '../farm/settings.ops';
 import { moneyAccept, moneyCreate, moneyPrice, moneyVoid } from '../finance/money.ops';
 import { dealerCreate, productCreate } from '../inventory/inventory.ops';
+import { partyCreate, partyHide, partyShow, partyUpdate } from '../party/party.ops';
 import { planRemove, planSave, recordReject, recordVerify } from '../tasks/task.ops';
 import { allowed } from './authorize';
 import { visibleRows } from './visible';
@@ -40,6 +41,10 @@ export const OPERATIONS: Record<string, Handler> = {
   'money.accept': moneyAccept,
   'product.create': productCreate,
   'dealer.create': dealerCreate,
+  'party.create': partyCreate,
+  'party.update': partyUpdate,
+  'party.hide': partyHide,
+  'party.show': partyShow,
   'plan.save': planSave,
   'plan.remove': planRemove,
   'record.verify': recordVerify,
@@ -47,7 +52,7 @@ export const OPERATIONS: Record<string, Handler> = {
 };
 
 /** Kept in the audit log: money, removals, decisions on held entries, and closing or reopening. */
-const AUDITED = /^(money\.|record\.(void|accept|reject|verify)|crop\.(close|reopen|recost))/;
+const AUDITED = /^(money\.|party\.|record\.(void|accept|reject|verify)|crop\.(close|reopen|recost))/;
 
 export interface Operation {
   opId: string;

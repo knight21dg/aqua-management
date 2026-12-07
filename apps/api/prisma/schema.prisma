@@ -243,15 +243,23 @@ model Product {
   @@map("products")
 }
 
-model Dealer {
-  id        String   @id @db.Uuid
-  tenantId  String   @map("tenant_id") @db.Uuid
-  name      String
-  mobile    String?
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+/// Everyone the company trades with. Replaced the dealers table; every dealer kept its id.
+model Party {
+  id                  String    @id @db.Uuid
+  tenantId            String    @map("tenant_id") @db.Uuid
+  kind                String
+  name                String
+  mobile              String?
+  village             String?
+  gstin               String?
+  /// Positive: the company owes the party. Negative: the party owes the company.
+  openingBalancePaise BigInt    @default(0) @map("opening_balance_paise")
+  creditLimitPaise    BigInt?   @map("credit_limit_paise")
+  hiddenAt            DateTime? @map("hidden_at") @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@unique([tenantId, id])
-  @@map("dealers")
+  @@map("parties")
 }
 
 model FarmSettings {

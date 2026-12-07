@@ -107,6 +107,10 @@ async function needOf(tx: Prisma.TransactionClient, userId: string, op: string, 
     case 'product.create':
       return need('anywhere', 'stock.manage');
     case 'dealer.create':
+    case 'party.create':
+    case 'party.update':
+    case 'party.hide':
+    case 'party.show':
       return need('company', 'money.edit');
     default:
       return null;

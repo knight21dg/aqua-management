@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-export type Entity = 'farm' | 'pond' | 'crop' | 'record' | 'money' | 'product' | 'dealer' | 'settings' | 'plan';
+export type Entity = 'farm' | 'pond' | 'crop' | 'record' | 'money' | 'product' | 'dealer' | 'party' | 'settings' | 'plan';
 
 /**
  * Takes the tenant's write lock until the transaction ends. Writes of one tenant therefore run

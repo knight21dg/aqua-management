@@ -79,8 +79,24 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
   for (const p of await tx.product.findMany(where('product'))) {
     rows.set(`product:${p.id}`, { id: p.id, name: p.name, type: p.type, unit: p.unit });
   }
-  for (const d of await tx.dealer.findMany(where('dealer'))) {
-    rows.set(`dealer:${d.id}`, { id: d.id, name: d.name, mobile: d.mobile });
+  // Older changes were logged as 'dealer'; both names lead to the same table.
+  const partyIds = [...new Set([...ids('party'), ...ids('dealer')])];
+  for (const p of await tx.party.findMany({ where: { id: { in: partyIds } } })) {
+    rows.set(`party:${p.id}`, {
+      id: p.id,
+      kind: p.kind,
+      name: p.name,
+      mobile: p.mobile,
+      village: p.village,
+      gstin: p.gstin,
+      openingBalancePaise: Number(p.openingBalancePaise),
+      creditLimitPaise: p.creditLimitPaise === null ? null : Number(p.creditLimitPaise),
+      hidden: p.hiddenAt !== null,
+    });
+    // The phone and website that know only dealers keep reading this.
+    if (p.kind === 'dealer' || p.kind === 'supplier') {
+      rows.set(`dealer:${p.id}`, { id: p.id, name: p.name, mobile: p.mobile, hidden: p.hiddenAt !== null });
+    }
   }
   // Settings are identified by their farm.
   for (const s of await tx.farmSettings.findMany({ where: { farmId: { in: ids('settings') } } })) {

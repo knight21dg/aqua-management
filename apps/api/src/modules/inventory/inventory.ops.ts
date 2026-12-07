@@ -1,5 +1,6 @@
 import { IsIn, IsOptional, IsString, IsUUID, Length, Matches } from 'class-validator';
 import { logChange } from '../../shared/change-log';
+import { logParty } from '../party/party.ops';
 import { APPLIED, OpContext, Outcome, parse, Rejected } from '../../shared/operation';
 
 const NOT_BLANK = /\S/;
@@ -31,8 +32,9 @@ export async function productCreate({ tx, tenantId }: OpContext, payload: unknow
 
 export async function dealerCreate({ tx, tenantId }: OpContext, payload: unknown): Promise<Outcome> {
   const d = parse(DealerCreate, payload);
-  if (await tx.dealer.findUnique({ where: { id: d.id } })) throw new Rejected('id_conflict');
-  await tx.dealer.create({ data: { ...d, name: d.name.trim(), tenantId } });
-  await logChange(tx, tenantId, 'dealer', d.id);
+  if (await tx.party.findUnique({ where: { id: d.id } })) throw new Rejected('id_conflict');
+  // Still sent by the phone and website as it was before parties; the dealer becomes a party of that kind.
+  await tx.party.create({ data: { ...d, kind: 'dealer', name: d.name.trim(), tenantId } });
+  await logParty(tx, tenantId, d.id, 'dealer');
   return APPLIED;
 }

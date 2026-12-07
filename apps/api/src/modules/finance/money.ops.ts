@@ -46,12 +46,17 @@ class PriceDelivery extends PurchaseMoney {
   @IsUUID() recordId!: string;
 }
 
+/** The party an entry names must exist, and a hidden party takes no new entries. */
+async function requireParty(tx: Prisma.TransactionClient, id: string) {
+  const party = await tx.party.findUnique({ where: { id } });
+  if (!party) throw new Rejected('unknown_dealer');
+  if (party.hiddenAt) throw new Rejected('party_hidden');
+}
+
 /** A credit purchase needs the dealer who is owed, and a named dealer must exist. */
 export async function checkPurchase({ tx }: OpContext, money: PurchaseMoney) {
   if (money.payment === 'credit' && !money.dealerId) throw new Rejected('invalid', ['money.dealerId']);
-  if (money.dealerId && !(await tx.dealer.findUnique({ where: { id: money.dealerId } }))) {
-    throw new Rejected('unknown_dealer');
-  }
+  if (money.dealerId) await requireParty(tx, money.dealerId);
 }
 
 /** Adds the price to a delivery that was recorded without one. A delivery is priced once. */
@@ -105,9 +110,7 @@ export async function moneyCreate({ tx, tenantId, userId }: OpContext, payload: 
   if (forCrop !== (d.cropId !== undefined && d.cropId !== null)) throw new Rejected('invalid', ['cropId']);
   const crop = forCrop ? await tx.crop.findUnique({ where: { id: d.cropId! } }) : null;
   if (forCrop && !crop) throw new Rejected('unknown_crop');
-  if (d.type === 'dealer_payment' && !(await tx.dealer.findUnique({ where: { id: body.dealerId } }))) {
-    throw new Rejected('unknown_dealer');
-  }
+  if (d.type === 'dealer_payment') await requireParty(tx, body.dealerId);
   // One rupee is counted once (G-17): what a farm buys into stock becomes pond cost when it is used.
   if (d.type === 'expense') {
     const pond = await tx.pond.findUniqueOrThrow({ where: { id: crop!.pondId } });

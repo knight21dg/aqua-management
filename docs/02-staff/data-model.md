@@ -42,6 +42,8 @@ erDiagram
 
 Daily entries are in `records` and money entries in `money_records` (ADR-015), not in the per-type tables listed below. Sync uses `change_log`, `tenant_counters` and `applied_ops`; held entries are rows with status `review`.
 
+Parties (7 December 2026, migration 0010): `dealers` became `parties` with the same ids. A party has a kind (farmer, dealer, supplier, buyer, lab, technician, other), village, GSTIN, an opening balance (positive: we owe them; negative: they owe us; set only when added), a credit limit and `hidden_at`. A party with entries is hidden, never deleted.
+
 Packs (4 December 2026, migration 0009): `tenants` has `business_types`, `plan` and `suspended_at`; `company_packs` holds a row only for a switch someone set, otherwise a pack follows the kinds of business; `platform_admins` lists Knight21 staff.
 
 ## Tables by module
