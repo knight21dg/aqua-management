@@ -254,6 +254,66 @@ describe('roles', () => {
     );
   });
 
+  test('a correction never takes a price away', async () => {
+    const b = await business();
+    const store = await b.join('storekeeper');
+    const accountant = await b.join('accountant');
+    const delivery = (extra: object = {}) => ({
+      type: 'record.create',
+      data: {
+        id: randomUUID(), farmId: b.ids.north, type: 'receipt', localDate: today, occurredAt: now(),
+        data: { productId: b.ids.feed, quantity: 5000, batchNo: randomUUID().slice(0, 8) }, ...extra,
+      },
+    });
+    const price = () => ({ id: randomUUID(), totalPaise: 40_000, payment: 'credit', dealerId: b.ids.dealer });
+    const counted = async () => (await b.owner.of('money')).filter((m) => m.type === 'purchase' && m.status === 'active').length;
+
+    const mine = delivery();
+    assert.deepEqual(await store.send(mine), ['applied']);
+    // Before a price exists the storekeeper corrects it freely.
+    const again = delivery({ supersedesId: mine.data.id });
+    assert.deepEqual(await store.send(again), ['applied']);
+    // A correction made on a phone that has not yet heard of the price, held for another reason.
+    assert.deepEqual(await accountant.send({ type: 'money.price', data: { recordId: again.data.id, ...price() } }), ['applied']);
+    assert.equal(await counted(), 2);
+
+    // With a price on it: not without money.edit, and not without saying the new price.
+    assert.deepEqual(await store.send(delivery({ supersedesId: again.data.id })), ['forbidden']);
+    assert.deepEqual(await b.owner.send(delivery({ supersedesId: again.data.id })), ['price_needed']);
+    assert.equal(await counted(), 2);
+
+    // With both, it replaces the old price and is written in the audit log.
+    const fixed = delivery({ supersedesId: again.data.id, money: price() });
+    assert.deepEqual(await b.owner.send(fixed), ['applied']);
+    assert.equal(await counted(), 2);
+    const log = JSON.stringify((await api.call('GET', '/audit', { token: b.owner.token })).body);
+    assert.ok(log.includes(again.data.id));
+  });
+
+  test('accepting a held correction never takes a price away', async () => {
+    const b = await business();
+    const store = await b.join('storekeeper');
+    const product = randomUUID();
+    await b.owner.send({ type: 'product.create', data: { id: product, name: 'Lime', type: 'mineral', unit: 'kg' } });
+    const delivery = (batchNo: string, supersedesId?: string) => ({
+      type: 'record.create',
+      data: {
+        id: randomUUID(), farmId: b.ids.north, type: 'receipt', localDate: today, occurredAt: now(),
+        data: { productId: product, quantity: 5000, batchNo }, supersedesId,
+      },
+    });
+    const mine = delivery('A');
+    // The correction looks like the other delivery, so it waits. It is made before anything is priced.
+    const held = delivery('B', mine.data.id);
+    assert.deepEqual(await store.send(mine, delivery('B'), held), ['applied', 'applied', 'duplicate_purchase']);
+    await b.owner.send({ type: 'money.price', data: { id: randomUUID(), recordId: mine.data.id, totalPaise: 100, payment: 'cash' } });
+
+    assert.deepEqual(await b.owner.send({ type: 'record.accept', data: { id: held.data.id } }), ['price_needed']);
+    const records = await b.owner.of('record');
+    assert.equal(records.find((r) => r.id === mine.data.id).status, 'active');
+    assert.equal((await b.owner.of('money')).filter((m) => m.recordId === mine.data.id && m.status === 'active').length, 1);
+  });
+
   test('changing or removing a member takes effect at once and tells the phone to start again', async () => {
     const b = await business();
     const worker = await b.join('worker');

@@ -4,6 +4,7 @@
  */
 import { Prisma } from '@prisma/client';
 import { Access, Permission } from '../../shared/access';
+import { hasPrice } from '../finance/money.ops';
 
 type Body = Record<string, unknown>;
 
@@ -64,6 +65,8 @@ async function needOf(tx: Prisma.TransactionClient, userId: string, op: string, 
       const old = id(data.supersedesId);
       const replaced = old ? await tx.factRecord.findUnique({ where: { id: old } }) : null;
       if (replaced && replaced.createdBy !== userId) needs.permissions.push('entry.correct');
+      // Replacing a priced entry takes its price out of the accounts.
+      if (replaced && (await hasPrice(tx, replaced.id))) needs.permissions.push('money.edit');
       return needs;
     }
     case 'record.void':

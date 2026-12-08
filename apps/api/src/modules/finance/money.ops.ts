@@ -1,6 +1,7 @@
 import { IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Length, Matches, Max, Min } from 'class-validator';
 import { Prisma } from '@prisma/client';
 import { logChange } from '../../shared/change-log';
+import { replacementsOf } from '../../shared/corrections';
 import { APPLIED, OpContext, Outcome, parse, Rejected, review, toDate } from '../../shared/operation';
 
 const MAX_PAISE = 1_000_000_000_000;
@@ -257,6 +258,11 @@ export async function addLinkedMoney(
   await logChange(tx, tenantId, 'money', id);
 }
 
+/** Whether a harvest or receipt has a price, counted now or before it was replaced. */
+export async function hasPrice(tx: Prisma.TransactionClient, recordId: string): Promise<boolean> {
+  return (await tx.moneyRecord.findFirst({ where: { recordId, status: { not: 'void' } } })) !== null;
+}
+
 /** Keeps a price in step with its harvest or receipt. */
 export async function setLinkedMoneyStatus({ tx, tenantId }: OpContext, recordId: string, status: string) {
   const rows = await tx.moneyRecord.findMany({ where: { recordId, status: { not: 'void' } } });
@@ -271,6 +277,8 @@ export async function moneyVoid({ tx, tenantId }: OpContext, payload: unknown): 
   const row = await tx.moneyRecord.findUnique({ where: { id } });
   // A linked price is changed through its harvest or receipt.
   if (!row || row.recordId) throw new Rejected('unknown_record');
+  // What counts now is the correction, which is the thing to remove.
+  if (row.status === 'superseded') throw new Rejected('already_corrected');
   const crop = row.cropId ? await tx.crop.findUnique({ where: { id: row.cropId } }) : null;
   // Discarding something that was never counted is always allowed.
   if (row.status !== 'review' && crop?.status === 'closed') throw new Rejected('crop_closed');
@@ -286,8 +294,17 @@ export async function moneyAccept({ tx, tenantId }: OpContext, payload: unknown)
   if (!row || row.recordId) throw new Rejected('unknown_record');
   if (row.status !== 'review') throw new Rejected('not_in_review');
   if (row.supersedesId) {
-    await tx.moneyRecord.updateMany({ where: { id: row.supersedesId, status: 'active' }, data: { status: 'superseded' } });
-    await logChange(tx, tenantId, 'money', row.supersedesId);
+    const later = await replacementsOf(row.supersedesId, (ids) =>
+      tx.moneyRecord.findMany({ where: { supersedesId: { in: ids } }, select: { id: true } }),
+    );
+    const counted = await tx.moneyRecord.findMany({
+      where: { id: { in: [row.supersedesId, ...later] }, status: 'active' },
+      select: { id: true },
+    });
+    for (const other of counted) {
+      await tx.moneyRecord.update({ where: { id: other.id }, data: { status: 'superseded' } });
+      await logChange(tx, tenantId, 'money', other.id);
+    }
   }
   await tx.moneyRecord.update({ where: { id }, data: { status: 'active', reviewReason: null } });
   await logChange(tx, tenantId, 'money', id);

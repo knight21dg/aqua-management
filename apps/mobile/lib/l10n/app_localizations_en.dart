@@ -1272,4 +1272,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openFailed => 'Could not open it on this phone';
+
+  @override
+  String get reasonPriceNeeded =>
+      'The earlier entry has a price. Remove it and enter it again with the price.';
 }

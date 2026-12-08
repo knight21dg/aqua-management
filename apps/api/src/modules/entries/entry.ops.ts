@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { IsIn, IsISO8601, IsObject, IsOptional, IsUUID, Matches } from 'class-validator';
 import { logChange } from '../../shared/change-log';
+import { replacementsOf } from '../../shared/corrections';
 import { APPLIED, OpContext, Outcome, parse, Rejected, review, toDate } from '../../shared/operation';
 import { refreshAlerts } from '../alerts/alert.eval';
 import { closeCrop, reopenCrop } from '../crop/crop.ops';
@@ -10,6 +11,7 @@ import {
   HarvestMoney,
   holdTypedExpenses,
   PurchaseMoney,
+  hasPrice,
   setLinkedMoneyStatus,
 } from '../finance/money.ops';
 import { freezeStockCost } from '../inventory/stock.cost';
@@ -109,6 +111,8 @@ export async function recordCreate(context: OpContext, payload: unknown): Promis
       where: { id: d.supersedesId, cropId: crop?.id ?? null, farmId: d.farmId ?? null, type: d.type },
     });
     if (!target) throw new Rejected('unknown_record');
+    // The old price stops counting with its entry, so the correction has to say the price again.
+    if (!money && (await hasPrice(tx, target.id))) throw new Rejected('price_needed');
     if (target.status !== 'active') reason ??= 'already_corrected';
     else replaced = target.id;
   }
@@ -174,6 +178,8 @@ export async function recordVoid(context: OpContext, payload: unknown): Promise<
   const { id } = parse(Target, payload);
   const row = await tx.factRecord.findUnique({ where: { id } });
   if (!row) throw new Rejected('unknown_record');
+  // What counts now is the correction, which is the thing to remove.
+  if (row.status === 'superseded') throw new Rejected('already_corrected');
   const crop = row.cropId ? await tx.crop.findUnique({ where: { id: row.cropId } }) : null;
   // A final harvest entered by mistake must be removable, which opens the crop again.
   const closing = row.status === 'active' && row.type === 'harvest' && isFinal(row.data);
@@ -200,6 +206,14 @@ export async function recordAccept(context: OpContext, payload: unknown): Promis
 
   // Accepting a purchase that looked like a repeat means it was a second delivery: both count.
   const sameFact = row.naturalKey && row.type !== 'receipt';
+  const replaced = row.supersedesId
+    ? [
+        row.supersedesId,
+        ...(await replacementsOf(row.supersedesId, (ids) =>
+          tx.factRecord.findMany({ where: { supersedesId: { in: ids } }, select: { id: true } }),
+        )),
+      ]
+    : [];
   const clashes = await tx.factRecord.findMany({
     where: {
       cropId: row.cropId,
@@ -207,11 +221,14 @@ export async function recordAccept(context: OpContext, payload: unknown): Promis
       status: 'active',
       OR: [
         ...(sameFact ? [{ localDate: row.localDate, naturalKey: row.naturalKey }] : []),
-        ...(row.supersedesId ? [{ id: row.supersedesId }] : []),
+        ...(replaced.length ? [{ id: { in: replaced } }] : []),
       ],
     },
   });
   // Prisma matches nothing for an empty OR.
+  if (!(await hasPrice(tx, row.id))) {
+    for (const other of clashes) if (await hasPrice(tx, other.id)) throw new Rejected('price_needed');
+  }
   for (const other of clashes) {
     await tx.factRecord.update({ where: { id: other.id }, data: { status: 'superseded' } });
     await logChange(tx, tenantId, 'record', other.id);

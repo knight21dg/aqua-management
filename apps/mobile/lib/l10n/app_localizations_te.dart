@@ -1267,4 +1267,8 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get openFailed => 'ఈ ఫోన్‌లో తెరవలేకపోయాం';
+
+  @override
+  String get reasonPriceNeeded =>
+      'ముందు నమోదుకు ధర ఉంది. దాన్ని తీసివేసి, ధరతో మళ్లీ నమోదు చేయండి.';
 }

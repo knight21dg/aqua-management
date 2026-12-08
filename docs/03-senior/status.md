@@ -97,6 +97,18 @@ Blueprint section 5.2. The `dealers` table became `parties` (migration 0010); ev
 | Who can use it | Whoever can already see the list: parties need `money.view` over the whole company, the team needs `staff.manage`. A worker or technician has no number to call in the app |
 | Tried | Shared library, website and phone tests; the website Parties page was looked at on the sample farm. The Team buttons were not seen (the sample farm has no members), and no real phone was used |
 
+## Corrections and prices (8 December 2026)
+
+Found by an end-to-end check and fixed.
+
+| Item | State |
+|---|---|
+| A correction of a priced delivery or harvest | Needs `money.edit` and must carry the price again, else `price_needed`. Before, anyone allowed to correct the entry could take the price out of the accounts, without an audit entry |
+| Accepting a correction that arrived late | Replaces whatever counts now, not only the entry it named, for records and money. Before, two corrections could both count |
+| Removing an entry that was already corrected | Refused (`already_corrected`). Before, it said done and the correction still counted |
+| Existing data | Not repaired. Any pair counted twice before this change stays until someone removes one |
+| Not built | A screen for correcting a priced delivery or harvest: remove it and enter it again |
+
 ## R1a demo requirements
 
 | ID | State | What is missing or different |

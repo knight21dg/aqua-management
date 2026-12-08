@@ -556,5 +556,6 @@
   "alertSeen": "Seen",
   "call": "Call",
   "whatsapp": "WhatsApp",
-  "openFailed": "Could not open it on this phone"
+  "openFailed": "Could not open it on this phone",
+  "reasonPriceNeeded": "The earlier entry has a price. Remove it and enter it again with the price."
 }

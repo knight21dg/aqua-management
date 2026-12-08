@@ -1263,4 +1263,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get openFailed => 'इस फ़ोन पर नहीं खुल सका';
+
+  @override
+  String get reasonPriceNeeded =>
+      'पहले वाली एंट्री पर कीमत है। उसे हटाकर कीमत के साथ फिर से दर्ज करें।';
 }

@@ -2433,6 +2433,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open it on this phone'**
   String get openFailed;
+
+  /// No description provided for @reasonPriceNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'The earlier entry has a price. Remove it and enter it again with the price.'**
+  String get reasonPriceNeeded;
 }
 
 class _AppLocalizationsDelegate

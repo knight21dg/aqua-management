@@ -147,6 +147,48 @@ describe('sync', () => {
     assert.deepEqual(active.map((r) => r.data.quantityG), [20000]);
   });
 
+  test('accepting a late correction replaces the correction that got there first', async () => {
+    const f = await farm();
+    const crop = f.startCrop();
+    const dead = (count: number, supersedesId?: string) => f.record(crop.id, 'mortality', { count }, { supersedesId });
+    const original = dead(100);
+    await f.send(crop.op, original);
+    const first = dead(90, original.data.id);
+    await f.send(first);
+    const second = dead(85, first.data.id);
+    await f.send(second);
+    // Another phone still holds the original.
+    const late = dead(80, original.data.id);
+    assert.equal((await f.send(late))[0]!.reason, 'already_corrected');
+    // The replaced original cannot be removed as if it still counted.
+    assert.equal((await f.send({ type: 'record.void', data: { id: original.data.id } }))[0]!.reason, 'already_corrected');
+
+    assert.equal((await f.send({ type: 'record.accept', data: { id: late.data.id } }))[0]!.status, 'applied');
+    const counted = (await f.all('record')).filter((r) => r.type === 'mortality' && r.status === 'active');
+    assert.deepEqual(counted.map((r) => r.data.count), [80]);
+  });
+
+  test('the same holds for money', async () => {
+    const f = await farm();
+    const crop = f.startCrop();
+    const bill = (amountPaise: number, supersedesId?: string) => ({
+      type: 'money.create',
+      data: {
+        id: randomUUID(), cropId: crop.id, type: 'expense', localDate: today, occurredAt: new Date().toISOString(),
+        data: { category: 'labour', amountPaise }, supersedesId,
+      },
+    });
+    const original = bill(500);
+    const first = bill(450, original.data.id);
+    await f.send(crop.op, original, first);
+    const late = bill(400, original.data.id);
+    assert.equal((await f.send(late))[0]!.reason, 'already_corrected');
+    assert.equal((await f.send({ type: 'money.void', data: { id: original.data.id } }))[0]!.reason, 'already_corrected');
+    assert.equal((await f.send({ type: 'money.accept', data: { id: late.data.id } }))[0]!.status, 'applied');
+    const counted = (await f.all('money')).filter((m) => m.status === 'active');
+    assert.deepEqual(counted.map((m) => m.data.amountPaise), [400]);
+  });
+
   test('one active crop per pond, even when two arrive together', async () => {
     const f = await farm();
     const results = await Promise.all([f.send(f.startCrop().op), f.send(f.startCrop().op)]);

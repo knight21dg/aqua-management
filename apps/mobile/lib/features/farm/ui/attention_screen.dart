@@ -39,6 +39,7 @@ class AttentionScreen extends StatelessWidget {
           'duplicate_money' => text.reasonDuplicateMoney,
           'bought_into_stock' => text.reasonBoughtIntoStock,
           'already_priced' => text.reasonAlreadyPriced,
+          'price_needed' => text.reasonPriceNeeded,
           'pond_has_newer_crop' => text.reasonNewerCrop,
           _ => '${text.reasonOther} (${code ?? '?'})',
         };
