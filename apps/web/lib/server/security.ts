@@ -1,4 +1,17 @@
 /** Pure checks used by the server routes, kept apart so that they can be tested. */
+import { isIP } from 'node:net';
+
+/**
+ * The visitor's address, from X-Forwarded-For. `proxies` is how many reverse proxies stand in front of this
+ * website: each adds one address at the end, so anything further left was written by the visitor and is
+ * not believed. Null when there is no proxy to trust or the header does not hold an address there.
+ */
+export function visitorAddress(forwardedFor: string | null, proxies: string | undefined): string | null {
+  const hops = Number(proxies ?? 0);
+  if (!forwardedFor || !Number.isInteger(hops) || hops < 1) return null;
+  const address = forwardedFor.split(',').at(-hops)?.trim();
+  return address && isIP(address) ? address : null;
+}
 
 /** A POST must come from this site's own pages (the Origin header names the same host). */
 export function sameOrigin(origin: string | null, host: string | null): boolean {

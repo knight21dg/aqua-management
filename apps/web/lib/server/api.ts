@@ -2,9 +2,9 @@
  * The web server is the only part that talks to the API and the only part that sees tokens. They live in
  * httpOnly cookies, so page code cannot read them.
  */
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
-import { sameOrigin, singleFlight } from './security';
+import { sameOrigin, singleFlight, visitorAddress } from './security';
 
 const API = process.env.AQUAFLOW_API_URL ?? 'http://127.0.0.1:3100/api/v1';
 const SESSION_SECONDS = 30 * 86_400;
@@ -23,16 +23,17 @@ export interface Call {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
   token?: string;
-  forwardedFor?: string | null;
 }
 
 export async function api<T>(path: string, call: Call = {}): Promise<T> {
+  // The API limits requests per address. Without this every visitor would count as the web server.
+  const visitor = visitorAddress((await headers()).get('x-forwarded-for'), process.env.AQUAFLOW_TRUST_PROXY);
   const response = await fetch(`${API}${path}`, {
     method: call.method ?? 'GET',
     headers: {
       ...(call.body === undefined ? {} : { 'content-type': 'application/json' }),
       ...(call.token ? { authorization: `Bearer ${call.token}` } : {}),
-      ...(call.forwardedFor ? { 'x-forwarded-for': call.forwardedFor } : {}),
+      ...(visitor ? { 'x-forwarded-for': visitor } : {}),
     },
     body: call.body === undefined ? undefined : JSON.stringify(call.body),
     cache: 'no-store',
@@ -127,9 +128,6 @@ export const json = async (request: NextRequest): Promise<Record<string, unknown
   }
   return body as Record<string, unknown>;
 };
-
-export const visitorAddress = (request: NextRequest) =>
-  process.env.AQUAFLOW_TRUST_PROXY === '1' ? request.headers.get('x-forwarded-for') : null;
 
 export const text = async (request: NextRequest, ...keys: string[]): Promise<Record<string, string>> => {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;

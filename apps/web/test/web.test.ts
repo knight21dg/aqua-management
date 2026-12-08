@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Can, mayDecide, mayOpen, menuPages, PAGES, Permission, PERMISSIONS } from '../lib/access';
 import { bare, byUnit } from '../lib/format';
 import { parseScaled } from '../lib/ops';
-import { sameOrigin, singleFlight } from '../lib/server/security';
+import { sameOrigin, singleFlight, visitorAddress } from '../lib/server/security';
 import { DICTIONARIES, translator } from '../lib/i18n';
 import { ACCENTS, BOOT_SCRIPT, LANGUAGE_KEY, STORAGE_KEY, SURFACES, themeCss } from '../lib/theme';
 
@@ -60,6 +60,16 @@ test('only this site may post', () => {
   assert.equal(sameOrigin('https://evil.example', 'localhost:3200'), false);
   assert.equal(sameOrigin(null, 'localhost:3200'), false);
   assert.equal(sameOrigin('null', 'localhost:3200'), false);
+});
+
+test('the API is told the address the proxy saw, never one the visitor wrote', () => {
+  assert.equal(visitorAddress('203.0.113.7', '1'), '203.0.113.7');
+  assert.equal(visitorAddress('10.9.9.9, 203.0.113.7', '1'), '203.0.113.7');
+  assert.equal(visitorAddress('10.9.9.9, 203.0.113.7, 198.51.100.2', '2'), '203.0.113.7');
+  assert.equal(visitorAddress('2001:db8::1', '1'), '2001:db8::1');
+  // No proxy, a wrong setting, too short a chain, or not an address.
+  for (const [header, proxies] of [[null, '1'], ['203.0.113.7', '0'], ['203.0.113.7', undefined], ['203.0.113.7', 'yes'], ['203.0.113.7', '2'], ['unknown', '1']] as const)
+    assert.equal(visitorAddress(header, proxies), null, `${header} ${proxies}`);
 });
 
 test('requests that arrive together share one refresh; a failure is not kept', async () => {

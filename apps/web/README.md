@@ -10,7 +10,7 @@ The dashboard opens in English; Telugu is an option on the sign-in page and the 
 2. From the repository root: `npm install`, `npm run build`, `npm run dev -w @aquaflow/web`.
 3. Open http://localhost:3200. Login codes appear in the API console. "View a sample farm" needs no account and no API.
 
-Settings are in `.env.example`; copy it to `.env.local` to change them. Behind a reverse proxy set `AQUAFLOW_TRUST_PROXY=1` here and `TRUST_PROXY_HOPS` on the API; otherwise all web users share one sign-in rate limit.
+Settings are in `.env.example`; copy it to `.env.local` to change them. In production set `AQUAFLOW_TRUST_PROXY` here to the number of reverse proxies in front of the website, set `TRUST_PROXY_HOPS=1` on the API, let the website reach the API directly, and close the API port to the public except through its own proxy. Otherwise all web users share one request limit.
 
 ## Layout
 
