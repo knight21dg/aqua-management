@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Sent, useFarmData } from '../../../components/data';
-import { roleName } from '../../../components/domain';
+import { Contact, roleName } from '../../../components/domain';
 import { ActionButton } from '../../../components/forms';
 import { Card, Column, DataTable, PageHead } from '../../../components/ui';
 import { useView } from '../../../components/view';
@@ -111,6 +111,7 @@ export default function TeamPage() {
             {m.you && ` (${t('you')})`}
           </span>
           {m.name && <small>{m.mobile}</small>}
+          {!m.you && <Contact mobile={m.mobile} person={person(m)} />}
         </span>
       ),
       csv: person,

@@ -2415,6 +2415,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seen'**
   String get alertSeen;
+
+  /// No description provided for @call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get call;
+
+  /// No description provided for @whatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get whatsapp;
+
+  /// No description provided for @openFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open it on this phone'**
+  String get openFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   attentionList,
+  contactLinks,
   Change,
   costBreakdown,
   CropView,
@@ -424,4 +425,10 @@ test('the open server alert is found by pond, reading and direction', () => {
   ]);
   assert.equal(data.openAlert({ pondId: 'p', parameter: 'doMgL', breach: 'low' })?.id, 'a1');
   assert.equal(data.openAlert({ pondId: 'p', parameter: 'ph', breach: 'low' }), undefined);
+});
+
+test('call and WhatsApp links are made only for a stored mobile number', () => {
+  assert.deepEqual(contactLinks('+919876543210'), { call: 'tel:+919876543210', whatsapp: 'https://wa.me/919876543210' });
+  for (const bad of [undefined, null, '', '9876543210', '+915876543210', '+9198765432100', '+91 98765 43210'])
+    assert.equal(contactLinks(bad), null, String(bad));
 });

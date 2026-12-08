@@ -88,6 +88,15 @@ Blueprint section 5.2. The `dealers` table became `parties` (migration 0010); ev
 | Not built | Push notifications (needs a Firebase project and stored device tokens); reminders for missed entries to other people; a Telugu or Hindi message text |
 | Tried | Server database tests, shared library, website and phone tests; the website button was looked at on the sample farm. Not tried signed in against a running server, or on a real phone. New Telugu and Hindi words need native review |
 
+## Call and WhatsApp (8 December 2026)
+
+| Item | State |
+|---|---|
+| Where | Website: Parties and Team. Phone: a party's page and the Members list. Not shown for yourself or without a mobile number |
+| What happens | Opens the viewer's own dialler or WhatsApp. Nothing goes through AquaFlow, no message is written, and no business account is needed. The phone app uses `url_launcher` |
+| Who can use it | Whoever can already see the list: parties need `money.view` over the whole company, the team needs `staff.manage`. A worker or technician has no number to call in the app |
+| Tried | Shared library, website and phone tests; the website Parties page was looked at on the sample farm. The Team buttons were not seen (the sample farm has no members), and no real phone was used |
+
 ## R1a demo requirements
 
 | ID | State | What is missing or different |

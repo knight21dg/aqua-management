@@ -8,4 +8,5 @@ export * from './compare';
 export * from './overview';
 export * from './tasks';
 export * from './csv';
+export * from './contact';
 export * from './demo';

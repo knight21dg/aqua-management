@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/data/session_controller.dart';
 import '../../auth/ui/invites.dart';
 import '../data/workspace.dart';
+import 'contact.dart';
 import 'widgets.dart';
 
 /// Who works in the company, and inviting more (ACC-05). Needs a network,
@@ -111,9 +112,16 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                         ? '${m['mobile']} (${text.you})'
                         : '${m['mobile']}',
                   ),
-                  subtitle: Text(
-                    '${roleName(text, m['role'] as String)} · '
-                    '${_where(text, m['scopes'] as List)}',
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${roleName(text, m['role'] as String)} · '
+                        '${_where(text, m['scopes'] as List)}',
+                      ),
+                      if (m['you'] != true)
+                        ContactButtons(mobile: m['mobile'] as String?),
+                    ],
                   ),
                   trailing: m['you'] == true
                       ? null

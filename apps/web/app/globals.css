@@ -679,6 +679,19 @@ td.right {
   white-space: nowrap;
 }
 
+.contact {
+  display: flex;
+  gap: 1rem;
+  white-space: nowrap;
+}
+
+.contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+}
+
 .pick {
   display: flex;
   align-items: flex-start;

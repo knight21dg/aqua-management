@@ -1,7 +1,7 @@
 'use client';
 
 /** Pieces that show farm facts, shared by several pages. */
-import { AttentionItem, CropView, dealerDues, Metric, Pond, PondState, Priority, Unit, WaterAlert } from '@aquaflow/farm';
+import { AttentionItem, contactLinks, CropView, dealerDues, Metric, Pond, PondState, Priority, Unit, WaterAlert } from '@aquaflow/farm';
 import Link from 'next/link';
 import { createContext, useContext } from 'react';
 import { mayOpen } from '../lib/access';
@@ -290,3 +290,20 @@ export function Meanings({ metrics }: { metrics: readonly (readonly [string, Key
 
 /** A role's name in the viewer's words; a role made by the company keeps its own. */
 export const roleName = (t: (key: Key) => string, role: string) => (t(`role_${role}` as Key) as string | undefined) ?? role;
+
+/** Call and WhatsApp for one person. The links open the viewer's own apps. */
+export function Contact({ mobile, person }: { mobile?: string | null; person: string }) {
+  const { t } = useView();
+  const links = contactLinks(mobile);
+  if (!links) return null;
+  return (
+    <span className="contact">
+      <a href={links.call} aria-label={`${t('call')}: ${person}`}>
+        {t('call')}
+      </a>
+      <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`${t('whatsapp')}: ${person}`}>
+        {t('whatsapp')}
+      </a>
+    </span>
+  );
+}

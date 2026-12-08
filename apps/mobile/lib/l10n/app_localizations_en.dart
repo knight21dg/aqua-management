@@ -1263,4 +1263,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertSeen => 'Seen';
+
+  @override
+  String get call => 'Call';
+
+  @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String get openFailed => 'Could not open it on this phone';
 }

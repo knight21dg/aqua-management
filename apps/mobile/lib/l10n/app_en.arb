@@ -553,5 +553,8 @@
   "allKinds": "All kinds",
   "searchParty": "Search by name, mobile or village",
   "alertAck": "I have seen this",
-  "alertSeen": "Seen"
+  "alertSeen": "Seen",
+  "call": "Call",
+  "whatsapp": "WhatsApp",
+  "openFailed": "Could not open it on this phone"
 }

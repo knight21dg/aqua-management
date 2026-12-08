@@ -1254,4 +1254,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get alertSeen => 'देख लिया गया';
+
+  @override
+  String get call => 'कॉल';
+
+  @override
+  String get whatsapp => 'व्हाट्सऐप';
+
+  @override
+  String get openFailed => 'इस फ़ोन पर नहीं खुल सका';
 }

@@ -3,6 +3,7 @@
 import { dealerBalance, Party, PARTY_KINDS, PartyKind } from '@aquaflow/farm';
 import { useMemo, useState } from 'react';
 import { useFarmData } from '../../../components/data';
+import { Contact } from '../../../components/domain';
 import { AddParty, EditParty, HideParty } from '../../../components/parties';
 import { Card, Column, DataTable, PageHead, Select } from '../../../components/ui';
 import { useView } from '../../../components/view';
@@ -47,7 +48,17 @@ export default function PartiesPage() {
       csv: (p) => p.name,
     },
     { key: 'kind', label: t('partyKind'), render: (p) => t(`pt_${p.kind}`), csv: (p) => t(`pt_${p.kind}`) },
-    { key: 'mobile', label: t('mobile'), render: (p) => p.mobile ?? '', csv: (p) => p.mobile ?? '' },
+    {
+      key: 'mobile',
+      label: t('mobile'),
+      render: (p) => (
+        <>
+          {p.mobile ?? ''}
+          <Contact mobile={p.mobile} person={p.name} />
+        </>
+      ),
+      csv: (p) => p.mobile ?? '',
+    },
     { key: 'village', label: t('village'), render: (p) => p.village ?? '', csv: (p) => p.village ?? '' },
     { key: 'gstin', label: t('gstin'), render: (p) => p.gstin ?? '', csv: (p) => p.gstin ?? '' },
     {

@@ -4,6 +4,7 @@ import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/repository.dart';
 import '../data/workspace.dart';
+import 'contact.dart';
 import 'form_screen.dart';
 import 'format.dart';
 import 'stock_screen.dart' show DealerScreen;
@@ -224,6 +225,7 @@ class PartyScreen extends StatelessWidget {
               ),
               row(t.partyKind, kindName(t, kind)),
               row(t.mobileNumber, p['mobile'] as String?),
+              ContactButtons(mobile: p['mobile'] as String?),
               row(t.village, p['village'] as String?),
               row(t.gstin, p['gstin'] as String?),
               row(t.creditLimit, limit == null ? null : rupees(limit)),

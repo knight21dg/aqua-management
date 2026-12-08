@@ -1258,4 +1258,13 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get alertSeen => 'చూశారు';
+
+  @override
+  String get call => 'కాల్';
+
+  @override
+  String get whatsapp => 'వాట్సాప్';
+
+  @override
+  String get openFailed => 'ఈ ఫోన్‌లో తెరవలేకపోయాం';
 }
