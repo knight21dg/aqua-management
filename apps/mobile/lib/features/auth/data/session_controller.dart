@@ -163,6 +163,8 @@ class SessionController extends Notifier<SessionState> {
     List<Invite> invites = const [],
   ]) async {
     _lastUserId = userId;
+    // Before anything that can fail, so a removal holds without network too.
+    await _forgetUnless((id) => companies.any((c) => c.tenantId == id));
     if (companies.isEmpty) {
       state = NeedsCompany(invites);
       return;
@@ -178,11 +180,19 @@ class SessionController extends Notifier<SessionState> {
 
   Future<void> _open(String userId, Company company, List<Company> all) async {
     final epoch = _epoch;
-    final switched = await _api.authed(
-      'POST',
-      '/auth/tenants/switch',
-      body: {'tenantId': company.tenantId},
-    );
+    final Map<String, dynamic> switched;
+    try {
+      switched = await _api.authed(
+        'POST',
+        '/auth/tenants/switch',
+        body: {'tenantId': company.tenantId},
+      );
+    } on ApiError catch (error) {
+      if (error.status == 403) {
+        await _forgetUnless((id) => id != company.tenantId);
+      }
+      rethrow;
+    }
     if (epoch != _epoch) return;
     await _api.useTenant(company.tenantId, switched['accessToken'] as String);
     await _store.write(
@@ -195,6 +205,14 @@ class SessionController extends Notifier<SessionState> {
     );
     if (epoch != _epoch) return _store.delete(_cacheKey);
     state = Ready(userId: userId, company: company, companies: all);
+  }
+
+  /// Drops the saved screen if the person no longer belongs to its company.
+  Future<void> _forgetUnless(bool Function(String tenantId) belongs) async {
+    final raw = await _store.read(_cacheKey);
+    if (raw == null) return;
+    final company = (jsonDecode(raw) as Map)['company'] as Map;
+    if (!belongs(company['tenantId'] as String)) await _store.delete(_cacheKey);
   }
 
   /// Opens with what was saved at the last successful sign-in or start.

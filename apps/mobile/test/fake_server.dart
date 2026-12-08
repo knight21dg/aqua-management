@@ -220,6 +220,9 @@ class FakeServer implements HttpClientAdapter {
           'accessToken': _newAccess(),
         });
       case 'POST /auth/tenants/switch':
+        if (!companies.any((c) => c['tenantId'] == body['tenantId'])) {
+          return fail(403, 'FORBIDDEN');
+        }
         return reply(200, {
           'tenantId': body['tenantId'],
           'accessToken': _newAccess(),

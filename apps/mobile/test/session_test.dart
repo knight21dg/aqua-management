@@ -83,6 +83,51 @@ void main() {
     expect(store.values.containsKey('refresh_token'), isTrue);
   });
 
+  /// What the next start without network shows.
+  Future<SessionState> offlineStart() async {
+    server.offline = true;
+    final app = await start();
+    return app.read(sessionProvider);
+  }
+
+  test('removed from the only company, nothing saved opens it', () async {
+    await signedIn();
+    server.companies.clear();
+    final app = await start();
+    expect(app.read(sessionProvider), isA<NeedsCompany>());
+    expect(await offlineStart(), isA<LoadFailed>());
+  });
+
+  test(
+    'removed from the open company, the others do not bring it back',
+    () async {
+      server.addCompany('First');
+      server.addCompany('Second');
+      server.addCompany('Third');
+      final app = await start();
+      await app.read(sessionProvider.notifier).verify('9000000001', '123456');
+      final choose = app.read(sessionProvider) as ChooseCompany;
+      await app
+          .read(sessionProvider.notifier)
+          .selectCompany(choose.companies.first, choose.companies);
+      server.companies.removeAt(0);
+      final again = await start();
+      expect(again.read(sessionProvider), isA<ChooseCompany>());
+      expect(await offlineStart(), isA<LoadFailed>());
+    },
+  );
+
+  test('a refused company is not opened from what was saved', () async {
+    final app = await signedIn();
+    final ready = app.read(sessionProvider) as Ready;
+    server.companies.clear();
+    await app
+        .read(sessionProvider.notifier)
+        .selectCompany(ready.company, ready.companies);
+    expect(app.read(sessionProvider), isA<LoadFailed>());
+    expect(store.values.containsKey('home_cache'), isFalse);
+  });
+
   test('a server fault does not sign the user out', () async {
     await signedIn();
     server.refreshFailure = 503;

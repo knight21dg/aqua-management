@@ -109,6 +109,14 @@ Found by an end-to-end check and fixed.
 | Existing data | Not repaired. Any pair counted twice before this change stays until someone removes one |
 | Not built | A screen for correcting a priced delivery or harvest: remove it and enter it again |
 
+## Removed staff and saved data (8 December 2026)
+
+| Item | State |
+|---|---|
+| Phone of a removed person | Once it has heard from the server, it no longer opens that company without network. Before, the next offline start showed it again |
+| Limit | A phone that has stayed offline since the removal still shows what it saved |
+| Left on the phone | The encrypted database file of that company is not erased unless a sync was refused first. No screen opens it |
+
 ## R1a demo requirements
 
 | ID | State | What is missing or different |
