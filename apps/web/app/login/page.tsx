@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 import { chooseDemo } from '../../components/data';
 import { roleName } from '../../components/domain';
+import { SignUp } from '../../components/signup';
 import { LanguageSwitch, useView, ViewControls } from '../../components/view';
 import type { Key } from '../../lib/i18n';
 import { BRAND } from '../../lib/theme';
@@ -32,7 +33,7 @@ const ERRORS: Record<string, Key> = {
 export default function SignIn() {
   const { t } = useView();
   const router = useRouter();
-  const [step, setStep] = useState<'mobile' | 'code' | 'company' | 'none'>('mobile');
+  const [step, setStep] = useState<'mobile' | 'code' | 'company' | 'new'>('mobile');
   const [mobile, setMobile] = useState('');
   const [code, setCode] = useState('');
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -86,7 +87,7 @@ export default function SignIn() {
     setAdmin(me.admin);
     setCompanies(me.companies);
     setInvites(me.invites);
-    setStep(me.companies.length || me.invites.length || me.admin ? 'company' : 'none');
+    setStep(me.companies.length || me.invites.length || me.admin ? 'company' : 'new');
   }
 
   return (
@@ -95,7 +96,7 @@ export default function SignIn() {
         <img className="brand-logo" src="/brand/logo.png" width={640} height={183} alt={BRAND.name} />
         <LanguageSwitch />
       </div>
-      <h1>{step === 'company' ? t('chooseCompany') : t('signIn')}</h1>
+      <h1>{step === 'company' ? t('chooseCompany') : step === 'new' ? t('setUpCompany') : t('signIn')}</h1>
 
       {(step === 'mobile' || step === 'code') && (
         <form onSubmit={submit} noValidate>
@@ -177,7 +178,13 @@ export default function SignIn() {
         </ul>
       )}
 
-      {step === 'none' && <p>{t('noCompany')}</p>}
+      {step === 'new' && <SignUp onDone={open} />}
+      {/* Invited, or Knight21 staff: setting up a company of one's own is still possible. */}
+      {step === 'company' && !companies.length && (
+        <button type="button" className="link" onClick={() => setStep('new')}>
+          {t('setUpOwn')}
+        </button>
+      )}
       {admin && (
         <p>
           <Link href="/admin">{t('openAdmin')}</Link>

@@ -23,6 +23,8 @@ export interface Call {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
   token?: string;
+  /** Lets a request be repeated without doing the work twice. */
+  idempotencyKey?: string;
 }
 
 export async function api<T>(path: string, call: Call = {}): Promise<T> {
@@ -34,6 +36,7 @@ export async function api<T>(path: string, call: Call = {}): Promise<T> {
       ...(call.body === undefined ? {} : { 'content-type': 'application/json' }),
       ...(call.token ? { authorization: `Bearer ${call.token}` } : {}),
       ...(visitor ? { 'x-forwarded-for': visitor } : {}),
+      ...(call.idempotencyKey ? { 'idempotency-key': call.idempotencyKey } : {}),
     },
     body: call.body === undefined ? undefined : JSON.stringify(call.body),
     cache: 'no-store',

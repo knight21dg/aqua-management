@@ -3,6 +3,7 @@ import test from 'node:test';
 import { Can, mayDecide, mayOpen, menuPages, PAGES, Permission, PERMISSIONS } from '../lib/access';
 import { bare, byUnit } from '../lib/format';
 import { parseScaled } from '../lib/ops';
+import { parseArea, signupBody, SignupForm } from '../lib/signup';
 import { sameOrigin, singleFlight, visitorAddress } from '../lib/server/security';
 import { DICTIONARIES, translator } from '../lib/i18n';
 import { ACCENTS, BOOT_SCRIPT, LANGUAGE_KEY, STORAGE_KEY, SURFACES, themeCss } from '../lib/theme';
@@ -142,4 +143,28 @@ test('typed amounts become whole numbers of the smallest unit, or nothing', () =
   // More places than the unit holds.
   assert.equal(parseScaled('2.5', 1), null);
   assert.equal(parseScaled('1.005', 100), null);
+});
+
+test('a new company is sent only when it is complete, with pond sizes in square metres', () => {
+  assert.equal(parseArea('1', 'acre'), 4046.86);
+  assert.equal(parseArea('2,5', 'cent'), 101.17);
+  for (const bad of ['', 'abc', '0', '-1', 'Infinity', '1e3', '300']) assert.equal(parseArea(bad, 'acre'), null, bad);
+  const form: SignupForm = { company: ' Ravi Aqua ', types: ['shrimp_farm'], farm: 'Main', species: 'vannamei', count: '2', unit: 'm2', size: '100', sizes: { 1: '250' } };
+  assert.deepEqual(signupBody(form, 'en'), {
+    companyName: 'Ravi Aqua',
+    businessTypes: ['shrimp_farm'],
+    language: 'en',
+    species: 'vannamei',
+    farmName: 'Main',
+    ponds: [{ areaM2: 100 }, { areaM2: 250 }],
+  });
+  for (const change of [{ company: ' ' }, { types: [] }, { farm: '' }, { count: '0' }, { count: '201' }, { size: '' }]) {
+    assert.equal(signupBody({ ...form, ...change }, 'en'), null, JSON.stringify(change));
+  }
+  // A shop has no farm or ponds.
+  assert.deepEqual(signupBody({ ...form, types: ['feed_dealer'], farm: '', count: '' }, 'te'), {
+    companyName: 'Ravi Aqua',
+    businessTypes: ['feed_dealer'],
+    language: 'te',
+  });
 });

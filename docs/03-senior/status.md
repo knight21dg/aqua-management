@@ -117,6 +117,14 @@ Found by an end-to-end check and fixed.
 | Limit | A phone that has stayed offline since the removal still shows what it saved |
 | Left on the phone | The encrypted database file of that company is not erased unless a sync was refused first. No screen opens it |
 
+## Set-up on the website (8 December 2026)
+
+| Item | State |
+|---|---|
+| A new number on the website | Sets up its company, farm and ponds there. Before, it was told to use the phone app |
+| First steps | Until the first crop, the Overview lists: start a crop, invite staff, add dealers and buyers |
+| Tried | Website tests; a new test number created a farm with 3 ponds locally. The Telugu words need a native speaker |
+
 ## R1a demo requirements
 
 | ID | State | What is missing or different |

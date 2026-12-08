@@ -15,6 +15,7 @@ import {
 import Link from 'next/link';
 import { useState } from 'react';
 import { useFarmData } from '../../components/data';
+import { StartHere } from '../../components/start-here';
 import { NeedsYou } from '../../components/work';
 import { WorkHome } from '../../components/work-home';
 import {
@@ -147,6 +148,8 @@ function Overview() {
   return (
     <>
       <PageHead title={t('navOverview')} />
+
+      <StartHere />
 
       <NeedsYou />
 
