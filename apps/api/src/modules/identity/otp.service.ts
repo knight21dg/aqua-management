@@ -16,7 +16,7 @@ export class OtpService {
   ) {}
 
   async send(mobile: string, ip: string): Promise<void> {
-    const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
+    const code = this.sender.fixedCode ?? randomInt(0, 1_000_000).toString().padStart(6, '0');
     const limits = this.config.otp;
 
     const challengeId = await this.prisma.$transaction(async (tx) => {

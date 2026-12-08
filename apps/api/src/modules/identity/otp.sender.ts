@@ -2,6 +2,8 @@ import { Config } from '../../shared/config';
 
 /** Delivery is replaceable (ADR-008): an SMS provider or Knight21 Flow implements this. */
 export interface OtpSender {
+  /** Set only by the test sender: the code to expect instead of a random one. */
+  readonly fixedCode?: string;
   send(mobile: string, code: string): Promise<void>;
 }
 
@@ -14,9 +16,18 @@ class ConsoleOtpSender implements OtpSender {
   }
 }
 
+/** Development only: sends nothing, and the code is always 123456 for any number. */
+class TestOtpSender implements OtpSender {
+  readonly fixedCode = '123456';
+  async send() {}
+}
+
 /** No real provider is connected yet, so the server refuses to start outside development. */
 export function otpSenderFromEnv(config: Config, env: NodeJS.ProcessEnv = process.env): OtpSender {
-  if (env.OTP_SENDER !== 'console') throw new Error('OTP_SENDER is not set: no SMS provider is implemented yet');
-  if (config.nodeEnv !== 'development') throw new Error('The console OTP sender is allowed only in development');
-  return new ConsoleOtpSender();
+  const kind = env.OTP_SENDER;
+  if (kind !== 'console' && kind !== 'test') {
+    throw new Error('OTP_SENDER is not set: no SMS provider is implemented yet');
+  }
+  if (config.nodeEnv !== 'development') throw new Error(`The ${kind} OTP sender is allowed only in development`);
+  return kind === 'test' ? new TestOtpSender() : new ConsoleOtpSender();
 }

@@ -60,10 +60,11 @@ test('server refuses missing or placeholder secrets', () => {
   assert.throws(() => loadConfig({ ...env, OTP_PEPPER: `replace-me-${'x'.repeat(40)}` }), /OTP_PEPPER/);
 });
 
-test('console OTP sender is development only', () => {
+test('the console and test OTP senders are development only', () => {
   const config = testConfig();
-  const env = { OTP_SENDER: 'console' };
-  assert.ok(otpSenderFromEnv({ ...config, nodeEnv: 'development' }, env));
-  assert.throws(() => otpSenderFromEnv({ ...config, nodeEnv: 'production' }, env), /development/);
+  for (const OTP_SENDER of ['console', 'test']) {
+    assert.ok(otpSenderFromEnv({ ...config, nodeEnv: 'development' }, { OTP_SENDER }));
+    assert.throws(() => otpSenderFromEnv({ ...config, nodeEnv: 'production' }, { OTP_SENDER }), /development/);
+  }
   assert.throws(() => otpSenderFromEnv({ ...config, nodeEnv: 'development' }, {}), /OTP_SENDER/);
 });
