@@ -436,6 +436,26 @@ void main() {
       expect(repo.canReopen(row()), isFalse);
     });
 
+    test('a server alert can be acknowledged, offline too', () {
+      repo.db.put(
+        Entity('alert', {
+          'id': 'a1',
+          'pondId': 'p1',
+          'parameter': 'doMgL',
+          'breach': 'low',
+          'clearedAt': null,
+          'ackedAt': null,
+        }),
+      );
+      expect(repo.openAlert('p1', 'ph', 'low'), isNull);
+      expect(repo.openAlert('p1', 'doMgL', 'low')!['id'], 'a1');
+
+      repo.acknowledgeAlert('a1');
+      expect(repo.openAlert('p1', 'doMgL', 'low')!['ackedAt'], isNotNull);
+      expect(repo.db.pending().last.type, 'alert.ack');
+      expect(repo.db.pending().last.data, {'id': 'a1'});
+    });
+
     test('a party starts with its opening balance and can be hidden', () {
       final id = repo.addParty(
         'dealer',

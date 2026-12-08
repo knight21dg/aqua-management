@@ -551,5 +551,7 @@
   "hidePartyQuestion": "Hide this party? Its history stays, and no new purchases or payments can be added.",
   "nothingChanged": "Nothing was changed",
   "allKinds": "All kinds",
-  "searchParty": "Search by name, mobile or village"
+  "searchParty": "Search by name, mobile or village",
+  "alertAck": "I have seen this",
+  "alertSeen": "Seen"
 }

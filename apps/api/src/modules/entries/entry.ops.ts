@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { IsIn, IsISO8601, IsObject, IsOptional, IsUUID, Matches } from 'class-validator';
 import { logChange } from '../../shared/change-log';
 import { APPLIED, OpContext, Outcome, parse, Rejected, review, toDate } from '../../shared/operation';
+import { refreshAlerts } from '../alerts/alert.eval';
 import { closeCrop, reopenCrop } from '../crop/crop.ops';
 import {
   addLinkedMoney,
@@ -164,6 +165,7 @@ export async function recordCreate(context: OpContext, payload: unknown): Promis
   }
   if (!reason && receipt) await holdTypedExpenses(context, d.farmId!, body.productId);
   if (!reason && d.type === 'harvest' && body.final) await closeCrop(context, crop!.id);
+  if (!reason && d.type === 'water') await refreshAlerts(context, crop!.id);
   return reason ? review(reason) : APPLIED;
 }
 
@@ -184,6 +186,7 @@ export async function recordVoid(context: OpContext, payload: unknown): Promise<
     const others = await tx.factRecord.findMany({ where: { cropId: crop.id, type: 'harvest', status: 'active' } });
     if (!others.some((h) => isFinal(h.data))) await reopenCrop(context, crop.id);
   }
+  if (row.type === 'water') await refreshAlerts(context, row.cropId!);
   return APPLIED;
 }
 
@@ -225,6 +228,7 @@ export async function recordAccept(context: OpContext, payload: unknown): Promis
     // The owner has just added something to a closed crop, so its stock cost is worked out again.
     if (crop.status === 'closed') await freezeStockCost(context, crop.id);
     else if (row.type === 'harvest' && isFinal(row.data)) await closeCrop(context, crop.id);
+    if (row.type === 'water') await refreshAlerts(context, crop.id);
   }
   return APPLIED;
 }

@@ -79,6 +79,23 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
   for (const p of await tx.product.findMany(where('product'))) {
     rows.set(`product:${p.id}`, { id: p.id, name: p.name, type: p.type, unit: p.unit });
   }
+  for (const a of await tx.alert.findMany(where('alert'))) {
+    rows.set(`alert:${a.id}`, {
+      id: a.id,
+      pondId: a.pondId,
+      cropId: a.cropId,
+      parameter: a.parameter,
+      breach: a.breach,
+      severity: a.severity,
+      value: a.value,
+      limit: a.limitValue,
+      date: fromDate(a.localDate),
+      raisedAt: a.raisedAt.toISOString(),
+      clearedAt: a.clearedAt?.toISOString() ?? null,
+      ackedAt: a.ackedAt?.toISOString() ?? null,
+      ackedBy: a.ackedBy,
+    });
+  }
   // Older changes were logged as 'dealer'; both names lead to the same table.
   const partyIds = [...new Set([...ids('party'), ...ids('dealer')])];
   for (const p of await tx.party.findMany({ where: { id: { in: partyIds } } })) {

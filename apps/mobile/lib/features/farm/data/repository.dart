@@ -328,6 +328,36 @@ class FarmRepository {
     );
   }
 
+  /// The server's open alert for what a reading shows, once it has raised one.
+  Map<String, dynamic>? openAlert(
+    String pondId,
+    String parameter,
+    String breach,
+  ) => db
+      .list('alert')
+      .where(
+        (a) =>
+            a['clearedAt'] == null &&
+            a['pondId'] == pondId &&
+            a['parameter'] == parameter &&
+            a['breach'] == breach,
+      )
+      .firstOrNull;
+
+  /// "I have seen this"; sent with the other changes.
+  void acknowledgeAlert(String id) {
+    final alert = db.find('alert', id)!;
+    _commit(
+      () => _apply(
+        'alert.ack',
+        {'id': id},
+        [
+          Entity('alert', {...alert, 'ackedAt': _stamp()}),
+        ],
+      ),
+    );
+  }
+
   /// Stock coming into a farm's store, with its price, as one operation. On
   /// credit, the amount joins the dealer's ledger (INV-03).
   void addPurchase(

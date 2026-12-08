@@ -2,6 +2,7 @@ import { DynamicModule, Module, ValidationError, ValidationPipe } from '@nestjs/
 import { APP_GUARD, NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { HealthController } from './health/health.controller';
+import { ALERT_SENDER, AlertDelivery, AlertSender } from './modules/alerts/alert.delivery';
 import { AdminController } from './modules/company/admin.controller';
 import { AdminService } from './modules/company/admin.service';
 import { CompanyController } from './modules/company/company.controller';
@@ -29,17 +30,21 @@ import { PrismaService } from './shared/prisma.service';
 export interface Dependencies {
   config: Config;
   otpSender: OtpSender;
+  /** Absent: alert messages wait until a provider is connected. */
+  alertSender?: AlertSender | null;
 }
 
 @Module({})
 export class AppModule {
-  static register({ config, otpSender }: Dependencies): DynamicModule {
+  static register({ config, otpSender, alertSender = null }: Dependencies): DynamicModule {
     return {
       module: AppModule,
       controllers: [HealthController, AuthController, SignupController, FarmController, SyncController, MembersController, CompanyController, AdminController],
       providers: [
         { provide: CONFIG, useValue: config },
         { provide: OTP_SENDER, useValue: otpSender },
+        { provide: ALERT_SENDER, useValue: alertSender },
+        AlertDelivery,
         PrismaService,
         TokenService,
         OtpService,

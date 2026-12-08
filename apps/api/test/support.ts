@@ -24,10 +24,12 @@ export const randomMobile = () => `+919${randomInt(0, 1_000_000_000).toString().
 export const randomIp = () => `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;
 
 export async function startApp(config = testConfig()) {
+  const messages: { mobile: string; message: string }[] = [];
   const codes = new Map<string, string>();
   const app = await createApp({
     config,
     otpSender: { send: async (mobile, code) => void codes.set(mobile, code) },
+    alertSender: { send: async (mobile, message) => void messages.push({ mobile, message }) },
   });
   await app.listen(0);
   const base = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}/api/v1`;
@@ -65,5 +67,5 @@ export async function startApp(config = testConfig()) {
     };
   }
 
-  return { app, base, call, codes, login, config };
+  return { app, base, call, codes, messages, login, config };
 }

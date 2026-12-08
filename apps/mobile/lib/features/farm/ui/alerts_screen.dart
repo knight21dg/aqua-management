@@ -53,6 +53,7 @@ class AlertsScreen extends StatelessWidget {
                         ),
                         Text(describeAlert(text, a)),
                         Text(a.date),
+                        _Seen(ws: ws, alert: a),
                       ],
                     ),
                     onTap: () => Navigator.of(context).push(
@@ -66,6 +67,33 @@ class AlertsScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Whether someone has seen an alert, and the button to say so. Nothing until
+/// the server has raised it.
+class _Seen extends StatelessWidget {
+  const _Seen({required this.ws, required this.alert});
+
+  final Workspace ws;
+  final WaterAlert alert;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final stored = ws.repo.openAlert(
+      alert.pondId,
+      alert.parameter,
+      alert.breach.name,
+    );
+    if (stored == null) return const SizedBox.shrink();
+    if (stored['ackedAt'] != null) return Text(text.alertSeen);
+    if (!ws.repo.can('entry.create')) return const SizedBox.shrink();
+    return OutlinedButton(
+      key: Key('ack-${alert.parameter}'),
+      onPressed: () => ws.repo.acknowledgeAlert(stored['id'] as String),
+      child: Text(text.alertAck),
     );
   }
 }

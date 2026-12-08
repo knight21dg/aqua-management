@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, Min, ValidateNested } from 'class-validator';
 import { logChange } from '../../shared/change-log';
+import { refreshAlerts } from '../alerts/alert.eval';
 import { APPLIED, OpContext, Outcome, parse, Rejected, toDate } from '../../shared/operation';
 import { freezeStockCost } from '../inventory/stock.cost';
 
@@ -82,7 +83,10 @@ export async function closeCrop(context: OpContext, cropId: string) {
     where: { id: cropId, status: { not: 'closed' } },
     data: { status: 'closed', closedAt: new Date() },
   });
-  if (changed.count) await freezeStockCost(context, cropId);
+  if (!changed.count) return;
+  await freezeStockCost(context, cropId);
+  // A closed crop has no water to watch.
+  await refreshAlerts(context, cropId);
 }
 
 /** The owner chooses to bring a closed crop's stock cost up to date, for example after a late bill. */

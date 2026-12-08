@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import { IsNumber, IsObject, IsOptional, IsUUID, Matches, Max, Min, ValidateNested } from 'class-validator';
 import { logChange } from '../../shared/change-log';
 import { APPLIED, OpContext, Outcome, parse, Rejected } from '../../shared/operation';
+import { refreshFarmAlerts } from '../alerts/alert.eval';
 
 /** Safe ranges for water readings. A missing value means no alert for that bound. */
 class Limits {
@@ -39,7 +40,8 @@ class SettingsSave {
 }
 
 /** The last saved settings win: they are one decision about one farm. */
-export async function settingsSave({ tx, tenantId, userId }: OpContext, payload: unknown): Promise<Outcome> {
+export async function settingsSave(context: OpContext, payload: unknown): Promise<Outcome> {
+  const { tx, tenantId, userId } = context;
   const d = parse(SettingsSave, payload);
   for (const [low, high] of ORDERED) {
     const a = d.limits[low];
@@ -54,5 +56,6 @@ export async function settingsSave({ tx, tenantId, userId }: OpContext, payload:
     update: { data, updatedBy: userId, updatedAt: new Date() },
   });
   await logChange(tx, tenantId, 'settings', d.farmId);
+  await refreshFarmAlerts(context, d.farmId);
   return APPLIED;
 }

@@ -90,6 +90,11 @@ async function needOf(tx: Prisma.TransactionClient, userId: string, op: string, 
       const row = key ? await tx.factRecord.findUnique({ where: { id: key } }) : null;
       return need(await atCrop(tx, row?.cropId ?? null), 'entry.correct');
     }
+    case 'alert.ack': {
+      const key = id(data.id);
+      const row = key ? await tx.alert.findUnique({ where: { id: key } }) : null;
+      return need(await atPond(tx, row?.pondId ?? null), 'entry.create');
+    }
     case 'money.create':
       return need(data.cropId ? await atCrop(tx, id(data.cropId)) : 'company', 'money.edit');
     case 'money.price': {

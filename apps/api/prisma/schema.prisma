@@ -333,3 +333,38 @@ model Plan {
 
   @@map("plans")
 }
+
+model Alert {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  pondId     String    @map("pond_id") @db.Uuid
+  cropId     String    @map("crop_id") @db.Uuid
+  parameter  String
+  breach     String
+  severity   String
+  value      Float
+  limitValue Float     @map("limit_value")
+  localDate  DateTime  @map("local_date") @db.Date
+  raisedAt   DateTime  @default(now()) @map("raised_at") @db.Timestamptz(6)
+  clearedAt  DateTime? @map("cleared_at") @db.Timestamptz(6)
+  ackedBy    String?   @map("acked_by") @db.Uuid
+  ackedAt    DateTime? @map("acked_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, id])
+  @@map("alerts")
+}
+
+model Notification {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  alertId   String    @map("alert_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  channel   String
+  message   String
+  status    String    @default("pending")
+  attempts  Int       @default(0)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  sentAt    DateTime? @map("sent_at") @db.Timestamptz(6)
+
+  @@map("notifications")
+}

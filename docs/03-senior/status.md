@@ -1,6 +1,6 @@
 # Implementation status
 
-As of 7 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and no CI result has been checked.
+As of 8 December 2026. Local development only: nothing is deployed, no SMS provider is connected, and no CI result has been checked.
 
 ## Audit of commit 95a6777 (2 December 2026)
 
@@ -76,6 +76,18 @@ Blueprint section 5.2. The `dealers` table became `parties` (migration 0010); ev
 | Opening balance | Chosen as "we owe them" or "they owe us" and an amount when adding; cannot be changed later; counted in dealer and supplier balances. For other kinds it is shown as the balance |
 | Tried | Shared library, website and phone tests; the website page and add form were looked at on the sample farm. Not tried signed in against a running server, or on a real phone. New Telugu and Hindi words need native review |
 
+## Water alerts (8 December 2026)
+
+| Item | State |
+|---|---|
+| Raised on the server | A water reading from today or yesterday outside the farm's safe range raises one alert per pond, reading and direction. The rules are the shared ones the website uses. A change of safe ranges re-checks the farm |
+| Cleared | By a newer reading within range, by removing or refusing the bad one, or by closing the crop. An alert that nothing has replaced stays open; a pH swing drops after yesterday |
+| Who is told | Critical: everyone who makes entries and covers that pond. Warning: those who check entries (owner, manager, supervisor). Not the person who entered the reading. Told again when it gets worse or is still bad on a later day |
+| Acknowledge | "I have seen this" on the website's attention list and the phone's water alerts screen (`alert.ack`, needs `entry.create` at that pond, kept in the audit log). The screens show "Seen", not who |
+| Sending | **No message reaches a phone yet.** Messages are queued; `ALERT_SENDER=console` prints them in development. A WhatsApp business provider has to be written and connected. A message older than 6 hours is not sent |
+| Not built | Push notifications (needs a Firebase project and stored device tokens); reminders for missed entries to other people; a Telugu or Hindi message text |
+| Tried | Server database tests, shared library, website and phone tests; the website button was looked at on the sample farm. Not tried signed in against a running server, or on a real phone. New Telugu and Hindi words need native review |
+
 ## R1a demo requirements
 
 | ID | State | What is missing or different |
@@ -116,8 +128,8 @@ Blueprint section 5.2. The `dealers` table became `parties` (migration 0010); ev
 | OPS-08 | Done | the owner can switch the warning off; no reason is asked or audited |
 | OPS-09 | Done | feed takes stock only when a feed product is chosen |
 | MNY-04 | Partial | no statement PDF or WhatsApp share; no opening balance |
-| OPS-04 | Partial | safe ranges per farm, red marking and alerts work on the phone; alerts are not stored, acknowledged or sent to anyone else |
-| NTF-01 | Not met | no push or WhatsApp: needs a Firebase project, a WhatsApp business account and server-side alert evaluation |
+| OPS-04 | Partial | safe ranges per farm, red marking and alerts; stored and acknowledged since 8 December 2026; messages are queued but no provider sends them |
+| NTF-01 | Not met | the server evaluates and queues; no push or WhatsApp: needs a Firebase project and a WhatsApp business account |
 | NTF-03 | Partial | a reminder on this phone at the farm's time; it reaches only the phone that has the app signed in, not other staff |
 
 **Deliveries without a price (3 December 2026):** someone who may manage stock but not edit money records what arrived; it counts in stock at once. Someone who may edit money adds the price, payment and dealer later, dated as the delivery. Until then, stock used from it has no cost and the crop is flagged cost incomplete; a closed crop keeps its figure until the owner updates it. The price can be added in the phone app or on the website; nothing alerts anyone that a price is waiting beyond the lists shown there.

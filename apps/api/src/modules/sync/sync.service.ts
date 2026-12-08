@@ -7,6 +7,8 @@ import { OpContext, Outcome, Rejected } from '../../shared/operation';
 import { packOfOperation } from '../../shared/packs';
 import { PrismaService } from '../../shared/prisma.service';
 import { withTenant } from '../../shared/tenancy';
+import { AlertDelivery } from '../alerts/alert.delivery';
+import { alertAck } from '../alerts/alert.ops';
 import { packsFor } from '../company/company.packs';
 import { cropClose, cropRecost, cropReopen, cropStart, cropStock } from '../crop/crop.ops';
 import { recordAccept, recordCreate, recordVoid } from '../entries/entry.ops';
@@ -49,10 +51,11 @@ export const OPERATIONS: Record<string, Handler> = {
   'plan.remove': planRemove,
   'record.verify': recordVerify,
   'record.reject': recordReject,
+  'alert.ack': alertAck,
 };
 
-/** Kept in the audit log: money, removals, decisions on held entries, and closing or reopening. */
-const AUDITED = /^(money\.|party\.|record\.(void|accept|reject|verify)|crop\.(close|reopen|recost))/;
+/** Kept in the audit log: money, removals, decisions on held entries, closing or reopening, and who saw an alert. */
+const AUDITED = /^(money\.|party\.|alert\.|record\.(void|accept|reject|verify)|crop\.(close|reopen|recost))/;
 
 export interface Operation {
   opId: string;
@@ -68,7 +71,10 @@ type Member = NonNullable<Auth['tenant']>;
 export class SyncService {
   private readonly logger = new Logger('Sync');
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly alerts: AlertDelivery,
+  ) {}
 
   /** Applies operations in order, each in its own transaction. */
   async push(me: Member, userId: string, ops: Operation[]) {
@@ -76,6 +82,7 @@ export class SyncService {
     for (const op of ops) {
       results.push({ opId: op.opId, ...(await this.applyOnce(me, userId, op)) });
     }
+    this.alerts.start(me.tenantId);
     return { results };
   }
 

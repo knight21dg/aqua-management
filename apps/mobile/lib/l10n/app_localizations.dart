@@ -2403,6 +2403,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search by name, mobile or village'**
   String get searchParty;
+
+  /// No description provided for @alertAck.
+  ///
+  /// In en, this message translates to:
+  /// **'I have seen this'**
+  String get alertAck;
+
+  /// No description provided for @alertSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get alertSeen;
 }
 
 class _AppLocalizationsDelegate

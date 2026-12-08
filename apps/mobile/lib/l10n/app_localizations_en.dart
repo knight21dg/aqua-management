@@ -1257,4 +1257,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchParty => 'Search by name, mobile or village';
+
+  @override
+  String get alertAck => 'I have seen this';
+
+  @override
+  String get alertSeen => 'Seen';
 }

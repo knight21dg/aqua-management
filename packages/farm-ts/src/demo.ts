@@ -114,6 +114,29 @@ export function demoChanges(today: string): Change[] {
         fact('treatment', date, { productId: mineral, quantity: 4000, withdrawalDays: 0 }, cropId);
       }
     }
+    if (options.lastDo) {
+      const critical = options.lastDo < 3;
+      const date = addDays(start, lengthDays);
+      changes.push({
+        entity: 'alert',
+        data: {
+          id: `alert-${cropId}`,
+          pondId,
+          cropId,
+          parameter: 'doMgL',
+          breach: 'low',
+          severity: critical ? 'critical' : 'warning',
+          value: options.lastDo,
+          limit: critical ? 3 : 4,
+          date,
+          raisedAt: `${date}T00:35:00Z`,
+          clearedAt: null,
+          // One seen, one still waiting.
+          ackedAt: critical ? null : `${date}T01:10:00Z`,
+          ackedBy: null,
+        },
+      });
+    }
     if (closed) {
       const end = addDays(start, lengthDays);
       const weight = weightAt(lengthDays);

@@ -1252,4 +1252,10 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get searchParty => 'పేరు, మొబైల్ లేదా గ్రామంతో వెతకండి';
+
+  @override
+  String get alertAck => 'నేను చూశాను';
+
+  @override
+  String get alertSeen => 'చూశారు';
 }

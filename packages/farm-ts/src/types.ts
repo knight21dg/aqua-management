@@ -103,7 +103,25 @@ export interface Settings {
   limits?: Record<string, number>;
 }
 
+/** A water alert the server keeps: who has seen it, and when it cleared. */
+export interface StoredAlert {
+  id: string;
+  pondId: string;
+  cropId: string;
+  parameter: string;
+  breach: string;
+  severity: string;
+  value: number;
+  limit: number;
+  date: string;
+  raisedAt: string;
+  clearedAt: string | null;
+  ackedAt: string | null;
+  ackedBy: string | null;
+}
+
 export interface Rows {
+  alert: StoredAlert;
   farm: Farm;
   pond: Pond;
   crop: Crop;

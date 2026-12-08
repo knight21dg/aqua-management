@@ -412,3 +412,16 @@ test('only the newest crop of a pond with none running can be reopened', () => {
   assert.deepEqual(can(crop('a', '2026-01-01', 'closed'), crop('b', '2026-06-01', 'closed')), ['b']);
   assert.deepEqual(can(crop('a', '2026-01-01', 'closed'), crop('b', '2026-06-01', 'stocked')), []);
 });
+
+test('the open server alert is found by pond, reading and direction', () => {
+  const row = {
+    id: 'a1', pondId: 'p', cropId: 'c', parameter: 'doMgL', breach: 'low', severity: 'critical', value: 2.8, limit: 3,
+    date: '2026-12-08', raisedAt: '2026-12-08T00:35:00Z', clearedAt: null, ackedAt: null, ackedBy: null,
+  };
+  const data = new Dataset([
+    { entity: 'alert', data: { ...row, id: 'old', clearedAt: '2026-12-07T00:00:00Z' } },
+    { entity: 'alert', data: row },
+  ]);
+  assert.equal(data.openAlert({ pondId: 'p', parameter: 'doMgL', breach: 'low' })?.id, 'a1');
+  assert.equal(data.openAlert({ pondId: 'p', parameter: 'ph', breach: 'low' }), undefined);
+});

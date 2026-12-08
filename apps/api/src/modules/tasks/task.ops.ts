@@ -1,6 +1,7 @@
 /** The daily schedule of a pond, and checking what was entered (spec section 5). */
 import { IsBoolean, IsIn, IsInt, IsString, IsUUID, Length, Matches, Max, Min } from 'class-validator';
 import { logChange } from '../../shared/change-log';
+import { refreshAlerts } from '../alerts/alert.eval';
 import { APPLIED, OpContext, Outcome, parse, Rejected } from '../../shared/operation';
 
 /** What each kind of task can be asked for: a meal, a time of day, or once. */
@@ -89,5 +90,6 @@ export async function recordReject(context: OpContext, payload: unknown): Promis
     data: { status: 'void', reviewReason: `rejected: ${d.reason.trim()}`, verifiedBy: null, verifiedAt: null },
   });
   await logChange(tx, tenantId, 'record', row.id);
+  if (row.type === 'water') await refreshAlerts(context, row.cropId!);
   return APPLIED;
 }

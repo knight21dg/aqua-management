@@ -7,7 +7,9 @@ import { createContext, useContext } from 'react';
 import { mayOpen } from '../lib/access';
 import { bare, byUnit, decimals1, number, rupees } from '../lib/format';
 import type { Key } from '../lib/i18n';
+import { op } from '../lib/ops';
 import { useFarmData } from './data';
+import { ActionButton } from './forms';
 import { Badge, Select, Stat, Tone } from './ui';
 import { useView } from './view';
 
@@ -195,6 +197,25 @@ function useSentence() {
   };
 }
 
+/** Whether someone has seen a water alert, and the button to say so. Absent until the server has raised it. */
+function Seen({ alert }: { alert: WaterAlert }) {
+  const { t } = useView();
+  const { data, can, send } = useFarmData();
+  const stored = data.openAlert(alert);
+  if (!stored) return null;
+  if (stored.ackedAt) return <Badge tone="none">{t('alertSeen')}</Badge>;
+  if (!can('entry.create')) return null;
+  return (
+    <ActionButton
+      label={t('alertAck')}
+      title={t('alertAck')}
+      note={t('alertAckNote')}
+      submit={t('alertAck')}
+      build={() => () => send(op('alert.ack', { id: stored.id }))}
+    />
+  );
+}
+
 /** Matters waiting for the owner, most pressing first: how urgent, where, what, and where to look. */
 export function AttentionList({ items, here = false }: { items: AttentionItem[]; here?: boolean }) {
   const { t } = useView();
@@ -222,7 +243,9 @@ export function AttentionList({ items, here = false }: { items: AttentionItem[];
                 {pond ? <PondName pond={pond} /> : farm ? t('farmStore', { farm }) : t('wholeCompany')}
               </span>
             )}
-            <span className="what">{sentence(item)}</span>
+            <div className="what">
+              {sentence(item)} {item.kind === 'water' && <Seen alert={item.alert} />}
+            </div>
             {!here && to && <Link href={to[0]}>{t(to[1])}</Link>}
           </li>
         );

@@ -60,6 +60,7 @@ export class Dataset {
       party: new Map(),
       settings: new Map(),
       plan: new Map(),
+      alert: new Map(),
     } as Dataset['index'];
     for (const c of changes) (index[c.entity] as Map<string, unknown> | undefined)?.set(c.data.id, c.data);
     this.index = index;
@@ -86,6 +87,13 @@ export class Dataset {
     this.recordsByCrop = grouped(this.activeRecords, (r) => r.cropId);
     this.moneyByCrop = grouped(this.activeMoney, (m) => m.cropId);
     this.cropsByPond = grouped(this.crops, (c) => c.pondId);
+  }
+
+  /** The server's open alert for what a reading shows, if it has raised one yet. */
+  openAlert(of: { pondId: string; parameter: string; breach: string }): Rows['alert'] | undefined {
+    return [...this.index.alert.values()].find(
+      (a) => !a.clearedAt && a.pondId === of.pondId && a.parameter === of.parameter && a.breach === of.breach,
+    );
   }
 
   find<E extends keyof Rows>(entity: E, id: string | null | undefined): Rows[E] | undefined {

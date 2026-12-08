@@ -1248,4 +1248,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchParty => 'नाम, मोबाइल या गांव से खोजें';
+
+  @override
+  String get alertAck => 'मैंने देख लिया';
+
+  @override
+  String get alertSeen => 'देख लिया गया';
 }
