@@ -17,6 +17,29 @@ The code is **123456** for every number.
 | 9000000003 | Pond worker | Today's entries for the farm; no money |
 | 9000000004 | Accountant | Money and prices |
 
+## How to explain it
+
+> "Shrimp farmers track feed, water and money in notebooks, and find problems late. In AquaFlow, the worker records each pond on the phone. The owner sees alerts the same day, knows the cost while the crop is running, and sees the profit at harvest."
+
+1. **Sign in** with a mobile number and code.
+2. **Set up** the company, farm and ponds. This screen appears once, to a number with no company yet.
+3. **Add the team** by mobile number. Each role sees only what it is allowed to.
+4. **Start a crop** in a pond.
+5. **Daily work:** feed, water readings, deaths and sampling, mostly from the worker's phone. The phone works offline and sends later.
+6. **Watch:** the owner sees what needs attention, such as low oxygen.
+7. **Money and stock:** purchases, feed used, expenses and dealer payments.
+8. **Harvest:** the crop's cost, FCR (feed used per kg of shrimp) and profit.
+
+The set-up screen asks for:
+
+| Box | What it is for |
+|---|---|
+| Company or owner name | The business that owns the data. Each company sees only its own. |
+| Kinds of business | What you do. Only the shrimp farm screens are ready; the others are planned. |
+| Farm name | The site where the ponds are. |
+| Species | Vannamei or black tiger. |
+| Number of ponds, size unit, size | Creates the ponds. The size is used for per-acre figures. |
+
 ## Five-minute walk-through
 
 1. Sign in as the owner. **Overview** shows one urgent alert: low oxygen in Pond 2.
