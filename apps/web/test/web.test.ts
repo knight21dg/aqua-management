@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Can, mayDecide, mayOpen, menuPages, PAGES, Permission, PERMISSIONS } from '../lib/access';
 import { bare, byUnit } from '../lib/format';
 import { parseScaled } from '../lib/ops';
-import { parseArea, signupBody, SignupForm } from '../lib/signup';
+import { parseArea, signupBody, SignupForm, signupProblem } from '../lib/signup';
 import { sameOrigin, singleFlight, visitorAddress } from '../lib/server/security';
 import { DICTIONARIES, translator } from '../lib/i18n';
 import { ACCENTS, BOOT_SCRIPT, LANGUAGE_KEY, STORAGE_KEY, SURFACES, themeCss } from '../lib/theme';
@@ -164,6 +164,9 @@ test('a new company is sent only when it is complete, with pond sizes in square 
   for (const change of [{ company: ' ' }, { types: [] }, { farm: '' }, { count: '0' }, { count: '201' }, { size: '' }]) {
     assert.equal(signupBody({ ...form, ...change }, 'en'), null, JSON.stringify(change));
   }
+  assert.equal(signupProblem(form), null);
+  assert.equal(signupProblem({ ...form, company: ' ' }), 'needCompany');
+  assert.equal(signupProblem({ ...form, size: 'one' }), 'needSize');
   // A shop has no farm or ponds.
   assert.deepEqual(signupBody({ ...form, types: ['feed_dealer'], farm: '', count: '' }, 'te'), {
     companyName: 'Ravi Aqua',

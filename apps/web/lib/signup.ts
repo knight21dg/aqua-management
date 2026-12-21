@@ -39,6 +39,20 @@ export interface SignupForm {
 
 export const pondCount = (form: SignupForm) => (/^\d{1,3}$/.test(form.count) ? Math.min(Number(form.count), MAX_PONDS) : 0);
 
+/** The first box that stops the form from being sent, so that the message can name it. */
+export function signupProblem(form: SignupForm) {
+  if (!form.company.trim()) return 'needCompany';
+  if (!form.types.length) return 'needType';
+  if (!isFarming(form.types)) return null;
+  if (!form.farm.trim()) return 'needFarm';
+  const count = Number(form.count);
+  if (!Number.isInteger(count) || count < 1 || count > MAX_PONDS) return 'needCount';
+  const bad = Array.from({ length: count }, (_, i) => form.sizes[i]?.trim() || form.size).some(
+    (size) => parseArea(size, form.unit) === null,
+  );
+  return bad ? 'needSize' : null;
+}
+
 /** What to send, or null while something is missing. */
 export function signupBody(form: SignupForm, language: string) {
   const types = BUSINESS_TYPES.filter((t) => form.types.includes(t));

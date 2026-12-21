@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { BUSINESS_TYPES, typeName } from '../lib/company';
-import { AreaUnit, isFarming, pondCount, signupBody, SignupForm } from '../lib/signup';
+import { AreaUnit, isFarming, pondCount, signupBody, SignupForm, signupProblem } from '../lib/signup';
 import { useView } from './view';
 
 /** A new person's first step: their company and, if they farm, the farm and its ponds. */
@@ -20,7 +20,7 @@ export function SignUp({ onDone }: { onDone: () => void }) {
     size: '',
     sizes: {},
   });
-  const [error, setError] = useState<'checkForm' | 'errOther' | 'errReach' | null>(null);
+  const [error, setError] = useState<'checkForm' | 'errOther' | 'errReach' | NonNullable<ReturnType<typeof signupProblem>> | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (change: Partial<SignupForm>) => setForm((f) => ({ ...f, ...change }));
   const farming = isFarming(form.types);
@@ -29,7 +29,7 @@ export function SignUp({ onDone }: { onDone: () => void }) {
     event.preventDefault();
     if (busy) return;
     const body = signupBody(form, language);
-    if (!body) return setError('checkForm');
+    if (!body) return setError(signupProblem(form) ?? 'checkForm');
     setBusy(true);
     setError(null);
     try {
