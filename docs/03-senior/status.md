@@ -125,6 +125,17 @@ Found by an end-to-end check and fixed.
 | First steps | Until the first crop, the Overview lists: start a crop, invite staff, add dealers and buyers |
 | Tried | Website tests; a new test number created a farm with 3 ponds locally. The Telugu words need a native speaker |
 
+## Pilot safety fixes (21 December 2026)
+
+From the [audit](audit-2026-12-21.md):
+
+- `occurredAt` must be a full date and time. Forms such as `20261221` passed the old check and became an invalid date.
+- A NUL character in a synced operation is rejected.
+- An operation that would fail the same way every time (bad data for the database, or a code fault on those values) is rejected with `server_error` and stays visible on the phone, so it no longer blocks later entries. Lost connections, timeouts and unknown errors are still sent again. Only the choice between the two is unit-tested; no real database fault of this kind was reproduced.
+- One number gets at most 20 code guesses in 24 hours, over all its codes; then no new code is sent. Successful sign-ins count too. Someone who knows a number can use this to keep its owner out for a day.
+- Removing a member cancels invitations still open to their number.
+- The audit log now also keeps farm, pond, product and dealer creation, crop start and stocking, water limits, task plans, and entries that replace another.
+
 ## R1a demo requirements
 
 | ID | State | What is missing or different |

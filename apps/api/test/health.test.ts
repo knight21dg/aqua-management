@@ -1,8 +1,10 @@
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Prisma } from '@prisma/client';
 import { otpSenderFromEnv } from '../src/modules/identity/otp.sender';
 import { loadConfig } from '../src/shared/config';
+import { alwaysFails } from '../src/shared/operation';
 import { startApp, testConfig } from './support';
 
 // None of these tests needs a database.
@@ -67,4 +69,13 @@ test('the console and test OTP senders are development only', () => {
     assert.throws(() => otpSenderFromEnv({ ...config, nodeEnv: 'production' }, { OTP_SENDER }), /development/);
   }
   assert.throws(() => otpSenderFromEnv({ ...config, nodeEnv: 'development' }, {}), /OTP_SENDER/);
+});
+
+test('only a failure that would repeat is given up on', () => {
+  const known = (code: string) => new Prisma.PrismaClientKnownRequestError('x', { code, clientVersion: '6' });
+  assert.ok(alwaysFails(known('P2020')));
+  assert.ok(alwaysFails(new TypeError('x')));
+  // A lost connection, a timeout, a missing table and anything unknown are sent again.
+  for (const code of ['P1001', 'P2021', 'P2024', 'P2028', 'P2034']) assert.ok(!alwaysFails(known(code)), code);
+  assert.ok(!alwaysFails(new Error('x')));
 });

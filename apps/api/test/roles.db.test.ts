@@ -332,6 +332,19 @@ describe('roles', () => {
     assert.deepEqual((await api.call('GET', '/me', { token: worker.signedIn })).body.companies, []);
   });
 
+  test('removing a person also cancels an invitation still open to them', async () => {
+    const b = await business();
+    const worker = await b.join('worker');
+    const again = await api.call('POST', '/invites', {
+      token: b.owner.token,
+      body: { mobile: worker.mobile, role: 'worker', scopes: company },
+    });
+    assert.equal(again.status, 201, JSON.stringify(again.body));
+    assert.equal((await api.call('DELETE', `/members/${worker.memberId}`, { token: b.owner.token })).status, 204);
+    const accepted = await api.call('POST', `/me/invites/${again.body.id}/accept`, { token: worker.signedIn });
+    assert.equal(accepted.status, 404);
+  });
+
   test('invitations: one use, for the number invited, and not after cancelling', async () => {
     const b = await business();
     const worker = await b.join('worker');
@@ -365,7 +378,7 @@ describe('roles', () => {
     await b.join('worker');
     const entries = (await api.call('GET', '/audit', { token: b.owner.token })).body.entries;
     const actions = entries.map((e: any) => e.action);
-    for (const action of ['member.invite', 'member.join', 'money.create', 'record.create']) assert.ok(actions.includes(action), action);
+    for (const action of ['member.invite', 'member.join', 'money.create', 'record.create', 'farm.create', 'pond.create', 'crop.start']) assert.ok(actions.includes(action), action);
     assert.ok(entries.every((e: any) => e.by.startsWith('+91')));
   });
 });

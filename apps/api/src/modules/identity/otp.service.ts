@@ -1,11 +1,13 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { CONFIG, Config } from '../../shared/config';
 import { AppError } from '../../shared/errors';
 import { PrismaService } from '../../shared/prisma.service';
 import { OTP_SENDER, OtpSender } from './otp.sender';
 
 const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
 
 @Injectable()
 export class OtpService {
@@ -35,7 +37,8 @@ export class OtpService {
       if (
         forMobile.length >= limits.maxPerMobilePerHour ||
         (latest !== undefined && now - latest < limits.resendCooldownSeconds * 1000) ||
-        (await tx.otpChallenge.count({ where: { ip, createdAt: { gt: since } } })) >= limits.maxPerIpPerHour
+        (await tx.otpChallenge.count({ where: { ip, createdAt: { gt: since } } })) >= limits.maxPerIpPerHour ||
+        (await this.guessesUsed(tx, mobile))
       ) {
         throw new AppError('OTP_TOO_MANY');
       }
@@ -64,6 +67,9 @@ export class OtpService {
 
   /** Consumes the code. Each guess is counted before it is compared. */
   async consume(mobile: string, code: string): Promise<void> {
+    // Over all codes of the number, so that asking for a new code does not give new guesses without end.
+    if (await this.guessesUsed(this.prisma, mobile)) throw new AppError('OTP_TOO_MANY');
+
     const challenge = await this.prisma.otpChallenge.findFirst({
       where: { mobile, consumedAt: null, expiresAt: { gt: new Date() } },
       orderBy: { createdAt: 'desc' },
@@ -85,6 +91,14 @@ export class OtpService {
       data: { consumedAt: new Date() },
     });
     if (used.count !== 1) throw new AppError('OTP_INVALID');
+  }
+
+  private async guessesUsed(db: Prisma.TransactionClient, mobile: string): Promise<boolean> {
+    const { _sum } = await db.otpChallenge.aggregate({
+      where: { mobile, createdAt: { gt: new Date(Date.now() - DAY_MS) } },
+      _sum: { attempts: true },
+    });
+    return (_sum.attempts ?? 0) >= this.config.otp.maxGuessesPerMobilePerDay;
   }
 
   private hash(mobile: string, code: string): string {

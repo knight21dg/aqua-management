@@ -227,6 +227,7 @@
   "reasonClosed": "The crop is already closed.",
   "reasonCorrected": "Someone else corrected this first.",
   "reasonActiveCrop": "This pond already has a crop.",
+  "reasonServerError": "The server could not save it. Enter it again; if it happens again, contact support.",
   "reasonOther": "The server did not accept it",
   "useThis": "Use this entry",
   "discard": "Discard",

@@ -1,8 +1,8 @@
 import { Prisma } from '@prisma/client';
-import { IsIn, IsISO8601, IsObject, IsOptional, IsUUID, Matches } from 'class-validator';
+import { IsIn, IsObject, IsOptional, IsUUID, Matches } from 'class-validator';
 import { logChange } from '../../shared/change-log';
 import { replacementsOf } from '../../shared/corrections';
-import { APPLIED, OpContext, Outcome, parse, Rejected, review, toDate } from '../../shared/operation';
+import { APPLIED, IsInstant, OpContext, Outcome, parse, Rejected, review, toDate } from '../../shared/operation';
 import { refreshAlerts } from '../alerts/alert.eval';
 import { closeCrop, reopenCrop } from '../crop/crop.ops';
 import {
@@ -60,7 +60,7 @@ class RecordCreate {
   @IsOptional() @IsUUID() farmId?: string;
   @IsIn(Object.keys(TYPES)) type!: string;
   @Matches(/^\d{4}-\d{2}-\d{2}$/) localDate!: string;
-  @IsISO8601() occurredAt!: string;
+  @IsInstant() occurredAt!: string;
   @IsOptional() @IsUUID() supersedesId?: string;
   /** Price of a harvest or a receipt; only from a user who may edit money. Validated by type.
    * A receipt without it is a delivery waiting for its price (money.price). */

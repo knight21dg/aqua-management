@@ -523,6 +523,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reasonActiveCrop => 'इस तालाब में पहले से फसल है।';
 
   @override
+  String get reasonServerError =>
+      'सर्वर इसे सहेज नहीं सका। इसे फिर से दर्ज करें; दोबारा ऐसा हो तो सहायता से संपर्क करें।';
+
+  @override
   String get reasonOther => 'सर्वर ने स्वीकार नहीं किया';
 
   @override

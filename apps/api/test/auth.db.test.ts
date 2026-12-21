@@ -69,6 +69,24 @@ describe('OTP login', () => {
     assert.equal((await verify(mobile, code)).status, 401);
   });
 
+  test('new codes do not give wrong guesses without end', async () => {
+    const limited = await startApp(testConfig({ maxGuessesPerMobilePerDay: 6 }));
+    try {
+      const mobile = randomMobile();
+      const post = () => limited.call('POST', '/auth/otp/send', { body: { mobile } });
+      const guess = (code: string) =>
+        limited.call('POST', '/auth/otp/verify', { body: { mobile, code, deviceId: 'test-device-1' } });
+      await post();
+      for (let i = 0; i < 5; i++) assert.equal((await guess(wrong(limited.codes.get(mobile)!))).status, 401);
+      assert.equal((await post()).status, 202);
+      assert.equal((await guess(wrong(limited.codes.get(mobile)!))).status, 401);
+      assert.equal((await guess(limited.codes.get(mobile)!)).status, 429);
+      assert.equal((await post()).status, 429);
+    } finally {
+      await limited.app.close();
+    }
+  });
+
   test('an expired code is refused', async () => {
     const mobile = randomMobile();
     await send(mobile);

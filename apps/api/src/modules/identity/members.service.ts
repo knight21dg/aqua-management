@@ -109,8 +109,14 @@ export class MembersService {
 
   remove(me: Tenant, userId: string, id: string) {
     return this.change(me, async (tx) => {
-      await this.member(tx, id);
+      const member = await this.member(tx, id);
       await tx.membership.update({ where: { id }, data: { revokedAt: new Date() } });
+      // An invitation still open to their number would let them straight back in.
+      const user = await tx.user.findUniqueOrThrow({ where: { id: member.userId } });
+      await tx.invite.updateMany({
+        where: { mobile: user.mobile, acceptedAt: null, cancelledAt: null },
+        data: { cancelledAt: new Date() },
+      });
       await this.keepAnOwner(tx);
       await audit(tx, me.tenantId, userId, 'member.remove', { id });
     });

@@ -17,6 +17,7 @@ export interface Config {
     resendCooldownSeconds: number;
     maxPerMobilePerHour: number;
     maxPerIpPerHour: number;
+    maxGuessesPerMobilePerDay: number;
   };
 }
 
@@ -27,7 +28,7 @@ export const DEFAULTS = {
   sessionTtlDays: 30,
   refreshGraceSeconds: 60,
   requestsPerMinutePerIp: 300,
-  otp: { ttlSeconds: 300, maxAttempts: 5, resendCooldownSeconds: 30, maxPerMobilePerHour: 5, maxPerIpPerHour: 30 },
+  otp: { ttlSeconds: 300, maxAttempts: 5, resendCooldownSeconds: 30, maxPerMobilePerHour: 5, maxPerIpPerHour: 30, maxGuessesPerMobilePerDay: 20 },
 } as const;
 
 function required(env: NodeJS.ProcessEnv, name: string): string {

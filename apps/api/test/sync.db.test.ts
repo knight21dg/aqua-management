@@ -89,6 +89,21 @@ describe('sync', () => {
     assert.deepEqual((await f.pull(first.cursor)).changes, []);
   });
 
+  test('a value the database cannot store is rejected, and what follows still arrives', async () => {
+    const f = await farm();
+    const crop = f.startCrop();
+    await f.send(crop.op);
+    const results = await f.send(
+      f.record(crop.id, 'mortality', { count: 1 }, { occurredAt: '20261221' }),
+      f.record(crop.id, 'mortality', { count: 2 }, { occurredAt: '2026-W01' }),
+      f.record(crop.id, 'mortality', { count: 3, note: 'a\u0000b' }),
+      f.record(crop.id, 'feed', feed),
+    );
+    assert.deepEqual(results.map((r) => r.status), ['rejected', 'rejected', 'rejected', 'applied']);
+    assert.deepEqual(results[0]!.fields, ['occurredAt']);
+    assert.equal((await f.all('record')).length, 1);
+  });
+
   test('the same batch sent three times creates one set of records', async () => {
     const f = await farm();
     const crop = f.startCrop();

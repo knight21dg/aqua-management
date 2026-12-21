@@ -1,8 +1,8 @@
-import { IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Length, Matches, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, Min } from 'class-validator';
 import { Prisma } from '@prisma/client';
 import { logChange } from '../../shared/change-log';
 import { replacementsOf } from '../../shared/corrections';
-import { APPLIED, OpContext, Outcome, parse, Rejected, review, toDate } from '../../shared/operation';
+import { APPLIED, IsInstant, OpContext, Outcome, parse, Rejected, review, toDate } from '../../shared/operation';
 
 const MAX_PAISE = 1_000_000_000_000;
 
@@ -90,7 +90,7 @@ class MoneyCreate {
   @IsOptional() @IsUUID() cropId?: string;
   @IsIn(['expense', 'expected_price', 'dealer_payment']) type!: string;
   @Matches(/^\d{4}-\d{2}-\d{2}$/) localDate!: string;
-  @IsISO8601() occurredAt!: string;
+  @IsInstant() occurredAt!: string;
   @IsOptional() @IsUUID() supersedesId?: string;
 }
 

@@ -524,6 +524,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get reasonActiveCrop => 'ఈ చెరువులో ఇప్పటికే పంట ఉంది.';
 
   @override
+  String get reasonServerError =>
+      'సర్వర్ దీన్ని సేవ్ చేయలేకపోయింది. మళ్లీ నమోదు చేయండి; మళ్లీ జరిగితే సహాయాన్ని సంప్రదించండి.';
+
+  @override
   String get reasonOther => 'సర్వర్ అంగీకరించలేదు';
 
   @override

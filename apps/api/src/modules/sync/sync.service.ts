@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { Auth } from '../../shared/access';
 import { audit } from '../../shared/audit';
 import { lockTenant } from '../../shared/change-log';
-import { OpContext, Outcome, Rejected } from '../../shared/operation';
+import { alwaysFails, hasNul, OpContext, Outcome, Rejected } from '../../shared/operation';
 import { packOfOperation } from '../../shared/packs';
 import { PrismaService } from '../../shared/prisma.service';
 import { withTenant } from '../../shared/tenancy';
@@ -54,8 +54,12 @@ export const OPERATIONS: Record<string, Handler> = {
   'alert.ack': alertAck,
 };
 
-/** Kept in the audit log: money, removals, decisions on held entries, closing or reopening, and who saw an alert. */
-const AUDITED = /^(money\.|party\.|alert\.|record\.(void|accept|reject|verify)|crop\.(close|reopen|recost))/;
+/**
+ * Kept in the audit log, besides anything that carries a price or replaces another entry: money, set-up,
+ * water limits and task plans, removals, decisions on held entries, and who saw an alert.
+ */
+const AUDITED =
+  /^((money|party|alert|crop|farm|pond|product|dealer|settings|plan)\.|record\.(void|accept|reject|verify))/;
 
 export interface Operation {
   opId: string;
@@ -104,14 +108,15 @@ export class SyncService {
       return await attempt(async (tx) => {
         const handler = Object.hasOwn(OPERATIONS, op.type) ? OPERATIONS[op.type] : undefined;
         const may = handler ? await allowed(tx, me, userId, op.type, op.data) : null;
+        if (hasNul(op.data)) throw new Rejected('invalid', ['data']);
         if (!handler || may === null) throw new Rejected('unknown_operation');
         if (!may) throw new Rejected('forbidden');
         const company = await tx.tenant.findUniqueOrThrow({ where: { id: tenantId } });
         const pack = packOfOperation(op.type, op.data);
         if (!(await packsFor(tx, company)).some((p) => p.pack === pack && p.on)) throw new Rejected('pack_off');
         const outcome = await handler({ tx, tenantId, userId }, op.data);
-        const money = (op.data as { money?: unknown } | null)?.money !== undefined;
-        if (money || AUDITED.test(op.type)) {
+        const { money, supersedesId } = (op.data ?? {}) as { money?: unknown; supersedesId?: unknown };
+        if (money !== undefined || supersedesId !== undefined || AUDITED.test(op.type)) {
           await audit(tx, tenantId, userId, op.type, { data: op.data, outcome: outcome.status });
         }
         return outcome;
@@ -124,6 +129,11 @@ export class SyncService {
         // For example an id already used by another company.
         this.logger.warn(`Operation rejected by a database constraint (${error.code})`);
         rejection = { status: 'rejected', reason: 'conflict' };
+      } else if (alwaysFails(error)) {
+        // Sending it again would hold back every later entry on the phone. It is rejected and stays visible there.
+        const { name, code } = error as { name: string; code?: string };
+        this.logger.error(`Operation ${op.opId} (${op.type}) cannot be applied: ${name} ${code ?? ''}`);
+        rejection = { status: 'rejected', reason: 'server_error' };
       } else {
         // Possibly temporary: fail the request so that the phone sends it again.
         throw error;

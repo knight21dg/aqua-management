@@ -1084,6 +1084,12 @@ abstract class AppLocalizations {
   /// **'This pond already has a crop.'**
   String get reasonActiveCrop;
 
+  /// No description provided for @reasonServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not save it. Enter it again; if it happens again, contact support.'**
+  String get reasonServerError;
+
   /// No description provided for @reasonOther.
   ///
   /// In en, this message translates to:

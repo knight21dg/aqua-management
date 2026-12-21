@@ -525,6 +525,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reasonActiveCrop => 'This pond already has a crop.';
 
   @override
+  String get reasonServerError =>
+      'The server could not save it. Enter it again; if it happens again, contact support.';
+
+  @override
   String get reasonOther => 'The server did not accept it';
 
   @override
