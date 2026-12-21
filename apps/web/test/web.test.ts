@@ -148,6 +148,9 @@ test('typed amounts become whole numbers of the smallest unit, or nothing', () =
 test('a new company is sent only when it is complete, with pond sizes in square metres', () => {
   assert.equal(parseArea('1', 'acre'), 4046.86);
   assert.equal(parseArea('2,5', 'cent'), 101.17);
+  assert.equal(parseArea('1 acre', 'acre'), 4046.86);
+  assert.equal(parseArea('50 cents', 'cent'), 2023.43);
+  assert.equal(parseArea('50 cents', 'acre'), null);
   for (const bad of ['', 'abc', '0', '-1', 'Infinity', '1e3', '300']) assert.equal(parseArea(bad, 'acre'), null, bad);
   const form: SignupForm = { company: ' Ravi Aqua ', types: ['shrimp_farm'], farm: 'Main', species: 'vannamei', count: '2', unit: 'm2', size: '100', sizes: { 1: '250' } };
   assert.deepEqual(signupBody(form, 'en'), {

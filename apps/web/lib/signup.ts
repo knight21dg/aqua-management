@@ -9,9 +9,16 @@ const FARM_TYPES = ['shrimp_farm', 'fish_farm'];
 
 export const isFarming = (types: readonly string[]) => types.some((t) => FARM_TYPES.includes(t));
 
+/** Words people type after the number. Only those of the chosen unit: "50 cents" must never be read as 50 acres. */
+const UNIT_WORDS: Record<AreaUnit, RegExp> = {
+  acre: /\s*(acres?|ac|ఎకరం|ఎకరాలు)\.?$/i,
+  cent: /\s*(cents?|సెంట్లు)\.?$/i,
+  m2: /\s*(m2|m²|sq\.? ?m)\.?$/i,
+};
+
 /** Square metres to two places, or null if the text is not a usable pond size. */
 export function parseArea(input: string, unit: AreaUnit): number | null {
-  const text = input.trim().replace(',', '.');
+  const text = input.trim().replace(UNIT_WORDS[unit], '').replace(',', '.');
   if (!/^\d+(\.\d*)?$|^\.\d+$/.test(text)) return null;
   const m2 = Math.round(Number(text) * AREA_UNITS[unit] * 100) / 100;
   return m2 >= 1 && m2 <= 1_000_000 ? m2 : null;
