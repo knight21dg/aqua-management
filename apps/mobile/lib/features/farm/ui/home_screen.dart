@@ -491,7 +491,7 @@ class _PondCard extends StatelessWidget {
         [
           '${text.cultureDay} ${s.doc ?? '—'}',
           if (s.abwG != null) '${number(s.abwG!)} g',
-          if (oxygen != null) 'DO $oxygen (${water!['localDate']})',
+          if (oxygen != null) 'DO ${short(oxygen)} (${water!['localDate']})',
         ].join(' · '),
       );
       lines.add('${text.fedToday}: ${kg(fed)} kg');

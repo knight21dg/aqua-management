@@ -351,7 +351,7 @@
   },
   "waterAlerts": "Water alerts",
   "noAlerts": "All recent readings are within range",
-  "alertCount": "{count} water alerts",
+  "alertCount": "{count, plural, =1{1 water alert} other{{count} water alerts}}",
   "@alertCount": {
     "placeholders": {
       "count": {

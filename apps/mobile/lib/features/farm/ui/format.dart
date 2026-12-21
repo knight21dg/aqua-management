@@ -119,7 +119,7 @@ String describe(
       '${text.checkTray} ${data['mealNo']}: ${trayName(text, data['result'] as String)}',
     'water' => [
       text.water,
-      if (data['doMgL'] != null) 'DO ${data['doMgL']}',
+      if (data['doMgL'] != null) 'DO ${short(data['doMgL'] as num)}',
       if (data['ph'] != null) 'pH ${data['ph']}',
       if (data['tempC'] != null) '${data['tempC']} °C',
       if (data['salinityPpt'] != null) '${data['salinityPpt']} ppt',
@@ -155,3 +155,7 @@ String describe(
     _ => '${entry['type']}',
   };
 }
+
+/// A measured value without the tail of a binary fraction: 5.199999999999999 is shown as 5.2.
+num short(num value) =>
+    value is int ? value : num.parse(value.toStringAsFixed(2));

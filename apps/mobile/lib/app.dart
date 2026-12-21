@@ -29,6 +29,7 @@ class AquaFlowApp extends ConsumerWidget {
     });
     return MaterialApp(
       navigatorKey: _navigator,
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       locale: ref.watch(localeProvider),
       localizationsDelegates: AppLocalizations.localizationsDelegates,

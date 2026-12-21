@@ -34,11 +34,13 @@ export class OtpService {
         select: { createdAt: true },
       });
       const latest = forMobile[0]?.createdAt.getTime();
+      // The fixed test code is public, so limits would protect nothing and only get in the way of a demonstration.
       if (
-        forMobile.length >= limits.maxPerMobilePerHour ||
+        !this.sender.fixedCode &&
+        (forMobile.length >= limits.maxPerMobilePerHour ||
         (latest !== undefined && now - latest < limits.resendCooldownSeconds * 1000) ||
         (await tx.otpChallenge.count({ where: { ip, createdAt: { gt: since } } })) >= limits.maxPerIpPerHour ||
-        (await this.guessesUsed(tx, mobile))
+        (await this.guessesUsed(tx, mobile)))
       ) {
         throw new AppError('OTP_TOO_MANY');
       }
@@ -94,6 +96,7 @@ export class OtpService {
   }
 
   private async guessesUsed(db: Prisma.TransactionClient, mobile: string): Promise<boolean> {
+    if (this.sender.fixedCode) return false;
     const { _sum } = await db.otpChallenge.aggregate({
       where: { mobile, createdAt: { gt: new Date(Date.now() - DAY_MS) } },
       _sum: { attempts: true },

@@ -1579,7 +1579,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} water alerts'**
+  /// **'{count, plural, =1{1 water alert} other{{count} water alerts}}'**
   String alertCount(int count);
 
   /// No description provided for @alertLow.

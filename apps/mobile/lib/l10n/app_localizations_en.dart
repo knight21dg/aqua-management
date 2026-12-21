@@ -790,7 +790,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String alertCount(int count) {
-    return '$count water alerts';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count water alerts',
+      one: '1 water alert',
+    );
+    return '$_temp0';
   }
 
   @override
