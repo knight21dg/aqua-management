@@ -479,7 +479,7 @@ void main() {
     await tapKey(tester, 'save');
     await back(tester);
 
-    expect(find.text('1 water alerts'), findsOneWidget);
+    expect(find.text('1 water alert'), findsOneWidget);
     expect(find.text('Watch'), findsOneWidget);
 
     // The farm sets its own limits: ammonia now has one.

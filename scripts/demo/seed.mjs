@@ -10,7 +10,12 @@ const STAFF = [
   ['9000000002', 'manager'],
   ['9000000003', 'worker'],
   ['9000000004', 'accountant'],
+  ['9000000005', 'supervisor'],
+  ['9000000006', 'technician'],
+  ['9000000007', 'storekeeper'],
 ];
+// These work at one farm; the others see the whole company.
+const FARM_STAFF = ['supervisor', 'worker', 'technician'];
 
 async function call(method, path, { body, token, headers } = {}) {
   const res = await fetch(API + path, {
@@ -34,10 +39,34 @@ const at = (ago, hour) => {
   return new Date(Math.min(moment.getTime(), Date.now())).toISOString();
 };
 
+// Staff are invited by the owner and join by signing in. Someone who has already joined is left alone.
+async function addStaff(token, farmId) {
+  for (const [mobile, role] of STAFF) {
+    const person = await login(mobile);
+    const me = await call('GET', '/me', { token: person.accessToken });
+    if (me.companies.length) continue;
+    const scopes = FARM_STAFF.includes(role) ? [{ kind: 'farm', targetId: farmId }] : [{ kind: 'company' }];
+    const invite = await call('POST', '/invites', { token, body: { mobile, role, scopes } });
+    await call('POST', `/me/invites/${invite.id}/accept`, { token: person.accessToken });
+  }
+}
+
+function printAccounts() {
+  console.log(`  owner       ${OWNER}`);
+  for (const [mobile, role] of STAFF) console.log(`  ${role.padEnd(11)} ${mobile}`);
+}
+
 const owner = await login(OWNER);
 const existing = await call('GET', '/me', { token: owner.accessToken });
 if (existing.companies.length) {
-  console.log('Sample data is already there. Nothing changed.');
+  const sample = existing.companies.find((c) => c.name.endsWith('(sample)'));
+  if (sample) {
+    const { accessToken } = await call('POST', '/auth/tenants/switch', { token: owner.accessToken, body: { tenantId: sample.tenantId ?? sample.id } });
+    const page = await call('GET', '/sync/pull?cursor=0', { token: accessToken });
+    await addStaff(accessToken, page.changes.find((c) => c.entity === 'farm').data.id);
+    console.log('Sample data is already there. Any missing staff were added. Sign in with code 123456:');
+    printAccounts();
+  }
   process.exit(0);
 }
 
@@ -199,14 +228,7 @@ op('money.create', {
 });
 await send();
 
-// Staff are invited by the owner and join by signing in.
-for (const [mobile, role] of STAFF) {
-  const scopes = role === 'worker' ? [{ kind: 'farm', targetId: farmId }] : [{ kind: 'company' }];
-  const invite = await call('POST', '/invites', { token, body: { mobile, role, scopes } });
-  const person = await login(mobile);
-  await call('POST', `/me/invites/${invite.id}/accept`, { token: person.accessToken });
-}
+await addStaff(token, farmId);
 
 console.log('Sample data loaded. Sign in with code 123456:');
-console.log(`  owner       ${OWNER}`);
-for (const [mobile, role] of STAFF) console.log(`  ${role.padEnd(11)} ${mobile}`);
+printAccounts();

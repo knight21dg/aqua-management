@@ -184,6 +184,8 @@ void main() {
   test('pond sizes convert to square metres', () {
     expect(parseArea('1', AreaUnit.acre), 4046.86);
     expect(parseArea('2,5', AreaUnit.cent), 101.17);
+    expect(parseArea('1 acre', AreaUnit.acre), 4046.86);
+    expect(parseArea('50 cents', AreaUnit.acre), isNull);
     expect(parseArea('500', AreaUnit.squareMetre), 500);
     for (final bad in ['', 'abc', '0', '-1', 'NaN', 'Infinity', '300']) {
       expect(parseArea(bad, AreaUnit.acre), isNull, reason: bad);

@@ -16,6 +16,11 @@ The code is **123456** for every number.
 | 9000000002 | Manager | Ponds, crops, entries, stock; no money |
 | 9000000003 | Pond worker | Today's entries for the farm; no money |
 | 9000000004 | Accountant | Money and prices |
+| 9000000005 | Supervisor | Ponds, entries, corrections, stock, tasks; no money |
+| 9000000006 | Technician | Ponds and entries; no money |
+| 9000000007 | Storekeeper | Ponds and stock; no money |
+
+Partner and dealer sign-ins shown in the design screens are not built yet.
 
 ## How to explain it
 
@@ -47,7 +52,7 @@ The set-up screen asks for:
 3. **Ponds and crops**: three running crops and one finished crop with its profit.
 4. **Money**: cost by category, profit per pond, what is owed to the feed dealer.
 5. **Stock**: feed in store and what each pond used.
-6. **Team**: four people with different roles. Sign in as the worker to show that money is hidden.
+6. **Team**: seven people with different roles. Sign in as the worker to show that money is hidden.
 7. Switch the language to **తెలుగు**.
 8. On the phone: add a feed entry, then press Refresh on the website to show it arriving.
 
