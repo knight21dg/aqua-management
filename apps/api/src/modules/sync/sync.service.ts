@@ -163,7 +163,8 @@ export class SyncService {
         access: {
           role: me.role,
           permissions: me.permissions,
-          key: `${me.permissions.join(' ')}|${me.scope.key()}`,
+          // The leading number goes up when rows gain a field, so that phones fetch what they already hold again.
+          key: `2|${me.permissions.join(' ')}|${me.scope.key()}`,
         },
         changes: [...wanted].flatMap(([key, c]) => {
           const data = rows.get(key);

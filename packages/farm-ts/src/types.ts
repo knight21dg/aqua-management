@@ -42,6 +42,8 @@ export interface Fact {
   /** Why the server holds a row whose status is "review", or why an entry was refused. */
   reviewReason?: string | null;
   createdBy?: string | null;
+  /** Who made it, as colleagues see them. Absent on an entry not yet sent. */
+  author?: { name: string | null; role: string | null; ref: string } | null;
   /** When a supervisor checked it. */
   verifiedAt?: string | null;
 }

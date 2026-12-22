@@ -305,7 +305,12 @@ class _ActiveCrop extends StatelessWidget {
         for (final (kind, entry) in entries)
           ListTile(
             title: Text(describe(text, entry, ws.repo)),
-            subtitle: Text(entry['localDate'] as String),
+            subtitle: Text(
+              [
+                entry['localDate'] as String,
+                ?authorOf(text, entry),
+              ].join(' · '),
+            ),
             trailing: !removable(kind, entry)
                 ? null
                 : IconButton(

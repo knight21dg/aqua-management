@@ -67,6 +67,7 @@ class AttentionScreen extends StatelessWidget {
                           describe(text, entry, ws.repo),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
+                        if (authorOf(text, entry) case final by?) Text(by),
                         Text(reason(entry['reviewReason'] as String?)),
                         Wrap(
                           spacing: 8,

@@ -1,6 +1,22 @@
 import { Prisma } from '@prisma/client';
 import { fromDate } from '../../shared/operation';
 
+/**
+ * Who made an entry, as colleagues may see it: the name if one is known, else the role with the last four digits of the
+ * number. The whole number stays with those who manage staff. Someone since removed is still named.
+ */
+async function authors(tx: Prisma.TransactionClient, ids: string[]) {
+  const userId = { in: [...new Set(ids)] };
+  const members = await tx.membership.findMany({ where: { userId }, select: { userId: true, roleKey: true } });
+  const users = await tx.user.findMany({ where: { id: userId }, select: { id: true, name: true, mobile: true } });
+  return new Map(
+    users.map((u) => [
+      u.id,
+      { name: u.name, role: members.find((m) => m.userId === u.id)?.roleKey ?? null, ref: u.mobile.slice(-4) },
+    ]),
+  );
+}
+
 /** Loads rows and shapes them for the phone. Keys are "entity:id". */
 export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string) => string[]) {
   const rows = new Map<string, object>();
@@ -35,7 +51,11 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
       frozenStock: c.frozenStock,
     });
   }
+  const records = await tx.factRecord.findMany(where('record'));
+  const moneyRows = await tx.moneyRecord.findMany(where('money'));
+  const authorOf = await authors(tx, [...records, ...moneyRows].map((r) => r.createdBy));
   const fact = (r: {
+    createdBy: string;
     id: string;
     cropId: string | null;
     type: string;
@@ -55,8 +75,9 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
     supersedesId: r.supersedesId,
     status: r.status,
     reviewReason: r.reviewReason,
+    author: authorOf.get(r.createdBy) ?? null,
   });
-  for (const r of await tx.factRecord.findMany(where('record'))) {
+  for (const r of records) {
     rows.set(`record:${r.id}`, {
       ...fact(r),
       farmId: r.farmId,
@@ -119,7 +140,7 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
   for (const s of await tx.farmSettings.findMany({ where: { farmId: { in: ids('settings') } } })) {
     rows.set(`settings:${s.farmId}`, { id: s.farmId, farmId: s.farmId, ...(s.data as object) });
   }
-  for (const r of await tx.moneyRecord.findMany(where('money'))) {
+  for (const r of moneyRows) {
     rows.set(`money:${r.id}`, { ...fact(r), recordId: r.recordId });
   }
   return rows;

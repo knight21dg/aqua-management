@@ -426,6 +426,7 @@ class TeamBody extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Text(describe(text, t.record!, ws.repo)),
+                  if (authorOf(text, t.record!) case final by?) Text(by),
                   Text(_status(text, t)),
                   const SizedBox(height: 12),
                   Row(

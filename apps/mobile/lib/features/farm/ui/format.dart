@@ -1,3 +1,4 @@
+import '../../auth/ui/invites.dart' show roleName;
 import '../../../l10n/app_localizations.dart';
 import '../data/repository.dart';
 
@@ -99,6 +100,15 @@ String trayName(AppLocalizations text, String key) => switch (key) {
 };
 
 /// One line describing a saved entry.
+/// "Pond worker ··0003", or the person's name; null for an entry not yet sent.
+String? authorOf(AppLocalizations text, Map<String, dynamic> entry) {
+  final author = entry['author'] as Map?;
+  if (author == null) return null;
+  final role = author['role'] as String?;
+  return author['name'] as String? ??
+      '${role == null ? '' : roleName(text, role)} ··${author['ref']}'.trim();
+}
+
 String describe(
   AppLocalizations text,
   Map<String, dynamic> entry, [

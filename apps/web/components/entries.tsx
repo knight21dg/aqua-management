@@ -85,10 +85,21 @@ export function useDescribe() {
   };
 }
 
+/** "Worker ··0003", or the person's name; empty when not known. */
+export function useAuthor() {
+  const { t } = useView();
+  return (r: Fact): string => {
+    const a = r.author;
+    if (!a) return '';
+    return a.name ?? `${a.role ? (t(`role_${a.role}` as Key) ?? a.role) : ''} ··${a.ref}`.trim();
+  };
+}
+
 export function Entries({ cropId, file }: { cropId: string; file: string }) {
   const { t } = useView();
   const { data } = useFarmData();
   const describe = useDescribe();
+  const author = useAuthor();
   const [type, setType] = useState('');
   // Newest first.
   const entries = [...data.records(cropId)].reverse();
@@ -99,6 +110,7 @@ export function Entries({ cropId, file }: { cropId: string; file: string }) {
     { key: 'date', label: t('date'), render: (r) => r.localDate, csv: (r) => r.localDate },
     { key: 'type', label: t('type'), render: (r) => typeName(r.type), csv: (r) => typeName(r.type) },
     { key: 'details', label: t('details'), render: (r) => <span className="detail">{describe(r)}</span>, csv: describe },
+    { key: 'by', label: t('enteredBy'), render: author, csv: author },
   ];
 
   return (

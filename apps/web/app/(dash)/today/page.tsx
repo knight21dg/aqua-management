@@ -4,7 +4,7 @@ import { DayTask, Fact, TaskState } from '@aquaflow/farm';
 import { AddEntry, CheckEntry, ENTRY_TYPES, EntryType, SayWhy } from '../../../components/actions';
 import { useFarmData } from '../../../components/data';
 import { PondName, useNames } from '../../../components/domain';
-import { useDescribe } from '../../../components/entries';
+import { useAuthor, useDescribe } from '../../../components/entries';
 import { Badge, Card, Column, DataTable, PageHead, Section, Tone } from '../../../components/ui';
 import { useView } from '../../../components/view';
 import { useWork } from '../../../components/work';
@@ -19,6 +19,7 @@ export default function Today() {
   const { tasks, checks } = useWork();
   const names = useNames();
   const describe = useDescribe();
+  const author = useAuthor();
 
   const taskName = ({ plan }: DayTask) => {
     const type = t(`e_${plan.type}` as Key);
@@ -33,7 +34,7 @@ export default function Today() {
         <span className="time">{task.plan.time}</span>
         <span className="what">
           <strong>{about}</strong>
-          {task.record && <small>{describe(task.record)}</small>}
+          {task.record && <small>{[describe(task.record), author(task.record)].filter(Boolean).join(' · ')}</small>}
           {task.refused && <small className="short-cost">{t('wasRefused', { reason: task.refused })}</small>}
           {task.delayReason && <small>{t('delayGiven', { reason: task.delayReason })}</small>}
         </span>
@@ -77,6 +78,7 @@ export default function Today() {
     },
     { key: 'type', label: t('type'), render: typeName, csv: typeName },
     { key: 'details', label: t('details'), render: (r) => <span className="detail">{describe(r)}</span>, csv: describe },
+    { key: 'by', label: t('enteredBy'), render: author, csv: author },
   ];
 
   return (

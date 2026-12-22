@@ -3,7 +3,7 @@
 import { Fact, Money } from '@aquaflow/farm';
 import { Decide } from '../../../components/actions';
 import { useFarmData } from '../../../components/data';
-import { useDescribe } from '../../../components/entries';
+import { useAuthor, useDescribe } from '../../../components/entries';
 import { PageHead } from '../../../components/ui';
 import { useView } from '../../../components/view';
 import { rupees, rupeesExact } from '../../../lib/format';
@@ -13,6 +13,7 @@ export default function Review() {
   const { t } = useView();
   const { data, farmId, can } = useFarmData();
   const describe = useDescribe();
+  const author = useAuthor();
 
   /** The farm and the place of a held row, found through its crop, store or record. */
   const place = (row: Fact | Money) => {
@@ -68,7 +69,7 @@ export default function Review() {
                     <strong>
                       {type} · {where}
                     </strong>
-                    <small>{what}</small>
+                    <small>{[what, author(row)].filter(Boolean).join(' · ')}</small>
                     {reason && <small className="short-cost">{reason}</small>}
                   </span>
                   <span />
