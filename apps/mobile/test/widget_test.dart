@@ -315,6 +315,31 @@ void main() {
     });
   });
 
+  testWidgets('a waiting entry is sent by itself once the network returns', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua')
+      ..addPond('Pond 1', 4046.86);
+    await open(tester);
+    await signIn(tester);
+
+    server.offline = true;
+    await tapKey(tester, 'pond-card-Pond 1');
+    await tapKey(tester, 'start-crop');
+    await type(tester, 'count', '100000');
+    await tapKey(tester, 'save');
+    await back(tester);
+    expect(server.ops, isEmpty);
+
+    server.offline = false;
+    await tester.pump(const Duration(seconds: 31));
+    await settle(tester);
+    expect(server.ops.single['type'], 'crop.start');
+    expect(find.text('All sent'), findsOneWidget);
+  });
+
   testWidgets('buy feed on credit, feed from stock and pay the dealer', (
     tester,
   ) async {

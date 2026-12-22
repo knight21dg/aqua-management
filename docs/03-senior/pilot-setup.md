@@ -39,6 +39,27 @@ Tasks 2, 3, 4 and 6 can start now.
 
 For 2 farms, send the APK directly; no Play Store listing is needed. If Play is used later, a personal developer account must first run a closed test with 12 testers for 14 days; an organisation account is reported to be exempt.
 
+## Backup and restore
+
+Both need `MIGRATION_DATABASE_URL` (the owner, a superuser) and PostgreSQL's programs on the path, or `PG_BIN` naming their folder.
+
+```
+node scripts/ops/backup.mjs                                  # BACKUP_DIR, BACKUP_KEEP_DAYS (14)
+node scripts/ops/restore.mjs <file.dump> aquaflow_restored   # always into a new database
+```
+
+Run the backup on a schedule and copy its folder off the server. The files hold every company's data. The application role must exist before a restore.
+
+## Signing key for Android
+
+Create the key once, keep a second copy, and never commit it:
+
+```
+keytool -genkeypair -v -keystore upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Put `upload.jks` in `apps/mobile/android/`, and beside it `key.properties` with `storeFile=upload.jks`, `storePassword`, `keyAlias=upload` and `keyPassword`. A release build also needs `--dart-define=API_URL=https://…/api/v1`.
+
 ## Before handing it to a farm
 
 - Sign in, add ponds, invite a worker, record a day without network, then sync.

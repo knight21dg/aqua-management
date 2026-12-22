@@ -18,6 +18,8 @@ export interface Config {
     maxPerMobilePerHour: number;
     maxPerIpPerHour: number;
     maxGuessesPerMobilePerDay: number;
+    /** Codes sent to all numbers together in 24 hours: a ceiling on the SMS bill. */
+    maxSendsPerDay: number;
   };
 }
 
@@ -28,7 +30,7 @@ export const DEFAULTS = {
   sessionTtlDays: 30,
   refreshGraceSeconds: 60,
   requestsPerMinutePerIp: 300,
-  otp: { ttlSeconds: 300, maxAttempts: 5, resendCooldownSeconds: 30, maxPerMobilePerHour: 5, maxPerIpPerHour: 30, maxGuessesPerMobilePerDay: 20 },
+  otp: { ttlSeconds: 300, maxAttempts: 5, resendCooldownSeconds: 30, maxPerMobilePerHour: 5, maxPerIpPerHour: 30, maxGuessesPerMobilePerDay: 20, maxSendsPerDay: 2000 },
 } as const;
 
 function required(env: NodeJS.ProcessEnv, name: string): string {
@@ -51,8 +53,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!Number.isInteger(hops) || hops < 0) throw new Error('TRUST_PROXY_HOPS must be a whole number');
   const limit = Number(env.RATE_LIMIT_PER_MINUTE ?? DEFAULTS.requestsPerMinutePerIp);
   if (!Number.isInteger(limit) || limit < 1) throw new Error('RATE_LIMIT_PER_MINUTE must be a whole number above 0');
+  const daily = Number(env.SMS_DAILY_LIMIT ?? DEFAULTS.otp.maxSendsPerDay);
+  if (!Number.isInteger(daily) || daily < 1) throw new Error('SMS_DAILY_LIMIT must be a whole number above 0');
   return {
     ...DEFAULTS,
+    otp: { ...DEFAULTS.otp, maxSendsPerDay: daily },
     requestsPerMinutePerIp: limit,
     nodeEnv: env.NODE_ENV ?? 'production',
     databaseUrl: required(env, 'DATABASE_URL'),

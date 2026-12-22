@@ -1,5 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common';
-import type { Response } from 'express';
+import { randomUUID } from 'node:crypto';
+import type { Request, Response } from 'express';
 
 // Telugu text needs review by a native speaker.
 const MESSAGES = {
@@ -17,6 +18,7 @@ const MESSAGES = {
   CONFLICT: { status: 409, en: 'This request was already used.', te: 'ఈ అభ్యర్థన ఇప్పటికే వాడబడింది.' },
   NOT_FOUND: { status: 404, en: 'Not found.', te: 'కనబడలేదు.' },
   BAD_REQUEST: { status: 400, en: 'The request could not be read.', te: 'అభ్యర్థనను చదవలేకపోయాము.' },
+  UNAVAILABLE: { status: 503, en: 'The service is not ready. Try again shortly.', te: 'సేవ సిద్ధంగా లేదు. కొద్దిసేపటి తర్వాత ప్రయత్నించండి.' },
   INTERNAL: { status: 500, en: 'Something went wrong. Try again.', te: 'ఏదో పొరపాటు జరిగింది. మళ్లీ ప్రయత్నించండి.' },
 } as const;
 
@@ -49,6 +51,8 @@ export class ErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger('Error');
 
   catch(error: unknown, host: ArgumentsHost) {
+    const request = host.switchToHttp().getRequest<Request>();
+    let requestId: string | undefined;
     let code: ErrorCode = 'INTERNAL';
     let fields: string[] = [];
     let status: number | undefined;
@@ -64,14 +68,18 @@ export class ErrorFilter implements ExceptionFilter {
       code = 'BAD_REQUEST';
     } else {
       // The message may contain values from the request, so only the error type and stack frames are logged.
-      const e = error as Error;
-      this.logger.error(`${e?.name}\n${e?.stack?.split('\n').filter((l) => l.startsWith('    at ')).join('\n')}`);
+      // The id is returned to the caller, so that a report from a farmer can be matched to this line. The route is the
+      // pattern, not the address, which could hold an id.
+      const e = error as Error & { code?: unknown };
+      requestId = randomUUID();
+      const stack = e?.stack?.split('\n').filter((l) => l.startsWith('    at ')).join('\n');
+      this.logger.error(`${requestId} ${request.method} ${request.route?.path ?? ''} ${e?.name} ${typeof e?.code === 'string' ? e.code : ''}\n${stack}`);
     }
 
     const m = MESSAGES[code];
-    host
-      .switchToHttp()
-      .getResponse<Response>()
+    const response = host.switchToHttp().getResponse<Response>();
+    if (requestId) response.setHeader('x-request-id', requestId);
+    response
       .status(status ?? m.status)
       .json({ code, message: { te: m.te, en: m.en }, fields });
   }

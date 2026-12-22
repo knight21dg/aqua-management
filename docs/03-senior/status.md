@@ -196,8 +196,8 @@ Corrections that keep history (part of OPS-13), review queue for conflicting ent
 
 - **Rest of R1b:** push and WhatsApp alerts, reports and PDF or Excel export, teams, branch scope, custom roles, audit screen, billing and support access for the super admin.
 - **R2, R3:** as listed in [traceability](traceability.md). On the web: schedules and doses, offline saving, dealer view and billing.
-- **Security and operations:** PIN lock, remote logout, background sync, photo upload, backups, deployment, monitoring.
-- **Sync limits:** sync runs when the app opens, after a save and on request. The home screen reads all records of each active crop, which has not been measured at 50 ponds on a 2 GB phone.
+- **Security and operations:** PIN lock, remote logout, sync while the app is closed, photo upload, scheduled off-server backups, deployment, monitoring.
+- **Sync limits:** sync runs when the app opens, after a save, on request and, while the app is on screen, by itself. The home screen reads all records of each active crop, which has not been measured at 50 ponds on a 2 GB phone.
 
 ## Open decisions that affect built code
 

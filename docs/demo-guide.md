@@ -58,7 +58,7 @@ The set-up screen asks for:
 
 ## The Android app
 
-The installable file is `%USERPROFILE%\aquaflow-demo\AquaFlow-demo.apk`. It is a test build and connects to this computer at `192.168.1.9`.
+The installable file for a phone is `%USERPROFILE%\aquaflow-demo\AquaFlow-small.apk` (use `AquaFlow-small-oldphone.apk` if the phone is 32-bit). It is a test build and connects to this computer at `192.168.1.9`. To build it again: `flutter build apk --profile --split-per-abi --dart-define=API_URL=http://192.168.1.9:3100/api/v1`.
 
 - The phone and the computer must be on the same Wi-Fi.
 - Windows may block the phone. When Windows asks about Node.js, allow access. If it never asks and the phone cannot connect, add an inbound rule for port 3100 in Windows Defender Firewall.

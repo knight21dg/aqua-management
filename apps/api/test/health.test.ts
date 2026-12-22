@@ -18,6 +18,18 @@ test('GET /api/v1/health is public', async () => {
   }
 });
 
+test('readiness fails, without detail, when the database is unreachable', async () => {
+  const { app, call } = await startApp({ ...testConfig(), databaseUrl: 'postgresql://x:y@127.0.0.1:1/none' });
+  try {
+    assert.equal((await call('GET', '/health')).status, 200);
+    const res = await call('GET', '/health/ready');
+    assert.equal(res.status, 503);
+    assert.equal(res.body.code, 'UNAVAILABLE');
+  } finally {
+    await app.close();
+  }
+});
+
 test('protected routes refuse a missing or forged token', async () => {
   const { app, call } = await startApp();
   try {

@@ -40,7 +40,8 @@ export class OtpService {
         (forMobile.length >= limits.maxPerMobilePerHour ||
         (latest !== undefined && now - latest < limits.resendCooldownSeconds * 1000) ||
         (await tx.otpChallenge.count({ where: { ip, createdAt: { gt: since } } })) >= limits.maxPerIpPerHour ||
-        (await this.guessesUsed(tx, mobile)))
+        (await this.guessesUsed(tx, mobile)) ||
+        (await tx.otpChallenge.count({ where: { createdAt: { gt: new Date(now - DAY_MS) } } })) >= limits.maxSendsPerDay)
       ) {
         throw new AppError('OTP_TOO_MANY');
       }

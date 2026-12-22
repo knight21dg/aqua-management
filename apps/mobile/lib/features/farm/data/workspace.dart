@@ -8,6 +8,7 @@ import '../../../core/local_db.dart';
 import '../../../core/store.dart';
 import '../../auth/data/session_controller.dart';
 import '../../auth/domain/session_state.dart';
+import 'auto_sync.dart';
 import 'demo.dart';
 import 'repository.dart';
 import 'sync_engine.dart';
@@ -83,7 +84,11 @@ final workspaceProvider = FutureProvider<Workspace>((ref) async {
     repo,
     onExpired: () => ref.read(sessionProvider.notifier).expired(),
   );
-  ref.onDispose(engine.stop);
+  final auto = AutoSync(engine, pending: () => db.pendingCount);
+  ref.onDispose(() {
+    auto.dispose();
+    engine.stop();
+  });
   engine.sync();
   return Workspace(repo, engine);
 }, retry: (_, _) => null);
