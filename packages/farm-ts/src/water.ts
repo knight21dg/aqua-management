@@ -18,7 +18,11 @@ export const PARAMETERS = [
 
 export type ParameterKey = (typeof PARAMETERS)[number]['key'];
 
-/** Defaults from the developer document, to be confirmed by an aqua technician. */
+/**
+ * Starting limits, to be confirmed by an aqua technician. Ammonia (total) and nitrite follow Tamil Nadu
+ * Agricultural University's shrimp pond table; the rest are from the developer document. Salinity and
+ * alkalinity have none: what is safe differs from site to site, so the farm sets them.
+ */
 export const DEFAULT_LIMITS: Limits = {
   doMin: 4,
   doCritical: 3,
@@ -27,6 +31,8 @@ export const DEFAULT_LIMITS: Limits = {
   phSwing: 0.5,
   tempMin: 26,
   tempMax: 32,
+  ammoniaMax: 1,
+  nitriteMax: 1,
   transparencyMin: 30,
   transparencyMax: 45,
 };

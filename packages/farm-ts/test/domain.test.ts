@@ -10,6 +10,7 @@ import {
   Dataset,
   dayTasks,
   dealerDues,
+  deathAlerts,
   toCheck,
   demoChanges,
   expiringPurchases,
@@ -431,4 +432,33 @@ test('call and WhatsApp links are made only for a stored mobile number', () => {
   assert.deepEqual(contactLinks('+919876543210'), { call: 'tel:+919876543210', whatsapp: 'https://wa.me/919876543210' });
   for (const bad of [undefined, null, '', '9876543210', '+915876543210', '+9198765432100', '+91 98765 43210'])
     assert.equal(contactLinks(bad), null, String(bad));
+});
+
+/** One stocked pond of 100,000 with the given deaths, by date. */
+const losses = (...days: [string, number][]) =>
+  new Dataset([
+    { entity: 'farm', data: { id: 'f', name: 'f' } },
+    { entity: 'pond', data: { id: 'p', farmId: 'f', name: 'p', areaM2: 4000 } },
+    { entity: 'crop', data: { id: 'c', pondId: 'p', species: 'vannamei', status: 'stocked', startDate: '2026-11-01', stockingDate: '2026-11-01', plCount: 100_000 } },
+    ...days.map(([localDate, count], i) => ({
+      entity: 'record',
+      data: { id: `m${i}`, cropId: 'c', type: 'mortality', localDate, occurredAt: `${localDate}T06:00:00Z`, status: 'active', data: { count } },
+    })),
+  ] as Change[]);
+const severity = (...days: [string, number][]) => deathAlerts(losses(...days), today).map((a) => a.severity);
+
+test('deaths: a heavy day raises an alert, an ordinary one does not', () => {
+  assert.deepEqual(severity(['2026-11-30', 0], [today, 400]), []);
+  assert.deepEqual(severity(['2026-11-30', 0], [today, 600]), ['warning']);
+  assert.deepEqual(severity(['2026-11-30', 0], [today, 1_000]), ['critical']);
+  assert.deepEqual(severity(['2026-11-30', 0], [today, 300], [today, 300]), ['warning'], 'two counts of one day are added');
+});
+
+test('deaths: a count covers the days since the last, up to three; a good day does not hide yesterday', () => {
+  assert.deepEqual(severity(['2026-11-29', 0], [today, 900]), [], 'two days of 0.45%');
+  assert.deepEqual(severity(['2026-11-02', 0], [today, 1_600]), ['warning'], 'a month without a count still counts as three days');
+  assert.deepEqual(severity(['2026-11-29', 0], ['2026-11-30', 1_200], [today, 0]), ['critical']);
+  assert.deepEqual(severity(['2026-11-28', 0], ['2026-11-29', 5_000], [today, 0]), [], 'older than yesterday');
+  const [alert] = attentionList(losses(['2026-11-30', 0], [today, 1_200]), [], today).filter((i) => i.kind === 'deaths');
+  assert.deepEqual([alert!.priority, alert!.pondId, alert!.cropId], ['urgent', 'p', 'c']);
 });

@@ -66,6 +66,7 @@ function Account() {
       {open && (
         <div id="account" className="panel">
           <p className="note">{t('yourRole', { role: roleName(t, role) })}</p>
+          <Link href="/settings">{t('navSettings')}</Link>
           <ViewControls />
           <button
             type="button"

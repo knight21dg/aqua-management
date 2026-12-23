@@ -1,6 +1,7 @@
 /** What the owner has to act on, and the state of each pond and store. See web-dashboard.md §6. */
 import type { CropView } from './compare';
 import { byText, Dataset } from './dataset';
+import { DeathAlert, deathAlerts } from './deaths';
 import { dealerBalance, expiringPurchases } from './ledger';
 import type { StockBook } from './stock';
 import type { Dealer, Fact, Farm, Money, Pond } from './types';
@@ -21,6 +22,7 @@ interface Where {
 export type AttentionItem = Where &
   (
     | { kind: 'water'; alert: WaterAlert }
+    | { kind: 'deaths'; alert: DeathAlert }
     | { kind: 'review'; id: string; entry: 'record' | 'money'; type: string; date: string; reason: string | null }
     | { kind: 'noEntry' }
     | { kind: 'expiry'; id: string; productId: string; expiryDate: string; batchNo: string | null; expired: boolean }
@@ -28,7 +30,7 @@ export type AttentionItem = Where &
     | { kind: 'unbought' }
   );
 
-const KINDS: AttentionItem['kind'][] = ['water', 'review', 'noEntry', 'expiry', 'stockCost', 'unbought'];
+const KINDS: AttentionItem['kind'][] = ['water', 'deaths', 'review', 'noEntry', 'expiry', 'stockCost', 'unbought'];
 
 /**
  * Everything waiting for the owner, most pressing first. `views` holds every crop; a `farmId` of '' means
@@ -52,6 +54,15 @@ export function attentionList(
       kind: 'water',
       priority: alert.severity === 'critical' ? 'urgent' : 'important',
       ...atPond(alert.pondId, data.activeCrop(alert.pondId)?.id ?? null),
+      alert,
+    });
+  }
+
+  for (const alert of deathAlerts(data, today)) {
+    items.push({
+      kind: 'deaths',
+      priority: alert.severity === 'critical' ? 'urgent' : 'important',
+      ...atPond(alert.pondId, alert.cropId),
       alert,
     });
   }

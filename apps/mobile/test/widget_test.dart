@@ -504,23 +504,24 @@ void main() {
     await tapKey(tester, 'save');
     await back(tester);
 
-    expect(find.text('1 water alert'), findsOneWidget);
+    // Ammonia has a starting limit of 1.
+    expect(find.text('2 water alerts'), findsOneWidget);
     expect(find.text('Watch'), findsOneWidget);
 
-    // The farm sets its own limits: ammonia now has one.
+    // The farm sets its own limits.
     await tapKey(tester, 'limits-Main farm');
     await type(tester, 'reminder', '25:00');
     await tapKey(tester, 'save');
     expect(find.text('Enter the time as HH:MM'), findsOneWidget);
     await type(tester, 'reminder', '');
-    await type(tester, 'ammoniaMax', '1');
+    await type(tester, 'ammoniaMax', '1.5');
     await tapKey(tester, 'save');
     expect(reminders.current, isEmpty);
     expect(find.text('2 water alerts'), findsOneWidget);
 
     await tapKey(tester, 'alerts');
     expect(find.text('Dissolved oxygen (mg/L) 3.5, below 4'), findsOneWidget);
-    expect(find.text('Ammonia (mg/L) 2, above 1'), findsOneWidget);
+    expect(find.text('Ammonia (mg/L) 2, above 1.5'), findsOneWidget);
     await back(tester);
 
     // A newer reading within range clears the alert.

@@ -12,10 +12,10 @@ import { alertAck } from '../alerts/alert.ops';
 import { packsFor } from '../company/company.packs';
 import { cropClose, cropRecost, cropReopen, cropStart, cropStock } from '../crop/crop.ops';
 import { recordAccept, recordCreate, recordVoid } from '../entries/entry.ops';
-import { farmCreate, pondCreate } from '../farm/farm.ops';
+import { farmCreate, farmUpdate, pondCreate, pondUpdate } from '../farm/farm.ops';
 import { settingsSave } from '../farm/settings.ops';
 import { moneyAccept, moneyCreate, moneyPrice, moneyVoid } from '../finance/money.ops';
-import { dealerCreate, productCreate } from '../inventory/inventory.ops';
+import { dealerCreate, productCreate, productUpdate } from '../inventory/inventory.ops';
 import { partyCreate, partyHide, partyShow, partyUpdate } from '../party/party.ops';
 import { planRemove, planSave, recordReject, recordVerify } from '../tasks/task.ops';
 import { allowed } from './authorize';
@@ -28,6 +28,9 @@ type Handler = (context: OpContext, data: unknown) => Promise<Outcome>;
 export const OPERATIONS: Record<string, Handler> = {
   'farm.create': farmCreate,
   'pond.create': pondCreate,
+  'farm.update': farmUpdate,
+  'pond.update': pondUpdate,
+  'product.update': productUpdate,
   'settings.save': settingsSave,
   'crop.start': cropStart,
   'crop.stock': cropStock,

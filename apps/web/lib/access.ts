@@ -29,6 +29,13 @@ export const PAGES: Page[] = [
   { href: '/', farm: true, label: 'navHome', group: 'grpMonitor', open: () => true },
   { href: '/today', farm: true, label: 'navToday', group: 'grpWork', open: (can) => can('entry.create') || can('entry.correct') },
   { href: '/review', farm: true, label: 'navReview', group: 'grpWork', open: (can) => can('entry.correct') || can('money.edit') },
+  {
+    href: '/alerts',
+    farm: true,
+    label: 'navAlerts',
+    group: 'grpWork',
+    open: (can) => can('entry.create') || can('entry.correct') || can('farm.manage') || can('task.manage'),
+  },
   { href: '/setup', farm: true, label: 'navSetup', group: 'grpWork', open: (can) => can('crop.manage') || can('farm.manage') },
   { href: '/ponds', farm: true, label: 'navPonds', group: 'grpCompare', open: money },
   { href: '/crops', farm: true, label: 'navCrops', group: 'grpCompare', open: money },
@@ -37,7 +44,9 @@ export const PAGES: Page[] = [
   { href: '/parties', label: 'navParties', group: 'grpBusiness', open: money },
   { href: '/stock', label: 'navStock', group: 'grpBusiness', open: (can) => can('stock.manage') || can('money.view') },
   { href: '/team', label: 'navTeam', group: 'grpBusiness', open: (can) => can('staff.manage') },
+  { href: '/history', label: 'navHistory', group: 'grpBusiness', open: (can) => can('audit.view') },
   { href: '/company', label: 'navCompany', group: 'grpBusiness', open: () => true },
+  { href: '/settings', label: 'navSettings', group: 'grpBusiness', open: () => true },
 ];
 
 const shown = (page: Page, packs: readonly string[]) => !page.farm || packs.includes(FARM_PACK);

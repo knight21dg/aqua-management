@@ -174,6 +174,8 @@ function useSentence() {
     switch (item.kind) {
       case 'water':
         return t('saWater', { what: alertText(item.alert), date: item.alert.date });
+      case 'deaths':
+        return t('saDeaths', { n: number(item.alert.count), percent: item.alert.percent, date: item.alert.date });
       case 'review':
         return [
           t('saReview', { type: known(`e_${item.type}`) ?? t('e_other'), date: item.date }),

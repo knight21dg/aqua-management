@@ -12,9 +12,10 @@ import {
 } from '@aquaflow/farm';
 import { useState } from 'react';
 import { Bars } from '../../../components/charts';
-import { AddDealer, AddExpense, PayDealer } from '../../../components/actions';
+import { AddDealer, AddExpense, ChangeMoney, PayDealer, SetPrice, useMayChange } from '../../../components/actions';
 import { useFarmData } from '../../../components/data';
 import { DuesStat, Figure, PondName, useMeasureName, useNames, useUnits } from '../../../components/domain';
+import { useAuthor } from '../../../components/entries';
 import { Card, Choice, Column, DataTable, PageHead, Select, Stat, Stats } from '../../../components/ui';
 import { useView } from '../../../components/view';
 import { bare, forCsv, rupees } from '../../../lib/format';
@@ -25,6 +26,8 @@ type Stage = 'running' | 'closed' | 'all';
 export default function MoneyPage() {
   const { t } = useView();
   const { data, stock, views, today } = useFarmData();
+  const author = useAuthor();
+  const mayChange = useMayChange();
   const names = useNames();
   const measureName = useMeasureName();
   const { head, metricHead } = useUnits();
@@ -103,6 +106,28 @@ export default function MoneyPage() {
     },
   ];
 
+  const changeColumn = (rows: Money[], about: (m: Money) => string): Column<Money>[] =>
+    rows.some((m) => mayChange('money', m))
+      ? [{ key: 'change', label: t('action'), fixed: true, render: (m) => <ChangeMoney row={m} about={about(m)} /> }]
+      : [];
+  const ledger = dealer ? dealerEntries(data, dealer) : [];
+
+  // Newest first, of the chosen farm.
+  const cropOf = (m: Money) => views.find((v) => v.crop.id === m.cropId);
+  const expenses = data.activeMoney.filter((m) => m.type === 'expense' && cropOf(m)).reverse();
+  const category = (m: Money) => t(`c_${m.data.category}` as Key);
+  const note = (m: Money) => (m.data.note as string | undefined) ?? '';
+  const spent = (m: Money) => m.data.amountPaise as number;
+  const expenseColumns: Column<Money>[] = [
+    { key: 'date', label: t('date'), render: (m) => m.localDate, csv: (m) => m.localDate },
+    { key: 'pond', label: t('pond'), render: (m) => <PondName pond={cropOf(m)!.pond} href={`/crops/${m.cropId}`} />, csv: (m) => names.crop(cropOf(m)!) },
+    { key: 'category', label: t('category'), render: category, csv: category },
+    { key: 'amount', label: head(t('amount'), 'paise'), align: 'right', render: (m) => bare('paise', spent(m)), csv: (m) => spent(m) / 100 },
+    { key: 'note', label: t('note'), render: note, csv: note },
+    { key: 'by', label: t('enteredBy'), render: author, csv: author },
+    ...changeColumn(expenses, (m) => `${cropOf(m)!.pond.name} · ${category(m)} · ${rupees(spent(m))} · ${m.localDate}`),
+  ];
+
   const incomplete = (list: CropView[]) => list.some((v) => v.summary.costIncomplete);
 
   return (
@@ -110,6 +135,7 @@ export default function MoneyPage() {
       <PageHead title={t('navMoney')}>
         <AddExpense />
         <PayDealer />
+        <SetPrice />
         <AddDealer />
       </PageHead>
 
@@ -163,6 +189,10 @@ export default function MoneyPage() {
         />
       </Card>
 
+      <Card title={t('expenses')} note={t('expensesNote')}>
+        <DataTable columns={expenseColumns} rows={expenses} rowKey={(m) => m.id} file={`expenses-${today}`} limit={10} empty={t('noExpenses')} />
+      </Card>
+
       <div className="two">
         <Card title={t('dealers')} note={t('h_dues')}>
           <DataTable columns={dealerColumns} rows={dues.dealers} rowKey={(d) => d.dealer.id} file={`dealers-${today}`} empty={t('noDealers')} />
@@ -177,8 +207,8 @@ export default function MoneyPage() {
             />
             <div className="entries">
               <DataTable
-                columns={ledgerColumns}
-                rows={dealerEntries(data, dealer)}
+                columns={[...ledgerColumns, ...changeColumn(ledger, (m) => `${kind(m)} · ${data.nameOf('dealer', dealer)} · ${rupees(Math.abs(paise(m)))} · ${m.localDate}`)]}
+                rows={ledger}
                 rowKey={(m) => m.id}
                 file={`ledger-${data.nameOf('dealer', dealer)}-${today}`}
               />

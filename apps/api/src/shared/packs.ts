@@ -97,6 +97,7 @@ export function packOfOperation(type: string, data: unknown): Pack {
     case 'money.void':
     case 'money.accept':
     case 'product.create':
+    case 'product.update':
     case 'dealer.create':
       return 'core';
     default:

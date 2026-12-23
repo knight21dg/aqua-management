@@ -3,6 +3,7 @@ export * from './dataset';
 export * from './stock';
 export * from './summary';
 export * from './water';
+export * from './deaths';
 export * from './ledger';
 export * from './compare';
 export * from './overview';

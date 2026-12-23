@@ -112,6 +112,15 @@ export class AuthService {
     await this.prisma.session.updateMany({ where: { id: sessionId, revokedAt: null }, data: { revokedAt: new Date() } });
   }
 
+  /** Every phone and browser of this person, this one too. */
+  async logoutEverywhere(userId: string) {
+    await this.prisma.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+  }
+
+  async rename(userId: string, name: string) {
+    await this.prisma.user.update({ where: { id: userId }, data: { name: name.trim() } });
+  }
+
   async profile(userId: string) {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },

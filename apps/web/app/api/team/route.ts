@@ -23,6 +23,10 @@ export const POST = (request: NextRequest) =>
       const scope = kind === 'company' ? { kind } : { kind, targetId };
       return withSession((token) => api('/invites', { method: 'POST', body: { mobile, role, scopes: [scope] }, token }));
     }
+    if (action === 'change' && UUID.test(id!)) {
+      const scope = kind === 'company' ? { kind } : { kind, targetId };
+      return withSession((token) => api(`/members/${id}`, { method: 'PATCH', body: { role, scopes: [scope] }, token }));
+    }
     if ((action === 'remove' || action === 'cancel') && UUID.test(id!)) {
       const path = `${action === 'remove' ? '/members' : '/invites'}/${id}`;
       return withSession((token) => api(path, { method: 'DELETE', token }));

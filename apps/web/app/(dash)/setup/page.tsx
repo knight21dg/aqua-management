@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AddFarm, AddPond, RecordStocking, StartCrop } from '../../../components/crop-actions';
 import { useFarmData } from '../../../components/data';
 import { useNames } from '../../../components/domain';
+import { EditFarm, EditPond } from '../../../components/manage-actions';
 import { Card, PageHead } from '../../../components/ui';
 import { useView } from '../../../components/view';
 import { decimals2 } from '../../../lib/format';
@@ -34,6 +35,7 @@ export default function Setup() {
         </span>
         <span />
         <span className="buttons">
+          <EditPond pond={pond} />
           {crop ? (
             <>
               <RecordStocking crop={crop} pondName={name} />
@@ -60,6 +62,7 @@ export default function Setup() {
             {ponds.length ? <ol className="tasks">{ponds.map(row)}</ol> : <p className="empty">{t('noPondsHere')}</p>}
             <div className="buttons">
               <AddPond farm={farm} />
+              <EditFarm farm={farm} />
             </div>
           </Card>
         );

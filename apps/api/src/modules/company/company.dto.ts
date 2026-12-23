@@ -24,6 +24,13 @@ export class BranchDto {
   name!: string;
 }
 
+export class CompanyNameDto {
+  @IsString()
+  @Length(1, 100)
+  @Matches(/\S/)
+  name!: string;
+}
+
 export class AdminCompanyDto {
   @IsOptional()
   @IsIn(['free', 'standard', 'pro', 'dealer'])

@@ -16,7 +16,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Bars, Lines, Series } from '../../../../components/charts';
-import { AddEntry } from '../../../../components/actions';
+import { AddEntry, SetPrice } from '../../../../components/actions';
+import { AddDose, RecostCrop, SetSurvival } from '../../../../components/manage-actions';
 import { CloseCrop, RecordHarvest, RecordStocking, ReopenCrop } from '../../../../components/crop-actions';
 import { useFarmData } from '../../../../components/data';
 import {
@@ -201,8 +202,12 @@ export default function CropPage() {
             <>
               <AddEntry type="feed" cropId={crop.id} />
               <AddEntry type="water" cropId={crop.id} />
+              <AddEntry type="check_tray" cropId={crop.id} />
               <AddEntry type="mortality" cropId={crop.id} />
               <AddEntry type="sampling" cropId={crop.id} />
+              <AddDose crop={crop} pondName={pond.name} />
+              <SetSurvival crop={crop} pondName={pond.name} />
+              <SetPrice crop={crop} about={pond.name} />
               <RecordHarvest crop={crop} pondName={pond.name} />
             </>
           )}
@@ -212,6 +217,7 @@ export default function CropPage() {
       {summary.closed && (
         <div className="buttons no-print">
           <ReopenCrop crop={crop} pondName={pond.name} />
+          <RecostCrop crop={crop} />
         </div>
       )}
 

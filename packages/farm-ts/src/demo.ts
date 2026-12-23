@@ -117,6 +117,8 @@ export function demoChanges(today: string): Change[] {
     if (options.lastDo) {
       const critical = options.lastDo < 3;
       const date = addDays(start, lengthDays);
+      // A night without oxygen is followed by deaths in the morning.
+      if (critical) fact('mortality', date, { count: Math.round(stocked * 0.03), symptoms: 'Found at the edge after low oxygen' }, cropId);
       changes.push({
         entity: 'alert',
         data: {

@@ -1,6 +1,6 @@
-import { Body, Controller, Get, HttpCode, Ip, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Ip, Patch, Post } from '@nestjs/common';
 import { Auth, CurrentAuth, Public, SignedIn } from '../../shared/access';
-import { RefreshDto, SendOtpDto, SwitchTenantDto, VerifyOtpDto } from './auth.dto';
+import { NameDto, RefreshDto, SendOtpDto, SwitchTenantDto, VerifyOtpDto } from './auth.dto';
 import { AuthService } from './auth.service';
 import { OtpService } from './otp.service';
 
@@ -49,8 +49,23 @@ export class AuthController {
   }
 
   @SignedIn()
+  @Post('auth/logout-all')
+  @HttpCode(204)
+  logoutAll(@CurrentAuth() me: Auth) {
+    return this.auth.logoutEverywhere(me.userId);
+  }
+
+  @SignedIn()
   @Get('me')
   me(@CurrentAuth() me: Auth) {
     return this.auth.profile(me.userId);
+  }
+
+  /** A person names only themself. */
+  @SignedIn()
+  @Patch('me')
+  @HttpCode(204)
+  rename(@Body() body: NameDto, @CurrentAuth() me: Auth) {
+    return this.auth.rename(me.userId, body.name);
   }
 }

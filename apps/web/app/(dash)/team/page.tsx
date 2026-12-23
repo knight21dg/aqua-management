@@ -123,6 +123,27 @@ export default function TeamPage() {
       label: t('action'),
       render: (m) =>
         m.you ? null : (
+          <span className="buttons">
+          <ActionButton
+            label={t('changeMember')}
+            title={`${t('changeMember')} · ${person(m)}`}
+            note={t('changeMemberNote', { person: person(m) })}
+            fields={[
+              { name: 'role', label: t('role'), kind: 'select', options: roleChoices, value: m.role },
+              {
+                name: 'place',
+                label: t('worksAt'),
+                kind: 'select',
+                options: placeChoices,
+                value: `${m.scopes[0]?.kind}:${m.scopes[0]?.targetId ?? ''}`,
+              },
+            ]}
+            build={({ role, place }) => {
+              const [kind, targetId] = (place as string).split(':') as [string, string];
+              if (role === 'owner' && kind !== 'company') return { field: 'place', error: t('ownerEverything') };
+              return change({ action: 'change', id: m.id, role: role as string, kind, targetId });
+            }}
+          />
           <ActionButton
             label={t('remove')}
             title={t('removeMember')}
@@ -130,6 +151,7 @@ export default function TeamPage() {
             submit={t('removeMember')}
             build={() => change({ action: 'remove', id: m.id })}
           />
+          </span>
         ),
     },
   ];

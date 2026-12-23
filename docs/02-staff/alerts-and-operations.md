@@ -15,7 +15,8 @@ Alerts are worked out on the phone from the latest reading of each value (today 
 - Quiet hours apply to all but critical.
 - Offline manual reading: the phone shows red and speaks the alert immediately; server alerts follow on sync, marked with reading time. Do not phone anyone about a reading older than a set age (proposed 60 minutes).
 - Latency target (proposed wording for NFR-11): 95% of critical alerts handed to the push provider within 60 s of **server receipt**. Handset delivery depends on network and battery settings; measure it separately.
-- Default limits from DEV §6, to be confirmed: DO ≥ 4.0 mg/L (warning below 4.0 for 10 min, critical below 3.0 at once), pH 7.5–8.5 with daily swing under 0.5, temperature 26–32 °C, transparency 30–45 cm. Salinity, ammonia, nitrite and alkalinity are unset.
+- Default limits from DEV §6, to be confirmed: DO ≥ 4.0 mg/L (warning below 4.0 for 10 min, critical below 3.0 at once), pH 7.5–8.5 with daily swing under 0.5, temperature 26–32 °C, transparency 30–45 cm. Total ammonia and nitrite start at a highest of 1 mg/L (Tamil Nadu Agricultural University's shrimp pond table, written for black tiger; confirm for vannamei). Salinity and alkalinity are unset, and the website says so.
+- Deaths (website only): 0.5% of the pond a day is important, 1% is urgent; a count covers the days since the last one, up to three. No source sets these; an aqua technician is to confirm them. They are worked out on screen, so nobody is messaged.
 
 ## Operations
 

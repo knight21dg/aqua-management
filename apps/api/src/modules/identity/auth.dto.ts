@@ -42,3 +42,10 @@ export class SwitchTenantDto {
   @IsUUID()
   tenantId!: string;
 }
+
+export class NameDto {
+  @IsString()
+  @Length(1, 80)
+  @Matches(/\S/)
+  name!: string;
+}

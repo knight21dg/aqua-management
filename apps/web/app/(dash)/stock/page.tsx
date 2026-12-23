@@ -2,7 +2,8 @@
 
 import { addDays, expiringPurchases, Fact, PondUse, pondUse, StockLine, stockTotals } from '@aquaflow/farm';
 import { useState } from 'react';
-import { AddDelivery, AddPrice, AddProduct, IssueStock } from '../../../components/actions';
+import { AddDelivery, AddPrice, AddProduct, ChangeEntry, IssueStock, useMayChange } from '../../../components/actions';
+import { RenameProduct } from '../../../components/manage-actions';
 import { useFarmData } from '../../../components/data';
 import { PondName, useNames, useQuantity, useUnits } from '../../../components/domain';
 import { Badge, Card, Column, DataTable, PageHead, Select, Stat, Stats, Tone } from '../../../components/ui';
@@ -172,6 +173,11 @@ export default function Stock() {
     ...(can('money.edit') ? [{ key: 'price', label: t('action'), render: (r: Fact) => <AddPrice record={r} about={about(r)} /> }] : []),
   ];
 
+  const mayChange = useMayChange();
+  const changeColumns: Column<Fact>[] = deliveries.some((r) => mayChange('record', r))
+    ? [{ key: 'change', label: t('action'), fixed: true, render: (r) => <ChangeEntry record={r} about={about(r)} /> }]
+    : [];
+
   const from = period === '0' ? '' : addDays(today, -Number(period));
   const count = (label: Key, n: number, help: string) => <Stat label={t(label)} value={number(n)} help={help} />;
 
@@ -194,6 +200,20 @@ export default function Stock() {
           <DataTable columns={waitingColumns} rows={unpriced} rowKey={(r) => r.id} file={`waiting-for-price-${today}`} />
         </Card>
       )}
+      {can('stock.manage') && data.products.length > 0 && (
+        <Card title={t('products')}>
+          <ul className="plain">
+            {data.products.map((p) => (
+              <li key={p.id} className="table-actions">
+                <span>
+                  {p.name} <small>{t(`pt_${p.type}` as Key)}</small>
+                </span>
+                <RenameProduct product={p} />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <Card title={t('stockNow')}>
         <DataTable
           columns={moneyOnly(stockColumns)}
@@ -204,7 +224,7 @@ export default function Stock() {
       </Card>
       <Card title={t('deliveries')}>
         <DataTable
-          columns={deliveryColumns}
+          columns={[...deliveryColumns, ...changeColumns]}
           rows={deliveries}
           rowKey={(r) => r.id}
           file={`deliveries-${today}`}

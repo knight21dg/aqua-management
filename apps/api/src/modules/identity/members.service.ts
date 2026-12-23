@@ -98,7 +98,7 @@ export class MembersService {
 
   update(me: Tenant, userId: string, id: string, input: MemberDto) {
     return this.change(me, async (tx) => {
-      await this.member(tx, id);
+      await this.mayManage(tx, me, id);
       const scopes = await this.check(tx, me, input.role, input.scopes);
       await tx.membership.update({ where: { id }, data: { roleKey: input.role } });
       await this.replaceScopes(tx, me.tenantId, id, scopes);
@@ -109,7 +109,7 @@ export class MembersService {
 
   remove(me: Tenant, userId: string, id: string) {
     return this.change(me, async (tx) => {
-      const member = await this.member(tx, id);
+      const member = await this.mayManage(tx, me, id);
       await tx.membership.update({ where: { id }, data: { revokedAt: new Date() } });
       // An invitation still open to their number would let them straight back in.
       const user = await tx.user.findUniqueOrThrow({ where: { id: member.userId } });
@@ -155,6 +155,7 @@ export class MembersService {
         entries: rows.map((r) => ({
           at: r.at.toISOString(),
           by: users.find((u) => u.id === r.userId)?.mobile ?? '',
+          name: users.find((u) => u.id === r.userId)?.name ?? null,
           action: r.action,
           detail: r.detail,
         })),
@@ -173,6 +174,19 @@ export class MembersService {
   private async member(tx: Tx, id: string) {
     const member = await tx.membership.findFirst({ where: { id, revokedAt: null } });
     if (!member) throw new AppError('NOT_FOUND');
+    return member;
+  }
+
+  /** Only someone who could have given a member their role and places may change or remove them. */
+  private async mayManage(tx: Tx, me: Tenant, id: string) {
+    const member = await this.member(tx, id);
+    const scopes = await tx.memberScope.findMany({ where: { membershipId: id } });
+    await this.check(
+      tx,
+      me,
+      member.roleKey,
+      scopes.map((s) => ({ kind: s.kind, targetId: s.targetId ?? undefined })),
+    );
     return member;
   }
 

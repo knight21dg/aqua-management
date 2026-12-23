@@ -1,6 +1,6 @@
-import { Body, Controller, Get, HttpCode, Post, Put } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Put } from '@nestjs/common';
 import { Auth, CurrentAuth, Member, RequirePermission } from '../../shared/access';
-import { BranchDto, BusinessTypesDto, PackSwitchDto } from './company.dto';
+import { BranchDto, BusinessTypesDto, CompanyNameDto, PackSwitchDto } from './company.dto';
 import { CompanyService } from './company.service';
 
 @Controller('company')
@@ -11,6 +11,13 @@ export class CompanyController {
   @Get()
   view(@CurrentAuth() me: Auth) {
     return this.company.view(me.tenant!);
+  }
+
+  @RequirePermission('company.manage')
+  @Patch()
+  @HttpCode(204)
+  rename(@Body() body: CompanyNameDto, @CurrentAuth() me: Auth) {
+    return this.company.rename(me.tenant!, me.userId, body.name);
   }
 
   @RequirePermission('company.manage')

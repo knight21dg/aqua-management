@@ -24,9 +24,9 @@ const parameters = [
   Parameter('transparencyCm', min: 'transparencyMin', max: 'transparencyMax'),
 ];
 
-/// Defaults from the developer document, to be confirmed by an aqua
-/// technician. Salinity, ammonia, nitrite and alkalinity have none until a
-/// local technician sets them.
+/// Starting limits, to be confirmed by an aqua technician; the same as
+/// packages/farm-ts/src/water.ts. Salinity and alkalinity have none until the
+/// farm sets them, because what is safe differs from site to site.
 const defaultLimits = <String, num>{
   'doMin': 4.0,
   'doCritical': 3.0,
@@ -35,6 +35,8 @@ const defaultLimits = <String, num>{
   'phSwing': 0.5,
   'tempMin': 26,
   'tempMax': 32,
+  'ammoniaMax': 1,
+  'nitriteMax': 1,
   'transparencyMin': 30,
   'transparencyMax': 45,
 };

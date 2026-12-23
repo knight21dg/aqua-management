@@ -34,6 +34,13 @@ export class CompanyService {
     });
   }
 
+  rename(me: Tenant, userId: string, name: string) {
+    return this.change(me, async (tx) => {
+      await tx.tenant.update({ where: { id: me.tenantId }, data: { name: name.trim() } });
+      await audit(tx, me.tenantId, userId, 'company.name', { name: name.trim() });
+    });
+  }
+
   switchPack(me: Tenant, userId: string, pack: Pack, enabled: boolean) {
     return this.change(me, async (tx, company) => {
       const state = (await packsFor(tx, company)).find((p) => p.pack === pack)!;

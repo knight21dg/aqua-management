@@ -45,6 +45,13 @@ async function needOf(tx: Prisma.TransactionClient, userId: string, op: string, 
   switch (op) {
     case 'farm.create':
       return need('company', 'farm.manage');
+    case 'farm.update':
+      return need(atFarm(id(data.id)), 'farm.manage');
+    case 'pond.update': {
+      const at = await atPond(tx, id(data.id));
+      // Changing a pond is the farm's set-up, as adding one is.
+      return need(typeof at === 'object' ? { farmId: at.farmId } : at, 'farm.manage');
+    }
     case 'pond.create':
     case 'settings.save':
       return need(atFarm(id(data.farmId)), 'farm.manage');
@@ -113,6 +120,7 @@ async function needOf(tx: Prisma.TransactionClient, userId: string, op: string, 
       return need(row.cropId ? await atCrop(tx, row.cropId) : 'company', 'money.edit');
     }
     case 'product.create':
+    case 'product.update':
       return need('anywhere', 'stock.manage');
     case 'dealer.create':
     case 'party.create':

@@ -1,7 +1,7 @@
 'use client';
 
 /** The changes each role can make. Each is offered only to those who may; the server checks again. */
-import { DayTask, Fact, Money, Pond, PARAMETERS } from '@aquaflow/farm';
+import { Crop, DayTask, Fact, Money, Pond, PARAMETERS } from '@aquaflow/farm';
 import { mayDecide } from '../lib/access';
 import type { Key } from '../lib/i18n';
 import { fact, newId, op, Op, optional } from '../lib/ops';
@@ -40,11 +40,12 @@ const WATER_RANGES: Record<string, number> = {
   transparencyCm: 500,
 };
 
-/** Records one daily entry, dated today. A task is done by saving the entry it asks for. */
+/** Records one daily entry, or corrects one. A task is done by saving the entry it asks for, dated today. */
 export function AddEntry({
   type,
   task,
   cropId,
+  existing,
   label,
   primary,
 }: {
@@ -52,6 +53,8 @@ export function AddEntry({
   task?: DayTask;
   /** The crop, where the page already says which. */
   cropId?: string;
+  /** The entry this one replaces. */
+  existing?: Fact;
   label?: string;
   primary?: boolean;
 }) {
@@ -60,7 +63,13 @@ export function AddEntry({
   const ponds = usePondChoices(true);
   const run = useRun();
   if (!can('entry.create')) return null;
-  const fixed = task?.cropId ?? cropId;
+  const fixed = task?.cropId ?? existing?.cropId ?? cropId;
+  const old = existing?.data as Record<string, string | number | undefined> | undefined;
+  /** What a box holds when the form opens on an entry to correct. */
+  const was = (name: string, scale = 1) => {
+    const value = old?.[name];
+    return value === undefined || value === null ? undefined : String(typeof value === 'number' ? value / scale : value);
+  };
 
   const number = (name: string, text: string, max: number, scale = 1, min = 0, extra: object = {}): FieldSpec => ({
     name,
@@ -75,15 +84,16 @@ export function AddEntry({
     name: 'mealNo',
     label: t('meal'),
     kind: 'select',
-    options: [1, 2, 3, 4, 5, 6].map((n) => [String(n), String(n)]),
-    value: task?.plan.slot || '1',
+    // The phone allows up to eight meals.
+    options: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [String(n), String(n)]),
+    value: was('mealNo') ?? (task?.plan.slot || '1'),
   };
   const feeds = data.products.filter((p) => p.type === 'feed');
 
   const fields: Record<EntryType, FieldSpec[]> = {
     feed: [
       meal,
-      number('quantityG', t('feedKg'), 10_000, 1000, 0.001),
+      number('quantityG', t('feedKg'), 10_000, 1000, 0.001, { value: was('quantityG', 1000) }),
       ...(feeds.length
         ? [
             {
@@ -91,6 +101,7 @@ export function AddEntry({
               label: t('fromStock'),
               kind: 'select' as const,
               optional: true,
+              value: was('productId'),
               options: [['', t('notFromStock')], ...feeds.map((p): [string, string] => [p.id, p.name])] as [string, string][],
             },
           ]
@@ -102,6 +113,7 @@ export function AddEntry({
         name: 'result',
         label: t('trayResult'),
         kind: 'select',
+        value: was('result'),
         options: ['empty', 'some', 'much'].map((r) => [r, t(`tray_${r}` as Key)]),
       },
     ],
@@ -111,29 +123,38 @@ export function AddEntry({
         label: t('session'),
         kind: 'select',
         options: ['morning', 'evening', 'other'].map((s) => [s, t(`ses_${s}` as Key)]),
-        value: task?.plan.slot || (new Date().getHours() < 12 ? 'morning' : 'evening'),
+        value: was('session') ?? task?.plan.slot ?? (new Date().getHours() < 12 ? 'morning' : 'evening'),
       },
-      ...PARAMETERS.map((p) => number(p.key, t(`p_${p.key}`), WATER_RANGES[p.key]!, 1000, 0, { optional: true })),
-      { name: 'colour', label: t('colour'), kind: 'text', max: 40, optional: true },
+      ...PARAMETERS.map((p) => number(p.key, t(`p_${p.key}`), WATER_RANGES[p.key]!, 1000, 0, { optional: true, value: was(p.key) })),
+      { name: 'colour', label: t('colour'), kind: 'text', max: 40, optional: true, value: was('colour') },
     ],
     mortality: [
-      number('count', t('deadCount'), 100_000_000, 1, 0, { hint: t('deadHint') }),
-      { name: 'symptoms', label: t('symptoms'), kind: 'text', max: 500, optional: true },
+      number('count', t('deadCount'), 100_000_000, 1, 0, { hint: t('deadHint'), value: was('count') }),
+      { name: 'symptoms', label: t('symptoms'), kind: 'text', max: 500, optional: true, value: was('symptoms') },
     ],
-    sampling: [number('count', t('sampleCount'), 100_000), number('totalWeightG', t('sampleWeight'), 10_000_000, 1, 1)],
+    sampling: [number('count', t('sampleCount'), 100_000, 1, 0, { value: was('count') }), number('totalWeightG', t('sampleWeight'), 10_000_000, 1, 1, { value: was('totalWeightG') })],
   };
 
   const pondField: FieldSpec[] = fixed ? [] : [{ name: 'crop', label: t('pond'), kind: 'select', options: ponds.map((p) => p.option) }];
+  const dateField: FieldSpec[] = task ? [] : [{ name: 'localDate', label: t('date'), kind: 'date', value: existing?.localDate }];
 
   const build = (values: Values) => {
-    const { crop, ...body } = values;
+    const { crop: chosen, localDate, ...body } = values;
+    const id = (fixed ?? chosen) as string;
+    const date = (localDate as string | undefined) ?? today;
+    const stocked = data.find('crop', id)?.stockingDate;
+    if (stocked && date < stocked) return { field: 'localDate', error: t('beforeStocking', { date: stocked }) };
     if (type === 'water') {
       for (const p of PARAMETERS) if (typeof body[p.key] === 'number') body[p.key] = (body[p.key] as number) / 1000;
       if (Object.keys(body).length < 2) return { field: 'doMgL', error: t('needReading') };
     }
     if (type === 'sampling' && body.count === 0) return { field: 'count', error: t('badNumber', { field: t('sampleCount'), min: 1, max: 100_000 }) };
     if (type === 'feed' || type === 'check_tray') body.mealNo = Number(body.mealNo);
-    return run(op('record.create', fact(today, { cropId: fixed ?? crop, type, data: body })));
+    // The form has no box for the brand the phone can note.
+    if (type === 'feed' && old?.brand && !body.productId) body.brand = old.brand;
+    const entry = fact(date, { cropId: id, type, data: body, ...(existing ? { supersedesId: existing.id } : {}) });
+    // A correction keeps its place in the day, so that a later reading still counts as the later one.
+    return run(op('record.create', existing ? { ...entry, occurredAt: existing.occurredAt } : entry));
   };
 
   const name = t(`add_${type}` as Key);
@@ -141,11 +162,11 @@ export function AddEntry({
     <ActionButton
       key={type}
       label={label ?? name}
-      title={task ? `${name} · ${task.pond.name}` : name}
-      note={t('datedToday', { date: today })}
+      title={task ? `${name} · ${task.pond.name}` : existing ? `${t('correct')} · ${t(`e_${type}` as Key)}` : name}
+      note={task ? t('datedToday', { date: today }) : existing ? t('correctNote') : undefined}
       primary={primary}
       blocked={!fixed && !ponds.length ? t('noStockedPond') : undefined}
-      fields={[...pondField, ...fields[type]]}
+      fields={[...pondField, ...dateField, ...fields[type]]}
       build={build}
     />
   );
@@ -185,6 +206,84 @@ export function CheckEntry({ record, about }: { record: Fact; about: string }) {
     </>
   );
 }
+
+/** Takes a counted entry or money row out of the figures. It stays in the history. */
+function Remove({ entry, id, about }: { entry: 'record' | 'money'; id: string; about: string }) {
+  const { t } = useView();
+  const run = useRun();
+  return (
+    <ActionButton
+      label={t('remove')}
+      title={t('removeEntry')}
+      note={`${about}. ${t('removeNote')}`}
+      submit={t('remove')}
+      build={() => run(op(`${entry}.void`, { id }))}
+    />
+  );
+}
+
+/** Whether a counted entry may be corrected or removed here. A closed crop has to be reopened first. */
+export function useMayChange() {
+  const { data, can } = useFarmData();
+  return (entry: 'record' | 'money', row: Fact | Money) =>
+    mayDecide(entry, row, can) && !(row as Money).recordId && data.find('crop', row.cropId)?.status !== 'closed';
+}
+
+/** Corrects or removes a counted entry. Kinds with no correction form are removed and entered again. */
+export function ChangeEntry({ record, about }: { record: Fact; about: string }) {
+  const { t } = useView();
+  const may = useMayChange();
+  if (!may('record', record)) return null;
+  const type = ENTRY_TYPES.find((x) => x === record.type);
+  return (
+    <span className="row-actions">
+      {type && <AddEntry type={type} existing={record} label={t('correct')} />}
+      <Remove entry="record" id={record.id} about={about} />
+    </span>
+  );
+}
+
+/** Corrects or removes an expense or a payment. */
+export function ChangeMoney({ row, about }: { row: Money; about: string }) {
+  const may = useMayChange();
+  if (!may('money', row)) return null;
+  return (
+    <span className="row-actions">
+      {row.type === 'expense' && <AddExpense existing={row} />}
+      {row.type === 'dealer_payment' && <PayDealer existing={row} />}
+      <Remove entry="money" id={row.id} about={about} />
+    </span>
+  );
+}
+
+/** The price the owner expects, from which a running crop's profit is estimated. The newest one counts. */
+export function SetPrice({ crop, about }: { crop?: Crop; about?: string }) {
+  const { t } = useView();
+  const { data, today, can } = useFarmData();
+  const ponds = usePondChoices(true);
+  const run = useRun();
+  if (!can('money.edit') || (crop && crop.status !== 'stocked')) return null;
+  const last = crop && data.money(crop.id, 'expected_price').at(-1)?.data;
+  return (
+    <ActionButton
+      label={t('setPrice')}
+      title={about ? `${t('setPrice')} · ${about}` : t('setPrice')}
+      note={t('setPriceNote')}
+      blocked={crop || ponds.length ? undefined : t('noStockedPond')}
+      fields={[
+        ...(crop ? [] : [{ name: 'cropId', label: t('pond'), kind: 'select' as const, options: ponds.map((p) => p.option) }]),
+        { name: 'price', label: t('pricePerKg'), kind: 'number', scale: 100, min: 0.01, max: 100_000, value: last && String((last.pricePerKgPaise as number) / 100) },
+        { name: 'deduction', label: t('deductionPercent'), kind: 'number', scale: 100, min: 0, max: 100, value: last ? String((last.deductionBp as number) / 100) : '0' },
+      ]}
+      build={({ cropId, price: perKg, deduction }) =>
+        run(op('money.create', fact(today, { cropId: crop?.id ?? cropId, type: 'expected_price', data: { pricePerKgPaise: perKg, deductionBp: deduction } })))
+      }
+    />
+  );
+}
+
+/** A correction names what it replaces and keeps its place in the day. */
+const replacing = (existing?: Money) => (existing ? { supersedesId: existing.id, occurredAt: existing.occurredAt } : {});
 
 /** Keeps or removes an entry the server holds. */
 export function Decide({ entry, row, about }: { entry: 'record' | 'money'; row: Fact | Money; about: string }) {
@@ -361,49 +460,77 @@ export function IssueStock() {
 
 const CATEGORIES = ['seed', 'feed', 'medicine', 'power', 'diesel', 'labour', 'lease', 'repairs', 'other'] as const;
 
-export function AddExpense() {
+const STOCK_TYPES: Record<string, string[]> = {
+  feed: ['feed'],
+  medicine: ['medicine', 'mineral', 'probiotic', 'chemical'],
+  diesel: ['diesel'],
+};
+
+/** How much, when and why, for an expense or a payment. */
+function useAmountFields(existing?: Money): FieldSpec[] {
+  const { t } = useView();
+  const amount = existing?.data.amountPaise as number | undefined;
+  return [
+    { name: 'amount', label: t('amountRupees'), kind: 'number', scale: 100, min: 0.01, max: 1_000_000_000, value: amount === undefined ? undefined : String(amount / 100) },
+    { name: 'localDate', label: t('date'), kind: 'date', value: existing?.localDate },
+    { name: 'note', label: t('note'), kind: 'text', max: 200, optional: true, value: existing?.data.note as string | undefined },
+  ];
+}
+
+export function AddExpense({ existing }: { existing?: Money }) {
   const { t } = useView();
   const { can } = useFarmData();
   const ponds = usePondChoices(false);
+  const { data } = useFarmData();
   const run = useRun();
+  const amountFields = useAmountFields(existing);
   if (!can('money.edit')) return null;
   return (
     <ActionButton
-      label={t('addExpense')}
-      primary
-      blocked={ponds.length ? undefined : t('noCropPond')}
+      label={t(existing ? 'correct' : 'addExpense')}
+      title={t(existing ? 'correctExpense' : 'addExpense')}
+      note={existing && t('correctNote')}
+      primary={!existing}
+      blocked={existing || ponds.length ? undefined : t('noCropPond')}
       fields={[
-        { name: 'cropId', label: t('pond'), kind: 'select', options: ponds.map((p) => p.option) },
-        { name: 'category', label: t('category'), kind: 'select', options: CATEGORIES.map((c) => [c, t(`c_${c}`)]) },
-        { name: 'amount', label: t('amountRupees'), kind: 'number', scale: 100, min: 0.01, max: 1_000_000_000 },
-        { name: 'localDate', label: t('date'), kind: 'date' },
-        { name: 'note', label: t('note'), kind: 'text', max: 200, optional: true },
+        // An expense for the wrong pond is removed and entered again.
+        ...(existing ? [] : [{ name: 'cropId', label: t('pond'), kind: 'select' as const, options: ponds.map((p) => p.option) }]),
+        { name: 'category', label: t('category'), kind: 'select', options: CATEGORIES.map((c) => [c, t(`c_${c}`)]), value: existing?.data.category as string | undefined },
+        ...amountFields,
       ]}
-      build={({ cropId, category, amount, localDate, note }) =>
-        run(op('money.create', fact(localDate as string, { cropId, type: 'expense', data: { category, amountPaise: amount, ...(note ? { note } : {}) } })))
-      }
+      build={({ cropId: chosen, category, amount, localDate, note }) => {
+        const cropId = existing?.cropId ?? chosen;
+        // What the farm buys into stock becomes pond cost when it is used. The server checks the same.
+        const types = STOCK_TYPES[category as string];
+        const farm = data.find('pond', data.find('crop', cropId as string)?.pondId)?.farmId;
+        const bought = data.activeRecords.some(
+          (r) => r.type === 'receipt' && r.farmId === farm && types?.includes(data.find('product', r.data.productId as string)?.type ?? ''),
+        );
+        if (bought) return { field: 'category', error: t('why_use_stock') };
+        return run(op('money.create', fact(localDate as string, { cropId, type: 'expense', data: { category, amountPaise: amount, ...(note ? { note } : {}) }, ...replacing(existing) })));
+      }}
     />
   );
 }
 
-export function PayDealer() {
+export function PayDealer({ existing }: { existing?: Money }) {
   const { t } = useView();
   const { data, can } = useFarmData();
   const run = useRun();
+  const amountFields = useAmountFields(existing);
   if (!can('money.edit')) return null;
   return (
     <ActionButton
-      label={t('payDealer')}
-      note={t('payNote')}
+      label={t(existing ? 'correct' : 'payDealer')}
+      title={t(existing ? 'correctPayment' : 'payDealer')}
+      note={t(existing ? 'correctNote' : 'payNote')}
       blocked={data.dealers.some((d) => !d.hidden) ? undefined : t('needDealer')}
       fields={[
-        { name: 'dealerId', label: t('dealer'), kind: 'select', options: data.dealers.filter((d) => !d.hidden).map((d) => [d.id, d.name]) },
-        { name: 'amount', label: t('amountRupees'), kind: 'number', scale: 100, min: 0.01, max: 1_000_000_000 },
-        { name: 'localDate', label: t('date'), kind: 'date' },
-        { name: 'note', label: t('note'), kind: 'text', max: 200, optional: true },
+        { name: 'dealerId', label: t('dealer'), kind: 'select', options: data.dealers.filter((d) => !d.hidden || d.id === existing?.data.dealerId).map((d) => [d.id, d.name]), value: existing?.data.dealerId as string | undefined },
+        ...amountFields,
       ]}
       build={({ dealerId, amount, localDate, note }) =>
-        run(op('money.create', fact(localDate as string, { type: 'dealer_payment', data: { dealerId, amountPaise: amount, ...(note ? { note } : {}) } })))
+        run(op('money.create', fact(localDate as string, { type: 'dealer_payment', data: { dealerId, amountPaise: amount, ...(note ? { note } : {}) }, ...replacing(existing) })))
       }
     />
   );

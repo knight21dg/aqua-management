@@ -5,6 +5,7 @@ import { Fact, PARAMETERS, weightOf } from '@aquaflow/farm';
 import { useState } from 'react';
 import { decimals2, number } from '../lib/format';
 import type { Key } from '../lib/i18n';
+import { ChangeEntry, useMayChange } from './actions';
 import { useFarmData } from './data';
 import { useQuantity } from './domain';
 import { Column, DataTable, Select } from './ui';
@@ -100,6 +101,7 @@ export function Entries({ cropId, file }: { cropId: string; file: string }) {
   const { data } = useFarmData();
   const describe = useDescribe();
   const author = useAuthor();
+  const mayChange = useMayChange();
   const [type, setType] = useState('');
   // Newest first.
   const entries = [...data.records(cropId)].reverse();
@@ -111,6 +113,9 @@ export function Entries({ cropId, file }: { cropId: string; file: string }) {
     { key: 'type', label: t('type'), render: (r) => typeName(r.type), csv: (r) => typeName(r.type) },
     { key: 'details', label: t('details'), render: (r) => <span className="detail">{describe(r)}</span>, csv: describe },
     { key: 'by', label: t('enteredBy'), render: author, csv: author },
+    ...(entries.some((r) => mayChange('record', r))
+      ? [{ key: 'change', label: t('action'), fixed: true, render: (r: Fact) => <ChangeEntry record={r} about={`${typeName(r.type)} · ${r.localDate} · ${describe(r)}`} /> }]
+      : []),
   ];
 
   return (

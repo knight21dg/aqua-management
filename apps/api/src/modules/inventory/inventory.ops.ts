@@ -14,6 +14,20 @@ class ProductCreate {
   @IsIn(['kg', 'litre', 'piece']) unit!: string;
 }
 
+/** The kind and the unit are fixed: stock already counted would change its meaning. */
+class ProductUpdate {
+  @IsUUID() id!: string;
+  @IsString() @Length(1, 80) @Matches(NOT_BLANK) name!: string;
+}
+
+export async function productUpdate({ tx, tenantId }: OpContext, payload: unknown): Promise<Outcome> {
+  const d = parse(ProductUpdate, payload);
+  if (!(await tx.product.findUnique({ where: { id: d.id } }))) throw new Rejected('unknown_product');
+  await tx.product.update({ where: { id: d.id }, data: { name: d.name.trim() } });
+  await logChange(tx, tenantId, 'product', d.id);
+  return APPLIED;
+}
+
 class DealerCreate {
   @IsUUID() id!: string;
   @IsString() @Length(1, 80) @Matches(NOT_BLANK) name!: string;

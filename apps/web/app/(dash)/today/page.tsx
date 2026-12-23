@@ -1,7 +1,7 @@
 'use client';
 
 import { DayTask, Fact, TaskState } from '@aquaflow/farm';
-import { AddEntry, CheckEntry, ENTRY_TYPES, EntryType, SayWhy } from '../../../components/actions';
+import { AddEntry, ChangeEntry, CheckEntry, ENTRY_TYPES, EntryType, SayWhy, useMayChange } from '../../../components/actions';
 import { useFarmData } from '../../../components/data';
 import { PondName, useNames } from '../../../components/domain';
 import { useAuthor, useDescribe } from '../../../components/entries';
@@ -20,6 +20,7 @@ export default function Today() {
   const names = useNames();
   const describe = useDescribe();
   const author = useAuthor();
+  const mayChange = useMayChange();
 
   const taskName = ({ plan }: DayTask) => {
     const type = t(`e_${plan.type}` as Key);
@@ -79,6 +80,9 @@ export default function Today() {
     { key: 'type', label: t('type'), render: typeName, csv: typeName },
     { key: 'details', label: t('details'), render: (r) => <span className="detail">{describe(r)}</span>, csv: describe },
     { key: 'by', label: t('enteredBy'), render: author, csv: author },
+    ...(entered.some((r) => mayChange('record', r))
+      ? [{ key: 'change', label: t('action'), fixed: true, render: (r: Fact) => <ChangeEntry record={r} about={`${pondOf(r).name} · ${typeName(r)} · ${describe(r)}`} /> }]
+      : []),
   ];
 
   return (

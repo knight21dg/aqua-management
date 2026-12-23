@@ -17,19 +17,22 @@ Not run: a real phone, Telugu screens, many users at once, large histories, ever
 
 | # | Gap | Effect | Size |
 |---|---|---|---|
-| 1 | The website cannot set water limits or the daily schedule | An office user cannot control alerts or tasks | Medium |
-| 2 | The website cannot record a medicine dose or a survival estimate, or recalculate a closed crop's stock cost | Office work needs a phone | Small |
-| 3 | A member's role or ponds cannot be changed on either screen (the API can) | Remove and invite again | Small |
-| 4 | Farms, ponds and products cannot be renamed or corrected | A typing mistake is permanent | Medium, needs new operations |
-| 5 | ~~Neither screen shows who made an entry~~ Done 22 December: both show the role and last four digits of the number, or the name if one is set | Nothing sets names yet | Done |
-| 6 | The audit log has an API and no screen | The owner cannot review changes | Small |
-| 7 | The expense form offers Feed and Medicine even when they are bought into stock | The save is refused with a reason | Small |
+| 1 | ~~The website cannot set water limits or the daily schedule~~ | Done 22 December: "Alerts and schedule" page | Done |
+| 2 | ~~No medicine dose, survival estimate or stock cost update on the website~~ | Done 22 December: buttons on the crop page | Done |
+| 3 | ~~A member's role or ponds cannot be changed~~ | Done 22 December on the website (Team); not on the phone | Done |
+| 4 | ~~Farms, ponds and products cannot be renamed~~ | Done 22 December on the website; not on the phone | Done |
+| 5 | ~~Neither screen shows who made an entry, and nothing sets names~~ | Done 22 December; a person sets their name on the website's Company page | Done |
+| 6 | ~~The audit log has no screen~~ | Done 22 December: "Change history" page | Done |
+| 7 | ~~Feed and Medicine expenses are offered when bought into stock~~ | Done 22 December: the form says so before sending | Done |
+| 8 | ~~A saved entry, expense or payment cannot be corrected on the website~~ | Done 22 December: Correct and Remove beside each. A priced delivery, a harvest, a dose or a survival figure is removed and entered again | Done |
+| 9 | ~~No expected price on the website, so no expected profit~~ | Done 22 December: Money and the crop page | Done |
+| 10 | ~~Heavy deaths raise nothing~~ | Done 22 December on the website; not on the phone, and no message is sent | Done |
+| 11 | ~~Ammonia and nitrite have no starting limit~~ | Done 22 December, phone and website; salinity and alkalinity are shown as not set | Done |
+| 12 | ~~Website entries can only be dated today~~ | Done 22 December | Done |
+
+A phone keeps an old name beside old entries until it next fetches them in full.
 
 The production blockers in [the 21 December audit](audit-2026-12-21.md) are unchanged: SMS sign-in, a server, alert delivery.
-
-## Suggested order
-
-Then 1, 3, 4, 2, 6 and 7.
 
 ## Demonstration data added by this check
 
