@@ -38,6 +38,7 @@ The first release only read. Since 3 December 2026, at the user's request, the w
 | WEB-23 | Knight21 admin: companies, plan, pause and resume, packs on, off and locked; each change asks first | blueprint of 4 December 2026 |
 | WEB-24 | Money: harvest sales with their buyer, payments received, what each buyer owes | HRV sales |
 | WEB-25 | Money: a bill for the whole farm split over running ponds by area or equally | MNY-02 (part) |
+| WEB-26 | Stock: count what is in a store, low stock warnings, days of feed left | INV-05 (part), INV-07 |
 
 ### Roles
 

@@ -729,6 +729,53 @@ void main() {
     expect((sent['data'] as Map).containsKey('money'), isFalse);
   });
 
+  testWidgets('a storekeeper counts the stock and says why it differs', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'storekeeper')
+      ..addPond('Pond 1', 4046.86)
+      ..change('product', {
+        'id': 'feed',
+        'name': 'Feed 2mm',
+        'type': 'feed',
+        'unit': 'kg',
+        'minQuantity': 95000,
+      })
+      ..change('record', {
+        'id': 'r1',
+        'farmId': 'f1',
+        'type': 'receipt',
+        'localDate': '2026-11-20',
+        'occurredAt': '2026-11-20T04:00:00.000Z',
+        'status': 'active',
+        'data': {'productId': 'feed', 'quantity': 100000},
+      })
+      ..allow(['farm.view', 'stock.manage']);
+    await open(tester);
+    await signIn(tester);
+
+    await tapKey(tester, 'stock');
+    expect(find.text('Low stock'), findsNothing);
+    await tapKey(tester, 'count-stock');
+    await type(tester, 'quantity', '90');
+    await tapKey(tester, 'save');
+    expect(find.textContaining('The entries say 100 kg'), findsOneWidget);
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Spoiled or damaged'));
+    await tapKey(tester, 'save');
+    await seen(tester, 'Low stock');
+    await seen(tester, 'Counted: Feed 2mm 90 kg · Spoiled or damaged');
+    expect(find.textContaining('Difference -10'), findsOneWidget);
+    final sent = server.ops.single;
+    expect(sent['type'], 'record.create');
+    expect((sent['data'] as Map)['type'], 'count');
+    expect(((sent['data'] as Map)['data'] as Map)['quantity'], 90000);
+
+    await back(tester);
+    await seen(tester, 'Low stock: Feed 2mm');
+  });
+
   testWidgets('an accountant adds the price of a delivery', (tester) async {
     store.values['language'] = 'en';
     server

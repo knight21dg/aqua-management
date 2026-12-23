@@ -28,7 +28,7 @@ const atFarm = (farmId: string | null): Target => (farmId ? { farmId } : 'unknow
 
 /** Which permissions a new daily or stock entry needs depends on what it is. */
 function toRecord(type: unknown): Permission {
-  if (type === 'receipt' || type === 'issue') return 'stock.manage';
+  if (type === 'receipt' || type === 'issue' || type === 'count') return 'stock.manage';
   // A final harvest closes the crop; a survival figure overrides the recorded deaths.
   if (type === 'harvest') return 'crop.manage';
   if (type === 'survival') return 'entry.correct';

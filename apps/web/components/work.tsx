@@ -44,6 +44,7 @@ export function NeedsYou() {
     can('entry.create') && { key: 'n_due', n: open.length - late, tone: 'none', href: '/today', open: 'navToday' },
     can('money.edit') && { key: 'n_unpriced', n: unpriced.length, tone: 'warning', href: '/stock', open: 'openStock' },
     can('stock.manage') && { key: 'n_short', n: totals.linesShort, tone: 'warning', href: '/stock', open: 'openStock' },
+    can('stock.manage') && { key: 'n_low', n: totals.low, tone: 'warning', href: '/stock', open: 'openStock' },
     can('stock.manage') && { key: 'n_expiry', n: totals.expired + totals.expiringSoon, tone: 'warning', href: '/stock', open: 'openStock' },
   ];
   const shown = waiting.filter((w): w is Waiting => !!w && w.n > 0);

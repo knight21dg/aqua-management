@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:aquaflow/core/local_db.dart';
 import 'package:aquaflow/features/farm/data/repository.dart';
+import 'package:aquaflow/features/farm/domain/stock.dart';
 import 'package:aquaflow/features/farm/domain/alerts.dart';
 import 'package:aquaflow/features/farm/domain/summary.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,6 +91,16 @@ void main() {
         },
     ]..sort((a, b) => '${a['productId']}'.compareTo('${b['productId']}'));
     expect(lines, expected['stock']);
+    expect({
+      for (final MapEntry(:key, :value) in repo.stock.counts.entries)
+        key: [value.difference, value.lossPaise],
+    }, expected['stockCounts']);
+    expect(
+      [
+        for (final (line, days) in lowStock(repo)) [line.productId, days],
+      ]..sort((a, b) => '${a[0]}'.compareTo('${b[0]}')),
+      expected['lowStock'],
+    );
 
     for (final MapEntry(:key, :value)
         in (expected['dealerBalances'] as Map<String, dynamic>).entries) {

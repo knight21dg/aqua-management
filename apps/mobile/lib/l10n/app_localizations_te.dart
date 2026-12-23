@@ -852,6 +852,57 @@ class AppLocalizationsTe extends AppLocalizations {
       'ఇది మొత్తం ఫారం బిల్లులో ఒక వాటా. బిల్లును వెబ్‌సైట్‌లో తీసివేయండి.';
 
   @override
+  String get countStock => 'స్టాక్ లెక్కించండి';
+
+  @override
+  String get countNote => 'ముందు ఈరోజు మేత, డెలివరీలు నమోదు చేయండి';
+
+  @override
+  String get countedNow => 'లెక్కించిన పరిమాణం';
+
+  @override
+  String get countWhy => 'ఎంట్రీలతో తేడా ఎందుకు';
+
+  @override
+  String get countSame => 'తేడా లేదు';
+
+  @override
+  String countDiffers(String amount) {
+    return 'ఎంట్రీల ప్రకారం $amount. తేడా ఎందుకో ఎంచుకోండి.';
+  }
+
+  @override
+  String countResult(String amount) {
+    return 'తేడా $amount';
+  }
+
+  @override
+  String get countMissedEntry => 'ఎంట్రీ మరిచిపోయారు లేదా తప్పు';
+
+  @override
+  String get countSpoiled => 'పాడైంది';
+
+  @override
+  String get countLost => 'పోయింది లేదా దొంగతనం';
+
+  @override
+  String get countOther => 'వేరే కారణం';
+
+  @override
+  String get stockCount => 'లెక్కించినది';
+
+  @override
+  String get stockCounts => 'స్టాక్ లెక్కింపులు';
+
+  @override
+  String get lowStock => 'తక్కువ స్టాక్';
+
+  @override
+  String enoughDays(int days) {
+    return 'సుమారు $days రోజులకు సరిపోతుంది';
+  }
+
+  @override
   String get members => 'సభ్యులు';
 
   @override

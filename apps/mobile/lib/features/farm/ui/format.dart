@@ -99,6 +99,16 @@ String trayName(AppLocalizations text, String key) => switch (key) {
   _ => text.trayMuch,
 };
 
+const countReasons = ['missed_entry', 'spoiled', 'lost', 'other'];
+
+/// Why the store differed from the entries when it was counted.
+String countReason(AppLocalizations text, String reason) => switch (reason) {
+  'missed_entry' => text.countMissedEntry,
+  'spoiled' => text.countSpoiled,
+  'lost' => text.countLost,
+  _ => text.countOther,
+};
+
 /// One line describing a saved entry.
 /// "Pond worker ··0003", or the person's name; null for an entry not yet sent.
 String? authorOf(AppLocalizations text, Map<String, dynamic> entry) {
@@ -156,13 +166,18 @@ String describe(
       '${text.expectedPrice}: ${rupees(data['pricePerKgPaise'] as num)}/kg',
     'delay' => '${data['reason']}',
     'receipt' => stockItem(text.delivery),
+    'count' => [
+      stockItem(text.stockCount),
+      if (data['reason'] != null) countReason(text, data['reason'] as String),
+      if (data['note'] != null) '${data['note']}',
+    ].join(' · '),
     'issue' => stockItem(text.issueStock),
     'treatment' => stockItem(text.medicineDose),
     'purchase' =>
       '${text.purchase}: ${rupees(data['totalPaise'] as num)} '
           '(${data['payment'] == 'credit' ? text.onCredit : text.cashPaid})',
-    'dealer_payment' || 'buyer_payment' =>
-      '${text.payment}: ${rupees(data['amountPaise'] as num)}',
+    'dealer_payment' ||
+    'buyer_payment' => '${text.payment}: ${rupees(data['amountPaise'] as num)}',
     _ => '${entry['type']}',
   };
 }

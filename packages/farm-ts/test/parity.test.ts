@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { cropViews, Dataset, buyerBalance, dealerBalance, pondsMissingEntry, stockBook, waterAlerts } from '../src';
+import { cropViews, Dataset, buyerBalance, dealerBalance, lowStock, pondsMissingEntry, stockBook, waterAlerts } from '../src';
 
 // The same file is run by apps/mobile/test/parity_test.dart.
 const fixture = JSON.parse(
@@ -25,6 +25,9 @@ test('crop figures match the shared fixture', () => {
 test('stock, dealer balance, alerts and missing entries match', () => {
   const lines = [...stock.lines].sort((a, b) => a.productId.localeCompare(b.productId));
   assert.deepEqual(lines, expected.stock);
+  const counts = [...stock.counts].map(([id, c]) => [id, [c.difference, c.lossPaise]]);
+  assert.deepEqual(Object.fromEntries(counts), expected.stockCounts);
+  assert.deepEqual(lowStock(data, stock, today).map((l) => [l.productId, l.daysLeft]).sort(), expected.lowStock);
   for (const [id, balance] of Object.entries(expected.dealerBalances)) assert.equal(dealerBalance(data, id), balance);
   for (const [id, balance] of Object.entries(expected.buyerBalances)) assert.equal(buyerBalance(data, id), balance);
   assert.deepEqual(waterAlerts(data, today), expected.alerts);

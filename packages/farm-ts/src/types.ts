@@ -71,6 +71,8 @@ export interface Product {
   name: string;
   type: string;
   unit: string;
+  /** At or below this many thousandths of the unit, a farm's store is low. */
+  minQuantity?: number | null;
 }
 
 export interface Dealer {

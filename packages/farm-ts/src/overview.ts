@@ -3,7 +3,7 @@ import type { CropView } from './compare';
 import { byText, Dataset } from './dataset';
 import { DeathAlert, deathAlerts } from './deaths';
 import { dealerBalance, expiringPurchases } from './ledger';
-import type { StockBook } from './stock';
+import { LowStock, lowStock, stockBook, StockBook } from './stock';
 import type { Dealer, Fact, Farm, Money, Pond } from './types';
 import { addDays, pondsMissingEntry, WaterAlert, waterAlerts } from './water';
 
@@ -25,12 +25,13 @@ export type AttentionItem = Where &
     | { kind: 'deaths'; alert: DeathAlert }
     | { kind: 'review'; id: string; entry: 'record' | 'money'; type: string; date: string; reason: string | null }
     | { kind: 'noEntry' }
+    | { kind: 'lowStock'; low: LowStock }
     | { kind: 'expiry'; id: string; productId: string; expiryDate: string; batchNo: string | null; expired: boolean }
     | { kind: 'stockCost'; closedPaise: number; nowPaise: number }
     | { kind: 'unbought' }
   );
 
-const KINDS: AttentionItem['kind'][] = ['water', 'deaths', 'review', 'noEntry', 'expiry', 'stockCost', 'unbought'];
+const KINDS: AttentionItem['kind'][] = ['water', 'deaths', 'review', 'noEntry', 'lowStock', 'expiry', 'stockCost', 'unbought'];
 
 /**
  * Everything waiting for the owner, most pressing first. `views` holds every crop; a `farmId` of '' means
@@ -41,6 +42,7 @@ export function attentionList(
   views: readonly CropView[],
   today: string,
   farmId = '',
+  stock: StockBook = stockBook(data),
 ): AttentionItem[] {
   const atPond = (pondId: string | null, cropId: string | null, farm?: string | null): Omit<Where, 'priority'> => ({
     pondId,
@@ -89,6 +91,10 @@ export function attentionList(
 
   for (const { pond, crop } of pondsMissingEntry(data, today)) {
     items.push({ kind: 'noEntry', priority: 'important', ...atPond(pond.id, crop.id) });
+  }
+
+  for (const low of lowStock(data, stock, today)) {
+    items.push({ kind: 'lowStock', priority: 'important', ...atPond(null, null, low.farmId), low });
   }
 
   for (const e of expiringPurchases(data, today)) {
@@ -189,6 +195,7 @@ export function stockTotals(data: Dataset, stock: StockBook, today: string, farm
     linesInStore: inStore.length,
     productsInStore: new Set(inStore.map((l) => l.productId)).size,
     linesShort: lines.filter((l) => l.shortQuantity > 0).length,
+    low: lowStock(data, stock, today, farmId).length,
     expired: expiring.filter((e) => e.expired).length,
     expiringSoon: expiring.filter((e) => !e.expired).length,
   };

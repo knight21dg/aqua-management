@@ -164,6 +164,7 @@ const PRIORITY_TONE: Record<Priority, Tone> = { urgent: 'critical', important: '
 function useSentence() {
   const { t } = useView();
   const { data, can, packs } = useFarmData();
+  const quantity = useQuantity();
   const alertText = useAlertText();
   /** The words for a code the server sent, if this dashboard knows it. */
   const known = (key: string) => {
@@ -186,6 +187,12 @@ function useSentence() {
           .join(' ');
       case 'noEntry':
         return t('saNoEntry');
+      case 'lowStock': {
+        const { low } = item;
+        const left = { product: data.nameOf('product', low.productId), ...quantity(low.productId, low.quantity) };
+        if (low.quantity === 0) return t('saOutOfStock', left);
+        return low.daysLeft !== null && low.minQuantity === null ? t('saLowDays', { ...left, n: low.daysLeft }) : t('saLow', left);
+      }
       case 'expiry': {
         const name = data.nameOf('product', item.productId);
         const product = item.batchNo ? t('saBatch', { product: name, batch: item.batchNo }) : name;

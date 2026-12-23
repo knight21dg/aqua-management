@@ -1672,6 +1672,96 @@ abstract class AppLocalizations {
   /// **'This is one share of a bill for the whole farm. Remove the bill on the website.'**
   String get reasonSharedCost;
 
+  /// No description provided for @countStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Count stock'**
+  String get countStock;
+
+  /// No description provided for @countNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Record today’s feed and deliveries first'**
+  String get countNote;
+
+  /// No description provided for @countedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity counted'**
+  String get countedNow;
+
+  /// No description provided for @countWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it differs from the entries'**
+  String get countWhy;
+
+  /// No description provided for @countSame.
+  ///
+  /// In en, this message translates to:
+  /// **'No difference'**
+  String get countSame;
+
+  /// No description provided for @countDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'The entries say {amount}. Choose why it differs.'**
+  String countDiffers(String amount);
+
+  /// No description provided for @countResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference {amount}'**
+  String countResult(String amount);
+
+  /// No description provided for @countMissedEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'An entry was missed or wrong'**
+  String get countMissedEntry;
+
+  /// No description provided for @countSpoiled.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiled or damaged'**
+  String get countSpoiled;
+
+  /// No description provided for @countLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost or stolen'**
+  String get countLost;
+
+  /// No description provided for @countOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other reason'**
+  String get countOther;
+
+  /// No description provided for @stockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted'**
+  String get stockCount;
+
+  /// No description provided for @stockCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock counts'**
+  String get stockCounts;
+
+  /// No description provided for @lowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get lowStock;
+
+  /// No description provided for @enoughDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Enough for about {days} days'**
+  String enoughDays(int days);
+
   /// No description provided for @members.
   ///
   /// In en, this message translates to:

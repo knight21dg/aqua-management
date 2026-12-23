@@ -18,6 +18,7 @@ import {
 import { freezeStockCost } from '../inventory/stock.cost';
 import {
   CheckTrayData,
+  CountData,
   DelayData,
   FeedData,
   HarvestData,
@@ -49,6 +50,8 @@ const TYPES: Record<string, RecordType<any>> = {
   survival: type(SurvivalData, () => 'survival'),
   // The same quantity of one product, bought for one farm on one day, is probably one bill entered twice.
   receipt: type(ReceiptData, (d) => `receipt:${d.productId}:${d.quantity}`),
+  // Counting again is a new count: the later one holds.
+  count: type(CountData, () => null),
   issue: type(IssueData, () => null),
   treatment: type(TreatmentData, () => null),
   delay: type(DelayData, (d) => `delay:${d.planId}`),
@@ -56,7 +59,7 @@ const TYPES: Record<string, RecordType<any>> = {
 
 class RecordCreate {
   @IsUUID() id!: string;
-  /** Every type but a receipt belongs to a crop; a receipt belongs to a farm's store. */
+  /** A receipt and a stock count belong to a farm's store; every other type belongs to a crop. */
   @IsOptional() @IsUUID() cropId?: string;
   @IsOptional() @IsUUID() farmId?: string;
   @IsIn(Object.keys(TYPES)) type!: string;
@@ -82,7 +85,8 @@ export async function recordCreate(context: OpContext, payload: unknown): Promis
     throw new Rejected('invalid', ['data']);
   }
   const receipt = d.type === 'receipt';
-  if (receipt ? !d.farmId || d.cropId : !d.cropId || d.farmId) throw new Rejected('invalid', ['cropId', 'farmId']);
+  const store = receipt || d.type === 'count';
+  if (store ? !d.farmId || d.cropId : !d.cropId || d.farmId) throw new Rejected('invalid', ['cropId', 'farmId']);
   if (d.money && d.type !== 'harvest' && !receipt) throw new Rejected('invalid', ['money']);
   const money = d.money
     ? parse<HarvestMoney | PurchaseMoney>(receipt ? PurchaseMoney : HarvestMoney, d.money)
@@ -90,9 +94,9 @@ export async function recordCreate(context: OpContext, payload: unknown): Promis
   if (money instanceof PurchaseMoney) await checkPurchase(context, money);
   if (money instanceof HarvestMoney) await checkSale(context, money);
 
-  const crop = receipt ? null : await tx.crop.findUnique({ where: { id: d.cropId! } });
-  if (!receipt && !crop) throw new Rejected('unknown_crop');
-  if (receipt && !(await tx.farm.findFirst({ where: { id: d.farmId!, deletedAt: null } }))) {
+  const crop = store ? null : await tx.crop.findUnique({ where: { id: d.cropId! } });
+  if (!store && !crop) throw new Rejected('unknown_crop');
+  if (store && !(await tx.farm.findFirst({ where: { id: d.farmId!, deletedAt: null } }))) {
     throw new Rejected('unknown_farm');
   }
   if (d.type === 'harvest' && crop!.status === 'preparation') throw new Rejected('crop_not_stocked');

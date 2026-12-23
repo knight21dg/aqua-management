@@ -10,6 +10,16 @@
     {"entity": "dealer", "data": {"id": "dealer-1", "name": "Dealer", "mobile": null}},
     {"entity": "party", "data": {"id": "buyer-1", "kind": "buyer", "name": "Buyer", "openingBalancePaise": -200000, "hidden": false}},
     {"entity": "money", "data": {"id": "money-buyer", "type": "buyer_payment", "localDate": "2026-06-29", "occurredAt": "2026-06-29T06:00:00.000Z", "data": {"buyerId": "buyer-1", "amountPaise": 1500000}, "status": "active"}},
+    {"entity": "product", "data": {"id": "prod-quick", "name": "Quick feed", "type": "feed", "unit": "kg"}},
+    {"entity": "record", "data": {"id": "quick-0", "type": "receipt", "localDate": "2026-06-26", "occurredAt": "2026-06-26T06:00:00.000Z", "data": {"productId": "prod-quick", "quantity": 30000}, "status": "active", "farmId": "farm-a"}},
+    {"entity": "money", "data": {"id": "quick-price", "type": "purchase", "recordId": "quick-0", "localDate": "2026-06-26", "occurredAt": "2026-06-26T06:00:00.000Z", "data": {"totalPaise": 0, "payment": "cash"}, "status": "active"}},
+    {"entity": "record", "data": {"id": "quick-1", "type": "issue", "localDate": "2026-06-27", "occurredAt": "2026-06-27T06:00:00.000Z", "data": {"productId": "prod-quick", "quantity": 10000}, "status": "active", "cropId": "crop-run"}},
+    {"entity": "record", "data": {"id": "quick-2", "type": "issue", "localDate": "2026-06-29", "occurredAt": "2026-06-29T06:00:00.000Z", "data": {"productId": "prod-quick", "quantity": 10000}, "status": "active", "cropId": "crop-run"}},
+    {"entity": "product", "data": {"id": "prod-count", "name": "Counted", "type": "chemical", "unit": "kg", "minQuantity": 48000}},
+    {"entity": "record", "data": {"id": "count-0", "type": "receipt", "localDate": "2026-06-01", "occurredAt": "2026-06-01T06:00:00.000Z", "data": {"productId": "prod-count", "quantity": 50000}, "status": "active", "farmId": "farm-a"}},
+    {"entity": "money", "data": {"id": "count-price", "type": "purchase", "recordId": "count-0", "localDate": "2026-06-01", "occurredAt": "2026-06-01T06:00:00.000Z", "data": {"totalPaise": 500000, "payment": "cash"}, "status": "active"}},
+    {"entity": "record", "data": {"id": "count-1", "type": "count", "localDate": "2026-06-10", "occurredAt": "2026-06-10T06:00:00.000Z", "data": {"productId": "prod-count", "quantity": 45000, "reason": "spoiled"}, "status": "active", "farmId": "farm-a"}},
+    {"entity": "record", "data": {"id": "count-2", "type": "count", "localDate": "2026-06-20", "occurredAt": "2026-06-20T06:00:00.000Z", "data": {"productId": "prod-count", "quantity": 48000, "reason": "missed_entry"}, "status": "active", "farmId": "farm-a"}},
     {"entity": "crop", "data": {"id": "crop-run", "pondId": "pond-1", "species": "vannamei", "status": "stocked", "startDate": "2026-06-01", "stockingDate": "2026-06-01", "plCount": 100000, "hatchery": null}},
     {"entity": "crop", "data": {"id": "crop-done", "pondId": "pond-2", "species": "vannamei", "status": "closed", "startDate": "2026-02-01", "stockingDate": "2026-02-01", "plCount": 50000, "hatchery": null, "frozenStock": {"record-23": [90000, 0]}}},
     {"entity": "record", "data": {"id": "record-01", "type": "receipt", "localDate": "2026-05-01", "occurredAt": "2026-05-01T06:00:01.000Z", "data": {"productId": "prod-feed", "quantity": 100000}, "status": "active", "farmId": "farm-a"}},
@@ -92,7 +102,19 @@
         "finalSurvivalPercent": 62.5
       }
     },
+    "lowStock": [["prod-count", null], ["prod-quick", 1]],
+    "stockCounts": {
+      "count-1": [-5000, 50000],
+      "count-2": [3000, 0]
+    },
     "stock": [
+      {
+        "farmId": "farm-a",
+        "productId": "prod-count",
+        "quantity": 48000,
+        "valuePaise": 450000,
+        "shortQuantity": 0
+      },
       {
         "farmId": "farm-a",
         "productId": "prod-feed",
@@ -111,6 +133,13 @@
         "farmId": "farm-a",
         "productId": "prod-old",
         "quantity": 0,
+        "valuePaise": 0,
+        "shortQuantity": 0
+      },
+      {
+        "farmId": "farm-a",
+        "productId": "prod-quick",
+        "quantity": 10000,
         "valuePaise": 0,
         "shortQuantity": 0
       }

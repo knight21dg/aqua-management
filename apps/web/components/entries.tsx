@@ -80,6 +80,8 @@ export function useDescribe() {
         return join([t('d_issue', stock()), d.note as string | undefined]);
       case 'receipt':
         return t('d_receipt', stock());
+      case 'count':
+        return join([t('d_count', stock()), !!d.reason && t(`cr_${d.reason}` as Key), d.note as string | undefined]);
       default:
         return product;
     }

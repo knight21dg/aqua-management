@@ -38,13 +38,13 @@ export function demoChanges(today: string): Change[] {
     changes.push({ entity: 'money', data: row });
   };
 
-  const product = (name: string, type: string) => {
-    const row = { id: id('product'), name, type, unit: 'kg' };
+  const product = (name: string, type: string, minQuantity: number | null = null) => {
+    const row = { id: id('product'), name, type, unit: 'kg', minQuantity };
     changes.push({ entity: 'product', data: row });
     return row.id;
   };
   const feed = product('Sample feed', 'feed');
-  const mineral = product('Sample mineral', 'mineral');
+  const mineral = product('Sample mineral', 'mineral', 275_000);
   const dealer = { id: id('dealer'), name: 'Sample dealer', mobile: null };
   changes.push({ entity: 'dealer', data: dealer });
   changes.push({ entity: 'party', data: { id: dealer.id, kind: 'dealer', name: dealer.name, mobile: null, village: 'Bhimavaram', gstin: null, openingBalancePaise: 0, creditLimitPaise: null, hidden: false } });
@@ -175,6 +175,8 @@ export function demoChanges(today: string): Change[] {
     buy(farmId, 330, feed, first, first * 82);
     buy(farmId, 150, feed, second, second * 88, { batchNo: 'S-2', expiryDate: addDays(today, 40) });
     buy(farmId, 330, mineral, 300, 27_000);
+    // A few bags were found spoiled at the North farm.
+    if (!pondNumber) fact('count', ago(4), { productId: mineral, quantity: 270_000, reason: 'spoiled' }, undefined, farmId);
     for (const acres of f.ponds) {
       const pondId = id('pond');
       ponds.push(pondId);

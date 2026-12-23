@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
+import '../domain/stock.dart';
 import 'format.dart';
 import 'parties_screen.dart';
 import 'stock_forms.dart';
@@ -51,9 +52,19 @@ class StockScreen extends StatelessWidget {
           ))
             if (!waitingIds.contains(r['id'])) r,
         ];
-        final canRemove =
-            ws.repo.can('entry.correct') && ws.repo.can('money.edit');
+        final counts = ws.repo.db.list(
+          'record',
+          type: 'count',
+          status: 'active',
+          newest: true,
+          limit: 10,
+        );
+        final low = {for (final (line, days) in lowStock(ws.repo)) line: days};
         Widget delivery(Map<String, dynamic> p, {bool unpriced = false}) {
+          // A count carries no price.
+          final canRemove =
+              ws.repo.can('entry.correct') &&
+              ws.repo.can(p['type'] == 'count' ? 'stock.manage' : 'money.edit');
           final remove = !canRemove
               ? null
               : IconButton(
@@ -73,7 +84,16 @@ class StockScreen extends StatelessWidget {
           final line = ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(describe(text, p, ws.repo)),
-            subtitle: Text('${p['localDate']}'),
+            subtitle: Text(
+              [
+                '${p['localDate']}',
+                if (ws.repo.stock.counts[p['id']] case final c?
+                    when c.difference != 0)
+                  text.countResult(
+                    '${c.difference > 0 ? '+' : ''}${number(c.difference / 1000)}',
+                  ),
+              ].join(' · '),
+            ),
             trailing: remove,
           );
           if (!unpriced || !ws.repo.can('money.edit')) return line;
@@ -128,6 +148,13 @@ class StockScreen extends StatelessWidget {
                       text.addProduct,
                       () => showAddProduct(context, ws),
                     ),
+                  if (ws.repo.can('stock.manage'))
+                    _action(
+                      'count-stock',
+                      Icons.fact_check_outlined,
+                      text.countStock,
+                      () => showCount(context, ws),
+                    ),
                   if (ws.repo.can('money.view'))
                     _action(
                       'dealers',
@@ -170,9 +197,20 @@ class StockScreen extends StatelessWidget {
                     Card(
                       child: ListTile(
                         title: Text(ws.repo.nameOf('product', line.productId)),
+                        trailing: low.containsKey(line)
+                            ? Text(
+                                text.lowStock,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              )
+                            : null,
                         subtitle: Text(
                           [
                             '${number(line.quantity / 1000)} ${unitOf(line.productId)}',
+                            if (feedDaysLeft(ws.repo, line) case final days?)
+                              text.enoughDays(days),
                             if (ws.repo.can('money.view'))
                               '${text.stockValue}: ${rupees(line.valuePaise)}',
                             // Its value leaves out what has no price yet.
@@ -198,6 +236,12 @@ class StockScreen extends StatelessWidget {
                   child: Text(text.deliveries, style: theme.titleMedium),
                 ),
               for (final p in received) delivery(p),
+              if (counts.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 24, bottom: 8),
+                  child: Text(text.stockCounts, style: theme.titleMedium),
+                ),
+              for (final c in counts) delivery(c),
             ],
           ),
         );

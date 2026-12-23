@@ -422,6 +422,34 @@ class FarmRepository {
     );
   }
 
+  /// What was really found in a farm's store (INV-07).
+  void addCount(
+    String farmId, {
+    required String productId,
+    required int quantity,
+    String? reason,
+    String? note,
+  }) {
+    final record = {
+      'id': newId(),
+      'farmId': farmId,
+      'type': 'count',
+      'localDate': today,
+      'occurredAt': _stamp(),
+      'data': {
+        'productId': productId,
+        'quantity': quantity,
+        'reason': ?reason,
+        'note': ?note,
+      },
+    };
+    _commit(
+      () => _apply('record.create', record, [
+        Entity('record', {...record, 'status': 'active'}),
+      ]),
+    );
+  }
+
   void priceDelivery(
     String recordId, {
     required int totalPaise,

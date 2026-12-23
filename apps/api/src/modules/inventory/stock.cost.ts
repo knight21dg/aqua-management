@@ -1,4 +1,4 @@
-import { fifo } from '@aquaflow/calc';
+import { StockMove, storeWalk } from '@aquaflow/farm';
 import { Prisma } from '@prisma/client';
 import { logChange } from '../../shared/change-log';
 import { OpContext } from '../../shared/operation';
@@ -37,29 +37,29 @@ export async function freezeStockCost({ tx, tenantId }: OpContext, cropId: strin
   if (products.length) {
     const ponds = await tx.pond.findMany({ where: { farmId: pond.farmId }, select: { id: true } });
     const crops = await tx.crop.findMany({ where: { pondId: { in: ponds.map((p) => p.id) } }, select: { id: true } });
-    const receipts = await tx.factRecord.findMany({ where: { farmId: pond.farmId, type: 'receipt', status: 'active' } });
+    const stored = await tx.factRecord.findMany({
+      where: { farmId: pond.farmId, type: { in: ['receipt', 'count'] }, status: 'active' },
+    });
     const uses = await tx.factRecord.findMany({
       where: { cropId: { in: crops.map((c) => c.id) }, status: 'active', type: { in: USES } },
     });
     const prices = await tx.moneyRecord.findMany({
-      where: { recordId: { in: receipts.map((r) => r.id) }, type: 'purchase', status: 'active' },
+      where: { recordId: { in: stored.map((r) => r.id) }, type: 'purchase', status: 'active' },
     });
     const price = new Map(prices.map((m) => [m.recordId, body(m).totalPaise ?? 0]));
 
     for (const productId of products) {
-      const of = (rows: Row[]) => rows.filter((r) => body(r).productId === productId).sort(oldestFirst);
-      const batches = of(receipts).map((r): [number, number] => [body(r).quantity!, price.get(r.id) ?? 0]);
-      const used = of(uses);
-      const quantities = used.map((r) => body(r).quantityG ?? body(r).quantity!);
-      const result = fifo(batches, quantities);
-      // Priced at one paisa a unit, the same walk counts what came from deliveries with no price.
-      const waiting = fifo(
-        of(receipts).map((r): [number, number] => [body(r).quantity!, price.has(r.id) ? 0 : body(r).quantity!]),
-        quantities,
-      );
-      used.forEach((r, i) => {
-        if (r.cropId === cropId) frozen[r.id] = [result.costs[i]!, result.short[i]! + waiting.costs[i]!];
+      const rows = [...stored, ...uses].filter((r) => body(r).productId === productId).sort(oldestFirst);
+      const moves = rows.map((r): StockMove => {
+        const quantity = body(r).quantityG ?? body(r).quantity!;
+        if (r.type === 'receipt') return { id: r.id, kind: 'in', quantity, paise: price.get(r.id) ?? null };
+        return { id: r.id, kind: r.type === 'count' ? 'count' : 'out', quantity };
       });
+      const costs = storeWalk(moves).uses;
+      for (const r of rows) {
+        const use = costs.get(r.id);
+        if (use && r.cropId === cropId) frozen[r.id] = [use.costPaise, use.shortQuantity];
+      }
     }
   }
   await tx.crop.update({ where: { id: cropId }, data: { frozenStock: frozen } });

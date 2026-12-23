@@ -6,7 +6,7 @@ import { mayDecide } from '../lib/access';
 import type { Key } from '../lib/i18n';
 import { fact, newId, op, Op, optional } from '../lib/ops';
 import { useFarmData } from './data';
-import { useNames } from './domain';
+import { useNames, useQuantity } from './domain';
 import { ActionButton, FieldSpec, Run, Values } from './forms';
 import { useView } from './view';
 
@@ -455,6 +455,54 @@ export function IssueStock() {
       build={({ cropId, productId, quantity, note }) =>
         run(op('record.create', fact(today, { cropId, type: 'issue', data: { productId, quantity, ...(note ? { note } : {}) } })))
       }
+    />
+  );
+}
+
+const COUNT_REASONS = ['missed_entry', 'spoiled', 'lost', 'other'] as const;
+
+/** What is really in a farm's store. A difference from the entries needs a reason before it is saved. */
+export function CountStock() {
+  const { t } = useView();
+  const { data, stock, farmId, today, can } = useFarmData();
+  const words = useQuantity();
+  const run = useRun();
+  if (!can('stock.manage')) return null;
+  const farms = data.farms.filter((f) => !farmId || f.id === farmId);
+  return (
+    <ActionButton
+      label={t('countStock')}
+      note={t('countNote')}
+      blocked={data.products.length ? undefined : t('needProduct')}
+      fields={[
+        { name: 'farmId', label: t('farm'), kind: 'select', options: farms.map((f) => [f.id, f.name]) },
+        {
+          name: 'productId',
+          label: t('product'),
+          kind: 'select',
+          options: data.products.map((p) => [p.id, `${p.name} (${t(`unit_${p.unit}` as Key)})`]),
+        },
+        { name: 'quantity', label: t('countedNow'), kind: 'number', scale: 1000, min: 0, max: 1_000_000 },
+        {
+          name: 'reason',
+          label: t('whyDiffers'),
+          kind: 'select',
+          optional: true,
+          options: [['', t('noDifference')], ...COUNT_REASONS.map((r): [string, string] => [r, t(`cr_${r}`)])],
+        },
+        { name: 'note', label: t('note'), kind: 'text', max: 200, optional: true },
+      ]}
+      build={({ farmId: farm, productId, quantity, reason, note }) => {
+        const line = stock.lines.find((l) => l.farmId === farm && l.productId === productId);
+        const difference = (quantity as number) - (line ? line.quantity - line.shortQuantity : 0);
+        if (difference && !reason) {
+          const by = words(productId as string, Math.abs(difference));
+          return { field: 'reason', error: t(difference < 0 ? 'countLess' : 'countMore', by) };
+        }
+        return run(
+          op('record.create', fact(today, { farmId: farm, type: 'count', data: { productId, quantity, ...(reason ? { reason } : {}), ...(note ? { note } : {}) } })),
+        );
+      }}
     />
   );
 }

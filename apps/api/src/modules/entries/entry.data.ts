@@ -84,6 +84,16 @@ export class ReceiptData {
   @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) expiryDate?: string;
 }
 
+export const COUNT_REASONS = ['missed_entry', 'spoiled', 'lost', 'other'];
+
+/** What was found when a product in a farm's store was counted, and why it differs from the entries (INV-07). */
+export class CountData {
+  @IsUUID() productId!: string;
+  @IsInt() @Min(0) @Max(MAX_QUANTITY) quantity!: number;
+  @IsOptional() @IsIn(COUNT_REASONS) reason?: string;
+  @IsOptional() @IsString() @Length(1, 200) note?: string;
+}
+
 /** Stock given to a pond other than as feed or a treatment. */
 export class IssueData {
   @IsUUID() productId!: string;

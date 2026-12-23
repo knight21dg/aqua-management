@@ -13,6 +13,7 @@ import {
   dealerDues,
   sharedCosts,
   splitPaise,
+  storeWalk,
   deathAlerts,
   toCheck,
   demoChanges,
@@ -324,7 +325,7 @@ test('dealer dues: money paid in advance is shown apart and taken off', () => {
 test('store totals follow the chosen farm', () => {
   const { d, book } = troubled();
   assert.deepEqual(stockTotals(d, book, today, 'f1'), {
-    valuePaise: 0, linesInStore: 0, productsInStore: 0, linesShort: 1, expired: 0, expiringSoon: 0,
+    valuePaise: 0, linesInStore: 0, productsInStore: 0, linesShort: 1, low: 0, expired: 0, expiringSoon: 0,
   });
   assert.equal(stockTotals(d, book, today, 'f2').expired, 1);
 });
@@ -484,4 +485,31 @@ test('the sample farm shows what its buyer owes and a shared bill', () => {
   // Half of the last harvest and the opening balance.
   assert.ok(owedPaise > 2_500_000 && Number.isInteger(owedPaise));
   assert.deepEqual(sharedCosts(data).map((b) => [b.paise, b.shares.length]), [[9_000_000, 5]]);
+});
+
+test('a count sets the stock; its loss is no pond\'s cost, and what is extra has no bill', () => {
+  const got = storeWalk([
+    { id: 'buy', kind: 'in', quantity: 100, paise: 1000 },
+    { id: 'use', kind: 'out', quantity: 20 },
+    { id: 'less', kind: 'count', quantity: 70 },
+    { id: 'more', kind: 'count', quantity: 75 },
+    { id: 'same', kind: 'count', quantity: 75 },
+    { id: 'late', kind: 'out', quantity: 72 },
+  ]);
+  assert.deepEqual(got.counts.get('less'), { difference: -10, lossPaise: 100 });
+  assert.deepEqual(got.counts.get('more'), { difference: 5, lossPaise: 0 });
+  assert.deepEqual(got.counts.get('same'), { difference: 0, lossPaise: 0 });
+  assert.deepEqual(got.uses.get('use'), { costPaise: 200, shortQuantity: 0 });
+  assert.deepEqual(got.uses.get('late'), { costPaise: 700, shortQuantity: 2 });
+  assert.equal(got.quantity, 3);
+});
+
+test('a count settles stock used without a bill, and a bill found later changes only the difference', () => {
+  const used = { id: 'use', kind: 'out', quantity: 30 } as const;
+  const count = { id: 'count', kind: 'count', quantity: 10 } as const;
+  const before = storeWalk([used, count]);
+  assert.deepEqual([before.quantity, before.shortQuantity, before.counts.get('count')!.difference], [10, 0, 40]);
+  const after = storeWalk([{ id: 'buy', kind: 'in', quantity: 40, paise: 400 }, used, count]);
+  assert.deepEqual([after.quantity, after.valuePaise, after.counts.get('count')!.difference], [10, 100, 0]);
+  assert.deepEqual(after.uses.get('use'), { costPaise: 300, shortQuantity: 0 });
 });

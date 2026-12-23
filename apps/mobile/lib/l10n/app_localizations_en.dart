@@ -860,6 +860,57 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is one share of a bill for the whole farm. Remove the bill on the website.';
 
   @override
+  String get countStock => 'Count stock';
+
+  @override
+  String get countNote => 'Record today’s feed and deliveries first';
+
+  @override
+  String get countedNow => 'Quantity counted';
+
+  @override
+  String get countWhy => 'Why it differs from the entries';
+
+  @override
+  String get countSame => 'No difference';
+
+  @override
+  String countDiffers(String amount) {
+    return 'The entries say $amount. Choose why it differs.';
+  }
+
+  @override
+  String countResult(String amount) {
+    return 'Difference $amount';
+  }
+
+  @override
+  String get countMissedEntry => 'An entry was missed or wrong';
+
+  @override
+  String get countSpoiled => 'Spoiled or damaged';
+
+  @override
+  String get countLost => 'Lost or stolen';
+
+  @override
+  String get countOther => 'Other reason';
+
+  @override
+  String get stockCount => 'Counted';
+
+  @override
+  String get stockCounts => 'Stock counts';
+
+  @override
+  String get lowStock => 'Low stock';
+
+  @override
+  String enoughDays(int days) {
+    return 'Enough for about $days days';
+  }
+
+  @override
   String get members => 'People';
 
   @override

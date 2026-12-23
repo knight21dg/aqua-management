@@ -120,6 +120,85 @@ void showAddDealer(BuildContext context, Workspace ws) {
   );
 }
 
+/// What is really in the store. A difference from the entries needs a reason.
+void showCount(BuildContext context, Workspace ws) {
+  if (_needsProduct(context, ws)) return;
+  final t = AppLocalizations.of(context);
+  _open(
+    context,
+    FormScreen(
+      title: t.countStock,
+      items: [
+        FormItem(
+          'farm',
+          t.farmName,
+          kind: FieldKind.choice,
+          choices: _farmChoices(ws.repo),
+        ),
+        FormItem(
+          'product',
+          t.product,
+          kind: FieldKind.choice,
+          choices: _productChoices(t, ws.repo),
+        ),
+        FormItem(
+          'quantity',
+          t.countedNow,
+          hint: t.countNote,
+          kind: FieldKind.decimal,
+          check: (v, _) => _counted(v) == null ? t.enterNumber : null,
+        ),
+        FormItem(
+          'reason',
+          t.countWhy,
+          kind: FieldKind.choice,
+          initial: '',
+          choices: {
+            '': t.countSame,
+            for (final r in countReasons) r: countReason(t, r),
+          },
+          check: (v, all) {
+            final counted = _counted(all['quantity']);
+            if (counted == null || v != '') return null;
+            var book = 0;
+            for (final l in ws.repo.stock.lines) {
+              if (l.farmId == all['farm'] && l.productId == all['product']) {
+                book = l.quantity - l.shortQuantity;
+              }
+            }
+            if (counted == book) return null;
+            final unit =
+                ws.repo.db.find('product', all['product'] as String)?['unit']
+                    as String? ??
+                'kg';
+            return t.countDiffers(
+              '${number(book / 1000)} ${unitName(t, unit)}',
+            );
+          },
+        ),
+        FormItem('note', t.note),
+      ],
+      onSave: (v) {
+        final reason = v['reason'] as String;
+        ws.repo.addCount(
+          v['farm'] as String,
+          productId: v['product'] as String,
+          quantity: _counted(v['quantity'])!,
+          reason: reason.isEmpty ? null : reason,
+          note: _optional(v, 'note'),
+        );
+        ws.save();
+      },
+    ),
+  );
+}
+
+/// Thousandths counted. Unlike other amounts, none at all is an answer.
+int? _counted(Object? value) {
+  final n = double.tryParse((value as String? ?? '').trim());
+  return n == null || n < 0 || n > 1000000 ? null : (n * 1000).round();
+}
+
 Map<String, String> _farmChoices(FarmRepository repo) => {
   for (final f in repo.farms) f['id'] as String: f['name'] as String,
 };

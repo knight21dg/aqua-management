@@ -850,6 +850,57 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह पूरे फार्म के बिल का एक हिस्सा है। बिल को वेबसाइट पर हटाएँ।';
 
   @override
+  String get countStock => 'स्टॉक गिनें';
+
+  @override
+  String get countNote => 'पहले आज का चारा और डिलीवरी दर्ज करें';
+
+  @override
+  String get countedNow => 'गिनी गई मात्रा';
+
+  @override
+  String get countWhy => 'एंट्री से फर्क क्यों है';
+
+  @override
+  String get countSame => 'कोई फर्क नहीं';
+
+  @override
+  String countDiffers(String amount) {
+    return 'एंट्री के अनुसार $amount है। फर्क का कारण चुनें।';
+  }
+
+  @override
+  String countResult(String amount) {
+    return 'फर्क $amount';
+  }
+
+  @override
+  String get countMissedEntry => 'एंट्री छूटी या गलत थी';
+
+  @override
+  String get countSpoiled => 'खराब हो गया';
+
+  @override
+  String get countLost => 'खो गया या चोरी';
+
+  @override
+  String get countOther => 'दूसरा कारण';
+
+  @override
+  String get stockCount => 'गिना गया';
+
+  @override
+  String get stockCounts => 'स्टॉक की गिनती';
+
+  @override
+  String get lowStock => 'कम स्टॉक';
+
+  @override
+  String enoughDays(int days) {
+    return 'लगभग $days दिन के लिए काफी';
+  }
+
+  @override
   String get members => 'सदस्य';
 
   @override

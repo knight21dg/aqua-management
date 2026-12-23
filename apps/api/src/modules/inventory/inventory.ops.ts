@@ -1,4 +1,4 @@
-import { IsIn, IsOptional, IsString, IsUUID, Length, Matches } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, Min } from 'class-validator';
 import { logChange } from '../../shared/change-log';
 import { logParty } from '../party/party.ops';
 import { APPLIED, OpContext, Outcome, parse, Rejected } from '../../shared/operation';
@@ -18,12 +18,14 @@ class ProductCreate {
 class ProductUpdate {
   @IsUUID() id!: string;
   @IsString() @Length(1, 80) @Matches(NOT_BLANK) name!: string;
+  /** Null takes the lowest amount away; absent leaves it as it is. */
+  @IsOptional() @IsInt() @Min(1) @Max(1_000_000_000) minQuantity?: number | null;
 }
 
 export async function productUpdate({ tx, tenantId }: OpContext, payload: unknown): Promise<Outcome> {
   const d = parse(ProductUpdate, payload);
   if (!(await tx.product.findUnique({ where: { id: d.id } }))) throw new Rejected('unknown_product');
-  await tx.product.update({ where: { id: d.id }, data: { name: d.name.trim() } });
+  await tx.product.update({ where: { id: d.id }, data: { name: d.name.trim(), minQuantity: d.minQuantity } });
   await logChange(tx, tenantId, 'product', d.id);
   return APPLIED;
 }

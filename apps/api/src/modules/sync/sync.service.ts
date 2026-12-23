@@ -122,7 +122,9 @@ export class SyncService {
         if (!(await packsFor(tx, company)).some((p) => p.pack === pack && p.on)) throw new Rejected('pack_off');
         const outcome = await handler({ tx, tenantId, userId }, op.data);
         const { money, supersedesId } = (op.data ?? {}) as { money?: unknown; supersedesId?: unknown };
-        if (money !== undefined || supersedesId !== undefined || AUDITED.test(op.type)) {
+        // A count changes what the books say is in the store.
+        const counted = (op.data as { type?: unknown } | null)?.type === 'count';
+        if (counted || money !== undefined || supersedesId !== undefined || AUDITED.test(op.type)) {
           await audit(tx, tenantId, userId, op.type, { data: op.data, outcome: outcome.status });
         }
         return outcome;

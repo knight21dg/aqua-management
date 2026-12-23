@@ -31,6 +31,7 @@ Not run: a real phone, Telugu screens, many users at once, large histories, ever
 | 12 | ~~Website entries can only be dated today~~ | Done 22 December | Done |
 | 13 | ~~What buyers owe is not tracked~~ | Done 23 December on the website; the phone shows the balance but cannot record a payment | Done |
 | 14 | ~~A farm bill has to be typed pond by pond~~ | Done 23 December on the website; the phone counts each share | Done |
+| 15 | ~~No warning when stock runs low, and no stock count~~ | Done 23 December on the website and phone; low stock is shown on screen only, no message is sent | Done |
 
 A phone keeps an old name beside old entries until it next fetches them in full.
 

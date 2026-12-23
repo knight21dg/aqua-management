@@ -237,6 +237,8 @@ model Product {
   name      String
   type      String
   unit      String
+  /// Thousandths of the unit; at or below it the product is low.
+  minQuantity Int?   @map("min_quantity")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@unique([tenantId, id])

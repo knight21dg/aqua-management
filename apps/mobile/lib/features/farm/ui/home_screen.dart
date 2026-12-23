@@ -9,6 +9,7 @@ import '../../auth/data/session_controller.dart';
 import '../../onboarding/domain/area.dart';
 import '../data/workspace.dart';
 import '../domain/alerts.dart';
+import '../domain/stock.dart';
 import '../domain/summary.dart';
 import '../domain/tasks.dart';
 import 'alerts_screen.dart';
@@ -337,6 +338,7 @@ class _Ponds extends ConsumerWidget {
                         ? text.stockAndDealers
                         : text.stock,
                   ),
+                  subtitle: _lowLine(context, ws),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => open(StockScreen(ws: ws)),
                 ),
@@ -548,4 +550,17 @@ class _OpenFailed extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Names what is running out, for whoever looks after the store.
+Widget? _lowLine(BuildContext context, Workspace ws) {
+  final low = lowStock(ws.repo);
+  if (low.isEmpty) return null;
+  final names = {
+    for (final (line, _) in low) ws.repo.nameOf('product', line.productId),
+  };
+  return Text(
+    '${AppLocalizations.of(context).lowStock}: ${names.join(', ')}',
+    style: TextStyle(color: Theme.of(context).colorScheme.error),
+  );
 }

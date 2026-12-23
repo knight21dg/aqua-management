@@ -33,7 +33,7 @@ Also still open from before: how login works (ADR-008), SMS and WhatsApp provide
 | 5 Water | Mostly | all readings, safe ranges, phone alerts | server-side judging, stored alerts |
 | 6 Sampling | Built | ABW, count, ADG, biomass | survival curve (deaths only today) |
 | 7 Mortality and health | Partial | counts and symptoms | photos, observations |
-| 8 Inventory | Mostly | products, purchases, issues, FIFO cost | low stock and expiry alerts, counts, transfers |
+| 8 Inventory | Mostly | products, purchases, issues, FIFO cost, stock counts, low stock and expiry warnings on screen | messages for low stock, transfers |
 | 9 Expenses | Partial | per crop, dealer ledger | farm-level split, lease, labour, partners |
 | 10 Harvest | Partial | weight, count, price, buyer name, deductions | buyer payments and dues |
 | 11 Tasks | **Not built** | | everything |

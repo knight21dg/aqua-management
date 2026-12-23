@@ -1,10 +1,11 @@
 'use client';
 
-import { addDays, expiringPurchases, Fact, PondUse, pondUse, StockLine, stockTotals } from '@aquaflow/farm';
+import { addDays, expiringPurchases, Fact, feedDaysLeft, LOW_FEED_DAYS, lowStock, PondUse, pondUse, StockLine, stockTotals } from '@aquaflow/farm';
 import { useState } from 'react';
-import { AddDelivery, AddPrice, AddProduct, ChangeEntry, IssueStock, useMayChange } from '../../../components/actions';
-import { RenameProduct } from '../../../components/manage-actions';
+import { AddDelivery, AddPrice, AddProduct, ChangeEntry, CountStock, IssueStock, useMayChange } from '../../../components/actions';
+import { EditProduct } from '../../../components/manage-actions';
 import { useFarmData } from '../../../components/data';
+import { useAuthor } from '../../../components/entries';
 import { PondName, useNames, useQuantity, useUnits } from '../../../components/domain';
 import { Badge, Card, Column, DataTable, PageHead, Select, Stat, Stats, Tone } from '../../../components/ui';
 import { useView } from '../../../components/view';
@@ -14,8 +15,8 @@ import type { Key } from '../../../lib/i18n';
 
 type Expiring = ReturnType<typeof expiringPurchases>[number];
 
-const lineState = (l: StockLine): [Tone, Key] =>
-  l.shortQuantity ? ['warning', 'stk_short'] : l.quantity > 0 ? ['good', 'stk_in'] : ['none', 'stk_out'];
+const lineState = (l: StockLine, low: boolean): [Tone, Key] =>
+  l.shortQuantity ? ['warning', 'stk_short'] : low ? ['critical', l.quantity ? 'stk_low' : 'stk_none'] : l.quantity > 0 ? ['good', 'stk_in'] : ['none', 'stk_out'];
 
 export default function Stock() {
   const { t } = useView();
@@ -28,6 +29,10 @@ export default function Stock() {
   const [period, setPeriod] = useState('0');
   const here = (farm: string) => !farmId || farm === farmId;
   const totals = stockTotals(data, stock, today, farmId);
+
+  const lowLines = new Set(lowStock(data, stock, today).map((l) => `${l.farmId}/${l.productId}`));
+  const state = (l: StockLine) => lineState(l, lowLines.has(`${l.farmId}/${l.productId}`));
+  const daysLeft = (l: StockLine) => feedDaysLeft(data, l, today);
 
   const product = (id: string) => data.nameOf('product', id);
   const quantity = useQuantity();
@@ -52,8 +57,8 @@ export default function Stock() {
     {
       key: 'status',
       label: t('status'),
-      render: (l) => <Badge tone={lineState(l)[0]}>{t(lineState(l)[1])}</Badge>,
-      csv: (l) => t(lineState(l)[1]),
+      render: (l) => <Badge tone={state(l)[0]}>{t(state(l)[1])}</Badge>,
+      csv: (l) => t(state(l)[1]),
     },
     {
       key: 'quantity',
@@ -61,6 +66,16 @@ export default function Stock() {
       align: 'right',
       render: (l) => amount(l.productId, l.quantity),
       csv: (l) => l.quantity / 1000,
+    },
+    {
+      key: 'days',
+      label: t('enoughFor'),
+      align: 'right',
+      render: (l) => {
+        const n = daysLeft(l);
+        return n === null ? '–' : t('nDays', { n: number(n) });
+      },
+      csv: daysLeft,
     },
     {
       key: 'value',
@@ -178,6 +193,29 @@ export default function Stock() {
     ? [{ key: 'change', label: t('action'), fixed: true, render: (r) => <ChangeEntry record={r} about={about(r)} /> }]
     : [];
 
+  const author = useAuthor();
+  const counts = data.activeRecords.filter((r) => r.type === 'count' && here(r.farmId!)).reverse();
+  const result = (r: Fact) => stock.counts.get(r.id)!;
+  const signed = (r: Fact) => {
+    const { difference } = result(r);
+    return `${difference > 0 ? '+' : difference < 0 ? '−' : ''}${amount(r.data.productId as string, Math.abs(difference))}`;
+  };
+  const why = (r: Fact) => [r.data.reason && t(`cr_${r.data.reason}` as Key), r.data.note].filter(Boolean).join(' · ');
+  const [dateColumn, productColumn] = deliveryColumns as [Column<Fact>, Column<Fact>];
+  const countColumns: Column<Fact>[] = [
+    dateColumn,
+    productColumn,
+    { key: 'quantity', label: t('counted'), align: 'right', render: received, csv: (r) => (r.data.quantity as number) / 1000 },
+    { key: 'difference', label: t('difference'), align: 'right', render: signed, csv: (r) => result(r).difference / 1000 },
+    { key: 'value', label: head(t('valueLost'), 'paise'), align: 'right', render: (r) => bare('paise', result(r).lossPaise), csv: (r) => result(r).lossPaise / 100 },
+    { key: 'why', label: t('reason'), render: (r) => why(r) || '–', csv: why },
+    { key: 'by', label: t('enteredBy'), render: (r) => author(r) || '–', csv: author },
+    { key: 'farm', label: t('farm'), csvOnly: true, render: (r) => farmName(r.farmId!), csv: (r) => farmName(r.farmId!) },
+    ...(counts.some((r) => mayChange('record', r))
+      ? [{ key: 'change', label: t('action'), fixed: true, render: (r: Fact) => <ChangeEntry record={r} about={about(r)} /> }]
+      : []),
+  ];
+
   const from = period === '0' ? '' : addDays(today, -Number(period));
   const count = (label: Key, n: number, help: string) => <Stat label={t(label)} value={number(n)} help={help} />;
 
@@ -186,11 +224,13 @@ export default function Stock() {
       <PageHead title={t('navStock')}>
         <AddDelivery />
         <IssueStock />
+        <CountStock />
         <AddProduct />
       </PageHead>
       <Stats>
         {money && <Stat label={t('k_storeValue')} value={rupees(totals.valuePaise)} help={t('h_storeValue')} />}
         {count('k_inStore', totals.linesInStore, t('h_inStore', { n: totals.productsInStore }))}
+        {count('k_low', totals.low, t('h_low', { n: LOW_FEED_DAYS }))}
         {count('k_short', totals.linesShort, t('h_short'))}
         {count('k_expired', totals.expired, t('h_expired'))}
         {count('k_expiring', totals.expiringSoon, t('h_expiring'))}
@@ -201,14 +241,17 @@ export default function Stock() {
         </Card>
       )}
       {can('stock.manage') && data.products.length > 0 && (
-        <Card title={t('products')}>
+        <Card title={t('products')} note={t('productsNote', { n: LOW_FEED_DAYS })}>
           <ul className="plain">
             {data.products.map((p) => (
               <li key={p.id} className="table-actions">
                 <span>
-                  {p.name} <small>{t(`pt_${p.type}` as Key)}</small>
+                  {p.name}{' '}
+                  <small>
+                    {[t(`pt_${p.type}` as Key), p.minQuantity && t('warnsAt', { amount: amount(p.id, p.minQuantity) })].filter(Boolean).join(' · ')}
+                  </small>
                 </span>
-                <RenameProduct product={p} />
+                <EditProduct product={p} />
               </li>
             ))}
           </ul>
@@ -232,6 +275,11 @@ export default function Stock() {
           empty={t('noDeliveries')}
         />
       </Card>
+      {counts.length > 0 && (
+        <Card title={t('stockCounts')} note={t('stockCountsNote')}>
+          <DataTable columns={moneyOnly(countColumns)} rows={counts} rowKey={(r) => r.id} file={`stock-counts-${today}`} limit={8} />
+        </Card>
+      )}
       <Card title={t('expiry')} note={t('expiryNote')}>
         <DataTable
           columns={expiryColumns}

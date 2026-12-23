@@ -1,7 +1,7 @@
 'use client';
 
 /** Changes to the set-up itself: names, water limits and the daily schedule. The server checks each again. */
-import { Crop, Farm, limitsOf, PARAMETERS, Plan, Pond, Product, SQ_M_PER_ACRE } from '@aquaflow/farm';
+import { LOW_FEED_DAYS, Crop, Farm, limitsOf, PARAMETERS, Plan, Pond, Product, SQ_M_PER_ACRE } from '@aquaflow/farm';
 import type { Key } from '../lib/i18n';
 import { fact, newId, op, Op } from '../lib/ops';
 import { useFarmData } from './data';
@@ -57,17 +57,31 @@ export function EditPond({ pond }: { pond: Pond }) {
   );
 }
 
-export function RenameProduct({ product }: { product: Product }) {
+/** A product's name, and the amount at which each farm's store counts as low. */
+export function EditProduct({ product }: { product: Product }) {
   const { t } = useView();
   const { can } = useFarmData();
   const run = useRun();
   if (!can('stock.manage')) return null;
   return (
     <ActionButton
-      label={t('rename')}
-      title={`${t('rename')} · ${product.name}`}
-      fields={[{ name: 'name', label: t('productName'), kind: 'text', max: 80, value: product.name }]}
-      build={({ name }) => run(op('product.update', { id: product.id, name }))}
+      label={t('change')}
+      title={`${t('change')} · ${product.name}`}
+      fields={[
+        { name: 'name', label: t('productName'), kind: 'text', max: 80, value: product.name },
+        {
+          name: 'minQuantity',
+          label: `${t('warnBelow')} (${t(`unit_${product.unit}` as Key)})`,
+          hint: t(product.type === 'feed' ? 'warnBelowFeed' : 'warnBelowHint', { n: LOW_FEED_DAYS }),
+          kind: 'number',
+          scale: 1000,
+          min: 0.001,
+          max: 1_000_000,
+          optional: true,
+          value: product.minQuantity ? String(product.minQuantity / 1000) : undefined,
+        },
+      ]}
+      build={({ name, minQuantity }) => run(op('product.update', { id: product.id, name, minQuantity: minQuantity ?? null }))}
     />
   );
 }

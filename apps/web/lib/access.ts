@@ -65,7 +65,7 @@ export function mayOpen(path: string, can: Can, packs: readonly string[]) {
 export function mayDecide(entry: 'record' | 'money', row: Pick<Fact, 'type'>, can: Can): boolean {
   if (entry === 'money') return can('money.edit');
   const needs: Permission[] = ['entry.correct'];
-  if (row.type === 'receipt' || row.type === 'issue') needs.push('stock.manage');
+  if (row.type === 'receipt' || row.type === 'issue' || row.type === 'count') needs.push('stock.manage');
   if (row.type === 'harvest') needs.push('crop.manage');
   // A price goes with its harvest or delivery.
   if (row.type === 'harvest' || row.type === 'receipt') needs.push('money.edit');

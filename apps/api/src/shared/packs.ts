@@ -88,7 +88,7 @@ export function packOfOperation(type: string, data: unknown): Pack {
   const kind = (data as { type?: unknown } | null)?.type;
   switch (type) {
     case 'record.create':
-      return kind === 'receipt' ? 'core' : 'farm_shrimp';
+      return kind === 'receipt' || kind === 'count' ? 'core' : 'farm_shrimp';
     case 'money.create':
       return kind === 'dealer_payment' || kind === 'buyer_payment' ? 'core' : 'farm_shrimp';
     case 'record.void':
