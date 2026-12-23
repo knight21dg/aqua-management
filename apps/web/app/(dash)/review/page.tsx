@@ -32,6 +32,7 @@ export default function Review() {
     const d = m.data as Record<string, number | string | undefined>;
     const dealer = d.dealerId ? data.nameOf('dealer', d.dealerId as string) : '';
     if (m.type === 'expense') return `${t(`c_${d.category}` as Key)}: ${rupees(d.amountPaise as number)}`;
+    if (m.type === 'buyer_payment') return `${data.find('party', d.buyerId as string)?.name ?? '?'}: ${rupees(d.amountPaise as number)}`;
     if (m.type === 'dealer_payment') return `${dealer}: ${rupees(d.amountPaise as number)}`;
     if (m.type === 'purchase') return [rupees(d.totalPaise as number), t(`pay_${d.payment}` as Key), dealer].filter(Boolean).join(' · ');
     return `${rupeesExact(d.pricePerKgPaise as number)}/kg`;

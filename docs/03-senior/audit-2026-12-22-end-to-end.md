@@ -29,6 +29,8 @@ Not run: a real phone, Telugu screens, many users at once, large histories, ever
 | 10 | ~~Heavy deaths raise nothing~~ | Done 22 December on the website; not on the phone, and no message is sent | Done |
 | 11 | ~~Ammonia and nitrite have no starting limit~~ | Done 22 December, phone and website; salinity and alkalinity are shown as not set | Done |
 | 12 | ~~Website entries can only be dated today~~ | Done 22 December | Done |
+| 13 | ~~What buyers owe is not tracked~~ | Done 23 December on the website; the phone shows the balance but cannot record a payment | Done |
+| 14 | ~~A farm bill has to be typed pond by pond~~ | Done 23 December on the website; the phone counts each share | Done |
 
 A phone keeps an old name beside old entries until it next fetches them in full.
 

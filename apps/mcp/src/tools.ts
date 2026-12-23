@@ -9,6 +9,7 @@ import {
   CropView,
   cropViews,
   Dataset,
+  buyerDues,
   dealerDues,
   demoChanges,
   groupTotals,
@@ -138,7 +139,7 @@ export const TOOLS = [
   tool({
     name: 'money_summary',
     description:
-      'Cost, harvest income and profit of running crops (estimates) and finished crops (final), and what is owed to dealers.',
+      'Cost, harvest income and profit of running crops (estimates) and finished crops (final), what is owed to dealers and what buyers owe.',
     input: {},
     run: (farm) => {
       const stage = (closed: boolean) => {
@@ -153,10 +154,13 @@ export const TOOLS = [
         };
       };
       const dues = dealerDues(farm.data);
+      const sales = buyerDues(farm.data);
       return {
         running: stage(false),
         finished: stage(true),
         owedToDealersRupees: rupees(dues.netPaise),
+        owedByBuyersRupees: rupees(sales.owedPaise),
+        buyers: sales.buyers.map((b) => ({ name: b.buyer.name, owesRupees: rupees(b.paise) })),
         dealers: dues.dealers.map((d) => ({ name: d.dealer.name, owedRupees: rupees(d.paise) })),
       };
     },

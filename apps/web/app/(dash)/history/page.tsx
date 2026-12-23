@@ -39,7 +39,8 @@ function useAbout() {
     const pond = data.find('pond', (row.pondId ?? crop?.pondId ?? row.id) as string);
     const farm = data.find('farm', (row.farmId ?? row.id) as string);
     const other = data.find('product', row.id as string) ?? data.find('dealer', (row.dealerId ?? row.id) as string);
-    for (const found of [pond, farm, other]) if (found) named.push(found.name);
+    const party = data.find('party', ((row.data as Record<string, unknown> | undefined)?.buyerId ?? row.buyerId) as string);
+    for (const found of [pond, farm, other, party]) if (found) named.push(found.name);
     const kind = (row.type ?? entry?.type) as string | undefined;
     const kindName = kind && (t(`e_${kind}` as Key) as string | undefined);
     if (kindName) named.push(kindName);
@@ -47,7 +48,8 @@ function useAbout() {
       const value = row[key];
       if (typeof value === 'string' && !named.includes(value)) named.push(value);
     }
-    if (typeof row.amountPaise === 'number') named.push(`₹${row.amountPaise / 100}`);
+    if (typeof row.category === 'string') named.push(t(`c_${row.category}` as Key));
+    if (typeof row.amountPaise === 'number') named.push(rupees(row.amountPaise));
     const now = says(row.data ? (row as { type: string; data: unknown }) : entry);
     const before = says(data.find('record', row.supersedesId as string) ?? data.find('money', row.supersedesId as string));
     if (now) named.push(before ? `${before} → ${now}` : now);
@@ -80,7 +82,11 @@ export default function HistoryPage() {
     void load();
   }, [load]);
 
-  const corrects = (e: Entry) => !!((e.detail as { data?: { supersedesId?: string } } | null)?.data?.supersedesId);
+  const bodyOf = (e: Entry) => (e.detail as { data?: { id?: string; supersedesId?: string } } | null)?.data;
+  /** Removing a shared cost names only the bill; what it was is in the entry that added it. */
+  const told = (e: Entry) =>
+    about((e.action === 'money.unsplit' && entries?.find((x) => x.action === 'money.split' && bodyOf(x)?.id === bodyOf(e)?.id)?.detail) || e.detail);
+  const corrects = (e: Entry) => !!bodyOf(e)?.supersedesId;
   const what = (e: Entry) => (corrects(e) ? t('act_corrected') : word(e.action));
   const word = (action: string) => (t(`act_${action.replace(/[.-]/g, '_')}` as Key) as string | undefined) ?? action;
   const when = (at: string) => new Date(at).toLocaleString();
@@ -88,7 +94,7 @@ export default function HistoryPage() {
     { key: 'at', label: t('when'), render: (e) => when(e.at), csv: (e) => e.at },
     { key: 'by', label: t('person'), render: (e) => e.name ?? e.by, csv: (e) => e.name ?? e.by },
     { key: 'action', label: t('whatDone'), render: what, csv: what },
-    { key: 'about', label: t('about'), render: (e) => about(e.detail), csv: (e) => about(e.detail) },
+    { key: 'about', label: t('about'), render: told, csv: told },
   ];
 
   return (

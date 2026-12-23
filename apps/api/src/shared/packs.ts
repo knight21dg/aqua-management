@@ -90,7 +90,7 @@ export function packOfOperation(type: string, data: unknown): Pack {
     case 'record.create':
       return kind === 'receipt' ? 'core' : 'farm_shrimp';
     case 'money.create':
-      return kind === 'dealer_payment' ? 'core' : 'farm_shrimp';
+      return kind === 'dealer_payment' || kind === 'buyer_payment' ? 'core' : 'farm_shrimp';
     case 'record.void':
     case 'record.accept':
     case 'money.price':

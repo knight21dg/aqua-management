@@ -1,7 +1,8 @@
 /** Money and stock read-outs (WEB-08, WEB-09). */
+import * as calc from '@aquaflow/calc';
 import { byText, Dataset, num, str } from './dataset';
 import type { StockBook } from './stock';
-import type { Money } from './types';
+import type { Money, Party } from './types';
 import { addDays } from './water';
 
 export const COST_CATEGORIES = [
@@ -52,6 +53,91 @@ export function dealerBalance(data: Dataset, dealerId: string): number {
     (sum, m) => (m.type === 'purchase' ? sum + num(m, 'totalPaise') : sum - num(m, 'amountPaise')),
     data.find('party', dealerId)?.openingBalancePaise ?? 0,
   );
+}
+
+/** What a harvest was sold for, after deductions. */
+export function saleOf(data: Dataset, price: Money): number {
+  const harvest = data.find('record', price.recordId);
+  return harvest ? calc.revenue(num(harvest, 'weightG'), num(price, 'pricePerKgPaise'), num(price, 'deductionsPaise')).value! : 0;
+}
+
+/** Harvests sold to one buyer and what the buyer has paid, oldest first. */
+export function buyerEntries(data: Dataset, buyerId: string): Money[] {
+  return data.activeMoney.filter((m) => m.data.buyerId === buyerId && (m.type === 'harvest_money' || m.type === 'buyer_payment'));
+}
+
+/** What the buyer owes the company, starting from the opening balance. Negative means paid in advance. */
+export function buyerBalance(data: Dataset, buyerId: string): number {
+  return buyerEntries(data, buyerId).reduce(
+    (sum, m) => (m.type === 'harvest_money' ? sum + saleOf(data, m) : sum - num(m, 'amountPaise')),
+    // An opening balance is written from the company's side: below zero, the buyer owes.
+    0 - (data.find('party', buyerId)?.openingBalancePaise ?? 0),
+  );
+}
+
+/** What buyers owe. An advance from one buyer is not taken off what another owes. */
+export function buyerDues(data: Dataset) {
+  const buyers: { buyer: Party; paise: number }[] = data.parties
+    .filter((p) => p.kind === 'buyer')
+    .map((buyer) => ({ buyer, paise: buyerBalance(data, buyer.id) }))
+    .filter((b) => !b.buyer.hidden || b.paise !== 0)
+    .sort((a, b) => b.paise - a.paise || byText(a.buyer.name, b.buyer.name));
+  const add = (list: number[]) => list.reduce((a, b) => a + b, 0);
+  return {
+    owedPaise: add(buyers.map((b) => Math.max(b.paise, 0))),
+    advancePaise: add(buyers.map((b) => Math.max(-b.paise, 0))),
+    buyers,
+  };
+}
+
+/** Splits an amount by weight into whole paise that add up to it exactly. */
+export function splitPaise(total: number, weights: readonly number[]): number[] {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  if (sum <= 0) return weights.map(() => 0);
+  const exact = weights.map((w) => (total * w) / sum);
+  const shares = exact.map(Math.floor);
+  let left = total - shares.reduce((a, b) => a + b, 0);
+  // The paise left over go to the shares that lost most by rounding down.
+  const order = exact.map((e, i) => ({ i, lost: e - Math.floor(e) })).sort((a, b) => b.lost - a.lost || a.i - b.i);
+  for (let k = 0; left > 0; k = (k + 1) % order.length, left--) shares[order[k]!.i]!++;
+  return shares;
+}
+
+/** How one share of a farm's bill remembers the bill (MNY-02). */
+export interface SharedMark {
+  id: string;
+  by: 'area' | 'equal';
+}
+export const sharedMark = (m: Money) => m.data.shared as SharedMark | undefined;
+
+export interface SharedCost extends SharedMark {
+  localDate: string;
+  category: string;
+  note: string | null;
+  /** The counted shares together. */
+  paise: number;
+  shares: Money[];
+}
+
+/** Farm bills split over ponds, newest first. */
+export function sharedCosts(data: Dataset): SharedCost[] {
+  const bills = new Map<string, SharedCost>();
+  for (const m of data.activeMoney) {
+    const mark = m.type === 'expense' ? sharedMark(m) : undefined;
+    if (!mark) continue;
+    const bill = bills.get(mark.id) ?? {
+      ...mark,
+      localDate: m.localDate,
+      category: str(m, 'category'),
+      note: (m.data.note as string | undefined) ?? null,
+      paise: 0,
+      shares: [],
+    };
+    bill.paise += num(m, 'amountPaise');
+    bill.shares.push(m);
+    bills.set(mark.id, bill);
+  }
+  return [...bills.values()].reverse();
 }
 
 export interface PondUse {

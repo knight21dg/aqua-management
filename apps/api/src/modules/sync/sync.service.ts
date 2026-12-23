@@ -14,7 +14,7 @@ import { cropClose, cropRecost, cropReopen, cropStart, cropStock } from '../crop
 import { recordAccept, recordCreate, recordVoid } from '../entries/entry.ops';
 import { farmCreate, farmUpdate, pondCreate, pondUpdate } from '../farm/farm.ops';
 import { settingsSave } from '../farm/settings.ops';
-import { moneyAccept, moneyCreate, moneyPrice, moneyVoid } from '../finance/money.ops';
+import { moneyAccept, moneyBuyer, moneyCreate, moneyPrice, moneySplit, moneyUnsplit, moneyVoid } from '../finance/money.ops';
 import { dealerCreate, productCreate, productUpdate } from '../inventory/inventory.ops';
 import { partyCreate, partyHide, partyShow, partyUpdate } from '../party/party.ops';
 import { planRemove, planSave, recordReject, recordVerify } from '../tasks/task.ops';
@@ -44,6 +44,9 @@ export const OPERATIONS: Record<string, Handler> = {
   'money.price': moneyPrice,
   'money.void': moneyVoid,
   'money.accept': moneyAccept,
+  'money.buyer': moneyBuyer,
+  'money.split': moneySplit,
+  'money.unsplit': moneyUnsplit,
   'product.create': productCreate,
   'dealer.create': dealerCreate,
   'party.create': partyCreate,

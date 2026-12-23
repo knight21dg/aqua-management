@@ -1,6 +1,6 @@
 'use client';
 
-import { dealerBalance, Party, PARTY_KINDS, PartyKind } from '@aquaflow/farm';
+import { buyerBalance, dealerBalance, Party, PARTY_KINDS, PartyKind } from '@aquaflow/farm';
 import { useMemo, useState } from 'react';
 import { useFarmData } from '../../../components/data';
 import { Contact } from '../../../components/domain';
@@ -9,7 +9,7 @@ import { Card, Column, DataTable, PageHead, Select } from '../../../components/u
 import { useView } from '../../../components/view';
 import { bare } from '../../../lib/format';
 
-/** Dealers and suppliers keep a running account; the others show what was set when they were added. */
+/** Dealers, suppliers and buyers keep a running account; the others show what was set when they were added. */
 const hasLedger = (p: Party) => p.kind === 'dealer' || p.kind === 'supplier';
 
 export default function PartiesPage() {
@@ -32,7 +32,7 @@ export default function PartiesPage() {
       (!kind || p.kind === kind) &&
       (!needle || [p.name, p.mobile, p.village].some((v) => v?.toLowerCase().includes(needle))),
   );
-  const balance = (p: Party) => (hasLedger(p) ? dealerBalance(data, p.id) : p.openingBalancePaise);
+  const balance = (p: Party) => (hasLedger(p) ? dealerBalance(data, p.id) : p.kind === 'buyer' ? 0 - buyerBalance(data, p.id) : p.openingBalancePaise);
 
   const columns: Column<Party>[] = [
     {

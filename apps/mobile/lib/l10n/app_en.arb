@@ -416,6 +416,8 @@
   "reasonDuplicateMoney": "The same amount is already recorded for this day. Use this only if it was paid twice.",
   "reasonBoughtIntoStock": "This is now bought into stock, so it may be counted twice. Use this only if it was bought separately.",
   "reasonNewerCrop": "The pond already has a newer crop.",
+  "sharedCost": "share of a farm bill",
+  "reasonSharedCost": "This is one share of a bill for the whole farm. Remove the bill on the website.",
   "members": "People",
   "inviteMember": "Invite a person",
   "wholeCompany": "Whole company",

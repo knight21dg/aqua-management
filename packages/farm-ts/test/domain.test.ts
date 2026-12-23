@@ -9,7 +9,10 @@ import {
   cropViews,
   Dataset,
   dayTasks,
+  buyerDues,
   dealerDues,
+  sharedCosts,
+  splitPaise,
   deathAlerts,
   toCheck,
   demoChanges,
@@ -461,4 +464,24 @@ test('deaths: a count covers the days since the last, up to three; a good day do
   assert.deepEqual(severity(['2026-11-28', 0], ['2026-11-29', 5_000], [today, 0]), [], 'older than yesterday');
   const [alert] = attentionList(losses(['2026-11-30', 0], [today, 1_200]), [], today).filter((i) => i.kind === 'deaths');
   assert.deepEqual([alert!.priority, alert!.pondId, alert!.cropId], ['urgent', 'p', 'c']);
+});
+
+test('a split adds up to the paisa and follows the weights', () => {
+  assert.deepEqual(splitPaise(100, [1, 1, 1]), [34, 33, 33]);
+  assert.deepEqual(splitPaise(1000, [1000, 2000]), [333, 667]);
+  assert.deepEqual(splitPaise(5, [1, 0]), [5, 0]);
+  assert.deepEqual(splitPaise(5, [0, 0]), [0, 0]);
+  for (const total of [1, 99_999, 1_000_000_000_000]) {
+    const shares = splitPaise(total, [4046.86, 6070.29, 8093.72, 0.01, 999_999.99]);
+    assert.equal(shares.reduce((a, b) => a + b, 0), total);
+    assert.ok(shares.every((s) => Number.isInteger(s) && s >= 0));
+  }
+});
+
+test('the sample farm shows what its buyer owes and a shared bill', () => {
+  const { buyers, owedPaise } = buyerDues(data);
+  assert.equal(buyers.length, 1);
+  // Half of the last harvest and the opening balance.
+  assert.ok(owedPaise > 2_500_000 && Number.isInteger(owedPaise));
+  assert.deepEqual(sharedCosts(data).map((b) => [b.paise, b.shares.length]), [[9_000_000, 5]]);
 });

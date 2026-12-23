@@ -157,6 +157,7 @@ From the [audit](audit-2026-12-21.md):
 | OPS-05 | Done | |
 | OPS-06 | Partial | no photos |
 | MNY-01 | Done | |
+| MNY-02 | Partial | on the website, by area or equally; not by biomass. The split is fixed when saved, as an ordinary expense for each pond (`data.shared`), and is removed whole. Closed crops take no share |
 | MNY-03 | Done | price typed by the owner; survival from recorded deaths until a curve exists |
 | HRV-01 | Done | |
 | HRV-02 | Done | |

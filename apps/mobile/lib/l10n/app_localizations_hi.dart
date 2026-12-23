@@ -843,6 +843,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reasonNewerCrop => 'इस तालाब में पहले से नई फसल है।';
 
   @override
+  String get sharedCost => 'फार्म के बिल का हिस्सा';
+
+  @override
+  String get reasonSharedCost =>
+      'यह पूरे फार्म के बिल का एक हिस्सा है। बिल को वेबसाइट पर हटाएँ।';
+
+  @override
   String get members => 'सदस्य';
 
   @override

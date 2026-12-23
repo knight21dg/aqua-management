@@ -10,7 +10,7 @@ export interface Op {
 export const OP_TYPES = [
   'farm.create', 'pond.create', 'crop.start', 'crop.stock', 'crop.close', 'crop.reopen',
   'record.create', 'record.accept', 'record.void', 'record.verify', 'record.reject',
-  'money.create', 'money.price', 'money.accept', 'money.void', 'product.create', 'dealer.create',
+  'money.create', 'money.price', 'money.accept', 'money.void', 'money.buyer', 'money.split', 'money.unsplit', 'product.create', 'dealer.create',
   'party.create', 'party.update', 'party.hide', 'party.show',
   'alert.ack', 'farm.update', 'pond.update', 'product.update', 'crop.recost',
   'settings.save', 'plan.save', 'plan.remove',

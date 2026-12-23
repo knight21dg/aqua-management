@@ -95,6 +95,10 @@ void main() {
         in (expected['dealerBalances'] as Map<String, dynamic>).entries) {
       expect(repo.dealerBalance(key), value);
     }
+    for (final MapEntry(:key, :value)
+        in (expected['buyerBalances'] as Map<String, dynamic>).entries) {
+      expect(repo.buyerBalance(key), value);
+    }
 
     expect([
       for (final a in waterAlerts(repo))

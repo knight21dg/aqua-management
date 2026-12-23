@@ -1660,6 +1660,18 @@ abstract class AppLocalizations {
   /// **'The pond already has a newer crop.'**
   String get reasonNewerCrop;
 
+  /// No description provided for @sharedCost.
+  ///
+  /// In en, this message translates to:
+  /// **'share of a farm bill'**
+  String get sharedCost;
+
+  /// No description provided for @reasonSharedCost.
+  ///
+  /// In en, this message translates to:
+  /// **'This is one share of a bill for the whole farm. Remove the bill on the website.'**
+  String get reasonSharedCost;
+
   /// No description provided for @members.
   ///
   /// In en, this message translates to:

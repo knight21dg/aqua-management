@@ -1,6 +1,7 @@
 /** A sample company for viewing without an account (WEB-02). Every figure is invented. */
 import type { Change, Fact, Money } from './types';
 import { SQ_M_PER_ACRE } from './compare';
+import { splitPaise } from './ledger';
 import { addDays } from './water';
 
 export function demoChanges(today: string): Change[] {
@@ -47,7 +48,8 @@ export function demoChanges(today: string): Change[] {
   const dealer = { id: id('dealer'), name: 'Sample dealer', mobile: null };
   changes.push({ entity: 'dealer', data: dealer });
   changes.push({ entity: 'party', data: { id: dealer.id, kind: 'dealer', name: dealer.name, mobile: null, village: 'Bhimavaram', gstin: null, openingBalancePaise: 0, creditLimitPaise: null, hidden: false } });
-  changes.push({ entity: 'party', data: { id: id('buyer'), kind: 'buyer', name: 'Sample buyer', mobile: '+919000000002', village: null, gstin: null, openingBalancePaise: -2_500_000, creditLimitPaise: null, hidden: false } });
+  const buyerId = id('buyer');
+  changes.push({ entity: 'party', data: { id: buyerId, kind: 'buyer', name: 'Sample buyer', mobile: '+919000000002', village: null, gstin: null, openingBalancePaise: -2_500_000, creditLimitPaise: null, hidden: false } });
 
   const buy = (farmId: string, days: number, productId: string, kg: number, rupees: number, extra = {}) => {
     const receipt = fact('receipt', ago(days), { productId, quantity: kg * 1000, ...extra }, undefined, farmId);
@@ -148,15 +150,18 @@ export function demoChanges(today: string): Change[] {
       money(
         'harvest_money',
         end,
-        { pricePerKgPaise: price, deductionsPaise: 900_000 },
+        { pricePerKgPaise: price, deductionsPaise: 900_000, buyerId },
         cropId,
         harvest.id,
       );
+      sold.push([end, (grams / 1000) * price - 900_000]);
     } else {
       money('expected_price', today, { pricePerKgPaise: price, deductionBp: 300 }, cropId);
     }
   };
 
+  /** Date and amount of each harvest sold. */
+  const sold: [string, number][] = [];
   const farms = [
     { name: 'Sample farm North', place: 'Bhimavaram', ponds: [1.5, 2, 1, 1.5, 2], feedKg: [18_000, 14_000] },
     { name: 'Sample farm South', place: 'Narsapur', ponds: [1, 1.5, 2], feedKg: [7_000, 6_000] },
@@ -208,6 +213,19 @@ export function demoChanges(today: string): Change[] {
     { age: 88, pace: 0.2, ratio: 1.34, survival: 0.81 },
   ].forEach((r, i) =>
     grow(ponds[i]!, r.age, r.age, { ...r, stocked: 110_000 + i * 5_000, closed: false, price: 31_000 }),
+  );
+
+  // The buyer has paid for every harvest but the last, of which half.
+  sold.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  sold.forEach(([date, amountPaise], i) =>
+    money('buyer_payment', addDays(date, 6), { buyerId, amountPaise: Math.round(i === sold.length - 1 ? amountPaise / 2 : amountPaise) }),
+  );
+
+  // A power bill for the whole North farm, split over its running ponds by area.
+  const areas = farms[0]!.ponds;
+  const running = changes.flatMap((c) => (c.entity === 'crop' && c.data.status === 'stocked' ? [c.data] : []));
+  splitPaise(9_000_000, areas).forEach((amountPaise, i) =>
+    money('expense', ago(5), { category: 'power', amountPaise, note: 'Monthly power bill', shared: { id: 'demo-shared-1', by: 'area' } }, running.find((c) => c.pondId === ponds[i])!.id),
   );
 
   return changes;

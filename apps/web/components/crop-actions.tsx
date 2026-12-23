@@ -3,6 +3,7 @@
 /** Setting up farms and ponds, and running a crop from stocking to its end. */
 import { Crop, Farm, Pond, SQ_M_PER_ACRE, withdrawalEnds } from '@aquaflow/farm';
 import { newId, op, Op, fact } from '../lib/ops';
+import { useBuyerOptions } from './actions';
 import { useFarmData } from './data';
 import { useNames } from './domain';
 import { ActionButton, FieldSpec, Run, Values } from './forms';
@@ -144,6 +145,7 @@ export function RecordHarvest({ crop, pondName }: { crop: Crop; pondName: string
   const { t } = useView();
   const { data, today, can } = useFarmData();
   const run = useRun();
+  const buyers = useBuyerOptions();
   if (!can('crop.manage') || !can('money.edit') || crop.status === 'preparation' || crop.status === 'closed') return null;
   const freeFrom = withdrawalEnds(data, crop.id);
   const warning = freeFrom ? t('withdrawalWarning', { date: freeFrom }) : undefined;
@@ -168,7 +170,9 @@ export function RecordHarvest({ crop, pondName }: { crop: Crop; pondName: string
     { name: 'countPerKg', label: t('countPerKg'), kind: 'number', scale: 100, min: 1, max: 10_000 },
     { name: 'price', label: t('pricePerKg'), kind: 'number', scale: 100, min: 0, max: 100_000 },
     { name: 'deductions', label: t('deductions'), kind: 'number', scale: 100, min: 0, max: 1_000_000_000, value: '0' },
-    { name: 'buyer', label: t('buyer'), kind: 'text', max: 100, optional: true },
+    buyers.length
+      ? { name: 'buyerId', label: t('buyer'), kind: 'select', optional: true, hint: t('buyerOwes'), options: [['', t('buyerLater')], ...buyers] }
+      : { name: 'buyer', label: t('buyer'), kind: 'text', max: 100, optional: true, hint: t('buyerHint') },
     // Nothing is chosen beforehand: a final harvest closes the crop.
     {
       name: 'final',
@@ -192,6 +196,8 @@ export function RecordHarvest({ crop, pondName }: { crop: Crop; pondName: string
         const date = (v.localDate as string) ?? today;
         if (crop.stockingDate && date < crop.stockingDate) return { field: 'localDate', error: t('beforeStocking', { date: crop.stockingDate }) };
         if (freeFrom && date < freeFrom && v.anyway !== 'yes') return { field: 'anyway', error: warning! };
+        // The name stays on the harvest too, for those who may not see money.
+        const buyer = v.buyerId ? data.find('party', v.buyerId as string)?.name : v.buyer;
         return run(
           op('record.create', {
             ...fact(date, {
@@ -201,10 +207,10 @@ export function RecordHarvest({ crop, pondName }: { crop: Crop; pondName: string
                 weightG: v.weight,
                 countPerKg: (v.countPerKg as number) / 100,
                 final: v.final === 'yes',
-                ...(v.buyer ? { buyer: v.buyer } : {}),
+                ...(buyer ? { buyer } : {}),
               },
             }),
-            money: { id: newId(), pricePerKgPaise: v.price, deductionsPaise: v.deductions },
+            money: { id: newId(), pricePerKgPaise: v.price, deductionsPaise: v.deductions, ...(v.buyerId ? { buyerId: v.buyerId } : {}) },
           }),
         );
       }}

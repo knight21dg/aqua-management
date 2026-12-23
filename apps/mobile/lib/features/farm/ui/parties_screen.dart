@@ -54,10 +54,12 @@ String? _checkMoney(AppLocalizations t, Object? v) {
       : t.enterNumber;
 }
 
-/// What the company owes the party, or is owed by it. Dealers and suppliers have a running account.
+/// What the company owes the party, or is owed by it. Dealers, suppliers and buyers have a running account.
 int partyBalance(FarmRepository repo, Map<String, dynamic> party) =>
     party['kind'] == 'dealer' || party['kind'] == 'supplier'
     ? repo.dealerBalance(party['id'] as String)
+    : party['kind'] == 'buyer'
+    ? -repo.buyerBalance(party['id'] as String)
     : (party['openingBalancePaise'] as int?) ?? 0;
 
 String _owing(AppLocalizations t, int paise) => paise == 0

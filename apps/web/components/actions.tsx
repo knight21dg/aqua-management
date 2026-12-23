@@ -1,7 +1,7 @@
 'use client';
 
 /** The changes each role can make. Each is offered only to those who may; the server checks again. */
-import { Crop, DayTask, Fact, Money, Pond, PARAMETERS } from '@aquaflow/farm';
+import { Crop, DayTask, Fact, Money, Pond, PARAMETERS, SharedCost, sharedMark } from '@aquaflow/farm';
 import { mayDecide } from '../lib/access';
 import type { Key } from '../lib/i18n';
 import { fact, newId, op, Op, optional } from '../lib/ops';
@@ -226,7 +226,7 @@ function Remove({ entry, id, about }: { entry: 'record' | 'money'; id: string; a
 export function useMayChange() {
   const { data, can } = useFarmData();
   return (entry: 'record' | 'money', row: Fact | Money) =>
-    mayDecide(entry, row, can) && !(row as Money).recordId && data.find('crop', row.cropId)?.status !== 'closed';
+    mayDecide(entry, row, can) && !(row as Money).recordId && !sharedMark(row as Money) && data.find('crop', row.cropId)?.status !== 'closed';
 }
 
 /** Corrects or removes a counted entry. Kinds with no correction form are removed and entered again. */
@@ -251,6 +251,7 @@ export function ChangeMoney({ row, about }: { row: Money; about: string }) {
     <span className="row-actions">
       {row.type === 'expense' && <AddExpense existing={row} />}
       {row.type === 'dealer_payment' && <PayDealer existing={row} />}
+      {row.type === 'buyer_payment' && <ReceivePayment existing={row} />}
       <Remove entry="money" id={row.id} about={about} />
     </span>
   );
@@ -477,11 +478,21 @@ function useAmountFields(existing?: Money): FieldSpec[] {
   ];
 }
 
+/** Whether the farm buys this kind of expense into stock, where it becomes pond cost when it is used. The server checks the same. */
+function useBoughtIntoStock() {
+  const { data } = useFarmData();
+  return (farmId: string | undefined, category: string) =>
+    data.activeRecords.some(
+      (r) => r.type === 'receipt' && r.farmId === farmId && STOCK_TYPES[category]?.includes(data.find('product', r.data.productId as string)?.type ?? ''),
+    );
+}
+
 export function AddExpense({ existing }: { existing?: Money }) {
   const { t } = useView();
   const { can } = useFarmData();
   const ponds = usePondChoices(false);
   const { data } = useFarmData();
+  const bought = useBoughtIntoStock();
   const run = useRun();
   const amountFields = useAmountFields(existing);
   if (!can('money.edit')) return null;
@@ -500,15 +511,116 @@ export function AddExpense({ existing }: { existing?: Money }) {
       ]}
       build={({ cropId: chosen, category, amount, localDate, note }) => {
         const cropId = existing?.cropId ?? chosen;
-        // What the farm buys into stock becomes pond cost when it is used. The server checks the same.
-        const types = STOCK_TYPES[category as string];
         const farm = data.find('pond', data.find('crop', cropId as string)?.pondId)?.farmId;
-        const bought = data.activeRecords.some(
-          (r) => r.type === 'receipt' && r.farmId === farm && types?.includes(data.find('product', r.data.productId as string)?.type ?? ''),
-        );
-        if (bought) return { field: 'category', error: t('why_use_stock') };
+        if (bought(farm, category as string)) return { field: 'category', error: t('why_use_stock') };
         return run(op('money.create', fact(localDate as string, { cropId, type: 'expense', data: { category, amountPaise: amount, ...(note ? { note } : {}) }, ...replacing(existing) })));
       }}
+    />
+  );
+}
+
+/** One bill for a whole farm. The server splits it over the ponds with a running crop. */
+export function AddSharedCost() {
+  const { t } = useView();
+  const { data, farmId, can } = useFarmData();
+  const run = useRun();
+  const amountFields = useAmountFields();
+  const bought = useBoughtIntoStock();
+  if (!can('money.edit')) return null;
+  const farms = data.farms.filter(
+    (f) => (!farmId || f.id === farmId) && data.ponds.some((p) => p.farmId === f.id && data.activeCrop(p.id)),
+  );
+  return (
+    <ActionButton
+      label={t('addShared')}
+      note={t('sharedNote')}
+      blocked={farms.length ? undefined : t('noCropPond')}
+      fields={[
+        { name: 'farmId', label: t('farm'), kind: 'select', options: farms.map((f) => [f.id, f.name]) },
+        { name: 'category', label: t('category'), kind: 'select', options: CATEGORIES.map((c) => [c, t(`c_${c}`)]), value: 'power' },
+        {
+          name: 'by',
+          label: t('splitBy'),
+          kind: 'select',
+          options: [
+            ['area', t('split_area')],
+            ['equal', t('split_equal')],
+          ],
+        },
+        ...amountFields,
+      ]}
+      build={({ farmId: farm, category, by, amount, localDate, note }) =>
+        bought(farm as string, category as string)
+          ? { field: 'category', error: t('why_use_stock') }
+          : run(op('money.split', fact(localDate as string, { farmId: farm, category, by, amountPaise: amount, ...(note ? { note } : {}) })))
+      }
+    />
+  );
+}
+
+/** Takes a farm's bill off all its ponds together. Hidden once one of the crops is closed. */
+export function RemoveShared({ bill, about }: { bill: SharedCost; about: string }) {
+  const { t } = useView();
+  const { data, can } = useFarmData();
+  const run = useRun();
+  if (!can('money.edit')) return null;
+  if (bill.shares.some((m) => data.find('crop', m.cropId)?.status === 'closed')) return <small>{t('sharedClosed')}</small>;
+  return (
+    <ActionButton
+      label={t('remove')}
+      title={t('removeShared')}
+      note={`${about}. ${t('removeSharedNote')}`}
+      submit={t('remove')}
+      build={() => run(op('money.unsplit', { id: bill.id }))}
+    />
+  );
+}
+
+/** Buyers a sale or payment may name. */
+export function useBuyerOptions(keep?: unknown) {
+  const { data } = useFarmData();
+  return data.parties.filter((p) => p.kind === 'buyer' && (!p.hidden || p.id === keep)).map((p): [string, string] => [p.id, p.name]);
+}
+
+export function ReceivePayment({ existing }: { existing?: Money }) {
+  const { t } = useView();
+  const { can } = useFarmData();
+  const run = useRun();
+  const amountFields = useAmountFields(existing);
+  const buyers = useBuyerOptions(existing?.data.buyerId);
+  if (!can('money.edit')) return null;
+  return (
+    <ActionButton
+      label={t(existing ? 'correct' : 'receivePayment')}
+      title={t(existing ? 'correctPayment' : 'receivePayment')}
+      note={t(existing ? 'correctNote' : 'receiveNote')}
+      blocked={buyers.length ? undefined : t('needBuyer')}
+      fields={[
+        { name: 'buyerId', label: t('buyer'), kind: 'select', options: buyers, value: existing?.data.buyerId as string | undefined },
+        ...amountFields,
+      ]}
+      build={({ buyerId, amount, localDate, note }) =>
+        run(op('money.create', fact(localDate as string, { type: 'buyer_payment', data: { buyerId, amountPaise: amount, ...(note ? { note } : {}) }, ...replacing(existing) })))
+      }
+    />
+  );
+}
+
+/** Says who bought a harvest, or changes it. */
+export function NameBuyer({ sale, about }: { sale: Money; about: string }) {
+  const { t } = useView();
+  const { can } = useFarmData();
+  const run = useRun();
+  const buyers = useBuyerOptions();
+  if (!can('money.edit')) return null;
+  const now = sale.data.buyerId as string | undefined;
+  return (
+    <ActionButton
+      label={t(now ? 'changeBuyer' : 'chooseBuyer')}
+      note={`${about}. ${t('chooseBuyerNote')}`}
+      blocked={buyers.length ? undefined : t('needBuyer')}
+      fields={[{ name: 'buyerId', label: t('buyer'), kind: 'select', options: buyers, value: now }]}
+      build={({ buyerId }) => run(op('money.buyer', { id: sale.id, buyerId }))}
     />
   );
 }

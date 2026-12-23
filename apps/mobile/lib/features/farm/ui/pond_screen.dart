@@ -116,7 +116,8 @@ class _ActiveCrop extends StatelessWidget {
     final can = ws.repo.can;
     final money = can('money.view');
     bool removable(String kind, Map<String, dynamic> entry) => kind == 'money'
-        ? can('money.edit')
+        // One share of a farm's bill goes with the whole bill, on the website.
+        ? can('money.edit') && (entry['data'] as Map)['shared'] == null
         : can('entry.correct') &&
               (entry['type'] != 'harvest' ||
                   can('crop.manage') && can('money.edit'));

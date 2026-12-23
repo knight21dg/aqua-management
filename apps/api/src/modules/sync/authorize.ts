@@ -4,7 +4,7 @@
  */
 import { Prisma } from '@prisma/client';
 import { Access, Permission } from '../../shared/access';
-import { hasPrice } from '../finance/money.ops';
+import { hasPrice, sharesOf } from '../finance/money.ops';
 
 type Body = Record<string, unknown>;
 
@@ -112,6 +112,16 @@ async function needOf(tx: Prisma.TransactionClient, userId: string, op: string, 
       const row = key ? await tx.factRecord.findUnique({ where: { id: key } }) : null;
       return need(atFarm(row?.farmId ?? null), 'money.edit');
     }
+    case 'money.split':
+      return need(atFarm(id(data.farmId)), 'money.edit');
+    case 'money.unsplit': {
+      const key = id(data.id);
+      const share = key ? (await sharesOf(tx, key))[0] : undefined;
+      const at = share ? await atCrop(tx, share.cropId) : 'unknown';
+      // The bill is the whole farm's, not one pond's.
+      return need(typeof at === 'object' ? { farmId: at.farmId } : at, 'money.edit');
+    }
+    case 'money.buyer':
     case 'money.void':
     case 'money.accept': {
       const key = id(data.id);

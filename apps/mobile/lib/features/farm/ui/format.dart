@@ -150,7 +150,8 @@ String describe(
     'survival' =>
       '${text.survival}: ${number((data['survivalBp'] as num) / 100)}%',
     'expense' =>
-      '${categoryName(text, data['category'] as String)}: ${rupees(data['amountPaise'] as num)}',
+      '${categoryName(text, data['category'] as String)}: ${rupees(data['amountPaise'] as num)}'
+          '${data['shared'] == null ? '' : ' (${text.sharedCost})'}',
     'expected_price' =>
       '${text.expectedPrice}: ${rupees(data['pricePerKgPaise'] as num)}/kg',
     'delay' => '${data['reason']}',
@@ -160,7 +161,7 @@ String describe(
     'purchase' =>
       '${text.purchase}: ${rupees(data['totalPaise'] as num)} '
           '(${data['payment'] == 'credit' ? text.onCredit : text.cashPaid})',
-    'dealer_payment' =>
+    'dealer_payment' || 'buyer_payment' =>
       '${text.payment}: ${rupees(data['amountPaise'] as num)}',
     _ => '${entry['type']}',
   };

@@ -853,6 +853,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reasonNewerCrop => 'The pond already has a newer crop.';
 
   @override
+  String get sharedCost => 'share of a farm bill';
+
+  @override
+  String get reasonSharedCost =>
+      'This is one share of a bill for the whole farm. Remove the bill on the website.';
+
+  @override
   String get members => 'People';
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:aquaflow_calc/aquaflow_calc.dart' as calc;
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -939,6 +940,34 @@ class FarmRepository {
           : sum - (data['amountPaise'] as int);
     },
   );
+
+  /// What the buyer owes the company: harvests sold less payments received, starting from
+  /// the opening balance. Negative means paid in advance. Mirrors buyerBalance in farm-ts.
+  int buyerBalance(String buyerId) => db
+      .list('money', status: 'active')
+      .where((m) => (m['data'] as Map)['buyerId'] == buyerId)
+      .fold(
+        -((db.find('party', buyerId)?['openingBalancePaise'] as int?) ?? 0),
+        (sum, m) {
+          final data = m['data'] as Map;
+          if (m['type'] == 'buyer_payment') {
+            return sum - (data['amountPaise'] as int);
+          }
+          final harvest = m['type'] == 'harvest_money'
+              ? db.find('record', m['recordId'] as String)
+              : null;
+          if (harvest == null) return sum;
+          return sum +
+              calc
+                  .revenue(
+                    (harvest['data'] as Map)['weightG'] as num,
+                    data['pricePerKgPaise'] as num,
+                    data['deductionsPaise'] as num,
+                  )
+                  .value!
+                  .toInt();
+        },
+      );
 
   /// True when the farm buys this expense category into stock, so that typing it as
   /// an expense would count it twice (G-17). The server checks the same.

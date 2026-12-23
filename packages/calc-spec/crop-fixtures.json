@@ -8,6 +8,8 @@
     {"entity": "product", "data": {"id": "prod-feed", "name": "Feed", "type": "feed", "unit": "kg"}},
     {"entity": "product", "data": {"id": "prod-min", "name": "Mineral", "type": "mineral", "unit": "kg"}},
     {"entity": "dealer", "data": {"id": "dealer-1", "name": "Dealer", "mobile": null}},
+    {"entity": "party", "data": {"id": "buyer-1", "kind": "buyer", "name": "Buyer", "openingBalancePaise": -200000, "hidden": false}},
+    {"entity": "money", "data": {"id": "money-buyer", "type": "buyer_payment", "localDate": "2026-06-29", "occurredAt": "2026-06-29T06:00:00.000Z", "data": {"buyerId": "buyer-1", "amountPaise": 1500000}, "status": "active"}},
     {"entity": "crop", "data": {"id": "crop-run", "pondId": "pond-1", "species": "vannamei", "status": "stocked", "startDate": "2026-06-01", "stockingDate": "2026-06-01", "plCount": 100000, "hatchery": null}},
     {"entity": "crop", "data": {"id": "crop-done", "pondId": "pond-2", "species": "vannamei", "status": "closed", "startDate": "2026-02-01", "stockingDate": "2026-02-01", "plCount": 50000, "hatchery": null, "frozenStock": {"record-23": [90000, 0]}}},
     {"entity": "record", "data": {"id": "record-01", "type": "receipt", "localDate": "2026-05-01", "occurredAt": "2026-05-01T06:00:01.000Z", "data": {"productId": "prod-feed", "quantity": 100000}, "status": "active", "farmId": "farm-a"}},
@@ -25,7 +27,7 @@
     {"entity": "money", "data": {"id": "money-13", "type": "expense", "localDate": "2026-06-02", "occurredAt": "2026-06-02T06:00:13.000Z", "data": {"category": "labour", "amountPaise": 1020000}, "status": "active", "cropId": "crop-run"}},
     {"entity": "money", "data": {"id": "money-14", "type": "expense", "localDate": "2026-06-03", "occurredAt": "2026-06-03T06:00:14.000Z", "data": {"category": "labour", "amountPaise": 777}, "status": "void", "cropId": "crop-run"}},
     {"entity": "record", "data": {"id": "record-15", "type": "harvest", "localDate": "2026-06-28", "occurredAt": "2026-06-28T06:00:15.000Z", "data": {"weightG": 200000, "countPerKg": 100, "final": false}, "status": "active", "cropId": "crop-run"}},
-    {"entity": "money", "data": {"id": "money-16", "type": "harvest_money", "localDate": "2026-06-28", "occurredAt": "2026-06-28T06:00:16.000Z", "data": {"pricePerKgPaise": 25000, "deductionsPaise": 100000}, "status": "active", "cropId": "crop-run", "recordId": "record-15"}},
+    {"entity": "money", "data": {"id": "money-16", "type": "harvest_money", "localDate": "2026-06-28", "occurredAt": "2026-06-28T06:00:16.000Z", "data": {"pricePerKgPaise": 25000, "deductionsPaise": 100000, "buyerId": "buyer-1"}, "status": "active", "cropId": "crop-run", "recordId": "record-15"}},
     {"entity": "money", "data": {"id": "money-17", "type": "expected_price", "localDate": "2026-06-29", "occurredAt": "2026-06-29T06:00:17.000Z", "data": {"pricePerKgPaise": 30000, "deductionBp": 500}, "status": "active", "cropId": "crop-run"}},
     {"entity": "record", "data": {"id": "record-18", "type": "water", "localDate": "2026-06-29", "occurredAt": "2026-06-29T06:00:18.000Z", "data": {"session": "morning", "doMgL": 3.5, "ph": 7.6}, "status": "active", "cropId": "crop-run"}},
     {"entity": "record", "data": {"id": "record-19", "type": "water", "localDate": "2026-06-29", "occurredAt": "2026-06-29T18:00:19.000Z", "data": {"session": "evening", "ph": 8.4}, "status": "active", "cropId": "crop-run"}},
@@ -115,6 +117,9 @@
     ],
     "dealerBalances": {
       "dealer-1": 500000
+    },
+    "buyerBalances": {
+      "buyer-1": 3600000
     },
     "alerts": [
       {

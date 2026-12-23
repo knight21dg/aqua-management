@@ -8,6 +8,7 @@ import { closeCrop, reopenCrop } from '../crop/crop.ops';
 import {
   addLinkedMoney,
   checkPurchase,
+  checkSale,
   HarvestMoney,
   holdTypedExpenses,
   PurchaseMoney,
@@ -87,6 +88,7 @@ export async function recordCreate(context: OpContext, payload: unknown): Promis
     ? parse<HarvestMoney | PurchaseMoney>(receipt ? PurchaseMoney : HarvestMoney, d.money)
     : undefined;
   if (money instanceof PurchaseMoney) await checkPurchase(context, money);
+  if (money instanceof HarvestMoney) await checkSale(context, money);
 
   const crop = receipt ? null : await tx.crop.findUnique({ where: { id: d.cropId! } });
   if (!receipt && !crop) throw new Rejected('unknown_crop');

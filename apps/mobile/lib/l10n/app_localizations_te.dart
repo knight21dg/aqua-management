@@ -845,6 +845,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get reasonNewerCrop => 'ఈ చెరువులో ఇప్పటికే కొత్త పంట ఉంది.';
 
   @override
+  String get sharedCost => 'ఫారం బిల్లులో వాటా';
+
+  @override
+  String get reasonSharedCost =>
+      'ఇది మొత్తం ఫారం బిల్లులో ఒక వాటా. బిల్లును వెబ్‌సైట్‌లో తీసివేయండి.';
+
+  @override
   String get members => 'సభ్యులు';
 
   @override
