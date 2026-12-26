@@ -852,6 +852,83 @@ class AppLocalizationsTe extends AppLocalizations {
       'ఇది మొత్తం ఫారం బిల్లులో ఒక వాటా. బిల్లును వెబ్‌సైట్‌లో తీసివేయండి.';
 
   @override
+  String get bannedWord => 'నిషేధం';
+
+  @override
+  String bannedWarning(String name) {
+    return 'ఇందులో $name ఉంది. భారతదేశంలో రొయ్యలు, చేపల పెంపకంలో ఇది నిషేధం. కొనుగోలుదారు మొత్తం పంటను తిరస్కరించవచ్చు. ముందుకు వెళ్లే ముందు మీ టెక్నీషియన్‌ను అడగండి.';
+  }
+
+  @override
+  String get bannedReason => 'ఈ మందు నిషేధించబడింది. ఎందుకు ఇచ్చారో రాయండి.';
+
+  @override
+  String get contents => 'లోపల ఏముంది (లేబుల్ నుండి)';
+
+  @override
+  String get contentsHint =>
+      'మందుల పేర్లు ఇంగ్లీష్ అక్షరాల్లో రాయండి. వాటిని ప్రభుత్వ నిషేధిత జాబితాతో పోలుస్తాం.';
+
+  @override
+  String get contentsMissing => 'లోపల ఏముందో రాయలేదు';
+
+  @override
+  String get saveAnyway => 'అయినా సేవ్ చేయండి';
+
+  @override
+  String residueBanned(String names) {
+    return 'ఈ చెరువుకు నిషేధిత మందు ఇచ్చారు: $names.';
+  }
+
+  @override
+  String residueFound(String found) {
+    return 'ల్యాబ్‌లో అవశేషాలు కనిపించాయి: $found.';
+  }
+
+  @override
+  String get residueDo =>
+      'పంటను తిరస్కరించవచ్చు. తర్వాతి యాంటీబయాటిక్ పరీక్షలో ఏమీ లేదని వచ్చే వరకు ఇది ఉంటుంది.';
+
+  @override
+  String get residueShort => 'పంటను తిరస్కరించవచ్చు';
+
+  @override
+  String get labReport => 'ల్యాబ్ రిపోర్ట్';
+
+  @override
+  String get labTest => 'పరీక్ష';
+
+  @override
+  String get labAntibiotic => 'యాంటీబయాటిక్ అవశేషాలు';
+
+  @override
+  String get labDisease => 'వ్యాధి';
+
+  @override
+  String get labOther => 'వేరే పరీక్ష';
+
+  @override
+  String get labResult => 'ఫలితం';
+
+  @override
+  String get labClear => 'ఏమీ లేదు';
+
+  @override
+  String get labFound => 'కనిపించింది';
+
+  @override
+  String get labWhat => 'ఏమి కనిపించింది';
+
+  @override
+  String get sampleDate => 'నమూనా తీసిన తేదీ';
+
+  @override
+  String get labName => 'ల్యాబ్ పేరు';
+
+  @override
+  String get reportNumber => 'రిపోర్ట్ నంబర్';
+
+  @override
   String get countStock => 'స్టాక్ లెక్కించండి';
 
   @override

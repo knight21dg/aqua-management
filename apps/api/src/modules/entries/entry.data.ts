@@ -109,6 +109,16 @@ export class TreatmentData {
   @IsOptional() @IsString() @Length(1, 200) reason?: string;
 }
 
+/** What a laboratory reported on a crop's shrimp or water. The date is the day the sample was taken. */
+export class LabData {
+  @IsIn(['antibiotic', 'disease', 'water', 'other']) test!: string;
+  @IsIn(['clear', 'found']) result!: string;
+  /** What was found; needed when something was. */
+  @IsOptional() @IsString() @Length(1, 200) found?: string;
+  @IsOptional() @IsString() @Length(1, 100) lab?: string;
+  @IsOptional() @IsString() @Length(1, 60) reportNo?: string;
+}
+
 /** Why a task was not done in time, in the worker's words. */
 export class DelayData {
   @IsUUID() planId!: string;

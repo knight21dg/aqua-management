@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
+import '../domain/medicine.dart';
 import '../domain/stock.dart';
 import 'format.dart';
 import 'parties_screen.dart';
@@ -209,6 +210,12 @@ class StockScreen extends StatelessWidget {
                         subtitle: Text(
                           [
                             '${number(line.quantity / 1000)} ${unitOf(line.productId)}',
+                            if (ws.repo.db.find('product', line.productId)
+                                case final p?)
+                              if (bannedProduct(p) case final name?)
+                                '⚠ ${text.bannedWord}: $name'
+                              else if (contentsMissing(p))
+                                text.contentsMissing,
                             if (feedDaysLeft(ws.repo, line) case final days?)
                               text.enoughDays(days),
                             if (ws.repo.can('money.view'))

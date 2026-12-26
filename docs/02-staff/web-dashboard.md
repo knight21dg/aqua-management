@@ -39,6 +39,7 @@ The first release only read. Since 3 December 2026, at the user's request, the w
 | WEB-24 | Money: harvest sales with their buyer, payments received, what each buyer owes | HRV sales |
 | WEB-25 | Money: a bill for the whole farm split over running ponds by area or equally | MNY-02 (part) |
 | WEB-26 | Stock: count what is in a store, low stock warnings, days of feed left | INV-05 (part), INV-07 |
+| WEB-27 | Medicine safety: what is inside a product, banned medicines warned about, lab reports on a crop, warning before harvest | OPS-07, OPS-08, G-36 |
 
 ### Roles
 

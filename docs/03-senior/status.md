@@ -175,8 +175,8 @@ From the [audit](audit-2026-12-21.md):
 | INV-05 | Partial | shown on the website and phone: at or below the lowest amount set for a product (set on the website), or feed for fewer than 5 days at last week's pace. No message is sent |
 | INV-07 | Done | a count sets the stock; the difference needs a reason in the forms. A loss is shown at cost but put in no crop's cost. Extra stock has no bill, so its use is flagged as having no cost |
 | INV-08 | Done | one store per farm |
-| OPS-07 | Done | the product must be in the product list |
-| OPS-08 | Done | the owner can switch the warning off; no reason is asked or audited |
+| OPS-07 | Done | the product must be in the product list; a banned medicine is warned about, needs a reason in the forms and is audited; only names in English letters are recognised, and the list awaits the technician |
+| OPS-08 | Done | the owner can switch the warning off; no reason is asked or audited; harvest also warns after a banned medicine or a lab report with residue, until a later sample is clear; a report's file or photo cannot be attached |
 | OPS-09 | Done | feed takes stock only when a feed product is chosen |
 | MNY-04 | Partial | no statement PDF or WhatsApp share; no opening balance |
 | OPS-04 | Partial | safe ranges per farm, red marking and alerts; stored and acknowledged since 8 December 2026; messages are queued but no provider sends them |

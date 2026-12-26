@@ -340,6 +340,66 @@ void main() {
     expect(find.text('All sent'), findsOneWidget);
   });
 
+  testWidgets('a banned medicine warns until a later lab report is clear', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua')
+      ..addPond('Pond 1', 4046.86);
+    await open(tester);
+    await signIn(tester);
+    final warning = find.textContaining('contains Nitrofurans');
+
+    await tapKey(tester, 'stock');
+    await tapKey(tester, 'add-product');
+    await type(tester, 'name', 'Aqua Cure');
+    expect(find.byKey(const Key('contents')), findsNothing);
+    await tapKey(tester, 'type-medicine');
+    await type(tester, 'contents', 'Furazolidone 10%');
+    await tapKey(tester, 'save');
+    expect(warning, findsOneWidget);
+    // Going back keeps the form, and it can still be saved.
+    await tap(tester, find.text('Cancel'));
+    await tapKey(tester, 'save');
+    await tapKey(tester, 'confirm');
+    await back(tester);
+
+    await tapKey(tester, 'pond-card-Pond 1');
+    await tapKey(tester, 'start-crop');
+    await type(tester, 'count', '100000');
+    await tapKey(tester, 'save');
+    await tapKey(tester, 'treatment');
+    expect(find.textContaining('Aqua Cure (kg) · Banned'), findsOneWidget);
+    await type(tester, 'quantity', '1');
+    await tapKey(tester, 'save');
+    expect(find.textContaining('Write why it was given'), findsOneWidget);
+    await type(tester, 'note', 'Vibrio');
+    await tapKey(tester, 'save');
+    await tapKey(tester, 'confirm');
+    expect(find.byKey(const Key('residue')), findsOneWidget);
+    expect(find.textContaining('Banned: Nitrofurans'), findsOneWidget);
+
+    await tapKey(tester, 'harvest');
+    await type(tester, 'weight', '100');
+    await type(tester, 'count', '50');
+    await type(tester, 'price', '300');
+    await tapKey(tester, 'save');
+    expect(find.textContaining('harvest may be rejected'), findsOneWidget);
+    await tap(tester, find.text('Cancel'));
+    await back(tester);
+
+    await tapKey(tester, 'lab');
+    await tapKey(tester, 'save');
+    expect(find.text('Required'), findsOneWidget);
+    await tapKey(tester, 'result-found');
+    await type(tester, 'found', 'AOZ 1.2 ppb');
+    await tapKey(tester, 'save');
+    expect(find.textContaining('found residue: AOZ 1.2 ppb'), findsOneWidget);
+    await back(tester);
+    expect(find.textContaining('Harvest may be rejected'), findsOneWidget);
+  });
+
   testWidgets('buy feed on credit, feed from stock and pay the dealer', (
     tester,
   ) async {
@@ -940,7 +1000,7 @@ void main() {
       await scrollThrough();
       await back(tester);
     }
-    for (final screen in ['treatment', 'issue']) {
+    for (final screen in ['treatment', 'issue', 'lab']) {
       await tapKey(tester, screen);
       await scrollThrough();
       await back(tester);

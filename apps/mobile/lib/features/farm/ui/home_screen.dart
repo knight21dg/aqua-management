@@ -9,6 +9,7 @@ import '../../auth/data/session_controller.dart';
 import '../../onboarding/domain/area.dart';
 import '../data/workspace.dart';
 import '../domain/alerts.dart';
+import '../domain/medicine.dart';
 import '../domain/stock.dart';
 import '../domain/summary.dart';
 import '../domain/tasks.dart';
@@ -497,6 +498,7 @@ class _PondCard extends StatelessWidget {
         ].join(' · '),
       );
       lines.add('${text.fedToday}: ${kg(fed)} kg');
+      if (residueRisk(ws.repo, id) != null) lines.add('⚠ ${text.residueShort}');
     }
 
     return Card(

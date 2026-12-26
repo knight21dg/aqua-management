@@ -4,6 +4,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../onboarding/domain/area.dart';
 import '../data/repository.dart';
 import '../data/workspace.dart';
+import '../domain/medicine.dart';
 import 'form_screen.dart';
 import 'format.dart';
 
@@ -201,6 +202,10 @@ void showHarvest(BuildContext context, Workspace ws, String cropId) {
         FormItem('final', t.finalHarvest, kind: FieldKind.toggle),
       ],
       note: t.finalHarvestNote,
+      warn: (_) => switch (residueRisk(ws.repo, cropId)) {
+        final risk? => residueText(t, risk),
+        null => null,
+      },
       onSave: (v) {
         ws.repo.addHarvest(
           cropId,
@@ -220,6 +225,57 @@ void showHarvest(BuildContext context, Workspace ws, String cropId) {
           )!,
           buyer: _optionalText(v, 'buyer'),
         );
+        ws.save();
+      },
+    ),
+  );
+}
+
+/// What a laboratory reported on the crop.
+void showLabReport(BuildContext context, Workspace ws, String cropId) {
+  final t = AppLocalizations.of(context);
+  bool found(Map<String, Object?> v) => v['result'] == 'found';
+  _open(
+    context,
+    FormScreen(
+      title: t.labReport,
+      items: [
+        FormItem(
+          'test',
+          t.labTest,
+          kind: FieldKind.choice,
+          choices: {for (final k in labTests) k: labTestName(t, k)},
+        ),
+        // Nothing is chosen beforehand: a clear report ends a warning.
+        FormItem(
+          'result',
+          t.labResult,
+          kind: FieldKind.choice,
+          initial: '',
+          choices: {'clear': t.labClear, 'found': t.labFound},
+          check: (v, _) => v == '' ? t.required : null,
+        ),
+        FormItem(
+          'found',
+          t.labWhat,
+          show: found,
+          check: (v, all) =>
+              found(all) && (v as String).trim().isEmpty ? t.required : null,
+        ),
+        FormItem('date', t.sampleDate, kind: FieldKind.date),
+        FormItem('lab', t.labName),
+        FormItem('report', t.reportNumber, maxLength: 60),
+      ],
+      onSave: (v) {
+        ws.repo.addRecords(cropId, v['date'] as String, [
+          NewRecord('lab', {
+            'test': v['test'],
+            'result': v['result'],
+            if (found(v)) 'found': _text(v, 'found'),
+            'lab': ?_optionalText(v, 'lab'),
+            'reportNo': ?_optionalText(v, 'report'),
+          }),
+        ]);
         ws.save();
       },
     ),

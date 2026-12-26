@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/repository.dart';
+import 'widgets.dart' show confirm;
 
 enum FieldKind { text, whole, decimal, choice, toggle, date }
 
@@ -17,6 +18,7 @@ class FormItem {
     this.check,
     this.hint,
     this.show,
+    this.maxLength = 100,
   });
 
   final String name;
@@ -28,6 +30,9 @@ class FormItem {
   final Map<String, String> choices;
   final String? Function(Object? value, Map<String, Object?> all)? check;
   final String? hint;
+
+  /// For [FieldKind.text].
+  final int maxLength;
 
   /// Whether the question applies, given the answers so far. Null: always.
   final bool Function(Map<String, Object?> all)? show;
@@ -41,12 +46,17 @@ class FormScreen extends StatefulWidget {
     required this.items,
     required this.onSave,
     this.note,
+    this.warn,
   });
 
   final String title;
   final List<FormItem> items;
   final void Function(Map<String, Object?> values) onSave;
   final String? note;
+
+  /// A warning about these answers, which must be agreed to before they are
+  /// saved.
+  final String? Function(Map<String, Object?> values)? warn;
 
   @override
   State<FormScreen> createState() => _FormScreenState();
@@ -67,7 +77,7 @@ class _FormScreenState extends State<FormScreen> {
   Map<String, String> _errors = const {};
   bool _saved = false;
 
-  void _save() {
+  Future<void> _save() async {
     if (_saved) return;
     final errors = <String, String>{
       for (final item in widget.items)
@@ -76,6 +86,18 @@ class _FormScreenState extends State<FormScreen> {
     setState(() => _errors = errors);
     if (errors.isNotEmpty) return;
     _saved = true; // A double tap must not save twice.
+    final warning = widget.warn?.call(_values);
+    if (warning != null) {
+      final go = await confirm(
+        context,
+        warning,
+        AppLocalizations.of(context).saveAnyway,
+      );
+      if (!go || !mounted) {
+        _saved = false;
+        return;
+      }
+    }
     widget.onSave(_values);
     Navigator.of(context).pop();
   }
@@ -151,11 +173,13 @@ class _FormScreenState extends State<FormScreen> {
             ),
             _ => TextInputType.text,
           },
-          maxLength: item.kind == FieldKind.text ? 100 : null,
+          maxLength: item.kind == FieldKind.text ? item.maxLength : null,
           decoration: InputDecoration(
             labelText: item.label,
             errorText: error,
             helperText: item.hint,
+            helperMaxLines: 4,
+            errorMaxLines: 4,
           ),
           onChanged: (v) => _values[item.name] = v,
         );

@@ -3,6 +3,7 @@ import type { CropView } from './compare';
 import { byText, Dataset } from './dataset';
 import { DeathAlert, deathAlerts } from './deaths';
 import { dealerBalance, expiringPurchases } from './ledger';
+import { ResidueRisk, residueRisk } from './medicine';
 import { LowStock, lowStock, stockBook, StockBook } from './stock';
 import type { Dealer, Fact, Farm, Money, Pond } from './types';
 import { addDays, pondsMissingEntry, WaterAlert, waterAlerts } from './water';
@@ -23,6 +24,7 @@ export type AttentionItem = Where &
   (
     | { kind: 'water'; alert: WaterAlert }
     | { kind: 'deaths'; alert: DeathAlert }
+    | { kind: 'residue'; risk: ResidueRisk }
     | { kind: 'review'; id: string; entry: 'record' | 'money'; type: string; date: string; reason: string | null }
     | { kind: 'noEntry' }
     | { kind: 'lowStock'; low: LowStock }
@@ -31,7 +33,7 @@ export type AttentionItem = Where &
     | { kind: 'unbought' }
   );
 
-const KINDS: AttentionItem['kind'][] = ['water', 'deaths', 'review', 'noEntry', 'lowStock', 'expiry', 'stockCost', 'unbought'];
+const KINDS: AttentionItem['kind'][] = ['water', 'deaths', 'residue', 'review', 'noEntry', 'lowStock', 'expiry', 'stockCost', 'unbought'];
 
 /**
  * Everything waiting for the owner, most pressing first. `views` holds every crop; a `farmId` of '' means
@@ -67,6 +69,11 @@ export function attentionList(
       ...atPond(alert.pondId, alert.cropId),
       alert,
     });
+  }
+
+  for (const crop of data.crops) {
+    const risk = crop.status === 'closed' ? null : residueRisk(data, crop.id);
+    if (risk) items.push({ kind: 'residue', priority: 'urgent', ...atPond(crop.pondId, crop.id), risk });
   }
 
   const held = new Set(data.heldRecords.map((r) => r.id));

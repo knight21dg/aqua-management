@@ -6,6 +6,7 @@ import type { Key } from '../lib/i18n';
 import { fact, newId, op, Op } from '../lib/ops';
 import { useFarmData } from './data';
 import { useNames } from './domain';
+import { useContents, useProductChoices } from './medicine';
 import { ActionButton, FieldSpec, Run, Values } from './forms';
 import { useView } from './view';
 
@@ -60,6 +61,7 @@ export function EditPond({ pond }: { pond: Pond }) {
 /** A product's name, and the amount at which each farm's store counts as low. */
 export function EditProduct({ product }: { product: Product }) {
   const { t } = useView();
+  const contents = useContents();
   const { can } = useFarmData();
   const run = useRun();
   if (!can('stock.manage')) return null;
@@ -69,6 +71,7 @@ export function EditProduct({ product }: { product: Product }) {
       title={`${t('change')} · ${product.name}`}
       fields={[
         { name: 'name', label: t('productName'), kind: 'text', max: 80, value: product.name },
+        ...(product.type === 'feed' || product.type === 'diesel' ? [] : [contents.field(product.ingredients)]),
         {
           name: 'minQuantity',
           label: `${t('warnBelow')} (${t(`unit_${product.unit}` as Key)})`,
@@ -81,7 +84,10 @@ export function EditProduct({ product }: { product: Product }) {
           value: product.minQuantity ? String(product.minQuantity / 1000) : undefined,
         },
       ]}
-      build={({ name, minQuantity }) => run(op('product.update', { id: product.id, name, minQuantity: minQuantity ?? null }))}
+      warn={contents.warn}
+      build={({ name, minQuantity, ingredients }) =>
+        run(op('product.update', { id: product.id, name, minQuantity: minQuantity ?? null, ingredients: ingredients ?? null }))
+      }
     />
   );
 }
@@ -242,6 +248,7 @@ export function AddDose({ crop, pondName }: { crop: Crop; pondName: string }) {
   const { t } = useView();
   const { data, today, can } = useFarmData();
   const run = useRun();
+  const choices = useProductChoices();
   if (!can('stock.manage') || crop.status === 'closed') return null;
   const products = data.products.filter((p) => p.type !== 'feed' && p.type !== 'diesel');
   return (
@@ -250,14 +257,16 @@ export function AddDose({ crop, pondName }: { crop: Crop; pondName: string }) {
       title={`${t('addDose')} · ${pondName}`}
       blocked={products.length ? undefined : t('needProduct')}
       fields={[
-        { name: 'productId', label: t('product'), kind: 'select', options: products.map((p) => [p.id, `${p.name} (${t(`unit_${p.unit}` as Key)})`]) },
+        { name: 'productId', label: t('product'), kind: 'select', options: choices.options(products) },
         { name: 'quantity', label: t('quantity'), kind: 'number', scale: 1000, min: 0.001, max: 1_000_000 },
         { name: 'withdrawalDays', label: t('withdrawalDays'), kind: 'number', scale: 1, min: 0, max: 365, value: '0', hint: t('withdrawalHint') },
         { name: 'localDate', label: t('date'), kind: 'date' },
         { name: 'reason', label: t('doseReason'), kind: 'text', max: 200, optional: true },
       ]}
-      build={({ localDate, productId, quantity, withdrawalDays, reason }: Values) =>
-        run(
+      warn={choices.warn}
+      build={({ localDate, productId, quantity, withdrawalDays, reason }: Values) => {
+        if (!reason && choices.warn({ productId })) return { field: 'reason', error: t('bannedReason') };
+        return run(
           op(
             'record.create',
             fact((localDate as string) ?? today, {
@@ -266,8 +275,8 @@ export function AddDose({ crop, pondName }: { crop: Crop; pondName: string }) {
               data: { productId, quantity, withdrawalDays, ...(reason ? { reason } : {}) },
             }),
           ),
-        )
-      }
+        );
+      }}
     />
   );
 }

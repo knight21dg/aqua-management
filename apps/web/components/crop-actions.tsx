@@ -1,10 +1,11 @@
 'use client';
 
 /** Setting up farms and ponds, and running a crop from stocking to its end. */
-import { Crop, Farm, Pond, SQ_M_PER_ACRE, withdrawalEnds } from '@aquaflow/farm';
+import { Crop, Farm, Pond, residueRisk, SQ_M_PER_ACRE, withdrawalEnds } from '@aquaflow/farm';
 import { newId, op, Op, fact } from '../lib/ops';
 import { useBuyerOptions } from './actions';
 import { useFarmData } from './data';
+import { useResidueText } from './medicine';
 import { useNames } from './domain';
 import { ActionButton, FieldSpec, Run, Values } from './forms';
 import { useView } from './view';
@@ -146,8 +147,10 @@ export function RecordHarvest({ crop, pondName }: { crop: Crop; pondName: string
   const { data, today, can } = useFarmData();
   const run = useRun();
   const buyers = useBuyerOptions();
+  const residueText = useResidueText();
   if (!can('crop.manage') || !can('money.edit') || crop.status === 'preparation' || crop.status === 'closed') return null;
   const freeFrom = withdrawalEnds(data, crop.id);
+  const risk = residueRisk(data, crop.id);
   const warning = freeFrom ? t('withdrawalWarning', { date: freeFrom }) : undefined;
 
   const fields: FieldSpec[] = [
@@ -192,6 +195,7 @@ export function RecordHarvest({ crop, pondName }: { crop: Crop; pondName: string
       title={`${t('recordHarvest')} · ${pondName}`}
       note={[t('harvestNote'), warning].filter(Boolean).join(' ')}
       fields={fields}
+      warn={() => (risk ? residueText(risk) : undefined)}
       build={(v) => {
         const date = (v.localDate as string) ?? today;
         if (crop.stockingDate && date < crop.stockingDate) return { field: 'localDate', error: t('beforeStocking', { date: crop.stockingDate }) };

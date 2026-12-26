@@ -6,6 +6,7 @@ import { mayDecide } from '../lib/access';
 import type { Key } from '../lib/i18n';
 import { fact, newId, op, Op, optional } from '../lib/ops';
 import { useFarmData } from './data';
+import { useContents, useProductChoices } from './medicine';
 import { useNames, useQuantity } from './domain';
 import { ActionButton, FieldSpec, Run, Values } from './forms';
 import { useView } from './view';
@@ -226,7 +227,7 @@ function Remove({ entry, id, about }: { entry: 'record' | 'money'; id: string; a
 export function useMayChange() {
   const { data, can } = useFarmData();
   return (entry: 'record' | 'money', row: Fact | Money) =>
-    mayDecide(entry, row, can) && !(row as Money).recordId && !sharedMark(row as Money) && data.find('crop', row.cropId)?.status !== 'closed';
+    mayDecide(entry, row, can) && !(row as Money).recordId && !sharedMark(row as Money) && (row.type === 'lab' || data.find('crop', row.cropId)?.status !== 'closed');
 }
 
 /** Corrects or removes a counted entry. Kinds with no correction form are removed and entered again. */
@@ -341,6 +342,7 @@ export function AddDelivery() {
   const priced = can('money.edit');
   const prices = usePriceFields();
   const credit = useCreditCheck();
+  const choices = useProductChoices();
   if (!can('stock.manage')) return null;
 
   const farms = data.farms.filter((f) => !farmId || f.id === farmId);
@@ -350,7 +352,7 @@ export function AddDelivery() {
       name: 'productId',
       label: t('product'),
       kind: 'select',
-      options: data.products.map((p) => [p.id, `${p.name} (${t(`unit_${p.unit}` as Key)})`]),
+      options: choices.options(data.products),
     },
     { name: 'quantity', label: t('quantity'), kind: 'number', scale: 1000, min: 0.001, max: 1_000_000 },
     { name: 'batchNo', label: t('batch'), kind: 'text', max: 40, optional: true },
@@ -366,6 +368,7 @@ export function AddDelivery() {
       primary
       blocked={data.products.length ? undefined : t('needProduct')}
       fields={fields}
+      warn={choices.warn}
       build={(v) => {
         const wrong = priced && credit(v);
         if (wrong) return wrong;
@@ -408,6 +411,7 @@ export function AddProduct() {
   const { t } = useView();
   const { can } = useFarmData();
   const run = useRun();
+  const contents = useContents();
   if (!can('stock.manage')) return null;
   return (
     <ActionButton
@@ -422,7 +426,9 @@ export function AddProduct() {
           hint: t('feedInKg'),
           options: ['kg', 'litre', 'piece'].map((u) => [u, t(`unit_${u}` as Key)]),
         },
+        contents.field(),
       ]}
+      warn={contents.warn}
       build={(v) =>
         v.type === 'feed' && v.unit !== 'kg' ? { field: 'unit', error: t('feedInKg') } : run(op('product.create', { id: newId(), ...v }))
       }
@@ -435,6 +441,7 @@ export function IssueStock() {
   const { data, today, can } = useFarmData();
   const ponds = usePondChoices(false);
   const run = useRun();
+  const choices = useProductChoices();
   if (!can('stock.manage')) return null;
   return (
     <ActionButton
@@ -447,11 +454,12 @@ export function IssueStock() {
           name: 'productId',
           label: t('product'),
           kind: 'select',
-          options: data.products.map((p) => [p.id, `${p.name} (${t(`unit_${p.unit}` as Key)})`]),
+          options: choices.options(data.products),
         },
         { name: 'quantity', label: t('quantity'), kind: 'number', scale: 1000, min: 0.001, max: 1_000_000 },
         { name: 'note', label: t('note'), kind: 'text', max: 200, optional: true },
       ]}
+      warn={choices.warn}
       build={({ cropId, productId, quantity, note }) =>
         run(op('record.create', fact(today, { cropId, type: 'issue', data: { productId, quantity, ...(note ? { note } : {}) } })))
       }
@@ -467,6 +475,7 @@ export function CountStock() {
   const { data, stock, farmId, today, can } = useFarmData();
   const words = useQuantity();
   const run = useRun();
+  const choices = useProductChoices();
   if (!can('stock.manage')) return null;
   const farms = data.farms.filter((f) => !farmId || f.id === farmId);
   return (
@@ -480,7 +489,7 @@ export function CountStock() {
           name: 'productId',
           label: t('product'),
           kind: 'select',
-          options: data.products.map((p) => [p.id, `${p.name} (${t(`unit_${p.unit}` as Key)})`]),
+          options: choices.options(data.products),
         },
         { name: 'quantity', label: t('countedNow'), kind: 'number', scale: 1000, min: 0, max: 1_000_000 },
         {

@@ -860,6 +860,83 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is one share of a bill for the whole farm. Remove the bill on the website.';
 
   @override
+  String get bannedWord => 'Banned';
+
+  @override
+  String bannedWarning(String name) {
+    return 'This is or contains $name, which is banned in shrimp and fish farming in India. A buyer can reject the whole harvest. Ask your technician before going on.';
+  }
+
+  @override
+  String get bannedReason => 'This medicine is banned. Write why it was given.';
+
+  @override
+  String get contents => 'What is inside (from the label)';
+
+  @override
+  String get contentsHint =>
+      'Write the medicine names in English letters. They are checked against the government’s banned list.';
+
+  @override
+  String get contentsMissing => 'Contents not written';
+
+  @override
+  String get saveAnyway => 'Save anyway';
+
+  @override
+  String residueBanned(String names) {
+    return 'A banned medicine was given to this pond: $names.';
+  }
+
+  @override
+  String residueFound(String found) {
+    return 'The lab found residue: $found.';
+  }
+
+  @override
+  String get residueDo =>
+      'The harvest may be rejected. This stays until a later antibiotic test is clear.';
+
+  @override
+  String get residueShort => 'Harvest may be rejected';
+
+  @override
+  String get labReport => 'Lab report';
+
+  @override
+  String get labTest => 'Test';
+
+  @override
+  String get labAntibiotic => 'Antibiotic residue';
+
+  @override
+  String get labDisease => 'Disease';
+
+  @override
+  String get labOther => 'Other test';
+
+  @override
+  String get labResult => 'Result';
+
+  @override
+  String get labClear => 'Clear';
+
+  @override
+  String get labFound => 'Found';
+
+  @override
+  String get labWhat => 'What was found';
+
+  @override
+  String get sampleDate => 'Sample taken on';
+
+  @override
+  String get labName => 'Laboratory';
+
+  @override
+  String get reportNumber => 'Report number';
+
+  @override
   String get countStock => 'Count stock';
 
   @override

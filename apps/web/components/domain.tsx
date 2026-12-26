@@ -11,6 +11,7 @@ import { op } from '../lib/ops';
 import { useFarmData } from './data';
 import { ActionButton } from './forms';
 import { Badge, Select, Stat, Tone } from './ui';
+import { useResidueText } from './medicine';
 import { useView } from './view';
 
 export const metricName = (key: string) => `m_${key}` as Key;
@@ -166,6 +167,7 @@ function useSentence() {
   const { data, can, packs } = useFarmData();
   const quantity = useQuantity();
   const alertText = useAlertText();
+  const residueText = useResidueText();
   /** The words for a code the server sent, if this dashboard knows it. */
   const known = (key: string) => {
     const text = t(key as Key) as string | undefined;
@@ -177,6 +179,8 @@ function useSentence() {
         return t('saWater', { what: alertText(item.alert), date: item.alert.date });
       case 'deaths':
         return t('saDeaths', { n: number(item.alert.count), percent: item.alert.percent, date: item.alert.date });
+      case 'residue':
+        return residueText(item.risk);
       case 'review':
         return [
           t('saReview', { type: known(`e_${item.type}`) ?? t('e_other'), date: item.date }),

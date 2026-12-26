@@ -1,6 +1,7 @@
 import '../../auth/ui/invites.dart' show roleName;
 import '../../../l10n/app_localizations.dart';
 import '../data/repository.dart';
+import '../domain/medicine.dart';
 
 /// Turns typed text into a number. Accepts a comma as the decimal mark.
 double? parseDecimal(String input) {
@@ -119,6 +120,25 @@ String? authorOf(AppLocalizations text, Map<String, dynamic> entry) {
       '${role == null ? '' : roleName(text, role)} ··${author['ref']}'.trim();
 }
 
+const labTests = ['antibiotic', 'disease', 'water', 'other'];
+
+String labTestName(AppLocalizations text, String test) => switch (test) {
+  'antibiotic' => text.labAntibiotic,
+  'disease' => text.labDisease,
+  'water' => text.water,
+  _ => text.labOther,
+};
+
+/// Why a harvest may be rejected, in words.
+String residueText(
+  AppLocalizations text,
+  ({List<String> banned, String? found}) risk,
+) => [
+  if (risk.banned.isNotEmpty) text.residueBanned(risk.banned.join(', ')),
+  if (risk.found case final found?) text.residueFound(found),
+  text.residueDo,
+].join(' ');
+
 String describe(
   AppLocalizations text,
   Map<String, dynamic> entry, [
@@ -128,8 +148,11 @@ String describe(
   String stockItem(String label) {
     final product = repo?.db.find('product', data['productId'] as String);
     final unit = unitName(text, product?['unit'] as String? ?? 'kg');
+    // Only what went into a pond is marked: a purchase is not yet a dose.
+    final name = entry['cropId'] == null ? null : bannedProduct(product);
     return '$label: ${product?['name'] ?? '?'} '
-        '${number((data['quantity'] as num) / 1000)} $unit';
+        '${number((data['quantity'] as num) / 1000)} $unit'
+        '${name == null ? '' : ' · ${text.bannedWord}: $name'}';
   }
 
   return switch (entry['type']) {
@@ -170,6 +193,12 @@ String describe(
       stockItem(text.stockCount),
       if (data['reason'] != null) countReason(text, data['reason'] as String),
       if (data['note'] != null) '${data['note']}',
+    ].join(' · '),
+    'lab' => [
+      '${labTestName(text, data['test'] as String)}: '
+          '${data['result'] == 'clear' ? text.labClear : '${text.labFound}: ${data['found']}'}',
+      if (data['lab'] != null) '${data['lab']}',
+      if (data['reportNo'] != null) '${data['reportNo']}',
     ].join(' · '),
     'issue' => stockItem(text.issueStock),
     'treatment' => stockItem(text.medicineDose),

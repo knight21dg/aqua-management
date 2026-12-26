@@ -114,6 +114,7 @@ export function demoChanges(today: string): Change[] {
         money('expense', date, { category: 'power', amountPaise: stocked * 9 }, cropId);
         money('expense', date, { category: 'labour', amountPaise: 1_200_000 }, cropId);
         fact('treatment', date, { productId: mineral, quantity: 4000, withdrawalDays: 0 }, cropId);
+        if (day === 60) fact('lab', date, { test: 'antibiotic', result: 'clear', lab: 'Sample lab', reportNo: 'S-60' }, cropId);
       }
     }
     if (options.lastDo) {

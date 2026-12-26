@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { bannedProduct } from '@aquaflow/farm';
 import { Auth } from '../../shared/access';
 import { audit } from '../../shared/audit';
 import { lockTenant } from '../../shared/change-log';
@@ -67,6 +68,16 @@ export const OPERATIONS: Record<string, Handler> = {
 const AUDITED =
   /^((money|party|alert|crop|farm|pond|product|dealer|settings|plan)\.|record\.(void|accept|reject|verify))/;
 
+/** New entries that are kept too: a count changes what the books say is in the store, a report what may be sold. */
+const kept = (op: Operation) => ['count', 'lab'].includes((op.data as { type?: string } | null)?.type ?? '');
+
+/** The banned substance this entry puts into a pond. It is saved, because hiding it would be worse, and always audited. */
+async function bannedUse(tx: Prisma.TransactionClient, op: Operation): Promise<string | null> {
+  const { type, data } = (op.data ?? {}) as { type?: unknown; data?: { productId?: string } };
+  if (op.type !== 'record.create' || (type !== 'treatment' && type !== 'issue') || !data?.productId) return null;
+  return bannedProduct((await tx.product.findUnique({ where: { id: data.productId } })) ?? undefined);
+}
+
 export interface Operation {
   opId: string;
   type: string;
@@ -122,10 +133,9 @@ export class SyncService {
         if (!(await packsFor(tx, company)).some((p) => p.pack === pack && p.on)) throw new Rejected('pack_off');
         const outcome = await handler({ tx, tenantId, userId }, op.data);
         const { money, supersedesId } = (op.data ?? {}) as { money?: unknown; supersedesId?: unknown };
-        // A count changes what the books say is in the store.
-        const counted = (op.data as { type?: unknown } | null)?.type === 'count';
-        if (counted || money !== undefined || supersedesId !== undefined || AUDITED.test(op.type)) {
-          await audit(tx, tenantId, userId, op.type, { data: op.data, outcome: outcome.status });
+        const banned = await bannedUse(tx, op);
+        if (banned || kept(op) || money !== undefined || supersedesId !== undefined || AUDITED.test(op.type)) {
+          await audit(tx, tenantId, userId, op.type, { data: op.data, outcome: outcome.status, ...(banned ? { banned } : {}) });
         }
         return outcome;
       });

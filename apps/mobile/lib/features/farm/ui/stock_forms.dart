@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/repository.dart';
 import '../data/workspace.dart';
+import '../domain/medicine.dart';
 import 'form_screen.dart';
 import 'format.dart';
 
@@ -29,8 +30,29 @@ String? Function(Object?, Map<String, Object?>) _amount(
 Map<String, String> _productChoices(AppLocalizations t, FarmRepository repo) =>
     {
       for (final p in repo.products)
-        p['id'] as String: '${p['name']} (${unitName(t, p['unit'] as String)})',
+        p['id'] as String:
+            '${p['name']} (${unitName(t, p['unit'] as String)})${_mark(t, p)}',
     };
+
+String _mark(AppLocalizations t, Map<String, dynamic> product) =>
+    bannedProduct(product) != null
+    ? ' · ${t.bannedWord}'
+    : contentsMissing(product)
+    ? ' · ${t.contentsMissing}'
+    : '';
+
+/// The warning on buying or using a banned product.
+String? _warnProduct(
+  AppLocalizations t,
+  FarmRepository repo,
+  Map<String, Object?> v,
+) {
+  final name = bannedProduct(repo.db.find('product', v['product'] as String));
+  return name == null ? null : t.bannedWarning(name);
+}
+
+bool _hasContents(Map<String, Object?> v) =>
+    v['type'] != 'feed' && v['type'] != 'diesel';
 
 /// A form that needs a product shows this instead when there is none.
 bool _needsProduct(BuildContext context, Workspace ws) {
@@ -70,12 +92,26 @@ void showAddProduct(BuildContext context, Workspace ws) {
           // Feed entries are in kilograms.
           check: (v, all) => all['type'] == 'feed' && v != 'kg' ? 'kg' : null,
         ),
+        FormItem(
+          'contents',
+          t.contents,
+          hint: t.contentsHint,
+          maxLength: 300,
+          show: _hasContents,
+        ),
       ],
+      warn: (v) {
+        final name = bannedIn(
+          '${v['name']} ${_hasContents(v) ? v['contents'] : ''}',
+        );
+        return name == null ? null : t.bannedWarning(name);
+      },
       onSave: (v) {
         ws.repo.addProduct(
           _text(v, 'name'),
           v['type'] as String,
           v['unit'] as String,
+          ingredients: _hasContents(v) ? _optional(v, 'contents') : null,
         );
         ws.save();
       },
@@ -280,6 +316,7 @@ void showPurchase(BuildContext context, Workspace ws) {
     FormScreen(
       title: t.addPurchase,
       items: [..._arrival(t, ws.repo), ..._cost(t, ws.repo), ..._batch(t)],
+      warn: (v) => _warnProduct(t, ws.repo, v),
       onSave: (v) {
         ws.repo.addPurchase(
           v['farm'] as String,
@@ -307,6 +344,7 @@ void showDelivery(BuildContext context, Workspace ws) {
       title: t.addDelivery,
       note: t.deliveryNote,
       items: [..._arrival(t, ws.repo), ..._batch(t)],
+      warn: (v) => _warnProduct(t, ws.repo, v),
       onSave: (v) {
         ws.repo.addDelivery(
           v['farm'] as String,
@@ -415,8 +453,17 @@ void showStockUse(
             },
           ),
         FormItem('date', t.date, kind: FieldKind.date),
-        FormItem('note', treatment ? t.reason : t.note),
+        FormItem(
+          'note',
+          treatment ? t.reason : t.note,
+          check: (v, all) =>
+              (v as String).trim().isEmpty &&
+                  _warnProduct(t, ws.repo, all) != null
+              ? t.bannedReason
+              : null,
+        ),
       ],
+      warn: (v) => _warnProduct(t, ws.repo, v),
       onSave: (v) {
         final note = _optional(v, 'note');
         ws.repo.addRecords(cropId, v['date'] as String, [

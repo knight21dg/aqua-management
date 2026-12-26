@@ -73,6 +73,8 @@ export interface Product {
   unit: string;
   /** At or below this many thousandths of the unit, a farm's store is low. */
   minQuantity?: number | null;
+  /** What is inside, as the label says. Checked against the banned list. */
+  ingredients?: string | null;
 }
 
 export interface Dealer {

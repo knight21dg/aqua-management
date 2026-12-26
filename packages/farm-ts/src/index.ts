@@ -1,6 +1,7 @@
 export * from './types';
 export * from './dataset';
 export * from './stock';
+export * from './medicine';
 export * from './summary';
 export * from './water';
 export * from './deaths';

@@ -1,7 +1,7 @@
 'use client';
 
 /** A crop's entries, each written out in words with its units. */
-import { Fact, PARAMETERS, weightOf } from '@aquaflow/farm';
+import { bannedProduct, Fact, PARAMETERS, weightOf } from '@aquaflow/farm';
 import { useState } from 'react';
 import { decimals2, number } from '../lib/format';
 import type { Key } from '../lib/i18n';
@@ -27,12 +27,14 @@ export function useDescribe() {
   const { t } = useView();
   const { data } = useFarmData();
   const quantity = useQuantity();
-  const join = (parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' · ');
+  const join = (parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' · ');
 
   return (r: Fact): string => {
     const d = r.data as Record<string, string | number | boolean | undefined>;
     const productId = d.productId as string | undefined;
     const product = productId ? data.nameOf('product', productId) : '';
+    const name = bannedProduct(data.find('product', productId));
+    const banned = name && t('bannedIs', { name });
     const stock = () => ({ product, ...quantity(productId!, d.quantity as number) });
     switch (r.type) {
       case 'feed':
@@ -73,15 +75,22 @@ export function useDescribe() {
       case 'treatment':
         return join([
           t('d_dose', stock()),
+          banned,
           Number(d.withdrawalDays) > 0 && t('d_withdrawal', { n: d.withdrawalDays as number }),
           d.reason as string | undefined,
         ]);
       case 'issue':
-        return join([t('d_issue', stock()), d.note as string | undefined]);
+        return join([t('d_issue', stock()), banned, d.note as string | undefined]);
       case 'receipt':
         return t('d_receipt', stock());
       case 'count':
         return join([t('d_count', stock()), !!d.reason && t(`cr_${d.reason}` as Key), d.note as string | undefined]);
+      case 'lab':
+        return join([
+          `${t(`lt_${d.test}` as Key)}: ${d.result === 'clear' ? t('labClear') : `${t('labFound')}: ${d.found}`}`,
+          d.lab as string | undefined,
+          d.reportNo as string | undefined,
+        ]);
       default:
         return product;
     }

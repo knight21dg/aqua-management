@@ -850,6 +850,83 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह पूरे फार्म के बिल का एक हिस्सा है। बिल को वेबसाइट पर हटाएँ।';
 
   @override
+  String get bannedWord => 'प्रतिबंधित';
+
+  @override
+  String bannedWarning(String name) {
+    return 'इसमें $name है, जो भारत में झींगा और मछली पालन में प्रतिबंधित है। खरीदार पूरी फसल लौटा सकता है। आगे बढ़ने से पहले अपने टेक्नीशियन से पूछें।';
+  }
+
+  @override
+  String get bannedReason => 'यह दवा प्रतिबंधित है। लिखें कि क्यों दी गई।';
+
+  @override
+  String get contents => 'अंदर क्या है (लेबल से)';
+
+  @override
+  String get contentsHint =>
+      'दवाओं के नाम अंग्रेज़ी अक्षरों में लिखें। इन्हें सरकार की प्रतिबंधित सूची से मिलाया जाता है।';
+
+  @override
+  String get contentsMissing => 'अंदर क्या है, नहीं लिखा';
+
+  @override
+  String get saveAnyway => 'फिर भी सेव करें';
+
+  @override
+  String residueBanned(String names) {
+    return 'इस तालाब में प्रतिबंधित दवा दी गई: $names।';
+  }
+
+  @override
+  String residueFound(String found) {
+    return 'लैब को अवशेष मिला: $found।';
+  }
+
+  @override
+  String get residueDo =>
+      'फसल लौटाई जा सकती है। बाद की एंटीबायोटिक जाँच साफ़ आने तक यह रहेगा।';
+
+  @override
+  String get residueShort => 'फसल लौटाई जा सकती है';
+
+  @override
+  String get labReport => 'लैब रिपोर्ट';
+
+  @override
+  String get labTest => 'जाँच';
+
+  @override
+  String get labAntibiotic => 'एंटीबायोटिक अवशेष';
+
+  @override
+  String get labDisease => 'बीमारी';
+
+  @override
+  String get labOther => 'दूसरी जाँच';
+
+  @override
+  String get labResult => 'नतीजा';
+
+  @override
+  String get labClear => 'साफ़';
+
+  @override
+  String get labFound => 'मिला';
+
+  @override
+  String get labWhat => 'क्या मिला';
+
+  @override
+  String get sampleDate => 'नमूना लेने की तारीख';
+
+  @override
+  String get labName => 'लैब का नाम';
+
+  @override
+  String get reportNumber => 'रिपोर्ट नंबर';
+
+  @override
   String get countStock => 'स्टॉक गिनें';
 
   @override

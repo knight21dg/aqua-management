@@ -32,6 +32,7 @@ Not run: a real phone, Telugu screens, many users at once, large histories, ever
 | 13 | ~~What buyers owe is not tracked~~ | Done 23 December on the website; the phone shows the balance but cannot record a payment | Done |
 | 14 | ~~A farm bill has to be typed pond by pond~~ | Done 23 December on the website; the phone counts each share | Done |
 | 15 | ~~No warning when stock runs low, and no stock count~~ | Done 23 December on the website and phone; low stock is shown on screen only, no message is sent | Done |
+| 16 | ~~Nothing warns about banned medicines, and lab reports have no place~~ | Done 26 December on the website and phone; the technician must approve the list; report files cannot be attached | Done |
 
 A phone keeps an old name beside old entries until it next fetches them in full.
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
+import '../domain/medicine.dart';
 import '../domain/summary.dart';
 import 'format.dart';
 import 'forms.dart';
@@ -114,6 +115,7 @@ class _ActiveCrop extends StatelessWidget {
     );
 
     final can = ws.repo.can;
+    final risk = residueRisk(ws.repo, id);
     final money = can('money.view');
     bool removable(String kind, Map<String, dynamic> entry) => kind == 'money'
         // One share of a farm's bill goes with the whole bill, on the website.
@@ -141,6 +143,17 @@ class _ActiveCrop extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (risk != null) ...[
+                Text(
+                  key: const Key('residue'),
+                  residueText(text, risk),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               if (preparing && can('crop.manage')) ...[
                 Text(
                   text.inPreparation,
@@ -195,6 +208,13 @@ class _ActiveCrop extends StatelessWidget {
                       Icons.medication,
                       text.medicineDose,
                       () => showStockUse(context, ws, id, treatment: true),
+                    ),
+                  if (can('entry.correct'))
+                    action(
+                      'lab',
+                      Icons.biotech,
+                      text.labReport,
+                      () => showLabReport(context, ws, id),
                     ),
                   if (can('stock.manage'))
                     action(

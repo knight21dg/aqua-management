@@ -12,6 +12,8 @@ class ProductCreate {
   @IsString() @Length(1, 80) @Matches(NOT_BLANK) name!: string;
   @IsIn(PRODUCT_TYPES) type!: string;
   @IsIn(['kg', 'litre', 'piece']) unit!: string;
+  /** What is inside, as the label says. */
+  @IsOptional() @IsString() @Length(1, 300) @Matches(NOT_BLANK) ingredients?: string;
 }
 
 /** The kind and the unit are fixed: stock already counted would change its meaning. */
@@ -20,12 +22,14 @@ class ProductUpdate {
   @IsString() @Length(1, 80) @Matches(NOT_BLANK) name!: string;
   /** Null takes the lowest amount away; absent leaves it as it is. */
   @IsOptional() @IsInt() @Min(1) @Max(1_000_000_000) minQuantity?: number | null;
+  /** The same: null takes it away, absent leaves it. */
+  @IsOptional() @IsString() @Length(1, 300) @Matches(NOT_BLANK) ingredients?: string | null;
 }
 
 export async function productUpdate({ tx, tenantId }: OpContext, payload: unknown): Promise<Outcome> {
   const d = parse(ProductUpdate, payload);
   if (!(await tx.product.findUnique({ where: { id: d.id } }))) throw new Rejected('unknown_product');
-  await tx.product.update({ where: { id: d.id }, data: { name: d.name.trim(), minQuantity: d.minQuantity } });
+  await tx.product.update({ where: { id: d.id }, data: { name: d.name.trim(), minQuantity: d.minQuantity, ingredients: d.ingredients } });
   await logChange(tx, tenantId, 'product', d.id);
   return APPLIED;
 }

@@ -23,6 +23,7 @@ import {
   FeedData,
   HarvestData,
   IssueData,
+  LabData,
   MortalityData,
   ReceiptData,
   SamplingData,
@@ -54,6 +55,7 @@ const TYPES: Record<string, RecordType<any>> = {
   count: type(CountData, () => null),
   issue: type(IssueData, () => null),
   treatment: type(TreatmentData, () => null),
+  lab: type(LabData, () => null),
   delay: type(DelayData, (d) => `delay:${d.planId}`),
 };
 
@@ -84,6 +86,7 @@ export async function recordCreate(context: OpContext, payload: unknown): Promis
   if (d.type === 'water' && !WATER_VALUES.some((v) => body[v] !== undefined && body[v] !== null)) {
     throw new Rejected('invalid', ['data']);
   }
+  if (d.type === 'lab' && (body.result === 'found') !== /\S/.test(body.found ?? '')) throw new Rejected('invalid', ['data.found']);
   const receipt = d.type === 'receipt';
   const store = receipt || d.type === 'count';
   if (store ? !d.farmId || d.cropId : !d.cropId || d.farmId) throw new Rejected('invalid', ['cropId', 'farmId']);
@@ -109,7 +112,8 @@ export async function recordCreate(context: OpContext, payload: unknown): Promis
 
   const localDate = toDate(d.localDate);
   const naturalKey = spec.key(body);
-  let reason: string | undefined = crop?.status === 'closed' ? 'crop_closed' : undefined;
+  // A report often comes after the harvest that closed the crop, and changes none of its figures.
+  let reason: string | undefined = crop?.status === 'closed' && d.type !== 'lab' ? 'crop_closed' : undefined;
 
   let replaced: string | undefined;
   if (d.supersedesId) {
@@ -190,7 +194,7 @@ export async function recordVoid(context: OpContext, payload: unknown): Promise<
   // A final harvest entered by mistake must be removable, which opens the crop again.
   const closing = row.status === 'active' && row.type === 'harvest' && isFinal(row.data);
   // Discarding something that was never counted is always allowed.
-  if (row.status !== 'review' && crop?.status === 'closed' && !closing) throw new Rejected('crop_closed');
+  if (row.status !== 'review' && crop?.status === 'closed' && !closing && row.type !== 'lab') throw new Rejected('crop_closed');
   await tx.factRecord.update({ where: { id }, data: { status: 'void' } });
   await logChange(tx, tenantId, 'record', id);
   await setLinkedMoneyStatus(context, id, 'void');

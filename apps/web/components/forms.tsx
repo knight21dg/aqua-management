@@ -75,6 +75,8 @@ interface Props {
   submit?: string;
   /** Turns the checked values into the work to do, or says what is wrong. */
   build: (values: Values) => Run | Problem;
+  /** A warning about these values. It is shown once, and sending the same again saves them. */
+  warn?: (values: Values) => string | undefined;
   primary?: boolean;
   /** Why this cannot be done yet, shown instead of the form. */
   blocked?: string;
@@ -92,7 +94,7 @@ export function ActionButton(props: Props) {
   );
 }
 
-function FormDialog({ label, title, note, fields = [], submit, build, blocked, close }: Props & { close: () => void }) {
+function FormDialog({ label, title, note, fields = [], submit, build, warn, blocked, close }: Props & { close: () => void }) {
   const { t } = useView();
   const { today } = useFarmData();
   const say = useContext(Notice);
@@ -106,6 +108,7 @@ function FormDialog({ label, title, note, fields = [], submit, build, blocked, c
   );
   const [problem, setProblem] = useState<Problem | null>(null);
   const [failure, setFailure] = useState('');
+  const [warned, setWarned] = useState<{ key: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   // Sending the same values again after a lost answer must not save them twice.
   const last = useRef<{ key: string; run: Run } | null>(null);
@@ -150,6 +153,8 @@ function FormDialog({ label, title, note, fields = [], submit, build, blocked, c
       if (typeof run !== 'function') return setProblem(run);
       last.current = { key, run };
     }
+    const warning = warn?.(values);
+    if (warning && warned?.key !== key) return setWarned({ key, text: warning });
     setBusy(true);
     const result = await last.current.run();
     setBusy(false);
@@ -169,7 +174,10 @@ function FormDialog({ label, title, note, fields = [], submit, build, blocked, c
           <p>{blocked}</p>
         ) : (
           fields.map((f) => {
-            const change = (value: string) => setRaw((r) => ({ ...r, [f.name]: value }));
+            const change = (value: string) => {
+              setRaw((r) => ({ ...r, [f.name]: value }));
+              setWarned(null);
+            };
             const invalid = problem?.field === f.name;
             const common = { value: raw[f.name] ?? '', 'aria-invalid': invalid || undefined };
             return (
@@ -202,13 +210,18 @@ function FormDialog({ label, title, note, fields = [], submit, build, blocked, c
             );
           })
         )}
+        {warned && (
+          <p role="alert" className="warning-note">
+            {warned.text}
+          </p>
+        )}
         <p role="alert" className="error">
           {problem?.error ?? failure}
         </p>
         <div className="buttons">
           {!blocked && (
             <button type="submit" className="primary" disabled={busy}>
-              {busy ? t('saving') : (submit ?? t('save'))}
+              {busy ? t('saving') : warned ? t('saveAnyway') : (submit ?? t('save'))}
             </button>
           )}
           <button type="button" onClick={close} disabled={busy}>

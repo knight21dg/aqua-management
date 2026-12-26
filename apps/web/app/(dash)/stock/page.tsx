@@ -3,6 +3,7 @@
 import { addDays, expiringPurchases, Fact, feedDaysLeft, LOW_FEED_DAYS, lowStock, PondUse, pondUse, StockLine, stockTotals } from '@aquaflow/farm';
 import { useState } from 'react';
 import { AddDelivery, AddPrice, AddProduct, ChangeEntry, CountStock, IssueStock, useMayChange } from '../../../components/actions';
+import { ProductMark } from '../../../components/medicine';
 import { EditProduct } from '../../../components/manage-actions';
 import { useFarmData } from '../../../components/data';
 import { useAuthor } from '../../../components/entries';
@@ -246,9 +247,9 @@ export default function Stock() {
             {data.products.map((p) => (
               <li key={p.id} className="table-actions">
                 <span>
-                  {p.name}{' '}
+                  {p.name} <ProductMark product={p} />{' '}
                   <small>
-                    {[t(`pt_${p.type}` as Key), p.minQuantity && t('warnsAt', { amount: amount(p.id, p.minQuantity) })].filter(Boolean).join(' · ')}
+                    {[t(`pt_${p.type}` as Key), p.ingredients, p.minQuantity && t('warnsAt', { amount: amount(p.id, p.minQuantity) })].filter(Boolean).join(' · ')}
                   </small>
                 </span>
                 <EditProduct product={p} />

@@ -31,7 +31,8 @@ function toRecord(type: unknown): Permission {
   if (type === 'receipt' || type === 'issue' || type === 'count') return 'stock.manage';
   // A final harvest closes the crop; a survival figure overrides the recorded deaths.
   if (type === 'harvest') return 'crop.manage';
-  if (type === 'survival') return 'entry.correct';
+  // A clear report ends a residue warning, so it is not left to whoever gave the dose.
+  if (type === 'survival' || type === 'lab') return 'entry.correct';
   return 'entry.create';
 }
 

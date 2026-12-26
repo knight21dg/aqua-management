@@ -1672,6 +1672,144 @@ abstract class AppLocalizations {
   /// **'This is one share of a bill for the whole farm. Remove the bill on the website.'**
   String get reasonSharedCost;
 
+  /// No description provided for @bannedWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Banned'**
+  String get bannedWord;
+
+  /// No description provided for @bannedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This is or contains {name}, which is banned in shrimp and fish farming in India. A buyer can reject the whole harvest. Ask your technician before going on.'**
+  String bannedWarning(String name);
+
+  /// No description provided for @bannedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This medicine is banned. Write why it was given.'**
+  String get bannedReason;
+
+  /// No description provided for @contents.
+  ///
+  /// In en, this message translates to:
+  /// **'What is inside (from the label)'**
+  String get contents;
+
+  /// No description provided for @contentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the medicine names in English letters. They are checked against the government’s banned list.'**
+  String get contentsHint;
+
+  /// No description provided for @contentsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents not written'**
+  String get contentsMissing;
+
+  /// No description provided for @saveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get saveAnyway;
+
+  /// No description provided for @residueBanned.
+  ///
+  /// In en, this message translates to:
+  /// **'A banned medicine was given to this pond: {names}.'**
+  String residueBanned(String names);
+
+  /// No description provided for @residueFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The lab found residue: {found}.'**
+  String residueFound(String found);
+
+  /// No description provided for @residueDo.
+  ///
+  /// In en, this message translates to:
+  /// **'The harvest may be rejected. This stays until a later antibiotic test is clear.'**
+  String get residueDo;
+
+  /// No description provided for @residueShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvest may be rejected'**
+  String get residueShort;
+
+  /// No description provided for @labReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab report'**
+  String get labReport;
+
+  /// No description provided for @labTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get labTest;
+
+  /// No description provided for @labAntibiotic.
+  ///
+  /// In en, this message translates to:
+  /// **'Antibiotic residue'**
+  String get labAntibiotic;
+
+  /// No description provided for @labDisease.
+  ///
+  /// In en, this message translates to:
+  /// **'Disease'**
+  String get labDisease;
+
+  /// No description provided for @labOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other test'**
+  String get labOther;
+
+  /// No description provided for @labResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get labResult;
+
+  /// No description provided for @labClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get labClear;
+
+  /// No description provided for @labFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found'**
+  String get labFound;
+
+  /// No description provided for @labWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What was found'**
+  String get labWhat;
+
+  /// No description provided for @sampleDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample taken on'**
+  String get sampleDate;
+
+  /// No description provided for @labName.
+  ///
+  /// In en, this message translates to:
+  /// **'Laboratory'**
+  String get labName;
+
+  /// No description provided for @reportNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Report number'**
+  String get reportNumber;
+
   /// No description provided for @countStock.
   ///
   /// In en, this message translates to:

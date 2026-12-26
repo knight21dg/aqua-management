@@ -17,6 +17,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Bars, Lines, Series } from '../../../../components/charts';
 import { AddEntry, SetPrice } from '../../../../components/actions';
+import { LabReports } from '../../../../components/medicine';
 import { AddDose, RecostCrop, SetSurvival } from '../../../../components/manage-actions';
 import { CloseCrop, RecordHarvest, RecordStocking, ReopenCrop } from '../../../../components/crop-actions';
 import { useFarmData } from '../../../../components/data';
@@ -220,6 +221,8 @@ export default function CropPage() {
           <RecostCrop crop={crop} />
         </div>
       )}
+
+      <LabReports crop={crop} pondName={pond.name} />
 
       <Card title={t('entries')}>
         <Entries key={crop.id} cropId={crop.id} file={`entries-${pond.name}-${crop.stockingDate ?? crop.startDate}`} />

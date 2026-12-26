@@ -227,8 +227,19 @@ class FarmRepository {
     return data;
   }
 
-  String addProduct(String name, String type, String unit) {
-    final data = {'id': newId(), 'name': name, 'type': type, 'unit': unit};
+  String addProduct(
+    String name,
+    String type,
+    String unit, {
+    String? ingredients,
+  }) {
+    final data = {
+      'id': newId(),
+      'name': name,
+      'type': type,
+      'unit': unit,
+      'ingredients': ?ingredients,
+    };
     _commit(() => _apply('product.create', data, [Entity('product', data)]));
     return data['id']!;
   }

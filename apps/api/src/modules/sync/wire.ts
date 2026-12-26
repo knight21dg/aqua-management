@@ -98,7 +98,7 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
     });
   }
   for (const p of await tx.product.findMany(where('product'))) {
-    rows.set(`product:${p.id}`, { id: p.id, name: p.name, type: p.type, unit: p.unit, minQuantity: p.minQuantity });
+    rows.set(`product:${p.id}`, { id: p.id, name: p.name, type: p.type, unit: p.unit, minQuantity: p.minQuantity, ingredients: p.ingredients });
   }
   for (const a of await tx.alert.findMany(where('alert'))) {
     rows.set(`alert:${a.id}`, {
