@@ -40,6 +40,7 @@ The first release only read. Since 3 December 2026, at the user's request, the w
 | WEB-25 | Money: a bill for the whole farm split over running ponds by area or equally | MNY-02 (part) |
 | WEB-26 | Stock: count what is in a store, low stock warnings, days of feed left | INV-05 (part), INV-07 |
 | WEB-27 | Medicine safety: what is inside a product, banned medicines warned about, lab reports on a crop, warning before harvest | OPS-07, OPS-08, G-36 |
+| WEB-28 | Harvest report of one crop, printed or saved as PDF: an own copy with costs and profit, and a buyer's copy without money, buyer names or notes. Banned medicines, early harvests and lab results stay in both | HRV-04, RPT-01, HRV-08 (part) |
 
 ### Roles
 
@@ -52,7 +53,7 @@ The first release only read. Since 3 December 2026, at the user's request, the w
 | Storekeeper | Work to do | Stock without values | products, deliveries without a price, issues |
 | Accountant | Overview with "Needs you" | Review, comparisons, Money, Stock | prices, expenses, dealers, payments, held money |
 
-The table is a summary. The rule is the permission list in `apps/web/lib/access.ts`, which only chooses what to show. A crop page is open to anyone who can see the crop; its money parts need `money.view`.
+The table is a summary. The rule is the permission list in `apps/web/lib/access.ts`, which only chooses what to show. A crop page and its report are open to anyone who can see the crop; their money parts need `money.view`.
 
 ## 3. Architecture
 
@@ -197,4 +198,5 @@ Signed in through the web to a local test API with invented data. An owner saw t
 - The whole history downloads on each load (500 changes a page). Measure at pilot size; add server read models when it exceeds about 2 s.
 - One web server instance is assumed for the shared refresh.
 - Excel files, server PDFs, branch and team comparison, Hindi and a dealer area are not built.
+- The harvest report is made by the browser's own "Save as PDF"; there is no QR code, server PDF or sending by WhatsApp, and it is not in the phone app. Its water limits are those set today, not those of the day of the reading.
 - Telugu text needs native review.

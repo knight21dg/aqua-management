@@ -100,6 +100,11 @@ export default function CropPage() {
       {back}
       <PageHead title={pond.name} note={facts.filter(Boolean).join(' · ')}>
         {!summary.closed && state && <PondStatus state={state} />}
+        {crop.status !== 'preparation' && (
+          <Link className="no-print" href={`/crops/${crop.id}/report`}>
+            {t('cropReport')}
+          </Link>
+        )}
       </PageHead>
 
       {attention.length > 0 && (

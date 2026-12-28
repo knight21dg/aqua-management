@@ -189,7 +189,7 @@ From the [audit](audit-2026-12-21.md):
 
 ## Web dashboard
 
-Role-based dashboard (WEB-01 to WEB-21 in [web dashboard](../02-staff/web-dashboard.md)), working locally: overview or work-to-do first page, today's work, review, ponds and crops set-up (start, stocking, harvest, close), pond, crop and farm comparison, crop page, money, stock, team, four themes with light and dark, English by default with Telugu as an option. Partial against the reports requirements: RPT-01 and RPT-02 have no PDF layout of their own, RPT-02 lacks lease, partner and labour, RPT-04 lacks branch and team, RPT-05 gives CSV and browser printing, not Excel. Medicine doses, schedules, water limits and removing counted entries are not on the web, and saving there needs a connection.
+Role-based dashboard (WEB-01 to WEB-21 in [web dashboard](../02-staff/web-dashboard.md)), working locally: overview or work-to-do first page, today's work, review, ponds and crops set-up (start, stocking, harvest, close), pond, crop and farm comparison, crop page, money, stock, team, four themes with light and dark, English by default with Telugu as an option. Partial against the reports requirements: HRV-04 and RPT-01 are met by the harvest report (WEB-28, 28 December 2026), saved as PDF by the browser; RPT-02 has no PDF layout of its own, RPT-02 lacks lease, partner and labour, RPT-04 lacks branch and team, RPT-05 gives CSV and browser printing, not Excel. Medicine doses, schedules, water limits and removing counted entries are not on the web, and saving there needs a connection.
 
 ## Built from later increments
 

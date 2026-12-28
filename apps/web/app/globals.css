@@ -1309,7 +1309,77 @@ dialog p {
   }
 }
 
+/* The parts of a report keep the page's own spacing. */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.report .stat-value {
+  font-size: 1.15rem;
+}
+
 @media print {
+  /* White paper and close rows: a report is handed over in few pages. */
+  body:has(.report) {
+    background: none;
+    font-size: 12px;
+  }
+
+  main:has(.report) {
+    padding-block: 0.5rem;
+  }
+
+  .report {
+    gap: 0.6rem;
+  }
+
+  .report .stats.three {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .report .stat {
+    padding: 0.25rem 0.6rem;
+  }
+
+  .report .stat dt {
+    font-size: 11px;
+  }
+
+  .report .stat-value {
+    font-size: 14px;
+  }
+
+  .report .card {
+    padding: 0.6rem;
+  }
+
+  .report th,
+  .report td {
+    padding-block: 0.2rem;
+  }
+
+  .report .two {
+    break-inside: avoid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report h2 {
+    break-after: avoid;
+  }
+
+  .report tr {
+    break-inside: avoid;
+  }
+
+  /* A long table may run over to the next page. */
+  .report .card:has(> .table-wrap tbody tr:nth-child(12)) {
+    break-inside: auto;
+  }
+
   aside,
   .topbar,
   .back,
@@ -1333,6 +1403,11 @@ dialog p {
   .card,
   .stat {
     break-inside: avoid;
+  }
+
+  /* Charts are measured on the screen; on paper the whole drawing shrinks or grows to fit. */
+  .plot svg {
+    height: auto;
   }
 
   .short,

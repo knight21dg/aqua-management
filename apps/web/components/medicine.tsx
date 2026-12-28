@@ -104,17 +104,11 @@ export function AddLabReport({ crop, pondName }: { crop: Crop; pondName: string 
   );
 }
 
-/** A crop's reports, open or closed: a buyer may ask long after the harvest. */
-export function LabReports({ crop, pondName }: { crop: Crop; pondName: string }) {
+/** What a laboratory report says, one column each. */
+export function useLabColumns(): Column<Fact>[] {
   const { t } = useView();
-  const { data } = useFarmData();
-  const describe = useDescribe();
-  const mayChange = useMayChange();
-  const residueText = useResidueText();
-  const reports = [...data.records(crop.id, 'lab')].reverse();
-  const risk = residueRisk(data, crop.id);
   const text = (key: 'lab' | 'reportNo') => (r: Fact) => (r.data[key] as string | undefined) ?? '';
-  const columns: Column<Fact>[] = [
+  return [
     { key: 'date', label: t('sampleDate'), render: (r) => r.localDate, csv: (r) => r.localDate },
     { key: 'test', label: t('labTest'), render: (r) => t(`lt_${r.data.test}` as Key), csv: (r) => t(`lt_${r.data.test}` as Key) },
     {
@@ -132,6 +126,21 @@ export function LabReports({ crop, pondName }: { crop: Crop; pondName: string })
     },
     { key: 'lab', label: t('labName'), render: (r) => text('lab')(r) || '–', csv: text('lab') },
     { key: 'reportNo', label: t('reportNo'), render: (r) => text('reportNo')(r) || '–', csv: text('reportNo') },
+  ];
+}
+
+/** A crop's reports, open or closed: a buyer may ask long after the harvest. */
+export function LabReports({ crop, pondName }: { crop: Crop; pondName: string }) {
+  const { t } = useView();
+  const { data } = useFarmData();
+  const describe = useDescribe();
+  const mayChange = useMayChange();
+  const residueText = useResidueText();
+  const labColumns = useLabColumns();
+  const reports = [...data.records(crop.id, 'lab')].reverse();
+  const risk = residueRisk(data, crop.id);
+  const columns: Column<Fact>[] = [
+    ...labColumns,
     ...(reports.some((r) => mayChange('record', r))
       ? [{ key: 'change', label: t('action'), fixed: true, render: (r: Fact) => <ChangeEntry record={r} about={`${t('e_lab')} · ${r.localDate} · ${describe(r)}`} /> }]
       : []),

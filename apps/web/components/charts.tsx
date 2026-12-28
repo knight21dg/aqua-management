@@ -169,6 +169,7 @@ export function Lines({
         <svg
           width={width}
           height={HEIGHT}
+          viewBox={`0 0 ${width} ${HEIGHT}`}
           role="img"
           aria-label={label}
           tabIndex={0}
