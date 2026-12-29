@@ -63,7 +63,8 @@ Blueprint section 5.2. The `dealers` table became `parties` (migration 0010); ev
 | A party with entries | Cannot be deleted (no delete exists); hidden parties take no new purchases or payments (`party_hidden`) and keep their history |
 | Phones and website that know only dealers | `dealer.create` still works and makes a party of kind dealer; dealers and suppliers are still sent as `dealer` rows, now with `hidden` |
 | Opening balance | Counted in what is owed to a dealer or supplier, on the website and the phone (MNY-04); set once when the party is added |
-| Not built | Connecting a party who is also on AquaFlow (stage 3); the party statement (PDF or WhatsApp) |
+| Statement | Website, 28 December 2026 (WEB-29): `partyStatement` in `packages/farm-ts` uses the same ledger entries as the balances. Entries waiting for review, and sales typed with the buyer's name but not put in the ledger, are left out and the page says how many. The PDF is made by the browser and attached to WhatsApp by hand; only the totals are written into the message |
+| Not built | Connecting a party who is also on AquaFlow (stage 3); the statement on the phone app |
 
 ## Parties, website and phone screens (7 December 2026)
 
@@ -178,7 +179,7 @@ From the [audit](audit-2026-12-21.md):
 | OPS-07 | Done | the product must be in the product list; a banned medicine is warned about, needs a reason in the forms and is audited; only names in English letters are recognised, and the list awaits the technician |
 | OPS-08 | Done | the owner can switch the warning off; no reason is asked or audited; harvest also warns after a banned medicine or a lab report with residue, until a later sample is clear; a report's file or photo cannot be attached |
 | OPS-09 | Done | feed takes stock only when a feed product is chosen |
-| MNY-04 | Partial | no statement PDF or WhatsApp share; no opening balance |
+| MNY-04 | Done on the website | statement of a dealer, supplier or buyer as PDF by the browser, totals by WhatsApp (WEB-29); the PDF is attached by hand, and the phone app has the account but no statement |
 | OPS-04 | Partial | safe ranges per farm, red marking and alerts; stored and acknowledged since 8 December 2026; messages are queued but no provider sends them |
 | NTF-01 | Not met | the server evaluates and queues; no push or WhatsApp: needs a Firebase project and a WhatsApp business account |
 | NTF-03 | Partial | a reminder on this phone at the farm's time; it reaches only the phone that has the app signed in, not other staff |

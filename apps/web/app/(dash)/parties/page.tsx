@@ -1,6 +1,7 @@
 'use client';
 
-import { buyerBalance, dealerBalance, Party, PARTY_KINDS, PartyKind } from '@aquaflow/farm';
+import { accountBalance, accountSide, Party, PARTY_KINDS, PartyKind } from '@aquaflow/farm';
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useFarmData } from '../../../components/data';
 import { Contact } from '../../../components/domain';
@@ -8,9 +9,6 @@ import { AddParty, EditParty, HideParty } from '../../../components/parties';
 import { Card, Column, DataTable, PageHead, Select } from '../../../components/ui';
 import { useView } from '../../../components/view';
 import { bare } from '../../../lib/format';
-
-/** Dealers, suppliers and buyers keep a running account; the others show what was set when they were added. */
-const hasLedger = (p: Party) => p.kind === 'dealer' || p.kind === 'supplier';
 
 export default function PartiesPage() {
   const { t } = useView();
@@ -32,7 +30,11 @@ export default function PartiesPage() {
       (!kind || p.kind === kind) &&
       (!needle || [p.name, p.mobile, p.village].some((v) => v?.toLowerCase().includes(needle))),
   );
-  const balance = (p: Party) => (hasLedger(p) ? dealerBalance(data, p.id) : p.kind === 'buyer' ? 0 - buyerBalance(data, p.id) : p.openingBalancePaise);
+  // Dealers, suppliers and buyers keep a running account; the others show what was set when they were added.
+  const balance = (p: Party) => {
+    const paise = accountBalance(data, p) ?? p.openingBalancePaise;
+    return accountSide(p.kind) === 'buyer' ? 0 - paise : paise;
+  };
 
   const columns: Column<Party>[] = [
     {
@@ -82,6 +84,11 @@ export default function PartiesPage() {
       fixed: true,
       render: (p) => (
         <span className="row-actions">
+          {accountSide(p.kind) && (
+            <Link href={`/parties/${p.id}`} aria-label={`${t('stTitle')}: ${p.name}`}>
+              {t('stTitle')}
+            </Link>
+          )}
           <EditParty party={p} />
           <HideParty party={p} />
         </span>

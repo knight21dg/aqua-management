@@ -16,6 +16,27 @@ export function PageHead({ title, note, children }: { title: string; note?: stri
   );
 }
 
+/** The browser offers the page's title as the name of a PDF, so it is set for as long as printing takes. */
+export function usePrintName(file: string) {
+  useEffect(() => {
+    if (!file) return;
+    let before = document.title;
+    const start = () => {
+      before = document.title;
+      document.title = file;
+    };
+    const end = () => {
+      document.title = before;
+    };
+    window.addEventListener('beforeprint', start);
+    window.addEventListener('afterprint', end);
+    return () => {
+      window.removeEventListener('beforeprint', start);
+      window.removeEventListener('afterprint', end);
+    };
+  }, [file]);
+}
+
 /** A part of a page that answers one question. */
 export function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (

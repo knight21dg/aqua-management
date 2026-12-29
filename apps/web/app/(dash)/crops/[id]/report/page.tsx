@@ -19,12 +19,12 @@ import {
 } from '@aquaflow/farm';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Lines } from '../../../../../components/charts';
 import { useFarmData } from '../../../../../components/data';
 import { Figure, useMeasureName, useQuantity, useUnits } from '../../../../../components/domain';
 import { ProductMark, useLabColumns } from '../../../../../components/medicine';
-import { Card, Choice, Column, DataTable, PageHead, Section, Stat, Stats } from '../../../../../components/ui';
+import { Card, Choice, Column, DataTable, PageHead, Section, Stat, Stats, usePrintName } from '../../../../../components/ui';
 import { useView } from '../../../../../components/view';
 import { decimals1, number, rupees, rupeesExact } from '../../../../../lib/format';
 
@@ -42,24 +42,7 @@ export default function CropReportPage() {
 
   const view = allViews.find((v) => v.crop.id === id);
   const file = view ? `crop-report-${view.pond.name}-${view.crop.stockingDate ?? view.crop.startDate}${copy === 'buyer' ? '-buyer' : ''}` : '';
-  // The browser offers the page's title as the name of the PDF, so it is set for as long as printing takes.
-  useEffect(() => {
-    if (!file) return;
-    let before = document.title;
-    const start = () => {
-      before = document.title;
-      document.title = file;
-    };
-    const end = () => {
-      document.title = before;
-    };
-    window.addEventListener('beforeprint', start);
-    window.addEventListener('afterprint', end);
-    return () => {
-      window.removeEventListener('beforeprint', start);
-      window.removeEventListener('afterprint', end);
-    };
-  }, [file]);
+  usePrintName(file);
 
   if (!view) {
     return (

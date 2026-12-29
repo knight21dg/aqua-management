@@ -16,6 +16,7 @@ import {
   sharedMark,
   Total,
 } from '@aquaflow/farm';
+import Link from 'next/link';
 import { useState } from 'react';
 import { Bars } from '../../../components/charts';
 import {
@@ -321,7 +322,7 @@ export default function MoneyPage() {
           <Card title={t('buyerLedger')} note={t('buyerLedgerNote')}>
             <Select label={t('buyer')} value={buyer} onChange={setBuyerId} options={owing.buyers.map((b): [string, string] => [b.buyer.id, b.buyer.name])} />
             <div className="entries">
-              <DataTable columns={buyerLedger} rows={received} rowKey={(m) => m.id} file={`buyer-ledger-${today}`} empty={t('noBuyerEntries')} />
+              <DataTable columns={buyerLedger} rows={received} rowKey={(m) => m.id} file={`buyer-ledger-${today}`} empty={t('noBuyerEntries')} more={<Link href={`/parties/${buyer}`}>{t('stTitle')}</Link>} />
             </div>
           </Card>
         )}
@@ -345,6 +346,7 @@ export default function MoneyPage() {
                 rows={ledger}
                 rowKey={(m) => m.id}
                 file={`ledger-${data.nameOf('dealer', dealer)}-${today}`}
+                more={<Link href={`/parties/${dealer}`}>{t('stTitle')}</Link>}
               />
             </div>
           </Card>

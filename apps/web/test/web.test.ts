@@ -118,6 +118,9 @@ test('each role is offered only its own pages and decisions', () => {
   // A crop's report follows the crop: open to all who see it, without money for those who may not see it.
   assert.equal(mayOpen('/crops/1/report', worker, farmOn), true);
   assert.equal(mayOpen('/crops/1/report', worker, ['core']), false);
+  // A party's statement is money.
+  assert.equal(mayOpen('/parties/1', accountant, farmOn), true);
+  assert.equal(mayOpen('/parties/1', worker, farmOn), false);
   const manager = of('farm.view', 'farm.manage', 'crop.manage', 'entry.create', 'entry.correct', 'stock.manage');
   assert.deepEqual(menu(manager), ['/', '/today', '/review', '/alerts', '/setup', '/stock', '/company', '/settings']);
   // With the farm pack off, its pages and their addresses are gone; the shop side stays.

@@ -92,9 +92,9 @@ function TopBar() {
   const { t } = useView();
   const { data, farmId, loadedAt, today, reload, refreshing, refreshFailed } = useFarmData();
   const path = usePathname();
-  // The Farms page compares all farms, and a crop belongs to one farm whatever is chosen.
+  // The Farms page compares all farms, a crop belongs to one farm whatever is chosen, and a party's account covers all.
   const comparesFarms = path.startsWith('/farms');
-  const filtered = !comparesFarms && !path.startsWith('/crops/');
+  const filtered = !comparesFarms && !path.startsWith('/crops/') && !path.startsWith('/parties/');
   const time = clock(loadedAt);
 
   return (

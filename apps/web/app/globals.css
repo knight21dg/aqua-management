@@ -71,6 +71,19 @@ button {
   cursor: pointer;
 }
 
+/* A link that stands among buttons. */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
 button:disabled {
   opacity: 0.6;
   cursor: default;
@@ -1351,6 +1364,15 @@ dialog p {
 
   .report .stat-value {
     font-size: 14px;
+  }
+
+  .report small,
+  .report .note {
+    font-size: 11px;
+  }
+
+  .report .detail {
+    min-width: 0;
   }
 
   .report .card {

@@ -434,6 +434,7 @@ test('the open server alert is found by pond, reading and direction', () => {
 
 test('call and WhatsApp links are made only for a stored mobile number', () => {
   assert.deepEqual(contactLinks('+919876543210'), { call: 'tel:+919876543210', whatsapp: 'https://wa.me/919876543210' });
+  assert.equal(contactLinks('+919876543210', 'Due ₹5 & more\nThanks')!.whatsapp, 'https://wa.me/919876543210?text=Due%20%E2%82%B95%20%26%20more%0AThanks');
   for (const bad of [undefined, null, '', '9876543210', '+915876543210', '+9198765432100', '+91 98765 43210'])
     assert.equal(contactLinks(bad), null, String(bad));
 });

@@ -41,6 +41,7 @@ The first release only read. Since 3 December 2026, at the user's request, the w
 | WEB-26 | Stock: count what is in a store, low stock warnings, days of feed left | INV-05 (part), INV-07 |
 | WEB-27 | Medicine safety: what is inside a product, banned medicines warned about, lab reports on a crop, warning before harvest | OPS-07, OPS-08, G-36 |
 | WEB-28 | Harvest report of one crop, printed or saved as PDF: an own copy with costs and profit, and a buyer's copy without money, buyer names or notes. Banned medicines, early harvests and lab results stay in both | HRV-04, RPT-01, HRV-08 (part) |
+| WEB-29 | Statement of one buyer, dealer or supplier for all time, the financial year, the month or chosen dates: opening balance, each sale or credit purchase, each payment and the balance after it. Printed or saved as PDF; the totals can be sent on WhatsApp from the person's own app. Payment notes stay out. Needs `money.view` | MNY-04 |
 
 ### Roles
 
