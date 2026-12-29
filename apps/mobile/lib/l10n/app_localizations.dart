@@ -2884,17 +2884,257 @@ abstract class AppLocalizations {
   /// **'All good. Nothing needs a look now.'**
   String get noNotifications;
 
-  /// No description provided for @quickLinks.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick links'**
-  String get quickLinks;
-
   /// No description provided for @lateTasks.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 task is late} other{{count} tasks are late}}'**
   String lateTasks(int count);
+
+  /// No description provided for @view.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get view;
+
+  /// No description provided for @farmManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'My ponds'**
+  String get farmManagement;
+
+  /// No description provided for @farmManagementNote.
+  ///
+  /// In en, this message translates to:
+  /// **'See all ponds and crops'**
+  String get farmManagementNote;
+
+  /// No description provided for @dailyEntryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed, water, deaths'**
+  String get dailyEntryNote;
+
+  /// No description provided for @planNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan feed and water tests'**
+  String get planNote;
+
+  /// No description provided for @dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboard;
+
+  /// No description provided for @dashboardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole farm in one page'**
+  String get dashboardNote;
+
+  /// No description provided for @actionCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Action center'**
+  String get actionCenter;
+
+  /// No description provided for @actionCenterNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The things you use most'**
+  String get actionCenterNote;
+
+  /// No description provided for @toDecide.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries to decide'**
+  String get toDecide;
+
+  /// No description provided for @pondStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Pond status'**
+  String get pondStatus;
+
+  /// No description provided for @pondsGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Ponds good'**
+  String get pondsGood;
+
+  /// No description provided for @pondsIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Ponds with a problem'**
+  String get pondsIssue;
+
+  /// No description provided for @waterQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Water quality'**
+  String get waterQuality;
+
+  /// No description provided for @lastTwoDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Today and yesterday'**
+  String get lastTwoDays;
+
+  /// No description provided for @lowestOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest oxygen'**
+  String get lowestOxygen;
+
+  /// No description provided for @waterTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Water temperature'**
+  String get waterTemperature;
+
+  /// No description provided for @tasksDoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks done today'**
+  String get tasksDoneToday;
+
+  /// No description provided for @farmOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm overview'**
+  String get farmOverview;
+
+  /// No description provided for @growthHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth and feed'**
+  String get growthHeading;
+
+  /// No description provided for @pondsNoReading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pond has no recent reading} other{{count} ponds have no recent reading}}'**
+  String pondsNoReading(int count);
+
+  /// No description provided for @biomassFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Biomass from {n} of {total} ponds; the others need a sampling'**
+  String biomassFrom(int n, int total);
+
+  /// No description provided for @moneyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {owe}. They owe you {due}.'**
+  String moneyNote(String owe, String due);
+
+  /// No description provided for @registers.
+  ///
+  /// In en, this message translates to:
+  /// **'Registers'**
+  String get registers;
+
+  /// No description provided for @regWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water readings'**
+  String get regWater;
+
+  /// No description provided for @regFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed register'**
+  String get regFeed;
+
+  /// No description provided for @regGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth register'**
+  String get regGrowth;
+
+  /// No description provided for @regDeaths.
+  ///
+  /// In en, this message translates to:
+  /// **'Deaths register'**
+  String get regDeaths;
+
+  /// No description provided for @regMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine and stock used'**
+  String get regMedicine;
+
+  /// No description provided for @regLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab reports'**
+  String get regLab;
+
+  /// No description provided for @regHarvest.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvests'**
+  String get regHarvest;
+
+  /// No description provided for @regCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get regCosts;
+
+  /// No description provided for @lastEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Last entry {date}'**
+  String lastEntry(String date);
+
+  /// No description provided for @allReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'All readings'**
+  String get allReadings;
+
+  /// No description provided for @allPonds.
+  ///
+  /// In en, this message translates to:
+  /// **'All ponds'**
+  String get allPonds;
+
+  /// No description provided for @pastReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Past water readings'**
+  String get pastReadings;
+
+  /// No description provided for @noPondHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No pond is in this list now.'**
+  String get noPondHere;
+
+  /// No description provided for @pondsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Ponds with no recent reading'**
+  String get pondsUnread;
+
+  /// No description provided for @noTaskHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No task is in this list.'**
+  String get noTaskHere;
+
+  /// No description provided for @peopleHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'People at work'**
+  String get peopleHeading;
+
+  /// No description provided for @entriesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries today: {n}'**
+  String entriesToday(int n);
 }
 
 class _AppLocalizationsDelegate

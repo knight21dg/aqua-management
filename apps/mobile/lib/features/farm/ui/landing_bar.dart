@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme.dart';
+import '../../../core/water.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/session_controller.dart';
 import '../../auth/domain/session_state.dart';
@@ -19,12 +20,16 @@ class LandingBar extends ConsumerWidget implements PreferredSizeWidget {
     required this.company,
     required this.onOpenTasks,
     required this.onSignOut,
+    this.joined = false,
   });
 
   final Workspace ws;
   final String company;
   final VoidCallback onOpenTasks;
   final SignOut onSignOut;
+
+  /// The page goes on with the same colour, so no round corners.
+  final bool joined;
 
   static const _height = 84.0;
 
@@ -56,11 +61,14 @@ class LandingBar extends ConsumerWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       titleSpacing: 12,
       clipBehavior: Clip.antiAlias,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-      ),
-      flexibleSpace: const DecoratedBox(
-        decoration: BoxDecoration(gradient: Aqua.header),
+      shape: joined
+          ? null
+          : const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+            ),
+      flexibleSpace: DecoratedBox(
+        decoration: const BoxDecoration(gradient: Aqua.header),
+        child: WaterMotion(waves: !joined, bubbles: 7),
       ),
       title: InkWell(
         key: const Key('profile'),

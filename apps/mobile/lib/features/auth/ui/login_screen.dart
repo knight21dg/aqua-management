@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api_client.dart';
 import '../../../core/theme.dart';
+import '../../../core/water.dart';
 import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/session_controller.dart';
@@ -135,11 +136,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               : null,
           actions: const [LanguageButton()],
         ),
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(Aqua.gutter, 8, Aqua.gutter, 24),
-            children: _codeStep ? _codeFields(text) : _mobileFields(text),
-          ),
+        body: Stack(
+          children: [
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 110,
+              child: WaterMotion(colour: Aqua.bright, shrimp: true),
+            ),
+            SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  Aqua.gutter,
+                  8,
+                  Aqua.gutter,
+                  120,
+                ),
+                children: _codeStep ? _codeFields(text) : _mobileFields(text),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,4 +1,3 @@
-import 'package:aquaflow_calc/aquaflow_calc.dart' as calc;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
@@ -9,6 +8,7 @@ import '../data/workspace.dart';
 import '../domain/alerts.dart';
 import '../domain/medicine.dart';
 import 'forms.dart';
+import 'photo_widgets.dart';
 import 'pond_screen.dart';
 import 'quick_entry_screen.dart';
 import 'settings_form.dart';
@@ -29,7 +29,7 @@ class PondsScreen extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final ponds = ws.repo.ponds;
     final alerts = waterAlerts(ws.repo);
-    final entry = dailyEntryButton(context, ws);
+    final entry = dailyEntryAction(context, ws);
     return Scaffold(
       appBar:
           top ??
@@ -59,7 +59,13 @@ class PondsScreen extends StatelessWidget {
           padding: const EdgeInsets.all(Aqua.gutter),
           children: [
             if (top != null) PageTitle(text.ponds),
-            ?entry,
+            if (entry != null)
+              FilledButton.icon(
+                key: const Key('quick-entry'),
+                onPressed: entry,
+                icon: const Icon(Icons.edit),
+                label: Text(text.dailyEntry),
+              ),
             if (ponds.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
@@ -76,7 +82,7 @@ class PondsScreen extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
-                    if (ws.repo.can('farm.manage'))
+                    if (ws.repo.can('limits.manage'))
                       IconButton(
                         key: Key('limits-${farm['name']}'),
                         icon: const Icon(Icons.tune),
@@ -88,7 +94,7 @@ class PondsScreen extends StatelessWidget {
                 ),
               ),
               for (final pond in ponds.where((p) => p['farmId'] == farm['id']))
-                _PondCard(
+                PondCard(
                   ws: ws,
                   pond: pond,
                   alerts: alerts.where((a) => a.pondId == pond['id']).toList(),
@@ -103,7 +109,7 @@ class PondsScreen extends StatelessWidget {
 
 /// Opens the daily entry from anywhere: straight away with one stocked pond,
 /// otherwise after choosing it. Null for those who cannot enter.
-Widget? dailyEntryButton(BuildContext context, Workspace ws) {
+VoidCallback? dailyEntryAction(BuildContext context, Workspace ws) {
   if (!ws.repo.can('entry.create')) return null;
   final stocked = [
     for (final pond in ws.repo.ponds)
@@ -115,32 +121,32 @@ Widget? dailyEntryButton(BuildContext context, Workspace ws) {
   final text = AppLocalizations.of(context);
   void enter(String cropId) =>
       _push(context, QuickEntryScreen(ws: ws, cropId: cropId));
-  return FilledButton.icon(
-    key: const Key('quick-entry'),
-    icon: const Icon(Icons.edit),
-    label: Text(text.dailyEntry),
-    onPressed: () async {
-      if (stocked.length == 1) return enter(stocked.single.$2);
-      final farms = ws.repo.farms.length;
-      final chosen = await showChoices<String>(context, text.choosePond, [
-        for (final (pond, crop) in stocked)
-          Choice(
-            key: 'entry-${pond['name']}',
-            icon: Icons.water,
-            label: pond['name'] as String,
-            note: farms > 1
-                ? ws.repo.nameOf('farm', pond['farmId'] as String)
-                : null,
-            value: crop,
-          ),
-      ]);
-      if (chosen != null && context.mounted) enter(chosen);
-    },
-  );
+  return () async {
+    if (stocked.length == 1) return enter(stocked.single.$2);
+    final farms = ws.repo.farms.length;
+    final chosen = await showChoices<String>(context, text.choosePond, [
+      for (final (pond, crop) in stocked)
+        Choice(
+          key: 'entry-${pond['name']}',
+          icon: Icons.water,
+          label: pond['name'] as String,
+          note: farms > 1
+              ? ws.repo.nameOf('farm', pond['farmId'] as String)
+              : null,
+          value: crop,
+        ),
+    ]);
+    if (chosen != null && context.mounted) enter(chosen);
+  };
 }
 
-class _PondCard extends StatelessWidget {
-  const _PondCard({required this.ws, required this.pond, required this.alerts});
+class PondCard extends StatelessWidget {
+  const PondCard({
+    super.key,
+    required this.ws,
+    required this.pond,
+    required this.alerts,
+  });
 
   final Workspace ws;
   final Map<String, dynamic> pond;
@@ -152,7 +158,7 @@ class _PondCard extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     final crop = ws.repo.activeCrop(pond['id'] as String);
     final stocked = crop != null && crop['status'] != 'preparation';
-    final status = stocked ? _statusOf(ws, crop, alerts) : null;
+    final status = stocked ? pondStatus(ws.repo, crop, alerts) : null;
     final acres = text.areaInAcres(
       toAcres((pond['areaM2'] as num).toDouble()).toStringAsFixed(2),
     );
@@ -170,7 +176,15 @@ class _PondCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const IconTile(Icons.water),
+                  RoundPhoto(
+                    Photos.pondRound,
+                    size: 48,
+                    good: switch (status) {
+                      PondStatus.good => true,
+                      PondStatus.warning || PondStatus.critical => false,
+                      _ => null,
+                    },
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -215,21 +229,4 @@ class _PondCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The worst alert decides; "good" needs a recent oxygen reading.
-PondStatus _statusOf(
-  Workspace ws,
-  Map<String, dynamic> crop,
-  List<WaterAlert> alerts,
-) {
-  if (alerts.any((a) => a.severity == Severity.critical)) {
-    return PondStatus.critical;
-  }
-  if (alerts.isNotEmpty) return PondStatus.warning;
-  final water = lastOxygen(ws.repo, crop['id'] as String);
-  return water != null &&
-          calc.doc(water['localDate'] as String, ws.repo.today).value! <= 1
-      ? PondStatus.good
-      : PondStatus.unknown;
 }

@@ -1509,9 +1509,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noNotifications => 'सब ठीक है। अभी देखने लायक कुछ नहीं।';
 
   @override
-  String get quickLinks => 'त्वरित लिंक';
-
-  @override
   String lateTasks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1520,5 +1517,144 @@ class AppLocalizationsHi extends AppLocalizations {
       one: '1 काम देर से है',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get view => 'देखें';
+
+  @override
+  String get farmManagement => 'मेरे तालाब';
+
+  @override
+  String get farmManagementNote => 'सभी तालाब और फसलें';
+
+  @override
+  String get dailyEntryNote => 'चारा, पानी, मृत्यु';
+
+  @override
+  String get planNote => 'चारा और पानी जाँच का समय';
+
+  @override
+  String get dashboard => 'डैशबोर्ड';
+
+  @override
+  String get dashboardNote => 'पूरा फार्म एक पेज पर';
+
+  @override
+  String get actionCenter => 'कार्य केंद्र';
+
+  @override
+  String get actionCenterNote => 'जो आप सबसे ज़्यादा इस्तेमाल करते हैं';
+
+  @override
+  String get toDecide => 'निर्णय बाकी';
+
+  @override
+  String get pondStatus => 'तालाब की स्थिति';
+
+  @override
+  String get pondsGood => 'अच्छे तालाब';
+
+  @override
+  String get pondsIssue => 'समस्या वाले तालाब';
+
+  @override
+  String get waterQuality => 'पानी की गुणवत्ता';
+
+  @override
+  String get lastTwoDays => 'आज और कल';
+
+  @override
+  String get lowestOxygen => 'सबसे कम ऑक्सीजन';
+
+  @override
+  String get waterTemperature => 'पानी का तापमान';
+
+  @override
+  String get tasksDoneToday => 'आज पूरे हुए काम';
+
+  @override
+  String get farmOverview => 'फार्म का हाल';
+
+  @override
+  String get growthHeading => 'वृद्धि और चारा';
+
+  @override
+  String pondsNoReading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count तालाबों की हाल की रीडिंग नहीं',
+      one: '1 तालाब की हाल की रीडिंग नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String biomassFrom(int n, int total) {
+    return '$total में से $n तालाबों का बायोमास; बाकी में सैंपलिंग चाहिए';
+  }
+
+  @override
+  String moneyNote(String owe, String due) {
+    return 'आपको देना है $owe। आपको मिलना है $due।';
+  }
+
+  @override
+  String get registers => 'रजिस्टर';
+
+  @override
+  String get regWater => 'पानी की रीडिंग';
+
+  @override
+  String get regFeed => 'चारा रजिस्टर';
+
+  @override
+  String get regGrowth => 'वृद्धि रजिस्टर';
+
+  @override
+  String get regDeaths => 'मृत्यु रजिस्टर';
+
+  @override
+  String get regMedicine => 'इस्तेमाल दवा और स्टॉक';
+
+  @override
+  String get regLab => 'लैब रिपोर्ट';
+
+  @override
+  String get regHarvest => 'हार्वेस्ट';
+
+  @override
+  String get regCosts => 'खर्च';
+
+  @override
+  String lastEntry(String date) {
+    return 'आखिरी एंट्री $date';
+  }
+
+  @override
+  String get allReadings => 'सभी रीडिंग';
+
+  @override
+  String get allPonds => 'सभी तालाब';
+
+  @override
+  String get pastReadings => 'पिछली पानी की रीडिंग';
+
+  @override
+  String get noPondHere => 'अभी इस सूची में कोई तालाब नहीं।';
+
+  @override
+  String get pondsUnread => 'हाल की रीडिंग बिना तालाब';
+
+  @override
+  String get noTaskHere => 'इस सूची में कोई काम नहीं।';
+
+  @override
+  String get peopleHeading => 'काम पर लोग';
+
+  @override
+  String entriesToday(int n) {
+    return 'आज की एंट्री: $n';
   }
 }

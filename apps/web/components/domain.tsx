@@ -278,6 +278,7 @@ export function DuesStat() {
       label={t(ahead ? 'k_ahead' : 'k_dues')}
       value={rupees(Math.abs(netPaise))}
       help={t('h_dues')}
+      href="/money#dealers"
       basis={!ahead && advancePaise > 0 ? t('advanceNote', { amount: rupees(advancePaise) }) : undefined}
     />
   );

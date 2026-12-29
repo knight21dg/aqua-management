@@ -1,6 +1,7 @@
 'use client';
 
 import { addDays, expiringPurchases, Fact, feedDaysLeft, LOW_FEED_DAYS, lowStock, PondUse, pondUse, StockLine, stockTotals } from '@aquaflow/farm';
+import Link from 'next/link';
 import { useState } from 'react';
 import { AddDelivery, AddPrice, AddProduct, ChangeEntry, CountStock, IssueStock, useMayChange } from '../../../components/actions';
 import { ProductMark } from '../../../components/medicine';
@@ -13,6 +14,7 @@ import { useView } from '../../../components/view';
 import { useWork } from '../../../components/work';
 import { bare, number, rupees } from '../../../lib/format';
 import type { Key } from '../../../lib/i18n';
+import { productHref } from '../../../lib/records';
 
 type Expiring = ReturnType<typeof expiringPurchases>[number];
 
@@ -49,7 +51,7 @@ export default function Stock() {
       label: t('product'),
       render: (l) => (
         <span className="name">
-          <span>{product(l.productId)}</span>
+          <Link href={productHref(l.productId, l.farmId)}>{product(l.productId)}</Link>
           <small>{farmName(l.farmId)}</small>
         </span>
       ),
@@ -218,7 +220,7 @@ export default function Stock() {
   ];
 
   const from = period === '0' ? '' : addDays(today, -Number(period));
-  const count = (label: Key, n: number, help: string) => <Stat label={t(label)} value={number(n)} help={help} />;
+  const count = (label: Key, n: number, help: string, href = '#stock-now') => <Stat label={t(label)} value={number(n)} help={help} href={href} />;
 
   return (
     <>
@@ -229,12 +231,12 @@ export default function Stock() {
         <AddProduct />
       </PageHead>
       <Stats>
-        {money && <Stat label={t('k_storeValue')} value={rupees(totals.valuePaise)} help={t('h_storeValue')} />}
+        {money && <Stat label={t('k_storeValue')} value={rupees(totals.valuePaise)} help={t('h_storeValue')} href="#stock-now" />}
         {count('k_inStore', totals.linesInStore, t('h_inStore', { n: totals.productsInStore }))}
         {count('k_low', totals.low, t('h_low', { n: LOW_FEED_DAYS }))}
         {count('k_short', totals.linesShort, t('h_short'))}
-        {count('k_expired', totals.expired, t('h_expired'))}
-        {count('k_expiring', totals.expiringSoon, t('h_expiring'))}
+        {count('k_expired', totals.expired, t('h_expired'), '#expiry')}
+        {count('k_expiring', totals.expiringSoon, t('h_expiring'), '#expiry')}
       </Stats>
       {money && unpriced.length > 0 && (
         <Card title={t('waitingPrice')} note={t('waitingPriceNote')}>
@@ -258,7 +260,7 @@ export default function Stock() {
           </ul>
         </Card>
       )}
-      <Card title={t('stockNow')}>
+      <Card id="stock-now" title={t('stockNow')}>
         <DataTable
           columns={moneyOnly(stockColumns)}
           rows={stock.lines.filter((l) => here(l.farmId))}
@@ -281,7 +283,7 @@ export default function Stock() {
           <DataTable columns={moneyOnly(countColumns)} rows={counts} rowKey={(r) => r.id} file={`stock-counts-${today}`} limit={8} />
         </Card>
       )}
-      <Card title={t('expiry')} note={t('expiryNote')}>
+      <Card id="expiry" title={t('expiry')} note={t('expiryNote')}>
         <DataTable
           columns={expiryColumns}
           rows={expiringPurchases(data, today).filter((e) => here(e.farmId))}

@@ -8,6 +8,7 @@ import '../domain/tasks.dart';
 import 'alerts_screen.dart';
 import 'format.dart';
 import 'forms.dart';
+import 'pond_screen.dart';
 import 'quick_entry_screen.dart';
 import 'schedule_screen.dart';
 import 'widgets.dart';
@@ -100,6 +101,14 @@ Future<String?> _askReason(BuildContext context, String title) {
 
 /// A pond worker's first screen: what to do today, late work first, with large
 /// buttons.
+VoidCallback _tasksBehind(
+  BuildContext context,
+  Workspace ws,
+  String title,
+  bool Function(DayTask) where,
+) =>
+    () => _push(context, _TaskListScreen(ws: ws, title: title, where: where));
+
 class WorkerBody extends StatelessWidget {
   const WorkerBody({super.key, required this.ws});
 
@@ -125,12 +134,19 @@ class WorkerBody extends StatelessWidget {
             value: '${counts.done}/${counts.total}',
             label: text.tasksDone,
             meaning: text.tasksDoneMeaning,
+            onTap: _tasksBehind(context, ws, text.tasksDone, (t) => t.isDone),
           ),
           MetricCard(
             value: '${counts.late}',
             label: text.tasksLate,
             meaning: text.tasksLateMeaning,
             alert: counts.late > 0,
+            onTap: _tasksBehind(
+              context,
+              ws,
+              text.tasksLate,
+              (t) => t.state == TaskState.late,
+            ),
           ),
         ]),
         if (tasks.isEmpty)
@@ -235,22 +251,41 @@ class TeamBody extends StatelessWidget {
             value: '${counts.done}/${counts.total}',
             label: text.tasksDone,
             meaning: text.tasksDoneMeaning,
+            onTap: _tasksBehind(context, ws, text.tasksDone, (t) => t.isDone),
           ),
           MetricCard(
             value: '${counts.late}',
             label: text.tasksLate,
             meaning: text.tasksLateMeaning,
             alert: counts.late > 0,
+            onTap: _tasksBehind(
+              context,
+              ws,
+              text.tasksLate,
+              (t) => t.state == TaskState.late,
+            ),
           ),
           MetricCard(
             value: '${counts.toCheck}',
             label: text.toCheck,
             meaning: text.toCheckMeaning,
+            onTap: _tasksBehind(
+              context,
+              ws,
+              text.toCheck,
+              (t) => TaskCounts.waitsFor(t, me),
+            ),
           ),
           MetricCard(
             value: onTime == null ? '—' : '$onTime%',
             label: text.onTime,
             meaning: onTime == null ? text.onTimeNothing : text.onTimeMeaning,
+            onTap: _tasksBehind(
+              context,
+              ws,
+              text.onTime,
+              (t) => t.state == TaskState.done,
+            ),
           ),
         ]),
         if (alerts.isNotEmpty)
@@ -334,19 +369,7 @@ class TeamBody extends StatelessWidget {
           ),
         if (tasks.isNotEmpty) ...[
           Heading(text.allToday),
-          LineGroup([
-            for (final t in tasks)
-              ListTile(
-                title: Text(_title(text, t)),
-                subtitle: Text(
-                  [
-                    _status(text, t),
-                    if (t.rejectedBecause != null)
-                      text.rejectedBecause(t.rejectedBecause!),
-                  ].join('\n'),
-                ),
-              ),
-          ]),
+          LineGroup([for (final t in tasks) _TaskLine(ws: ws, task: t)]),
         ],
         const SizedBox(height: 20),
         OutlinedButton.icon(
@@ -358,4 +381,69 @@ class TeamBody extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A task and what happened to it. A finished one opens the pond's entries, an
+/// open one its form.
+class _TaskLine extends StatelessWidget {
+  const _TaskLine({required this.ws, required this.task});
+
+  final Workspace ws;
+  final DayTask task;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return ListTile(
+      title: Text(_title(text, task)),
+      subtitle: Text(
+        [
+          _status(text, task),
+          if (task.record case final record?) describe(text, record, ws.repo),
+          if (task.rejectedBecause case final why?) text.rejectedBecause(why),
+        ].join('\n'),
+      ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => task.isDone || !ws.repo.can('entry.create')
+          ? _push(
+              context,
+              PondScreen(ws: ws, pondId: task.pond['id'] as String, tab: 1),
+            )
+          : _enter(context, ws, task),
+    );
+  }
+}
+
+/// Today's tasks behind one of the figures.
+class _TaskListScreen extends StatelessWidget {
+  const _TaskListScreen({
+    required this.ws,
+    required this.title,
+    required this.where,
+  });
+
+  final Workspace ws;
+  final String title;
+  final bool Function(DayTask) where;
+
+  @override
+  Widget build(BuildContext context) => WorkspaceListener(
+    ws: ws,
+    builder: (context) {
+      final tasks = dayTasks(ws.repo).where(where).toList();
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        bottomNavigationBar: SyncFooter(ws: ws),
+        body: ListView(
+          padding: const EdgeInsets.all(Aqua.gutter),
+          children: [
+            if (tasks.isEmpty)
+              Text(AppLocalizations.of(context).noTaskHere)
+            else
+              LineGroup([for (final t in tasks) _TaskLine(ws: ws, task: t)]),
+          ],
+        ),
+      );
+    },
+  );
 }

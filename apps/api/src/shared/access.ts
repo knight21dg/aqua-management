@@ -11,6 +11,10 @@ export const PERMISSIONS = [
   'crop.manage',
   'entry.create',
   'entry.correct',
+  // Lab results, without the right to change what others entered.
+  'lab.add',
+  // The farm's safe water ranges, without the rest of its set-up.
+  'limits.manage',
   'task.manage',
   'stock.manage',
   'money.view',

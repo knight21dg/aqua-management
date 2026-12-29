@@ -8,16 +8,25 @@ import '../domain/summary.dart';
 import 'format.dart';
 import 'forms.dart';
 import 'quick_entry_screen.dart';
+import 'registers_screen.dart';
 import 'stock_forms.dart';
 import 'widgets.dart';
 
 /// One pond in three parts: how the crop stands, what was entered, and past
 /// crops. The daily entry is always in reach at the bottom.
 class PondScreen extends StatefulWidget {
-  const PondScreen({super.key, required this.ws, required this.pondId});
+  const PondScreen({
+    super.key,
+    required this.ws,
+    required this.pondId,
+    this.tab = 0,
+  });
 
   final Workspace ws;
   final String pondId;
+
+  /// The part to start with: summary, entries or past crops.
+  final int tab;
 
   @override
   State<PondScreen> createState() => _PondScreenState();
@@ -25,8 +34,11 @@ class PondScreen extends StatefulWidget {
 
 class _PondScreenState extends State<PondScreen>
     with SingleTickerProviderStateMixin {
-  late final _tabs = TabController(length: 3, vsync: this)
-    ..addListener(() => setState(() {}));
+  late final _tabs = TabController(
+    length: 3,
+    vsync: this,
+    initialIndex: widget.tab,
+  )..addListener(() => setState(() {}));
 
   @override
   void dispose() {
@@ -235,7 +247,7 @@ class _PondScreenState extends State<PondScreen>
           text.medicineDose,
           () => showStockUse(context, ws, id, treatment: true),
         ),
-      if (can('entry.correct'))
+      if (can('lab.add'))
         action(
           'lab',
           Icons.biotech,
@@ -297,6 +309,14 @@ class _Summary extends StatelessWidget {
     final s = CropSummary.of(ws.repo, crop, areaM2);
     final risk = residueRisk(ws.repo, id);
     final money = ws.repo.can('money.view');
+    // Each figure opens the entries it is worked out from.
+    VoidCallback to(Register register) =>
+        () => openRegister(
+          context,
+          ws,
+          register,
+          pondId: crop['pondId'] as String,
+        );
     String? map(num? value, String Function(num) show) =>
         value == null ? null : show(value);
     Widget box(List<Widget> children) => Card(
@@ -327,23 +347,26 @@ class _Summary extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           )
         else
-          box([PondFacts(ws: ws, crop: crop, areaM2: areaM2)]),
+          box([PondFacts(ws: ws, crop: crop, areaM2: areaM2, links: true)]),
         Heading(text.shrimpHeading),
         box([
           Metric(
             text.averageWeight,
             map(s.abwG, (v) => '${number(v)} g'),
             missing: text.needsSampling,
+            onTap: to(Register.growth),
           ),
           Metric(
             text.countPerKg,
             map(s.countPerKg, number),
             missing: text.needsSampling,
+            onTap: to(Register.growth),
           ),
           Metric(
             text.dailyGrowth,
             map(s.adg, (v) => '${number(v)} g'),
             missing: text.needsTwoSamplings,
+            onTap: to(Register.growth),
           ),
           Metric(
             text.survival,
@@ -352,23 +375,42 @@ class _Summary extends StatelessWidget {
               (v) =>
                   '${number(v / 100)}% (${s.survivalByOwner ? text.byOwner : text.fromDeaths})',
             ),
+            onTap: to(Register.deaths),
           ),
           Metric(
             text.biomass,
             map(s.biomassG, (v) => '${kg(v)} kg'),
             missing: text.needsSampling,
+            onTap: to(Register.growth),
           ),
-          Metric(text.feedUsed, '${kg(s.feedG)} kg'),
-          Metric('FCR', map(s.fcr, number), missing: text.needsSampling),
+          Metric(text.feedUsed, '${kg(s.feedG)} kg', onTap: to(Register.feed)),
+          Metric(
+            'FCR',
+            map(s.fcr, number),
+            missing: text.needsSampling,
+            onTap: to(Register.feed),
+          ),
           if (s.harvestedG > 0)
-            Metric(text.harvested, '${kg(s.harvestedG)} kg'),
+            Metric(
+              text.harvested,
+              '${kg(s.harvestedG)} kg',
+              onTap: to(Register.harvest),
+            ),
         ]),
         if (money) ...[
           Heading(text.moneyHeading),
           box([
-            Metric(text.costSoFar, rupees(s.costPaise)),
+            Metric(
+              text.costSoFar,
+              rupees(s.costPaise),
+              onTap: to(Register.costs),
+            ),
             if (s.stockCostPaise > 0)
-              Metric(text.fromStock, rupees(s.stockCostPaise)),
+              Metric(
+                text.fromStock,
+                rupees(s.stockCostPaise),
+                onTap: to(Register.medicine),
+              ),
             if (s.costIncomplete)
               Text(
                 text.costIncomplete,
@@ -379,13 +421,19 @@ class _Summary extends StatelessWidget {
               map(s.costPerKgPaise, rupees),
               missing: text.needsSampling,
             ),
-            if (s.harvestedG > 0) Metric(text.revenue, rupees(s.revenuePaise)),
+            if (s.harvestedG > 0)
+              Metric(
+                text.revenue,
+                rupees(s.revenuePaise),
+                onTap: to(Register.harvest),
+              ),
             Metric(
               text.expectedProfit,
               map(s.expectedProfitPaise, rupees),
               missing: s.biomassG == null
                   ? text.needsSampling
                   : text.needsPrice,
+              onTap: to(Register.price),
             ),
             if (s.expectedProfitPaise != null)
               Text(
@@ -399,7 +447,7 @@ class _Summary extends StatelessWidget {
   }
 }
 
-IconData _iconOf(String type) => switch (type) {
+IconData entryIcon(String type) => switch (type) {
   'feed' || 'check_tray' => Icons.restaurant,
   'water' => Icons.water_drop_outlined,
   'mortality' => Icons.trending_down,
@@ -442,7 +490,7 @@ List<Widget> _entries(BuildContext context, Workspace ws, String id) {
     final by = authorOf(text, entry);
     (days[entry['localDate'] as String] ??= []).add(
       ListTile(
-        leading: Icon(_iconOf(entry['type'] as String), color: Aqua.main),
+        leading: Icon(entryIcon(entry['type'] as String), color: Aqua.main),
         title: Text(describe(text, entry, ws.repo)),
         subtitle: by == null ? null : Text(by),
         trailing: !removable(kind, entry)
@@ -491,6 +539,13 @@ class _ClosedCrop extends StatelessWidget {
         value == null ? null : show(value);
 
     final money = ws.repo.can('money.view');
+    VoidCallback to(Register register) =>
+        () => openRegister(
+          context,
+          ws,
+          register,
+          pondId: crop['pondId'] as String,
+        );
 
     return Card(
       child: ExpansionTile(
@@ -502,21 +557,36 @@ class _ClosedCrop extends StatelessWidget {
         ),
         childrenPadding: const EdgeInsets.all(16),
         children: [
-          Metric(text.harvested, '${kg(s.harvestedG)} kg'),
-          if (money) Metric(text.revenue, rupees(s.revenuePaise)),
-          if (money) Metric(text.totalCost, rupees(s.costPaise)),
+          Metric(
+            text.harvested,
+            '${kg(s.harvestedG)} kg',
+            onTap: to(Register.harvest),
+          ),
+          if (money)
+            Metric(
+              text.revenue,
+              rupees(s.revenuePaise),
+              onTap: to(Register.harvest),
+            ),
+          if (money)
+            Metric(
+              text.totalCost,
+              rupees(s.costPaise),
+              onTap: to(Register.costs),
+            ),
           if (money && s.costIncomplete) Text(text.costIncomplete),
           if (money) Metric(text.profit, map(s.profitPaise, rupees)),
           if (money) Metric(text.costPerKg, map(s.costPerKgPaise, rupees)),
           if (money)
             Metric(text.profitPerAcre, map(s.profitPerAcrePaise, rupees)),
           if (money) Metric('ROI', map(s.roiPercent, (v) => '${number(v)}%')),
-          Metric('FCR', map(s.fcr, number)),
+          Metric('FCR', map(s.fcr, number), onTap: to(Register.feed)),
           Metric(
             text.survival,
             map(s.finalSurvivalPercent, (v) => '${number(v)}%'),
+            onTap: to(Register.deaths),
           ),
-          Metric(text.feedUsed, '${kg(s.feedG)} kg'),
+          Metric(text.feedUsed, '${kg(s.feedG)} kg', onTap: to(Register.feed)),
           if (s.stockCostNowPaise case final now?
               when money && ws.repo.can('crop.manage')) ...[
             Text(text.stockCostNow(rupees(now))),

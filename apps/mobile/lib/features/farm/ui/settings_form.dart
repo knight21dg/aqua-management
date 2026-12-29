@@ -41,19 +41,22 @@ void showFarmSettings(BuildContext context, Workspace ws, String farmId) {
         },
       );
 
+  // The reminder belongs to the farm's set-up, not to its water limits.
+  final setUp = ws.repo.can('farm.manage');
   final items = <FormItem>[
-    FormItem(
-      'reminder',
-      t.reminderTime,
-      initial: ws.repo.reminderTimeOf(farmId) ?? '',
-      check: (value, _) {
-        final text = (value as String).trim();
-        return text.isEmpty ||
-                RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(text)
-            ? null
-            : t.invalidTime;
-      },
-    ),
+    if (setUp)
+      FormItem(
+        'reminder',
+        t.reminderTime,
+        initial: ws.repo.reminderTimeOf(farmId) ?? '',
+        check: (value, _) {
+          final text = (value as String).trim();
+          return text.isEmpty ||
+                  RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(text)
+              ? null
+              : t.invalidTime;
+        },
+      ),
   ];
   for (final p in parameters) {
     final name = parameterName(t, p.key);
@@ -79,12 +82,14 @@ void showFarmSettings(BuildContext context, Workspace ws, String farmId) {
         note: t.limitsNote,
         items: items,
         onSave: (v) {
-          final reminder = (v['reminder'] as String).trim();
+          final reminder = setUp
+              ? (v['reminder'] as String).trim()
+              : ws.repo.reminderTimeOf(farmId) ?? '';
           ws.repo.saveSettings(
             farmId,
             reminderTime: reminder.isEmpty ? null : reminder,
             limits: {
-              for (final item in items.skip(1))
+              for (final item in items.skip(setUp ? 1 : 0))
                 item.name: ?parseDecimal(v[item.name] as String),
             },
           );

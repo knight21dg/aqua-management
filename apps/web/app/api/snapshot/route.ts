@@ -35,7 +35,7 @@ export const GET = (request: NextRequest) =>
       if (!next.more) break;
     }
     const me = await withSession((token) =>
-      api<{ user: { id: string }; companies: { tenantId: string; name: string }[] }>('/me', { token }),
+      api<{ user: { id: string; name: string | null }; companies: { tenantId: string; name: string }[] }>('/me', { token }),
     );
     const company = await withSession((token) =>
       api<{ packs: { pack: string; on: boolean }[] }>('/company', { token }),
@@ -46,6 +46,7 @@ export const GET = (request: NextRequest) =>
       role: access.role,
       permissions: access.permissions,
       userId: me.user.id,
+      name: me.user.name,
       changes,
     };
   });

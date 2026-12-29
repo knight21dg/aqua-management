@@ -719,7 +719,7 @@ void main() {
     // Ammonia has a starting limit of 1.
     expect(find.text('Watch'), findsOneWidget);
     await go(tester, 'home');
-    expect(find.text('2 water alerts'), findsOneWidget);
+    await seen(tester, '2 water alerts');
     await go(tester, 'ponds');
 
     // The farm sets its own limits.
@@ -732,7 +732,7 @@ void main() {
     await tapKey(tester, 'save');
     expect(reminders.current, isEmpty);
     await go(tester, 'home');
-    expect(find.text('2 water alerts'), findsOneWidget);
+    await seen(tester, '2 water alerts');
 
     await tapKey(tester, 'alerts');
     expect(find.text('Dissolved oxygen (mg/L) 3.5, below 4'), findsOneWidget);
@@ -924,6 +924,93 @@ void main() {
     await tapKey(tester, 'save-task');
     expect(find.text('09:30 · Mortality check'), findsOneWidget);
     expect(server.ops.last['type'], 'plan.save');
+  });
+
+  Map<String, Object?> entryBy(
+    String id,
+    String by,
+    String? name,
+    String role,
+    String type,
+    Map<String, Object?> data,
+  ) {
+    final now = DateTime.now();
+    return {
+      'id': id,
+      'cropId': 'c1',
+      'type': type,
+      'localDate': now.toIso8601String().substring(0, 10),
+      'occurredAt': now.toUtc().toIso8601String(),
+      'data': data,
+      'status': 'active',
+      'createdBy': by,
+      'author': {'name': name, 'role': role, 'ref': '0003'},
+      'verifiedAt': null,
+    };
+  }
+
+  testWidgets('a technician adds a lab report and sets limits, no more', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'technician')
+      ..allow(['farm.view', 'entry.create', 'lab.add', 'limits.manage']);
+    scheduled();
+    await open(tester);
+    await signIn(tester);
+
+    await go(tester, 'ponds');
+    await pond(tester, 'Pond 1');
+    await tapKey(tester, 'pond-actions');
+    expect(find.byKey(const Key('lab')), findsOneWidget);
+    expect(find.byKey(const Key('survival')), findsNothing);
+    expect(find.byKey(const Key('expense')), findsNothing);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    await back(tester);
+
+    await go(tester, 'alerts');
+    await tester.tap(find.textContaining('Water limits').first);
+    await settle(tester);
+    // The reminder time is the farm's set-up: not shown, and sent back as is.
+    expect(find.byKey(const Key('reminder')), findsNothing);
+    await type(tester, 'doMin', '4.5');
+    await tapKey(tester, 'save');
+    final sent = server.ops.last;
+    expect(sent['type'], 'settings.save');
+    expect((sent['data'] as Map)['reminderTime'], '18:00');
+    expect(((sent['data'] as Map)['limits'] as Map)['doMin'], 4.5);
+  });
+
+  testWidgets('home names the people at work, and each opens their entries', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'owner')
+      ..allow(['farm.view', 'farm.manage', 'money.view', 'entry.create']);
+    scheduled();
+    server
+      ..change(
+        'record',
+        entryBy('p1', 'u-ramu', 'Ramu', 'worker', 'mortality', {'count': 7}),
+      )
+      ..change(
+        'record',
+        entryBy('p2', 'u-other', null, 'worker', 'water', {
+          'session': 'other',
+          'ph': 8.0,
+        }),
+      );
+    await open(tester);
+    await signIn(tester);
+    await seen(tester, 'Ramu');
+    await seen(tester, 'Pond worker ··0003');
+    await tapKey(tester, 'person-Ramu');
+    expect(find.widgetWithText(AppBar, 'Ramu'), findsOneWidget);
+    expect(find.textContaining('Pond 1 · '), findsOneWidget);
+    expect(find.textContaining('8'), findsNothing);
   });
 
   testWidgets('a storekeeper records a delivery and is asked no price', (
@@ -1144,6 +1231,57 @@ void main() {
     await tapKey(tester, 'language');
     await tapKey(tester, 'language-te');
     expect(find.text('హోమ్'), findsOneWidget);
+  });
+
+  testWidgets('a figure opens the entries behind it, then the pond', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    await open(tester);
+    await tapKey(tester, 'demo');
+    Future<void> tapText(String text) async {
+      await tester.scrollUntilVisible(
+        find.text(text),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text(text));
+      await settle(tester);
+      await tester.tap(find.text(text));
+      await settle(tester);
+    }
+
+    // The ponds behind "with a problem", and why they are there.
+    await tapText('Ponds with a problem');
+    expect(find.byKey(const Key('pond-card-Pond 4')), findsOneWidget);
+    expect(find.byKey(const Key('pond-card-Pond 1')), findsNothing);
+    await tapKey(tester, 'readings-Pond 4');
+    expect(find.widgetWithText(AppBar, 'Water readings'), findsOneWidget);
+    expect(find.textContaining('Pond 4 · '), findsWidgets);
+    expect(find.textContaining('Pond 1 · '), findsNothing);
+    await back(tester);
+    await back(tester);
+
+    // Oxygen of every pond; the low reading says so. A line opens its pond.
+    await tapText('Lowest oxygen');
+    expect(find.text('Pond 4 · 2.8 mg/L'), findsOneWidget);
+    expect(find.textContaining('2.8, below 3'), findsOneWidget);
+    await tester.tap(find.text('Pond 4 · 2.8 mg/L'));
+    await settle(tester);
+    expect(find.widgetWithText(AppBar, 'Pond 4'), findsOneWidget);
+    await back(tester);
+    await back(tester);
+
+    // Registers, and what happened to one product.
+    await go(tester, 'more');
+    await tapKey(tester, 'register-feed');
+    expect(find.widgetWithText(AppBar, 'Feed register'), findsOneWidget);
+    expect(find.textContaining('Feed 1'), findsWidgets);
+    await back(tester);
+    await go(tester, 'tasks');
+    await tester.tap(find.text('Late').first);
+    await settle(tester);
+    expect(find.widgetWithText(AppBar, 'Late'), findsOneWidget);
   });
 
   testWidgets('sign-in fits with Telugu text at a large font size', (

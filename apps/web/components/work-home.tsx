@@ -5,7 +5,9 @@ import { metricByKey, POND_STATES, PondRow, pondRows } from '@aquaflow/farm';
 import { bare, forCsv } from '../lib/format';
 import { useFarmData } from './data';
 import { AttentionList, PondName, PondStatus, stateName, useMeasureName, useNames, useUnits } from './domain';
-import { Column, DataTable, PageHead, Section } from './ui';
+import { ActionCenter, FarmGlance, PhotoLinks } from './home-look';
+import { People, Welcome } from './people';
+import { Column, DataTable, Section } from './ui';
 import { useView } from './view';
 import { NeedsYou } from './work';
 
@@ -51,8 +53,12 @@ export function WorkHome() {
 
   return (
     <>
-      <PageHead title={t('navHome')} />
+      <Welcome />
+      <PhotoLinks />
       <NeedsYou />
+      <People />
+      <ActionCenter />
+      <FarmGlance />
       {attention.length > 0 && (
         <Section title={t('attentionPonds')}>
           <div className="card">

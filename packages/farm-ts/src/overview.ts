@@ -1,6 +1,6 @@
 /** What the owner has to act on, and the state of each pond and store. See web-dashboard.md §6. */
 import type { CropView } from './compare';
-import { byText, Dataset } from './dataset';
+import { byText, byTime, Dataset } from './dataset';
 import { DeathAlert, deathAlerts } from './deaths';
 import { dealerBalance, expiringPurchases } from './ledger';
 import { ResidueRisk, residueRisk } from './medicine';
@@ -206,4 +206,26 @@ export function stockTotals(data: Dataset, stock: StockBook, today: string, farm
     expired: expiring.filter((e) => e.expired).length,
     expiringSoon: expiring.filter((e) => !e.expired).length,
   };
+}
+
+export interface PersonAtWork {
+  id: string;
+  newest: Fact;
+  /** Entries dated today. */
+  today: number;
+}
+
+/** Who made entries in the last seven days, whoever did the latest first. */
+export function peopleAtWork(data: Dataset, today: string, farmId = ''): PersonAtWork[] {
+  const since = addDays(today, -6);
+  const people = new Map<string, PersonAtWork>();
+  // Oldest first, so the last one seen is the newest.
+  for (const r of data.activeRecords) {
+    if (!r.createdBy || r.localDate < since) continue;
+    const at = r.farmId ?? data.find('pond', data.find('crop', r.cropId)?.pondId)?.farmId;
+    if (farmId && at !== farmId) continue;
+    const before = people.get(r.createdBy)?.today ?? 0;
+    people.set(r.createdBy, { id: r.createdBy, newest: r, today: before + (r.localDate === today ? 1 : 0) });
+  }
+  return [...people.values()].sort((a, b) => byTime(b.newest, a.newest));
 }

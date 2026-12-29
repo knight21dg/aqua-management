@@ -6,7 +6,7 @@ import type { Fact } from '@aquaflow/farm';
 import type { Key } from './i18n';
 
 export const PERMISSIONS = [
-  'company.manage', 'farm.view', 'farm.manage', 'crop.manage', 'entry.create', 'entry.correct', 'task.manage', 'stock.manage',
+  'company.manage', 'farm.view', 'farm.manage', 'crop.manage', 'entry.create', 'entry.correct', 'lab.add', 'limits.manage', 'task.manage', 'stock.manage',
   'money.view', 'money.edit', 'staff.manage', 'audit.view',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
@@ -36,6 +36,7 @@ export const PAGES: Page[] = [
     group: 'grpWork',
     open: (can) => can('entry.create') || can('entry.correct') || can('farm.manage') || can('task.manage'),
   },
+  { href: '/records', farm: true, label: 'navRecords', group: 'grpWork', open: () => true },
   { href: '/setup', farm: true, label: 'navSetup', group: 'grpWork', open: (can) => can('crop.manage') || can('farm.manage') },
   { href: '/ponds', farm: true, label: 'navPonds', group: 'grpCompare', open: money },
   { href: '/crops', farm: true, label: 'navCrops', group: 'grpCompare', open: money },

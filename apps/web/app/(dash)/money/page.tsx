@@ -59,10 +59,11 @@ export default function MoneyPage() {
   const dues = dealerDues(data);
   const dealer = dealerId || dues.dealers[0]?.dealer.id || '';
 
-  const figure = (label: string, help: Key, total: Total, from: Key, short = false) => (
+  const figure = (label: string, help: Key, total: Total, from: Key, href: string, short = false) => (
     <Stat
       label={label}
       help={t(help)}
+      href={href}
       value={total.value === null ? '–' : rupees(total.value)}
       basis={
         total.value === null
@@ -250,12 +251,13 @@ export default function MoneyPage() {
           label={t('k_buyersOwe')}
           value={rupees(owing.owedPaise)}
           help={t('h_buyersOwe')}
+          href="#buyers"
           basis={owing.advancePaise > 0 ? t('buyerAdvance', { amount: rupees(owing.advancePaise) }) : undefined}
         />
-        {figure(t('k_costRunning'), 'h_costRunning', totals.running.costPaise, 'fromCrops', incomplete(running))}
-        {figure(t('k_expected'), 'h_expected', totals.running.profitPaise, 'fromPonds', incomplete(running))}
-        {figure(t('k_cost'), 'h_cost', totals.closed.costPaise, 'fromCrops', incomplete(closed))}
-        {figure(t('k_profit'), 'h_profit', totals.closed.profitPaise, 'fromCrops', incomplete(closed))}
+        {figure(t('k_costRunning'), 'h_costRunning', totals.running.costPaise, 'fromCrops', '#expenses', incomplete(running))}
+        {figure(t('k_expected'), 'h_expected', totals.running.profitPaise, 'fromPonds', '#running', incomplete(running))}
+        {figure(t('k_cost'), 'h_cost', totals.closed.costPaise, 'fromCrops', '#expenses', incomplete(closed))}
+        {figure(t('k_profit'), 'h_profit', totals.closed.profitPaise, 'fromCrops', '#finished', incomplete(closed))}
       </Stats>
       {incomplete(views) && <p className="warning-note">{t('incompleteNote')}</p>}
 
@@ -280,7 +282,7 @@ export default function MoneyPage() {
         />
       </Card>
 
-      <Card title={t('plRunning')} note={t('plRunningNote')}>
+      <Card id="running" title={t('plRunning')} note={t('plRunningNote')}>
         <DataTable
           columns={columns(['cost', 'revenue', 'profit', 'profitPerAcre'], true)}
           rows={running}
@@ -290,7 +292,7 @@ export default function MoneyPage() {
         />
       </Card>
 
-      <Card title={t('plFinished')}>
+      <Card id="finished" title={t('plFinished')}>
         <DataTable
           columns={columns(['cost', 'revenue', 'profit', 'profitPerAcre', 'roi'])}
           rows={closed}
@@ -300,7 +302,7 @@ export default function MoneyPage() {
         />
       </Card>
 
-      <Card title={t('expenses')} note={t('expensesNote')}>
+      <Card id="expenses" title={t('expenses')} note={t('expensesNote')}>
         <DataTable columns={expenseColumns} rows={expenses} rowKey={(m) => m.id} file={`expenses-${today}`} limit={10} empty={t('noExpenses')} />
       </Card>
 
@@ -310,12 +312,12 @@ export default function MoneyPage() {
         </Card>
       )}
 
-      <Card title={t('sales')} note={t('salesNote')}>
+      <Card id="sales" title={t('sales')} note={t('salesNote')}>
         <DataTable columns={saleColumns} rows={sales} rowKey={(m) => m.id} file={`harvest-sales-${today}`} limit={10} empty={t('noSales')} />
       </Card>
 
       <div className="two">
-        <Card title={t('buyers')} note={t('h_buyersOwe')}>
+        <Card id="buyers" title={t('buyers')} note={t('h_buyersOwe')}>
           <DataTable columns={buyerColumns} rows={owing.buyers} rowKey={(b) => b.buyer.id} file={`buyers-${today}`} empty={t('needBuyer')} />
         </Card>
         {buyer && (
@@ -329,7 +331,7 @@ export default function MoneyPage() {
       </div>
 
       <div className="two">
-        <Card title={t('dealers')} note={t('h_dues')}>
+        <Card id="dealers" title={t('dealers')} note={t('h_dues')}>
           <DataTable columns={dealerColumns} rows={dues.dealers} rowKey={(d) => d.dealer.id} file={`dealers-${today}`} empty={t('noDealers')} />
         </Card>
         {dealer && (

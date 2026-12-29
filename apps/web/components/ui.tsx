@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { CsvValue, toCsv } from '@aquaflow/farm';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { useView } from './view';
@@ -48,9 +49,9 @@ export function Section({ title, note, children }: { title: string; note?: strin
   );
 }
 
-export function Card({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
+export function Card({ id, title, note, children }: { id?: string; title?: string; note?: string; children: ReactNode }) {
   return (
-    <section className="card">
+    <section className="card" id={id}>
       {title && <h2>{title}</h2>}
       {note && <p className="note">{note}</p>}
       {children}
@@ -65,6 +66,7 @@ export function Stat({
   help,
   basis,
   warning,
+  href,
 }: {
   label: string;
   value: ReactNode;
@@ -72,10 +74,12 @@ export function Stat({
   /** For example "From 3 of 5 ponds". */
   basis?: string;
   warning?: string;
+  /** What the figure is worked out from; the whole box opens it. */
+  href?: string;
 }) {
   return (
-    <div className="stat">
-      <dt>{label}</dt>
+    <div className={href ? 'stat linked' : 'stat'}>
+      <dt>{href ? <Link href={href}>{label}</Link> : label}</dt>
       <dd className="stat-value">{value}</dd>
       {basis && <dd className="stat-basis">{basis}</dd>}
       {warning && <dd className="stat-warning">{warning}</dd>}

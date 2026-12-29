@@ -6,6 +6,7 @@ import '../data/workspace.dart';
 import '../domain/alerts.dart';
 import 'format.dart';
 import 'pond_screen.dart';
+import 'settings_form.dart';
 import 'widgets.dart';
 
 String describeAlert(AppLocalizations text, WaterAlert a) {
@@ -63,6 +64,18 @@ class AlertsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (ws.repo.can('limits.manage'))
+                for (final farm in ws.repo.farms)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: OutlinedButton.icon(
+                      key: Key('set-limits-${farm['name']}'),
+                      onPressed: () =>
+                          showFarmSettings(context, ws, farm['id'] as String),
+                      icon: const Icon(Icons.tune),
+                      label: Text('${text.farmLimits} · ${farm['name']}'),
+                    ),
+                  ),
             ],
           ),
         );

@@ -6,6 +6,7 @@ import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/session_controller.dart';
+import '../../auth/domain/session_state.dart' show personOf;
 import '../data/workspace.dart';
 import '../domain/alerts.dart';
 import '../domain/tasks.dart';
@@ -155,6 +156,7 @@ class _ShellState extends State<_Shell> {
             company: widget.title,
             onOpenTasks: () => select(AppTab.tasks),
             onSignOut: leave,
+            joined: tab == AppTab.home,
           );
 
     final counts = TaskCounts(dayTasks(ws.repo), ws.repo.userId);
@@ -212,10 +214,13 @@ class _ShellState extends State<_Shell> {
         body: _Appear(
           key: ValueKey(tab),
           child: switch (tab) {
-            AppTab.home => OverviewScreen(
-              ws: ws,
-              top: top,
-              onTab: (next) => tabs.contains(next) ? select(next) : null,
+            AppTab.home => Consumer(
+              builder: (_, ref, _) => OverviewScreen(
+                ws: ws,
+                top: top,
+                myName: ref.watch(sessionProvider.select(personOf)).name,
+                onTab: (next) => tabs.contains(next) ? select(next) : null,
+              ),
             ),
             AppTab.tasks => _TasksPage(ws: ws, top: top),
             AppTab.ponds => PondsScreen(ws: ws, top: top),

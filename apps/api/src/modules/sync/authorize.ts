@@ -31,10 +31,14 @@ function toRecord(type: unknown): Permission {
   if (type === 'receipt' || type === 'issue' || type === 'count') return 'stock.manage';
   // A final harvest closes the crop; a survival figure overrides the recorded deaths.
   if (type === 'harvest') return 'crop.manage';
-  // A clear report ends a residue warning, so it is not left to whoever gave the dose.
-  if (type === 'survival' || type === 'lab') return 'entry.correct';
+  if (type === 'survival') return 'entry.correct';
+  // A clear report ends a residue warning, so it is not left to every worker.
+  if (type === 'lab') return 'lab.add';
   return 'entry.create';
 }
+
+/** What the phone reminds at until a farm's settings are saved. */
+const DEFAULT_REMINDER = '18:00';
 
 interface Need {
   permissions: Permission[];
@@ -54,8 +58,16 @@ async function needOf(tx: Prisma.TransactionClient, userId: string, op: string, 
       return need(typeof at === 'object' ? { farmId: at.farmId } : at, 'farm.manage');
     }
     case 'pond.create':
-    case 'settings.save':
       return need(atFarm(id(data.farmId)), 'farm.manage');
+    case 'settings.save': {
+      const farmId = id(data.farmId);
+      const needs = need(atFarm(farmId), 'limits.manage');
+      // The reminder time is part of the farm's set-up, not of its water limits.
+      const saved = farmId ? await tx.farmSettings.findFirst({ where: { farmId } }) : null;
+      const before = saved ? ((saved.data as { reminderTime?: string | null }).reminderTime ?? null) : DEFAULT_REMINDER;
+      if ((data.reminderTime ?? null) !== before) needs.permissions.push('farm.manage');
+      return needs;
+    }
     case 'crop.start':
       return need(await atPond(tx, id(data.pondId)), 'crop.manage');
     case 'crop.stock':

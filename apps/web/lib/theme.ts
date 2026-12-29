@@ -9,8 +9,8 @@ export const MODES = ['system', 'light', 'dark'] as const;
 export type Mode = (typeof MODES)[number];
 
 export const ACCENTS = {
-  // The greens of the logo.
-  aquaflow: { light: { accent: '#00513b', onAccent: '#ffffff' }, dark: { accent: '#97d46a', onAccent: '#0d2108' } },
+  // The blue of the phone app.
+  aquaflow: { light: { accent: '#0063b8', onAccent: '#ffffff' }, dark: { accent: '#7cc4ff', onAccent: '#06182b' } },
   lagoon: { light: { accent: '#0f6e6e', onAccent: '#ffffff' }, dark: { accent: '#5fd0cd', onAccent: '#06201f' } },
   ocean: { light: { accent: '#1f5fb0', onAccent: '#ffffff' }, dark: { accent: '#8cbcff', onAccent: '#08182e' } },
   mangrove: { light: { accent: '#2e6b34', onAccent: '#ffffff' }, dark: { accent: '#8bd492', onAccent: '#0b200e' } },
@@ -23,13 +23,17 @@ export const SURFACES = {
   light: {
     brandInk: '#00402f',
     brandLeaf: '#318a28',
-    page: '#f3f4f2',
-    surface: '#fcfcfb',
-    ink: '#0b0b0b',
-    ink2: '#52514e',
-    grid: '#e1e0d9',
-    axis: '#c3c2b7',
-    border: 'rgba(11,11,11,0.12)',
+    // The side menu, from top to bottom, and the ground of round icons.
+    menuTop: '#005ba8',
+    menuEnd: '#004377',
+    tint: '#ddf0fe',
+    page: '#f1f8fe',
+    surface: '#ffffff',
+    ink: '#0b1f3f',
+    ink2: '#4c6078',
+    grid: '#dce9f5',
+    axis: '#b9d3e8',
+    border: 'rgba(0,74,143,0.16)',
     series1: '#2a78d6',
     series2: '#eb6834',
     series3: '#1baf7a',
@@ -43,8 +47,11 @@ export const SURFACES = {
   dark: {
     brandInk: '#e3f1ea',
     brandLeaf: '#97d46a',
-    page: '#0d0d0d',
-    surface: '#1a1a19',
+    menuTop: '#0b2c4d',
+    menuEnd: '#081c31',
+    tint: '#14304b',
+    page: '#0a121b',
+    surface: '#121d29',
     ink: '#f0efec',
     ink2: '#c3c2b7',
     grid: '#2c2c2a',
@@ -85,13 +92,14 @@ export function themeCss(): string {
   ].join('\n');
 }
 
-export const STORAGE_KEY = 'aquaflow-view';
+/** Renewed when light became the default: the old one held "as the device" without the viewer asking for it. */
+export const STORAGE_KEY = 'aquaflow-look';
 /**
  * Written only when the viewer picks a language. Earlier versions saved the default of the day inside
  * STORAGE_KEY without being asked, so a language found there is not a choice and is ignored.
  */
 export const LANGUAGE_KEY = 'aquaflow-language';
 
-/** Runs before the first paint so that a saved dark theme does not flash light. */
+/** Light unless the viewer chose otherwise. Runs before the first paint, so that a saved dark theme does not flash light. */
 export const BOOT_SCRIPT = `try{var v=JSON.parse(localStorage.getItem('${STORAGE_KEY}')||'{}'),e=document.documentElement;
-if(v.mode)e.dataset.mode=v.mode;if(v.accent)e.dataset.accent=v.accent;if(localStorage.getItem('${LANGUAGE_KEY}')==='te')e.lang='te'}catch(_){}`;
+e.dataset.mode=v.mode||'light';if(v.accent)e.dataset.accent=v.accent;if(localStorage.getItem('${LANGUAGE_KEY}')==='te')e.lang='te'}catch(_){}`;

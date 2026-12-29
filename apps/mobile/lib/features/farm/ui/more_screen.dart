@@ -15,6 +15,7 @@ import 'home_screen.dart' show AppTab;
 import 'members_screen.dart';
 import 'parties_screen.dart';
 import 'profile_screen.dart';
+import 'registers_screen.dart';
 import 'schedule_screen.dart';
 import 'stock_screen.dart';
 import 'widgets.dart';
@@ -116,6 +117,10 @@ class MoreScreen extends ConsumerWidget {
           ),
           Heading(text.farmHeading),
           LineGroup(farm),
+          if (ws.repo.ponds.isNotEmpty) ...[
+            Heading(text.registers),
+            RegisterLines(ws: ws),
+          ],
           if (can('money.view')) ...[
             Heading(text.moneyHeading),
             LineGroup([

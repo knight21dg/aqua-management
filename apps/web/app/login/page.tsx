@@ -1,5 +1,6 @@
 'use client';
 
+import { Water } from '../../components/water';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
@@ -92,6 +93,9 @@ export default function SignIn() {
 
   return (
     <main className="sign-in">
+      <div className="sign-in-water">
+        <Water shrimp />
+      </div>
       <div className="sign-in-head">
         <img className="brand-logo" src="/brand/logo.png" width={640} height={183} alt={BRAND.name} />
         <LanguageSwitch />

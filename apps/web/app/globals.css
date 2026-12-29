@@ -166,9 +166,16 @@ aside > div {
   padding: 10px 12px;
 }
 
-/* A leaf-to-water line along the top of the menu. */
+/* The menu is blue in both modes, with white words on it. */
 .shell > aside {
-  background: linear-gradient(90deg, #8dc54c, #318a28 45%, #038076) top / 100% 4px no-repeat, var(--surface);
+  background: linear-gradient(var(--menu-top), var(--menu-end));
+  border-color: transparent;
+}
+
+.shell > aside .brand,
+.shell > aside .brand .flow,
+.shell > aside .company {
+  color: #fff;
 }
 
 .company {
@@ -193,8 +200,8 @@ nav {
   margin: 0 0 0.25rem;
   padding: 0.35rem 0.75rem;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
-  color: var(--accent);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
   font-size: var(--help);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -203,24 +210,29 @@ nav {
 
 .nav-group a {
   margin-left: 0.75rem;
-  border-left: 3px solid color-mix(in srgb, var(--accent) 35%, var(--surface));
-  border-radius: 0 6px 6px 0;
+  border-left: 3px solid rgba(255, 255, 255, 0.35);
+  border-radius: 0 10px 10px 0;
 }
 
 nav a {
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
-  color: var(--ink);
+  color: #fff;
   text-decoration: none;
 }
 
 nav a:hover {
-  background: var(--page);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 nav a[aria-current='page'] {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: #fff;
+  color: #005ba8;
+  font-weight: 600;
+}
+
+aside :focus-visible {
+  outline-color: #fff;
 }
 
 .content {
@@ -373,7 +385,7 @@ main {
 .stat {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 14px;
 }
 
 .card {
@@ -1112,6 +1124,185 @@ dialog p {
   white-space: normal;
 }
 
+/* Home: photos of the main work. The words stand above the picture, never on it. */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.photo-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(0, 74, 143, 0.12);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+
+.photo-card:hover {
+  transform: translateY(-3px);
+}
+
+.photo-card strong {
+  padding: 0.8rem 1rem 0;
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+.photo-card span {
+  padding: 0 1rem 0.6rem;
+  font-size: var(--help);
+  color: var(--ink-2);
+}
+
+.photo-card img {
+  display: block;
+  width: 100%;
+  height: 130px;
+  margin-top: auto;
+  object-fit: cover;
+}
+
+.action-center {
+  text-align: center;
+}
+
+.action-center .note {
+  margin-inline: auto;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 0.75rem 0.5rem;
+}
+
+.action-grid a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.25rem;
+  border-radius: 14px;
+  color: var(--ink);
+  font-size: var(--help);
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.action-grid a:hover {
+  background: var(--page);
+}
+
+.round-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+
+.round-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glance header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.half {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 0.5rem;
+  text-align: center;
+}
+
+.half + .half {
+  border-left: 1px solid var(--border);
+}
+
+.half > strong {
+  margin-top: 0.4rem;
+  font-size: 1.4rem;
+}
+
+.half > span:last-child {
+  color: var(--ink-2);
+}
+
+.half .round-icon {
+  width: 72px;
+  height: 72px;
+}
+
+.half > .marked {
+  display: block;
+  position: relative;
+}
+
+.marked img {
+  display: block;
+  border-radius: 50%;
+}
+
+.mark {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.mark.good {
+  background: #15803d;
+}
+
+.mark.bad {
+  background: var(--status-critical);
+}
+
+.glance > .note {
+  margin: 0.75rem 0 0;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-card {
+    transition: none;
+  }
+}
+
 /* Tablets and phones */
 @media (max-width: 900px) {
   .shell {
@@ -1164,12 +1355,12 @@ dialog p {
   }
 
   nav a {
-    border: 1px solid var(--border);
+    border: 1px solid rgba(255, 255, 255, 0.35);
   }
 
   .nav-group a {
     margin-left: 0;
-    border-left: 3px solid color-mix(in srgb, var(--accent) 35%, var(--surface));
+    border-left: 3px solid rgba(255, 255, 255, 0.35);
   }
 
   /* One row: farm, refresh, account. The load time sits under them. */
@@ -1448,4 +1639,254 @@ dialog p {
   * {
     print-color-adjust: exact;
   }
+}
+
+/* A figure that opens the entries behind it: the whole box is the link. */
+.stat.linked {
+  position: relative;
+}
+
+.stat.linked dt a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.stat.linked dt a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+
+.stat.linked dt a::after {
+  content: ' ›';
+  color: var(--accent);
+}
+
+.stat.linked:hover,
+.stat.linked:focus-within {
+  border-color: var(--accent);
+}
+
+a.half {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.half:hover > span:last-child {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.card[id] {
+  scroll-margin-top: 5rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.chips a {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.chips a[aria-current] {
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.pond-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Water: waves, bubbles and a shrimp behind a header. */
+.welcome {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  padding: 1.25rem 1.5rem 3.5rem;
+  border-radius: 18px;
+  background: linear-gradient(#005ba8, #0073c6);
+  color: #fff;
+}
+
+.welcome > div:last-child {
+  position: relative;
+}
+
+.welcome h1,
+.welcome p {
+  margin: 0;
+  color: #fff;
+}
+
+.welcome a {
+  color: #fff;
+}
+
+.water {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.water .wave {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 200%;
+  height: 34px;
+  fill: rgba(255, 255, 255, 0.24);
+  animation: drift 14s linear infinite;
+}
+
+.water .wave.back {
+  height: 46px;
+  fill: rgba(255, 255, 255, 0.14);
+  animation-duration: 22s;
+  animation-direction: reverse;
+}
+
+.water i {
+  position: absolute;
+  bottom: -16px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  animation: rise 10s linear infinite;
+}
+
+.water .shrimp {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  animation: swim 26s linear infinite;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes rise {
+  15%,
+  70% {
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: translate(8px, -90px);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-4px, -180px);
+  }
+}
+
+@keyframes swim {
+  from {
+    transform: translateX(100px);
+  }
+
+  25% {
+    transform: translateX(-22vw) translateY(-6px) rotate(-4deg);
+  }
+
+  50% {
+    transform: translateX(-46vw) translateY(4px) rotate(3deg);
+  }
+
+  75% {
+    transform: translateX(-72vw) translateY(-6px) rotate(-4deg);
+  }
+
+  to {
+    transform: translateX(calc(-100vw - 100px));
+  }
+}
+
+.sign-in-water {
+  position: fixed;
+  inset: auto 0 0;
+  height: 150px;
+  z-index: -1;
+}
+
+.sign-in-water .water {
+  color: rgba(0, 115, 198, 0.45);
+}
+
+.sign-in-water .wave {
+  fill: rgba(0, 131, 242, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water * {
+    animation: none;
+  }
+
+  .water .shrimp {
+    right: 8%;
+  }
+}
+
+@media print {
+  .water {
+    display: none;
+  }
+}
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.75rem;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.person:hover {
+  border-color: var(--accent);
+}
+
+.person small {
+  display: block;
+  color: var(--ink-2);
+}
+
+.initial {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #0066c2;
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
 }

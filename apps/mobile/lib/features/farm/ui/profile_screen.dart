@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api_client.dart';
 import '../../../core/locale_controller.dart';
 import '../../../core/theme.dart';
+import '../../../core/water.dart';
 import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/session_controller.dart';
@@ -42,6 +43,30 @@ class Avatar extends StatelessWidget {
   );
 }
 
+/// The header's colour with moving water behind the name.
+class _Water extends StatelessWidget {
+  const _Water({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+    child: DecoratedBox(
+      decoration: const BoxDecoration(gradient: Aqua.header),
+      child: Stack(
+        children: [
+          const Positioned.fill(child: WaterMotion()),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Aqua.gutter, 8, Aqua.gutter, 36),
+            child: Center(child: child),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 /// Who is signed in, and what belongs to them rather than to the farm.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({
@@ -72,12 +97,7 @@ class ProfileScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          Container(
-            decoration: const BoxDecoration(
-              gradient: Aqua.header,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-            ),
-            padding: const EdgeInsets.fromLTRB(Aqua.gutter, 8, Aqua.gutter, 24),
+          _Water(
             child: Column(
               children: [
                 Avatar(name: person.name, size: 84),

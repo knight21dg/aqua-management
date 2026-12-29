@@ -34,6 +34,18 @@ import { Entries } from '../../../../components/entries';
 import { Card, PageHead, Section, Select, Stat, Stats } from '../../../../components/ui';
 import { useView } from '../../../../components/view';
 import { number, rupees } from '../../../../lib/format';
+import { recordsHref, Register } from '../../../../lib/records';
+
+const FROM_ENTRIES: Record<string, Register> = {
+  abw: 'growth',
+  adg: 'growth',
+  biomass: 'growth',
+  survival: 'deaths',
+  feed: 'feed',
+  fcr: 'feed',
+  harvested: 'harvest',
+  revenue: 'harvest',
+};
 
 export default function CropPage() {
   const { id } = useParams<{ id: string }>();
@@ -82,6 +94,10 @@ export default function CropPage() {
 
   const others = views.filter((v) => v.pond.id === pond.id && v.crop.id !== crop.id);
   const label = (key: string) => measureName(key, !summary.closed);
+
+  /** The entries a figure is worked out from. */
+  const behind = (key: string) =>
+    key in FROM_ENTRIES ? recordsHref(FROM_ENTRIES[key]!, { pond: pond.id }) : key === 'days' ? '#entries' : '#costs';
 
   const farm = names.farmOf(pond);
   const back = (
@@ -136,6 +152,7 @@ export default function CropPage() {
                         : 'survivalDeaths'
                       : metricHelp(metric.key),
                   )}
+                  href={behind(metric.key)}
                 />
               ))}
             </Stats>
@@ -174,7 +191,7 @@ export default function CropPage() {
       </Card>
 
       {money && (
-        <Card title={t('costByCategory')}>
+        <Card id="costs" title={t('costByCategory')}>
           <Bars
             format={rupees}
             bars={costBreakdown(data, stock, [crop.id]).map((row) => ({
@@ -229,7 +246,7 @@ export default function CropPage() {
 
       <LabReports crop={crop} pondName={pond.name} />
 
-      <Card title={t('entries')}>
+      <Card id="entries" title={t('entries')}>
         <Entries key={crop.id} cropId={crop.id} file={`entries-${pond.name}-${crop.stockingDate ?? crop.startDate}`} />
       </Card>
     </>

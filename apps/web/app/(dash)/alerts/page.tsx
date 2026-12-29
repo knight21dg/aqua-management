@@ -53,7 +53,7 @@ export default function AlertsPage() {
                 {t('reminderTime')}: {reminder}
               </p>
             )}
-            {can('farm.manage') && (
+            {can('limits.manage') && (
               <div className="buttons">
                 <EditLimits farm={farm} />
               </div>

@@ -14,9 +14,15 @@ const maxPondM2 = 1000000.0;
 
 /// Words people type after the number. Only those of the chosen unit, as on the website.
 final _unitWords = {
-  AreaUnit.acre: RegExp(r'\s*(acres?|ac|ఎకరం|ఎకరాలు)\.?$', caseSensitive: false),
+  AreaUnit.acre: RegExp(
+    r'\s*(acres?|ac|ఎకరం|ఎకరాలు)\.?$',
+    caseSensitive: false,
+  ),
   AreaUnit.cent: RegExp(r'\s*(cents?|సెంట్లు)\.?$', caseSensitive: false),
-  AreaUnit.squareMetre: RegExp(r'\s*(m2|m²|sq\.? ?m)\.?$', caseSensitive: false),
+  AreaUnit.squareMetre: RegExp(
+    r'\s*(m2|m²|sq\.? ?m)\.?$',
+    caseSensitive: false,
+  ),
 };
 
 /// Square metres to two places, or null if the text is not a usable pond size.

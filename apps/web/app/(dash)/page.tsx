@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useFarmData } from '../../components/data';
 import { StartHere } from '../../components/start-here';
+import { ActionCenter, FarmGlance, PhotoLinks } from '../../components/home-look';
 import { NeedsYou } from '../../components/work';
 import { WorkHome } from '../../components/work-home';
 import {
@@ -33,6 +34,8 @@ import { Badge, Column, DataTable, PageHead, Section, Select, Stat, Stats } from
 import { useView } from '../../components/view';
 import { bare, byUnit, decimals2, forCsv, number, rupees, rupeesExact } from '../../lib/format';
 import type { Key } from '../../lib/i18n';
+import { recordsHref } from '../../lib/records';
+import { People, Welcome } from '../../components/people';
 
 const SHOWN = ['days', 'abw', 'survival', 'fcr', 'costPerKg', 'profit'] as const;
 /** More rows than this are folded, so that the figures stay in reach. */
@@ -75,11 +78,13 @@ function Overview() {
     total: Total,
     format: (n: number) => string,
     from: Key,
+    href: string,
     short = false,
   ) => (
     <Stat
       label={t(label)}
       help={t(help)}
+      href={href}
       value={total.value === null ? '–' : format(total.value)}
       basis={
         total.value === null
@@ -147,11 +152,19 @@ function Overview() {
 
   return (
     <>
-      <PageHead title={t('navOverview')} />
+      <Welcome />
+
+      <PhotoLinks />
 
       <StartHere />
 
+      <ActionCenter />
+
       <NeedsYou />
+
+      <People />
+
+      <FarmGlance />
 
       <Section title={t('attention')} note={attention.length ? t('priorityNote') : undefined}>
         <div className="card">
@@ -183,11 +196,11 @@ function Overview() {
         ) : (
           <>
             <Stats>
-              <Stat label={t('k_pondsRunning')} value={number(running.ponds)} help={t('h_pondsRunning', { total: ponds.length })} />
-              {figure('k_biomass', 'h_biomassAll', running.biomassKg, kg, 'fromPonds')}
-              {figure('k_costRunning', 'h_costRunning', running.costPaise, rupees, 'fromPonds', running.cropsCostIncomplete > 0)}
-              {figure('k_fcrRunning', 'h_fcrRunning', running.fcr, decimals2, 'fromPonds')}
-              {figure('k_expected', 'h_expected', running.profitPaise, rupees, 'fromPonds', running.cropsCostIncomplete > 0)}
+              <Stat label={t('k_pondsRunning')} value={number(running.ponds)} help={t('h_pondsRunning', { total: ponds.length })} href="/ponds" />
+              {figure('k_biomass', 'h_biomassAll', running.biomassKg, kg, 'fromPonds', recordsHref('growth'))}
+              {figure('k_costRunning', 'h_costRunning', running.costPaise, rupees, 'fromPonds', '/money#expenses', running.cropsCostIncomplete > 0)}
+              {figure('k_fcrRunning', 'h_fcrRunning', running.fcr, decimals2, 'fromPonds', recordsHref('feed'))}
+              {figure('k_expected', 'h_expected', running.profitPaise, rupees, 'fromPonds', '/money#running', running.cropsCostIncomplete > 0)}
             </Stats>
             {shortNote(running.cropsCostIncomplete)}
           </>
@@ -201,15 +214,15 @@ function Overview() {
           <>
             {/* Money first, then how well it was done. */}
             <Stats>
-              {figure('k_profit', 'h_profit', finished.profitPaise, rupees, 'fromCrops', finished.cropsCostIncomplete > 0)}
-              {figure('k_revenue', 'h_revenue', finished.revenuePaise, rupees, 'fromCrops')}
-              {figure('k_cost', 'h_cost', finished.costPaise, rupees, 'fromCrops', finished.cropsCostIncomplete > 0)}
-              {figure('k_costPerKg', 'h_costPerKgAll', finished.costPerKgPaise, (n) => `${rupeesExact(n)}/kg`, 'fromCrops', finished.cropsCostIncomplete > 0)}
+              {figure('k_profit', 'h_profit', finished.profitPaise, rupees, 'fromCrops', '/money#finished', finished.cropsCostIncomplete > 0)}
+              {figure('k_revenue', 'h_revenue', finished.revenuePaise, rupees, 'fromCrops', '/money#sales')}
+              {figure('k_cost', 'h_cost', finished.costPaise, rupees, 'fromCrops', '/money#expenses', finished.cropsCostIncomplete > 0)}
+              {figure('k_costPerKg', 'h_costPerKgAll', finished.costPerKgPaise, (n) => `${rupeesExact(n)}/kg`, 'fromCrops', '/crops', finished.cropsCostIncomplete > 0)}
             </Stats>
             <Stats>
-              <Stat label={t('k_cropsClosed')} value={number(finished.crops)} help={t('h_cropsClosed')} />
-              {figure('k_fcr', 'h_fcrAll', finished.fcr, decimals2, 'fromCrops')}
-              {figure('k_perAcre', 'h_perAcreAll', finished.profitPerAcrePaise, rupees, 'fromCrops', finished.cropsCostIncomplete > 0)}
+              <Stat label={t('k_cropsClosed')} value={number(finished.crops)} help={t('h_cropsClosed')} href="/crops" />
+              {figure('k_fcr', 'h_fcrAll', finished.fcr, decimals2, 'fromCrops', '/crops')}
+              {figure('k_perAcre', 'h_perAcreAll', finished.profitPerAcrePaise, rupees, 'fromCrops', '/crops', finished.cropsCostIncomplete > 0)}
             </Stats>
             {shortNote(finished.cropsCostIncomplete)}
           </>

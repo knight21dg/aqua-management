@@ -11,7 +11,7 @@ import { useQuantity } from './domain';
 import { Column, DataTable, Select } from './ui';
 import { useView } from './view';
 
-const WATER_UNITS: Record<string, string> = {
+export const WATER_UNITS: Record<string, string> = {
   doMgL: 'mg/L',
   ph: '',
   tempC: '°C',

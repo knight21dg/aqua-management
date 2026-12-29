@@ -11,7 +11,7 @@ interface Choices {
   accent: Accent;
 }
 
-const DEFAULTS: Choices = { language: 'en', mode: 'system', accent: 'aquaflow' };
+const DEFAULTS: Choices = { language: 'en', mode: 'light', accent: 'aquaflow' };
 
 function saved(): Choices {
   try {

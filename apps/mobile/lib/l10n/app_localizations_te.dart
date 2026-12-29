@@ -1511,9 +1511,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get noNotifications => 'అంతా బాగుంది. ఇప్పుడు చూడాల్సినది ఏమీ లేదు.';
 
   @override
-  String get quickLinks => 'త్వరిత లింకులు';
-
-  @override
   String lateTasks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1522,5 +1519,144 @@ class AppLocalizationsTe extends AppLocalizations {
       one: '1 పని ఆలస్యమైంది',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get view => 'చూడండి';
+
+  @override
+  String get farmManagement => 'నా చెరువులు';
+
+  @override
+  String get farmManagementNote => 'అన్ని చెరువులు, పంటలు';
+
+  @override
+  String get dailyEntryNote => 'మేత, నీరు, మరణాలు';
+
+  @override
+  String get planNote => 'మేత, నీటి పరీక్షల సమయాలు';
+
+  @override
+  String get dashboard => 'డాష్‌బోర్డ్';
+
+  @override
+  String get dashboardNote => 'ఫారం మొత్తం ఒకే పేజీలో';
+
+  @override
+  String get actionCenter => 'పనుల కేంద్రం';
+
+  @override
+  String get actionCenterNote => 'మీరు ఎక్కువగా వాడేవి';
+
+  @override
+  String get toDecide => 'నిర్ణయించాల్సినవి';
+
+  @override
+  String get pondStatus => 'చెరువుల స్థితి';
+
+  @override
+  String get pondsGood => 'బాగున్న చెరువులు';
+
+  @override
+  String get pondsIssue => 'సమస్య ఉన్న చెరువులు';
+
+  @override
+  String get waterQuality => 'నీటి నాణ్యత';
+
+  @override
+  String get lastTwoDays => 'ఈ రోజు, నిన్న';
+
+  @override
+  String get lowestOxygen => 'అతి తక్కువ ఆక్సిజన్';
+
+  @override
+  String get waterTemperature => 'నీటి ఉష్ణోగ్రత';
+
+  @override
+  String get tasksDoneToday => 'ఈ రోజు పూర్తైన పనులు';
+
+  @override
+  String get farmOverview => 'ఫారం వివరాలు';
+
+  @override
+  String get growthHeading => 'పెరుగుదల, మేత';
+
+  @override
+  String pondsNoReading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count చెరువులకు ఇటీవలి రీడింగ్ లేదు',
+      one: '1 చెరువుకు ఇటీవలి రీడింగ్ లేదు',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String biomassFrom(int n, int total) {
+    return '$total చెరువుల్లో $n నుండి బయోమాస్; మిగతావాటికి శాంప్లింగ్ కావాలి';
+  }
+
+  @override
+  String moneyNote(String owe, String due) {
+    return 'మీరు ఇవ్వాల్సింది $owe. మీకు రావాల్సింది $due.';
+  }
+
+  @override
+  String get registers => 'రిజిస్టర్లు';
+
+  @override
+  String get regWater => 'నీటి రీడింగ్‌లు';
+
+  @override
+  String get regFeed => 'మేత రిజిస్టర్';
+
+  @override
+  String get regGrowth => 'పెరుగుదల రిజిస్టర్';
+
+  @override
+  String get regDeaths => 'మరణాల రిజిస్టర్';
+
+  @override
+  String get regMedicine => 'వాడిన మందులు, స్టాక్';
+
+  @override
+  String get regLab => 'ల్యాబ్ రిపోర్ట్‌లు';
+
+  @override
+  String get regHarvest => 'పట్టుబడులు';
+
+  @override
+  String get regCosts => 'ఖర్చులు';
+
+  @override
+  String lastEntry(String date) {
+    return 'చివరి నమోదు $date';
+  }
+
+  @override
+  String get allReadings => 'అన్ని రీడింగ్‌లు';
+
+  @override
+  String get allPonds => 'అన్ని చెరువులు';
+
+  @override
+  String get pastReadings => 'గత నీటి రీడింగ్‌లు';
+
+  @override
+  String get noPondHere => 'ఇప్పుడు ఈ జాబితాలో చెరువు లేదు.';
+
+  @override
+  String get pondsUnread => 'ఇటీవలి రీడింగ్ లేని చెరువులు';
+
+  @override
+  String get noTaskHere => 'ఈ జాబితాలో పని లేదు.';
+
+  @override
+  String get peopleHeading => 'పనిలో ఉన్నవారు';
+
+  @override
+  String entriesToday(int n) {
+    return 'ఈ రోజు నమోదులు: $n';
   }
 }

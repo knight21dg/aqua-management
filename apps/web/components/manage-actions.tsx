@@ -127,16 +127,23 @@ const ORDERED = [
   ['transparencyMin', 'transparencyMax'],
 ] as const;
 
+/** What the phone reminds at until a farm's settings are saved; the server keeps the same value. */
+const DEFAULT_REMINDER = '18:00';
+
 /** A farm's safe ranges and reminder time. An empty box raises no alert. */
 export function EditLimits({ farm }: { farm: Farm }) {
   const { t } = useView();
   const { data, can } = useFarmData();
   const rows = useLimitRows();
   const run = useRun();
-  if (!can('farm.manage')) return null;
+  if (!can('limits.manage')) return null;
+  // The reminder belongs to the farm's set-up, not to its water limits; whoever may not change it sends it back as it is.
+  const setUp = can('farm.manage');
+  const saved = data.settings(farm.id);
+  const kept = saved ? saved.reminderTime : DEFAULT_REMINDER;
   const limits = limitsOf(data, farm.id);
   const fields: FieldSpec[] = [
-    { name: 'reminderTime', label: t('reminderTime'), kind: 'text', max: 5, optional: true, hint: t('timeHint'), value: data.settings(farm.id)?.reminderTime ?? '' },
+    ...(setUp ? [{ name: 'reminderTime', label: t('reminderTime'), kind: 'text', max: 5, optional: true, hint: t('timeHint'), value: saved?.reminderTime ?? '' } satisfies FieldSpec] : []),
     ...rows.map((r): FieldSpec => ({
       name: r.key,
       label: r.label,
@@ -161,7 +168,7 @@ export function EditLimits({ farm }: { farm: Farm }) {
         const next = Object.fromEntries(Object.entries(typed).filter(([, v]) => v !== undefined).map(([k, v]) => [k, (v as number) / 1000]));
         const wrong = ORDERED.find(([low, high]) => next[low] !== undefined && next[high] !== undefined && next[low]! > next[high]!);
         if (wrong) return { field: wrong[0], error: t('lowAboveHigh') };
-        return run(op('settings.save', { farmId: farm.id, limits: next, ...(reminderTime ? { reminderTime } : {}) }));
+        return run(op('settings.save', { farmId: farm.id, limits: next, ...((setUp ? reminderTime : kept) ? { reminderTime: setUp ? reminderTime : kept } : {}) }));
       }}
     />
   );

@@ -7,6 +7,7 @@ import '../data/workspace.dart';
 import '../domain/medicine.dart';
 import '../domain/stock.dart';
 import 'format.dart';
+import 'registers_screen.dart';
 import 'stock_forms.dart';
 import 'widgets.dart';
 
@@ -192,6 +193,17 @@ class StockScreen extends StatelessWidget {
                   for (final line in lines.where((l) => l.farmId == farm['id']))
                     Card(
                       child: ListTile(
+                        key: Key(
+                          'stock-${ws.repo.nameOf('product', line.productId)}',
+                        ),
+                        onTap: () => _push(
+                          context,
+                          ProductHistoryScreen(
+                            ws: ws,
+                            farmId: line.farmId,
+                            productId: line.productId,
+                          ),
+                        ),
                         title: Text(ws.repo.nameOf('product', line.productId)),
                         trailing: low.containsKey(line)
                             ? Text(
@@ -201,7 +213,7 @@ class StockScreen extends StatelessWidget {
                                   fontWeight: FontWeight.bold,
                                 ),
                               )
-                            : null,
+                            : const Icon(Icons.chevron_right),
                         subtitle: Text(
                           [
                             '${number(line.quantity / 1000)} ${unitOf(line.productId)}',

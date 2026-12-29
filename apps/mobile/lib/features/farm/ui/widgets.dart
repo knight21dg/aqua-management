@@ -1,3 +1,4 @@
+import 'package:aquaflow_calc/aquaflow_calc.dart' as calc;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
@@ -5,8 +6,10 @@ import '../../../l10n/app_localizations.dart';
 import '../data/repository.dart';
 import '../data/sync_engine.dart';
 import '../data/workspace.dart';
+import '../domain/alerts.dart';
 import '../domain/summary.dart';
 import 'format.dart';
+import 'registers_screen.dart';
 
 export '../domain/summary.dart' show PondStatus;
 
@@ -36,7 +39,7 @@ class SyncStrip extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final sync = ws.sync;
     final waiting = ws.repo.db.pendingCount;
-    const plain = (Aqua.deep, Aqua.line);
+    const plain = (Aqua.deep, Aqua.tint);
     const green = (Aqua.goodInk, Aqua.goodGround);
     const amber = (Aqua.warnInk, Aqua.warnGround);
     const red = (Aqua.badInk, Aqua.badGround);
@@ -170,30 +173,38 @@ class StatusBadge extends StatelessWidget {
 
 /// A label and its figure. A missing figure says why instead of showing zero.
 class Metric extends StatelessWidget {
-  const Metric(this.label, this.value, {super.key, this.missing});
+  const Metric(this.label, this.value, {super.key, this.missing, this.onTap});
 
   final String label;
   final String? value;
   final String? missing;
 
+  /// Opens the entries behind the figure.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: Text(label)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              value ?? missing ?? '—',
-              textAlign: TextAlign.end,
-              style: value == null ? theme.bodySmall : theme.titleMedium,
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: onTap == null ? 6 : 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(label)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                value ?? missing ?? '—',
+                textAlign: TextAlign.end,
+                style: value == null ? theme.bodySmall : theme.titleMedium,
+              ),
             ),
-          ),
-        ],
+            if (onTap != null)
+              const Icon(Icons.chevron_right, size: 20, color: Aqua.main),
+          ],
+        ),
       ),
     );
   }
@@ -356,7 +367,7 @@ class PageTitle extends StatelessWidget {
   );
 }
 
-/// A picture in a soft square, the way to know a thing without reading.
+/// A picture in a soft circle, the way to know a thing without reading.
 class IconTile extends StatelessWidget {
   const IconTile(this.icon, {super.key, this.danger = false, this.size = 40});
 
@@ -370,7 +381,7 @@ class IconTile extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(
       color: danger ? Aqua.badGround : Aqua.tint,
-      borderRadius: BorderRadius.circular(size * 0.3),
+      shape: BoxShape.circle,
     ),
     child: Icon(
       icon,
@@ -380,46 +391,70 @@ class IconTile extends StatelessWidget {
   );
 }
 
-/// Pages one tap away, as pictures with a word under each.
-class QuickLinks extends StatelessWidget {
-  const QuickLinks(this.links, {super.key});
+typedef GridAction = ({
+  String key,
+  IconData icon,
+  String label,
+  int count,
+  VoidCallback onTap,
+});
 
-  final List<({String key, IconData icon, String label, VoidCallback onTap})>
-  links;
+/// Pages one tap away, as pictures with a word under each, three a row. A red
+/// number says how many things wait there.
+class ActionGrid extends StatelessWidget {
+  const ActionGrid(this.actions, {super.key});
+
+  final List<GridAction> actions;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final link in links)
-          Expanded(
-            child: InkWell(
-              key: Key(link.key),
-              onTap: link.onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 4,
-                  vertical: 14,
-                ),
-                child: Column(
-                  children: [
-                    IconTile(link.icon, size: 48),
-                    const SizedBox(height: 8),
-                    Text(
-                      link.label,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: Aqua.ink),
-                    ),
-                  ],
-                ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var i = 0; i < actions.length; i += 3)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var j = i; j < i + 3; j++)
+              Expanded(
+                child: j < actions.length
+                    ? _GridButton(actions[j])
+                    : const SizedBox.shrink(),
               ),
-            ),
+          ],
+        ),
+    ],
+  );
+}
+
+class _GridButton extends StatelessWidget {
+  const _GridButton(this.action);
+
+  final GridAction action;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    key: Key(action.key),
+    borderRadius: BorderRadius.circular(Aqua.radius),
+    onTap: action.onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+      child: Column(
+        children: [
+          Badge(
+            isLabelVisible: action.count > 0,
+            label: Text('${action.count}'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+            child: IconTile(action.icon, size: 64),
           ),
-      ],
+          const SizedBox(height: 8),
+          Text(
+            action.label,
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(color: Aqua.ink),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -580,11 +615,15 @@ class PondFacts extends StatelessWidget {
     required this.ws,
     required this.crop,
     required this.areaM2,
+    this.links = false,
   });
 
   final Workspace ws;
   final Map<String, dynamic> crop;
   final num areaM2;
+
+  /// Whether a figure opens its history. Off inside a card that opens the pond.
+  final bool links;
 
   @override
   Widget build(BuildContext context) {
@@ -593,9 +632,21 @@ class PondFacts extends StatelessWidget {
     final id = crop['id'] as String;
     final s = CropSummary.of(ws.repo, crop, areaM2);
     final water = lastOxygen(ws.repo, id);
-    final facts = <(String, String, String?)>[
-      (text.cultureDay, '${s.doc ?? '—'}', null),
-      (text.weightShort, s.abwG == null ? '—' : '${number(s.abwG!)} g', null),
+    void history(Register register, [String? parameter]) => openRegister(
+      context,
+      ws,
+      register,
+      pondId: crop['pondId'] as String,
+      parameter: parameter,
+    );
+    final facts = <(String, String, String?, VoidCallback?)>[
+      (text.cultureDay, '${s.doc ?? '—'}', null, null),
+      (
+        text.weightShort,
+        s.abwG == null ? '—' : '${number(s.abwG!)} g',
+        null,
+        () => history(Register.growth),
+      ),
       (
         text.oxygenShort,
         water == null
@@ -605,8 +656,14 @@ class PondFacts extends StatelessWidget {
         water == null || water['localDate'] == ws.repo.today
             ? null
             : water['localDate'] as String,
+        () => history(Register.water, 'doMgL'),
       ),
-      (text.fedToday, '${kg(fedOn(ws.repo, id, ws.repo.today))} kg', null),
+      (
+        text.fedToday,
+        '${kg(fedOn(ws.repo, id, ws.repo.today))} kg',
+        null,
+        () => history(Register.feed),
+      ),
     ];
     final columns = MediaQuery.textScalerOf(context).scale(10) > 12 ? 2 : 4;
     return Column(
@@ -617,20 +674,28 @@ class PondFacts extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final (label, value, note) in facts.skip(i).take(columns))
+                for (final (label, value, note, open)
+                    in facts.skip(i).take(columns))
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label, style: theme.bodySmall),
-                        Text(
-                          value,
-                          style: theme.titleMedium?.copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                    child: InkWell(
+                      key: links ? Key('fact-$label') : null,
+                      onTap: links ? open : null,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(label, style: theme.bodySmall),
+                          Text(
+                            value,
+                            style: theme.titleMedium?.copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                              color: links && open != null ? Aqua.main : null,
+                            ),
                           ),
-                        ),
-                        if (note != null) Text(note, style: theme.bodySmall),
-                      ],
+                          if (note != null) Text(note, style: theme.bodySmall),
+                        ],
+                      ),
                     ),
                   ),
               ],
@@ -639,4 +704,21 @@ class PondFacts extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The worst alert decides; "good" needs a recent oxygen reading.
+PondStatus pondStatus(
+  FarmRepository repo,
+  Map<String, dynamic> crop,
+  List<WaterAlert> alerts,
+) {
+  if (alerts.any((a) => a.severity == Severity.critical)) {
+    return PondStatus.critical;
+  }
+  if (alerts.isNotEmpty) return PondStatus.warning;
+  final water = lastOxygen(repo, crop['id'] as String);
+  return water != null &&
+          calc.doc(water['localDate'] as String, repo.today).value! <= 1
+      ? PondStatus.good
+      : PondStatus.unknown;
 }

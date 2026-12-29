@@ -72,7 +72,7 @@ const TESTS = ['antibiotic', 'disease', 'water', 'other'] as const;
 export function AddLabReport({ crop, pondName }: { crop: Crop; pondName: string }) {
   const { t } = useView();
   const { today, can, send } = useFarmData();
-  if (!can('entry.correct')) return null;
+  if (!can('lab.add')) return null;
   return (
     <ActionButton
       label={t('addLab')}

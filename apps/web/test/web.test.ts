@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Dataset, demoChanges, peopleAtWork } from '@aquaflow/farm';
 import { Can, mayDecide, mayOpen, menuPages, PAGES, Permission, PERMISSIONS } from '../lib/access';
 import { bare, byUnit } from '../lib/format';
 import { parseScaled } from '../lib/ops';
+import { productRows, recordsHref, registerRows } from '../lib/records';
 import { parseArea, signupBody, SignupForm, signupProblem } from '../lib/signup';
 import { sameOrigin, singleFlight, visitorAddress } from '../lib/server/security';
 import { DICTIONARIES, translator } from '../lib/i18n';
@@ -89,16 +91,18 @@ test('each measure keeps its decimals, so that columns line up', () => {
   assert.equal(byUnit('gPerDay', 0.2), '0.20 g');
 });
 
-test('the first paint is English unless the viewer picked Telugu', () => {
+test('the first paint is English and light unless the viewer picked otherwise', () => {
   const paint = (saved: Record<string, string>) => {
     const root = { lang: 'en', dataset: {} as Record<string, string> };
     new Function('localStorage', 'document', BOOT_SCRIPT)({ getItem: (k: string) => saved[k] ?? null }, { documentElement: root });
-    return root.lang;
+    return root;
   };
-  assert.equal(paint({}), 'en');
+  assert.equal(paint({}).lang, 'en');
+  assert.equal(paint({}).dataset.mode, 'light');
+  assert.equal(paint({ [STORAGE_KEY]: '{"mode":"dark"}' }).dataset.mode, 'dark');
   // Saved without being asked by earlier versions.
-  assert.equal(paint({ [STORAGE_KEY]: '{"language":"te","mode":"dark"}' }), 'en');
-  assert.equal(paint({ [LANGUAGE_KEY]: 'te' }), 'te');
+  assert.equal(paint({ [STORAGE_KEY]: '{"language":"te","mode":"dark"}' }).lang, 'en');
+  assert.equal(paint({ [LANGUAGE_KEY]: 'te' }).lang, 'te');
 });
 
 test('each role is offered only its own pages and decisions', () => {
@@ -108,9 +112,9 @@ test('each role is offered only its own pages and decisions', () => {
   const worker = of('farm.view', 'entry.create');
   const storekeeper = of('farm.view', 'stock.manage');
   const accountant = of('farm.view', 'money.view', 'money.edit');
-  assert.deepEqual(menu(worker), ['/', '/today', '/alerts', '/company', '/settings']);
-  assert.deepEqual(menu(storekeeper), ['/', '/stock', '/company', '/settings']);
-  assert.deepEqual(menu(accountant), ['/', '/review', '/ponds', '/crops', '/farms', '/money', '/parties', '/stock', '/company', '/settings']);
+  assert.deepEqual(menu(worker), ['/', '/today', '/alerts', '/records', '/company', '/settings']);
+  assert.deepEqual(menu(storekeeper), ['/', '/records', '/stock', '/company', '/settings']);
+  assert.deepEqual(menu(accountant), ['/', '/review', '/records', '/ponds', '/crops', '/farms', '/money', '/parties', '/stock', '/company', '/settings']);
   assert.deepEqual(menu(of(...PERMISSIONS)), PAGES.map((p) => p.href));
   assert.equal(mayOpen('/money', worker, farmOn), false);
   assert.equal(mayOpen('/team', accountant, farmOn), false);
@@ -122,7 +126,7 @@ test('each role is offered only its own pages and decisions', () => {
   assert.equal(mayOpen('/parties/1', accountant, farmOn), true);
   assert.equal(mayOpen('/parties/1', worker, farmOn), false);
   const manager = of('farm.view', 'farm.manage', 'crop.manage', 'entry.create', 'entry.correct', 'stock.manage');
-  assert.deepEqual(menu(manager), ['/', '/today', '/review', '/alerts', '/setup', '/stock', '/company', '/settings']);
+  assert.deepEqual(menu(manager), ['/', '/today', '/review', '/alerts', '/records', '/setup', '/stock', '/company', '/settings']);
   // With the farm pack off, its pages and their addresses are gone; the shop side stays.
   const everything = of(...PERMISSIONS);
   assert.deepEqual(menu(everything, ['core']), ['/money', '/parties', '/stock', '/team', '/history', '/company', '/settings']);
@@ -179,4 +183,41 @@ test('a new company is sent only when it is complete, with pond sizes in square 
     businessTypes: ['feed_dealer'],
     language: 'te',
   });
+});
+
+test('a figure opens its own entries: the right kind, pond and farm, newest first', () => {
+  const today = '2026-12-29';
+  const data = new Dataset(demoChanges(today));
+  const all = registerRows(data, 'water');
+  assert.ok(all.length > 0 && all.every((e) => e.record.type === 'water'));
+  const dates = all.map((e) => e.record.localDate);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  const pond = data.ponds[0]!;
+  const mine = registerRows(data, 'water', { pondId: pond.id, read: 'ph' });
+  assert.ok(mine.length > 0 && mine.every((e) => e.pond?.id === pond.id && e.record.data.ph != null));
+  assert.equal(registerRows(data, 'feed', { farmId: 'another farm' }).length, 0);
+  // Entries of a finished crop stay in the register.
+  const harvests = data.activeRecords.filter((r) => r.type === 'harvest');
+  assert.equal(registerRows(data, 'harvest').length, harvests.length);
+
+  const receipt = data.activeRecords.find((r) => r.type === 'receipt')!;
+  const productId = receipt.data.productId as string;
+  const history = productRows(data, productId, receipt.farmId!);
+  assert.ok(history.some((e) => e.record.id === receipt.id) && history.every((e) => e.record.data.productId === productId));
+  assert.equal(productRows(data, productId, 'another farm').length, 0);
+
+  assert.equal(recordsHref('water', { read: 'ph', pond: 'p1' }), '/records?show=water&read=ph&pond=p1');
+});
+
+test('people at work: the last seven days, the latest first, on the chosen farm', () => {
+  const today = '2026-12-29';
+  const demo = demoChanges(today);
+  const crop = new Dataset(demo).crops[0]!;
+  const by = (id: string, createdBy: string, localDate: string) => ({
+    entity: 'record' as const,
+    data: { id, cropId: crop.id, type: 'mortality', localDate, occurredAt: `${localDate}T0${id.slice(-1)}:00:00.000Z`, data: { count: 1 }, status: 'active', createdBy },
+  });
+  const data = new Dataset([...demo, by('x1', 'ramu', today), by('x2', 'ramu', today), by('x3', 'sita', today), by('x4', 'old', '2026-12-22'), by('x5', 'ravi', '2026-12-23')]);
+  assert.deepEqual(peopleAtWork(data, today).map((p) => [p.id, p.today]), [['sita', 1], ['ramu', 2], ['ravi', 0]]);
+  assert.equal(peopleAtWork(data, today, 'another farm').length, 0);
 });

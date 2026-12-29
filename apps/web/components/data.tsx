@@ -44,6 +44,8 @@ interface Loaded {
   /** The packs the company has on. */
   packs: string[];
   userId: string;
+  /** The name this person gave, if any. */
+  name: string | null;
   changes: Change[];
   today: string;
   demo: boolean;
@@ -57,6 +59,7 @@ export interface FarmData {
   company: string;
   role: string;
   userId: string;
+  name: string | null;
   can: Can;
   packs: string[];
   /** Sends one change, then reads the figures again. */
@@ -102,7 +105,7 @@ export function DataProvider({
     const today = localToday();
     if (isDemoChosen()) {
       // The sample shows the owner's view.
-      setLoaded({ company: '', role: 'owner', permissions: [...PERMISSIONS], packs: ['core', 'network', FARM_PACK], userId: '', changes: demoChanges(today), today, demo: true, at: new Date() });
+      setLoaded({ company: '', role: 'owner', permissions: [...PERMISSIONS], packs: ['core', 'network', FARM_PACK], userId: '', name: null, changes: demoChanges(today), today, demo: true, at: new Date() });
       return;
     }
     setBusy(true);
@@ -118,7 +121,7 @@ export function DataProvider({
         return;
       }
       if (!response.ok) throw new Error(String(response.status));
-      const body = (await response.json()) as Pick<Loaded, 'company' | 'role' | 'permissions' | 'packs' | 'userId' | 'changes'>;
+      const body = (await response.json()) as Pick<Loaded, 'company' | 'role' | 'permissions' | 'packs' | 'userId' | 'name' | 'changes'>;
       setLoaded({ ...body, today, demo: false, at: new Date() });
     } catch {
       setError(true);
@@ -174,6 +177,7 @@ export function DataProvider({
     return {
       role: loaded.role,
       userId: loaded.userId,
+      name: loaded.name,
       can,
       packs: loaded.packs,
       send,

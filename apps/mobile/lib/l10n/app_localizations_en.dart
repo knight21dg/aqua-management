@@ -1523,9 +1523,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noNotifications => 'All good. Nothing needs a look now.';
 
   @override
-  String get quickLinks => 'Quick links';
-
-  @override
   String lateTasks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1534,5 +1531,144 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 task is late',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get view => 'View';
+
+  @override
+  String get farmManagement => 'My ponds';
+
+  @override
+  String get farmManagementNote => 'See all ponds and crops';
+
+  @override
+  String get dailyEntryNote => 'Feed, water, deaths';
+
+  @override
+  String get planNote => 'Plan feed and water tests';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get dashboardNote => 'The whole farm in one page';
+
+  @override
+  String get actionCenter => 'Action center';
+
+  @override
+  String get actionCenterNote => 'The things you use most';
+
+  @override
+  String get toDecide => 'Entries to decide';
+
+  @override
+  String get pondStatus => 'Pond status';
+
+  @override
+  String get pondsGood => 'Ponds good';
+
+  @override
+  String get pondsIssue => 'Ponds with a problem';
+
+  @override
+  String get waterQuality => 'Water quality';
+
+  @override
+  String get lastTwoDays => 'Today and yesterday';
+
+  @override
+  String get lowestOxygen => 'Lowest oxygen';
+
+  @override
+  String get waterTemperature => 'Water temperature';
+
+  @override
+  String get tasksDoneToday => 'Tasks done today';
+
+  @override
+  String get farmOverview => 'Farm overview';
+
+  @override
+  String get growthHeading => 'Growth and feed';
+
+  @override
+  String pondsNoReading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ponds have no recent reading',
+      one: '1 pond has no recent reading',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String biomassFrom(int n, int total) {
+    return 'Biomass from $n of $total ponds; the others need a sampling';
+  }
+
+  @override
+  String moneyNote(String owe, String due) {
+    return 'You owe $owe. They owe you $due.';
+  }
+
+  @override
+  String get registers => 'Registers';
+
+  @override
+  String get regWater => 'Water readings';
+
+  @override
+  String get regFeed => 'Feed register';
+
+  @override
+  String get regGrowth => 'Growth register';
+
+  @override
+  String get regDeaths => 'Deaths register';
+
+  @override
+  String get regMedicine => 'Medicine and stock used';
+
+  @override
+  String get regLab => 'Lab reports';
+
+  @override
+  String get regHarvest => 'Harvests';
+
+  @override
+  String get regCosts => 'Expenses';
+
+  @override
+  String lastEntry(String date) {
+    return 'Last entry $date';
+  }
+
+  @override
+  String get allReadings => 'All readings';
+
+  @override
+  String get allPonds => 'All ponds';
+
+  @override
+  String get pastReadings => 'Past water readings';
+
+  @override
+  String get noPondHere => 'No pond is in this list now.';
+
+  @override
+  String get pondsUnread => 'Ponds with no recent reading';
+
+  @override
+  String get noTaskHere => 'No task is in this list.';
+
+  @override
+  String get peopleHeading => 'People at work';
+
+  @override
+  String entriesToday(int n) {
+    return 'Entries today: $n';
   }
 }

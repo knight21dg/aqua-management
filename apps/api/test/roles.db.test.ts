@@ -165,7 +165,9 @@ describe('roles', () => {
     const ops: [string, () => { type: string; data: object }, Set<Role>][] = [
       ['add a farm', () => ({ type: 'farm.create', data: { id: randomUUID(), name: 'F' } }), allowed('owner', 'manager')],
       ['add a pond', () => ({ type: 'pond.create', data: { id: randomUUID(), farmId: ids.north, name: 'p', areaM2: 1 } }), allowed('owner', 'manager')],
-      ['farm limits', () => ({ type: 'settings.save', data: { farmId: ids.north, limits: {} } }), allowed('owner', 'manager')],
+      ['farm limits', () => ({ type: 'settings.save', data: { farmId: ids.north, limits: {} } }), allowed('owner', 'manager', 'technician')],
+      ['reminder time', () => ({ type: 'settings.save', data: { farmId: ids.north, limits: {}, reminderTime: `0${1 + Math.floor(Math.random() * 9)}:3${Math.floor(Math.random() * 10)}` } }), allowed('owner', 'manager')],
+      ['lab report', () => record(ids.crop3, 'lab', { test: 'water', result: 'clear' }), allowed('owner', 'manager', 'supervisor', 'technician')],
       ['recost', () => ({ type: 'crop.recost', data: { cropId: ids.crop1 } }), allowed('owner', 'manager')],
       ['reopen', () => ({ type: 'crop.reopen', data: { cropId: ids.crop1 } }), allowed('owner')],
       ['schedule', plan, allowed('owner', 'manager', 'supervisor')],
