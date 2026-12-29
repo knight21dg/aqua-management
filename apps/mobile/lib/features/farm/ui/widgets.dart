@@ -36,13 +36,13 @@ class SyncStrip extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final sync = ws.sync;
     final waiting = ws.repo.db.pendingCount;
-    const blue = (Aqua.deep, Aqua.tint);
+    const plain = (Aqua.deep, Aqua.line);
     const green = (Aqua.goodInk, Aqua.goodGround);
     const amber = (Aqua.warnInk, Aqua.warnGround);
     const red = (Aqua.badInk, Aqua.badGround);
     final (icon, label, (ink, ground)) = switch (sync?.state.value) {
-      null => (Icons.science_outlined, text.demoMode, blue),
-      SyncState.syncing => (Icons.sync, text.sending, blue),
+      null => (Icons.science_outlined, text.demoMode, plain),
+      SyncState.syncing => (Icons.sync, text.sending, plain),
       SyncState.offline when waiting > 0 => (
         Icons.cloud_off,
         text.savedOnPhoneCount(waiting),

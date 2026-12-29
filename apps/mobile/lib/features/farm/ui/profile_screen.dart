@@ -67,7 +67,8 @@ class ProfileScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(text.profile)),
+      // No line under it: the header below carries on from it.
+      appBar: AppBar(title: Text(text.profile), shape: const Border()),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
