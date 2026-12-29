@@ -106,12 +106,6 @@ abstract class AppLocalizations {
   /// **'AquaFlow'**
   String get appTitle;
 
-  /// No description provided for @myPonds.
-  ///
-  /// In en, this message translates to:
-  /// **'My ponds'**
-  String get myPonds;
-
   /// No description provided for @noPonds.
   ///
   /// In en, this message translates to:
@@ -1132,12 +1126,6 @@ abstract class AppLocalizations {
   /// **'Could not open the farm data on this phone.'**
   String get couldNotOpen;
 
-  /// No description provided for @stockAndDealers.
-  ///
-  /// In en, this message translates to:
-  /// **'Stock and dealers'**
-  String get stockAndDealers;
-
   /// No description provided for @stock.
   ///
   /// In en, this message translates to:
@@ -2044,12 +2032,6 @@ abstract class AppLocalizations {
   /// **'Time has passed and no record is here. The work may still have been done.'**
   String get tasksLateMeaning;
 
-  /// No description provided for @nextTask.
-  ///
-  /// In en, this message translates to:
-  /// **'Next task'**
-  String get nextTask;
-
   /// No description provided for @noNextTask.
   ///
   /// In en, this message translates to:
@@ -2086,28 +2068,10 @@ abstract class AppLocalizations {
   /// **'No task is finished or past its time yet.'**
   String get onTimeNothing;
 
-  /// No description provided for @stillDue.
-  ///
-  /// In en, this message translates to:
-  /// **'Still to come'**
-  String get stillDue;
-
-  /// No description provided for @stillDueMeaning.
-  ///
-  /// In en, this message translates to:
-  /// **'Tasks whose time has not passed yet.'**
-  String get stillDueMeaning;
-
-  /// No description provided for @waterAlertsMeaning.
-  ///
-  /// In en, this message translates to:
-  /// **'Readings outside the farm’s safe range today or yesterday.'**
-  String get waterAlertsMeaning;
-
   /// No description provided for @noTasks.
   ///
   /// In en, this message translates to:
-  /// **'No tasks are scheduled for your ponds. Ask your supervisor, or enter from My ponds.'**
+  /// **'No tasks are scheduled for your ponds. Ask your supervisor, or enter from Ponds.'**
   String get noTasks;
 
   /// No description provided for @noTasksYet.
@@ -2115,12 +2079,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No tasks scheduled yet.'**
   String get noTasksYet;
-
-  /// No description provided for @taskLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {total} done · {late} late'**
-  String taskLine(String done, String total, String late);
 
   /// No description provided for @dueAt.
   ///
@@ -2685,6 +2643,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The earlier entry has a price. Remove it and enter it again with the price.'**
   String get reasonPriceNeeded;
+
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// No description provided for @ponds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ponds'**
+  String get ponds;
+
+  /// No description provided for @tabTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tabTasks;
+
+  /// No description provided for @tabAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get tabAlerts;
+
+  /// No description provided for @tabMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
+
+  /// No description provided for @choosePond.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a pond'**
+  String get choosePond;
+
+  /// No description provided for @summaryTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get summaryTab;
+
+  /// No description provided for @entriesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get entriesTab;
+
+  /// No description provided for @noEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet'**
+  String get noEntries;
+
+  /// No description provided for @noPastCrops.
+  ///
+  /// In en, this message translates to:
+  /// **'No past crops yet'**
+  String get noPastCrops;
+
+  /// No description provided for @weightShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get weightShort;
+
+  /// No description provided for @oxygenShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxygen'**
+  String get oxygenShort;
+
+  /// No description provided for @pondsWithCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Ponds with a crop'**
+  String get pondsWithCrop;
+
+  /// No description provided for @outOfPonds.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of {count} ponds'**
+  String outOfPonds(int count);
+
+  /// No description provided for @fedTodayMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'In all ponds'**
+  String get fedTodayMeaning;
+
+  /// No description provided for @youOweMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'To dealers and others'**
+  String get youOweMeaning;
+
+  /// No description provided for @theyOweMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'From buyers and others'**
+  String get theyOweMeaning;
+
+  /// No description provided for @todayHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayHeading;
+
+  /// No description provided for @moneyHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get moneyHeading;
+
+  /// No description provided for @shrimpHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrimp and feed'**
+  String get shrimpHeading;
+
+  /// No description provided for @farmHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm'**
+  String get farmHeading;
+
+  /// No description provided for @appHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get appHeading;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
 }
 
 class _AppLocalizationsDelegate

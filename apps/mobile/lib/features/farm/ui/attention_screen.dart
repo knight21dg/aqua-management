@@ -6,6 +6,28 @@ import '../data/workspace.dart';
 import 'format.dart';
 import 'widgets.dart';
 
+/// Leads to the entries waiting for a decision. Nothing when there are none.
+class AttentionCard extends StatelessWidget {
+  const AttentionCard({super.key, required this.ws});
+
+  final Workspace ws;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = ws.repo.attentionCount;
+    if (count == 0) return const SizedBox.shrink();
+    return NoticeCard(
+      key: const Key('attention'),
+      icon: Icons.flag,
+      title: AppLocalizations.of(context).attentionCount(count),
+      urgent: true,
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => AttentionScreen(ws: ws))),
+    );
+  }
+}
+
 /// Nothing is dropped silently: entries held for review and changes the server
 /// refused wait here until the owner decides.
 class AttentionScreen extends StatelessWidget {

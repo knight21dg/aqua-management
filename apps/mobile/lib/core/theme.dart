@@ -102,6 +102,29 @@ ThemeData aquaTheme() {
       unselectedLabelColor: Color(0xFFC4DDD2),
       indicatorColor: Aqua.lightLeaf,
     ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      height: 72,
+      indicatorColor: Aqua.goodGround,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected) ? Aqua.green : Aqua.soft,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? _type(12, 16, FontWeight.w700, Aqua.green)
+            : _type(12, 16, FontWeight.w500, Aqua.soft),
+      ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: Aqua.green,
+      foregroundColor: Colors.white,
+      elevation: 2,
+      shape: _shape,
+    ),
     cardTheme: const CardThemeData(
       color: Colors.white,
       surfaceTintColor: Colors.transparent,

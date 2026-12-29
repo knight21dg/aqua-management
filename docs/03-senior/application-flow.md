@@ -132,6 +132,8 @@ New permissions beside the built six: `entry.correct, entry.verify, task.manage,
 | Partner | Investment · Statements | own share only |
 | Dealer | Farmers · Deliveries · Ledger | balances |
 
+Built (29 Dec 2026): Owner and manager Home · Ponds · Tasks · Alerts · More; accountant Home · Ponds · Stock · Parties · More; supervisor Tasks · Ponds · Stock · Alerts · More; worker and technician Tasks · Ponds · Alerts · More; storekeeper Stock · Ponds · Alerts · More. The bar follows permissions, not role names (`tabsFor` in `home_screen.dart`). History, partner and dealer bars are not built. Forms and details open over the bar with a back button.
+
 "More" holds crops, stock, money, harvest, reports, members and settings. Screens a user may not use are not shown, and the server refuses them anyway.
 
 ### Joining

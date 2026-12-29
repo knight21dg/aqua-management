@@ -6,7 +6,6 @@ import '../data/workspace.dart';
 import '../domain/medicine.dart';
 import '../domain/stock.dart';
 import 'format.dart';
-import 'parties_screen.dart';
 import 'stock_forms.dart';
 import 'widgets.dart';
 
@@ -124,54 +123,42 @@ class StockScreen extends StatelessWidget {
             padding: const EdgeInsets.all(Aqua.gutter),
             children: [
               SyncChip(ws: ws),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  if (ws.repo.can('stock.manage') && ws.repo.can('money.edit'))
-                    _action(
-                      'add-purchase',
-                      Icons.add_shopping_cart,
-                      text.addPurchase,
-                      () => showPurchase(context, ws),
-                    ),
-                  if (ws.repo.can('stock.manage') && !ws.repo.can('money.edit'))
-                    _action(
-                      'add-delivery',
-                      Icons.local_shipping_outlined,
-                      text.addDelivery,
-                      () => showDelivery(context, ws),
-                    ),
-                  if (ws.repo.can('stock.manage'))
-                    _action(
-                      'add-product',
-                      Icons.add_box_outlined,
-                      text.addProduct,
-                      () => showAddProduct(context, ws),
-                    ),
-                  if (ws.repo.can('stock.manage'))
+              if (ws.repo.can('stock.manage')) ...[
+                const SizedBox(height: 8),
+                if (ws.repo.can('money.edit'))
+                  FilledButton.icon(
+                    key: const Key('add-purchase'),
+                    onPressed: () => showPurchase(context, ws),
+                    icon: const Icon(Icons.add_shopping_cart),
+                    label: Text(text.addPurchase),
+                  )
+                else
+                  FilledButton.icon(
+                    key: const Key('add-delivery'),
+                    onPressed: () => showDelivery(context, ws),
+                    icon: const Icon(Icons.local_shipping_outlined),
+                    label: Text(text.addDelivery),
+                  ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
                     _action(
                       'count-stock',
                       Icons.fact_check_outlined,
                       text.countStock,
                       () => showCount(context, ws),
                     ),
-                  if (ws.repo.can('money.view'))
                     _action(
-                      'dealers',
-                      Icons.store,
-                      text.dealers,
-                      () => _push(context, DealersScreen(ws: ws)),
+                      'add-product',
+                      Icons.add_box_outlined,
+                      text.addProduct,
+                      () => showAddProduct(context, ws),
                     ),
-                  if (ws.repo.can('money.view'))
-                    _action(
-                      'parties',
-                      Icons.groups,
-                      text.partiesTitle,
-                      () => _push(context, PartiesScreen(ws: ws)),
-                    ),
-                ],
-              ),
+                  ],
+                ),
+              ],
               if (waiting.isNotEmpty) ...[
                 Padding(
                   padding: const EdgeInsets.only(top: 16, bottom: 4),

@@ -12,9 +12,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'AquaFlow';
 
   @override
-  String get myPonds => 'My ponds';
-
-  @override
   String get noPonds => 'No ponds added yet';
 
   @override
@@ -552,9 +549,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotOpen => 'Could not open the farm data on this phone.';
 
   @override
-  String get stockAndDealers => 'Stock and dealers';
-
-  @override
   String get stock => 'Stock';
 
   @override
@@ -1067,9 +1061,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Time has passed and no record is here. The work may still have been done.';
 
   @override
-  String get nextTask => 'Next task';
-
-  @override
   String get noNextTask => 'Nothing more is due today.';
 
   @override
@@ -1090,26 +1081,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onTimeNothing => 'No task is finished or past its time yet.';
 
   @override
-  String get stillDue => 'Still to come';
-
-  @override
-  String get stillDueMeaning => 'Tasks whose time has not passed yet.';
-
-  @override
-  String get waterAlertsMeaning =>
-      'Readings outside the farm’s safe range today or yesterday.';
-
-  @override
   String get noTasks =>
-      'No tasks are scheduled for your ponds. Ask your supervisor, or enter from My ponds.';
+      'No tasks are scheduled for your ponds. Ask your supervisor, or enter from Ponds.';
 
   @override
   String get noTasksYet => 'No tasks scheduled yet.';
-
-  @override
-  String taskLine(String done, String total, String late) {
-    return '$done of $total done · $late late';
-  }
 
   @override
   String dueAt(String time) {
@@ -1421,4 +1397,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reasonPriceNeeded =>
       'The earlier entry has a price. Remove it and enter it again with the price.';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get ponds => 'Ponds';
+
+  @override
+  String get tabTasks => 'Tasks';
+
+  @override
+  String get tabAlerts => 'Alerts';
+
+  @override
+  String get tabMore => 'More';
+
+  @override
+  String get choosePond => 'Choose a pond';
+
+  @override
+  String get summaryTab => 'Summary';
+
+  @override
+  String get entriesTab => 'Entries';
+
+  @override
+  String get noEntries => 'No entries yet';
+
+  @override
+  String get noPastCrops => 'No past crops yet';
+
+  @override
+  String get weightShort => 'Weight';
+
+  @override
+  String get oxygenShort => 'Oxygen';
+
+  @override
+  String get pondsWithCrop => 'Ponds with a crop';
+
+  @override
+  String outOfPonds(int count) {
+    return 'Out of $count ponds';
+  }
+
+  @override
+  String get fedTodayMeaning => 'In all ponds';
+
+  @override
+  String get youOweMeaning => 'To dealers and others';
+
+  @override
+  String get theyOweMeaning => 'From buyers and others';
+
+  @override
+  String get todayHeading => 'Today';
+
+  @override
+  String get moneyHeading => 'Money';
+
+  @override
+  String get shrimpHeading => 'Shrimp and feed';
+
+  @override
+  String get farmHeading => 'Farm';
+
+  @override
+  String get appHeading => 'App';
+
+  @override
+  String get language => 'Language';
 }

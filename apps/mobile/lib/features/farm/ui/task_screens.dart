@@ -98,125 +98,6 @@ Future<String?> _askReason(BuildContext context, String title) {
   );
 }
 
-/// A figure with its name and, underneath, what it counts.
-class MetricCard extends StatelessWidget {
-  const MetricCard({
-    super.key,
-    required this.value,
-    required this.label,
-    required this.meaning,
-    this.alert = false,
-  });
-
-  final String value;
-  final String label;
-  final String meaning;
-
-  /// Draws attention when the figure needs action.
-  final bool alert;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final strong = alert ? Aqua.badInk : Aqua.deep;
-    final quiet = alert ? Aqua.badInk : Aqua.soft;
-    return Card(
-      margin: EdgeInsets.zero,
-      color: alert ? Aqua.badGround : null,
-      shape: alert ? _alertShape : null,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: theme.textTheme.titleSmall?.copyWith(color: quiet),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                color: strong,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              meaning,
-              style: theme.textTheme.bodySmall?.copyWith(color: quiet),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-const _alertShape = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(Aqua.radius)),
-  side: BorderSide(color: Aqua.badEdge),
-);
-
-/// Lines that belong together share one card, parted by thin rules.
-class LineGroup extends StatelessWidget {
-  const LineGroup(this.lines, {super.key});
-
-  final List<Widget> lines;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
-    child: Column(
-      children: [
-        for (var i = 0; i < lines.length; i++) ...[
-          if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
-          lines[i],
-        ],
-      ],
-    ),
-  );
-}
-
-/// Two cards a row, each as tall as its words need.
-class MetricGrid extends StatelessWidget {
-  const MetricGrid(this.cards, {super.key});
-
-  final List<Widget> cards;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (var i = 0; i < cards.length; i += 2)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: cards[i]),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: i + 1 < cards.length
-                      ? cards[i + 1]
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          ),
-        ),
-    ],
-  );
-}
-
-Widget _heading(BuildContext context, String label) => Padding(
-  padding: const EdgeInsets.only(top: 20, bottom: 8),
-  child: Text(
-    label,
-    style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Aqua.soft),
-  ),
-);
-
 /// A pond worker's first screen: what to do today, late work first, with large
 /// buttons.
 class WorkerBody extends StatelessWidget {
@@ -234,7 +115,6 @@ class WorkerBody extends StatelessWidget {
       ...tasks.where((t) => t.state == TaskState.late),
       ...tasks.where((t) => t.state == TaskState.due),
     ];
-    final next = tasks.where((t) => t.state == TaskState.due).firstOrNull;
     const big = Size.fromHeight(56);
 
     return Column(
@@ -252,18 +132,16 @@ class WorkerBody extends StatelessWidget {
             meaning: text.tasksLateMeaning,
             alert: counts.late > 0,
           ),
-          MetricCard(
-            value: next?.time ?? '—',
-            label: text.nextTask,
-            meaning: next == null ? text.noNextTask : _title(text, next),
-          ),
         ]),
-        if (tasks.isEmpty) Text(text.noTasks),
+        if (tasks.isEmpty)
+          Text(text.noTasks)
+        else if (open.isEmpty)
+          Text(text.noNextTask),
         for (final t in open)
           Card(
             key: Key('task-${t.type}-${t.slot}-${t.pond['name']}'),
             margin: const EdgeInsets.only(bottom: 8),
-            shape: t.state == TaskState.late ? _alertShape : null,
+            shape: t.state == TaskState.late ? alertShape : null,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -313,7 +191,7 @@ class WorkerBody extends StatelessWidget {
             ),
           ),
         if (counts.done > 0) ...[
-          _heading(context, text.doneToday),
+          Heading(text.doneToday),
           LineGroup([
             for (final t in tasks.where((t) => t.isDone))
               ListTile(
@@ -374,26 +252,17 @@ class TeamBody extends StatelessWidget {
             label: text.onTime,
             meaning: onTime == null ? text.onTimeNothing : text.onTimeMeaning,
           ),
-          MetricCard(
-            value: '${counts.due}',
-            label: text.stillDue,
-            meaning: text.stillDueMeaning,
-          ),
-          MetricCard(
-            value: '${alerts.length}',
-            label: text.waterAlerts,
-            meaning: text.waterAlertsMeaning,
-            alert: alerts.isNotEmpty,
-          ),
         ]),
         if (alerts.isNotEmpty)
-          OutlinedButton(
+          NoticeCard(
             key: const Key('team-alerts'),
-            onPressed: () => _push(context, AlertsScreen(ws: ws)),
-            child: Text(text.alertCount(alerts.length)),
+            icon: Icons.notification_important,
+            title: text.alertCount(alerts.length),
+            urgent: true,
+            onTap: () => _push(context, AlertsScreen(ws: ws)),
           ),
         if (tasks.isEmpty) Text(text.noTasksYet),
-        if (late.isNotEmpty) _heading(context, text.lateHeading),
+        if (late.isNotEmpty) Heading(text.lateHeading),
         for (final t in late)
           Card(
             child: ListTile(
@@ -413,7 +282,7 @@ class TeamBody extends StatelessWidget {
               ),
             ),
           ),
-        if (waiting.isNotEmpty) _heading(context, text.toCheck),
+        if (waiting.isNotEmpty) Heading(text.toCheck),
         for (final t in waiting)
           Card(
             child: Padding(
@@ -464,7 +333,7 @@ class TeamBody extends StatelessWidget {
             ),
           ),
         if (tasks.isNotEmpty) ...[
-          _heading(context, text.allToday),
+          Heading(text.allToday),
           LineGroup([
             for (final t in tasks)
               ListTile(
@@ -489,26 +358,4 @@ class TeamBody extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The team view on its own page, for owners and managers.
-class TeamScreen extends StatelessWidget {
-  const TeamScreen({super.key, required this.ws});
-
-  final Workspace ws;
-
-  @override
-  Widget build(BuildContext context) => WorkspaceListener(
-    ws: ws,
-    builder: (context) => Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).teamToday)),
-      body: ListView(
-        padding: const EdgeInsets.all(Aqua.gutter),
-        children: [
-          SyncChip(ws: ws),
-          TeamBody(ws: ws),
-        ],
-      ),
-    ),
-  );
 }

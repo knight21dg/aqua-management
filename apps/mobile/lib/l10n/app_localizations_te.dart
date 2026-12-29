@@ -12,9 +12,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get appTitle => 'AquaFlow';
 
   @override
-  String get myPonds => 'నా చెరువులు';
-
-  @override
   String get noPonds => 'ఇంకా చెరువులు జోడించలేదు';
 
   @override
@@ -551,9 +548,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get couldNotOpen => 'ఈ ఫోన్‌లోని ఫారం వివరాలు తెరవలేకపోయాము.';
 
   @override
-  String get stockAndDealers => 'స్టాక్ మరియు డీలర్లు';
-
-  @override
   String get stock => 'స్టాక్';
 
   @override
@@ -1058,9 +1052,6 @@ class AppLocalizationsTe extends AppLocalizations {
       'సమయం దాటింది, నమోదు రాలేదు. పని జరిగి ఉండవచ్చు.';
 
   @override
-  String get nextTask => 'తర్వాతి పని';
-
-  @override
   String get noNextTask => 'ఈరోజు ఇక పనులు లేవు.';
 
   @override
@@ -1081,26 +1072,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get onTimeNothing => 'ఇంకా ఏ పని పూర్తి కాలేదు, సమయం దాటలేదు.';
 
   @override
-  String get stillDue => 'ఇంకా రావాల్సినవి';
-
-  @override
-  String get stillDueMeaning => 'సమయం ఇంకా దాటని పనులు.';
-
-  @override
-  String get waterAlertsMeaning =>
-      'నిన్న, ఈరోజు సురక్షిత పరిధి దాటిన రీడింగ్‌లు.';
-
-  @override
   String get noTasks =>
       'మీ చెరువులకు పనులు షెడ్యూల్ చేయలేదు. సూపర్‌వైజర్‌ను అడగండి, లేదా నా చెరువుల నుండి నమోదు చేయండి.';
 
   @override
   String get noTasksYet => 'ఇంకా పనులు షెడ్యూల్ చేయలేదు.';
-
-  @override
-  String taskLine(String done, String total, String late) {
-    return '$total లో $done పూర్తి · $late ఆలస్యం';
-  }
 
   @override
   String dueAt(String time) {
@@ -1410,4 +1386,75 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get reasonPriceNeeded =>
       'ముందు నమోదుకు ధర ఉంది. దాన్ని తీసివేసి, ధరతో మళ్లీ నమోదు చేయండి.';
+
+  @override
+  String get tabHome => 'హోమ్';
+
+  @override
+  String get ponds => 'చెరువులు';
+
+  @override
+  String get tabTasks => 'పనులు';
+
+  @override
+  String get tabAlerts => 'హెచ్చరికలు';
+
+  @override
+  String get tabMore => 'మరిన్ని';
+
+  @override
+  String get choosePond => 'చెరువును ఎంచుకోండి';
+
+  @override
+  String get summaryTab => 'సారాంశం';
+
+  @override
+  String get entriesTab => 'నమోదులు';
+
+  @override
+  String get noEntries => 'ఇంకా నమోదులు లేవు';
+
+  @override
+  String get noPastCrops => 'ఇంకా గత పంటలు లేవు';
+
+  @override
+  String get weightShort => 'బరువు';
+
+  @override
+  String get oxygenShort => 'ఆక్సిజన్';
+
+  @override
+  String get pondsWithCrop => 'పంట ఉన్న చెరువులు';
+
+  @override
+  String outOfPonds(int count) {
+    return 'మొత్తం $count చెరువుల్లో';
+  }
+
+  @override
+  String get fedTodayMeaning => 'అన్ని చెరువుల్లో';
+
+  @override
+  String get youOweMeaning => 'డీలర్లకు, ఇతరులకు';
+
+  @override
+  String get theyOweMeaning => 'కొనుగోలుదారులు, ఇతరుల నుండి';
+
+  @override
+  String get todayHeading => 'ఈ రోజు';
+
+  @override
+  String get moneyHeading => 'డబ్బు';
+
+  @override
+  String get shrimpHeading => 'రొయ్యలు, మేత';
+
+  @override
+  String get farmHeading => 'ఫారం';
+
+  @override
+  String get appHeading => 'యాప్';
+
+  @override
+  String get language => 'భాష';
 }

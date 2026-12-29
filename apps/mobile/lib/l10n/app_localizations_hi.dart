@@ -12,9 +12,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appTitle => 'AquaFlow';
 
   @override
-  String get myPonds => 'मेरे तालाब';
-
-  @override
   String get noPonds => 'अभी कोई तालाब नहीं जोड़ा गया';
 
   @override
@@ -550,9 +547,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get couldNotOpen => 'इस फ़ोन का फार्म डेटा नहीं खुल सका।';
 
   @override
-  String get stockAndDealers => 'स्टॉक और डीलर';
-
-  @override
   String get stock => 'स्टॉक';
 
   @override
@@ -1057,9 +1051,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'समय निकल गया और रिकॉर्ड नहीं आया। काम हुआ भी हो सकता है।';
 
   @override
-  String get nextTask => 'अगला काम';
-
-  @override
   String get noNextTask => 'आज और कोई काम बाकी नहीं।';
 
   @override
@@ -1080,25 +1071,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onTimeNothing => 'अभी कोई काम पूरा या समय पार नहीं हुआ।';
 
   @override
-  String get stillDue => 'आगे के काम';
-
-  @override
-  String get stillDueMeaning => 'जिन कामों का समय अभी बाकी है।';
-
-  @override
-  String get waterAlertsMeaning => 'आज या कल सुरक्षित सीमा से बाहर की रीडिंग।';
-
-  @override
   String get noTasks =>
-      'आपके तालाबों के लिए काम तय नहीं हैं। सुपरवाइज़र से पूछें या मेरे तालाब से दर्ज करें।';
+      'आपके तालाबों के लिए काम तय नहीं हैं। सुपरवाइज़र से पूछें या तालाब से दर्ज करें।';
 
   @override
   String get noTasksYet => 'अभी कोई काम तय नहीं।';
-
-  @override
-  String taskLine(String done, String total, String late) {
-    return '$total में से $done पूरे · $late देर';
-  }
 
   @override
   String dueAt(String time) {
@@ -1406,4 +1383,75 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get reasonPriceNeeded =>
       'पहले वाली एंट्री पर कीमत है। उसे हटाकर कीमत के साथ फिर से दर्ज करें।';
+
+  @override
+  String get tabHome => 'होम';
+
+  @override
+  String get ponds => 'तालाब';
+
+  @override
+  String get tabTasks => 'काम';
+
+  @override
+  String get tabAlerts => 'चेतावनी';
+
+  @override
+  String get tabMore => 'और';
+
+  @override
+  String get choosePond => 'तालाब चुनें';
+
+  @override
+  String get summaryTab => 'सारांश';
+
+  @override
+  String get entriesTab => 'प्रविष्टियाँ';
+
+  @override
+  String get noEntries => 'अभी कोई प्रविष्टि नहीं';
+
+  @override
+  String get noPastCrops => 'अभी कोई पिछली फसल नहीं';
+
+  @override
+  String get weightShort => 'वज़न';
+
+  @override
+  String get oxygenShort => 'ऑक्सीजन';
+
+  @override
+  String get pondsWithCrop => 'फसल वाले तालाब';
+
+  @override
+  String outOfPonds(int count) {
+    return 'कुल $count तालाबों में से';
+  }
+
+  @override
+  String get fedTodayMeaning => 'सभी तालाबों में';
+
+  @override
+  String get youOweMeaning => 'डीलर और दूसरों को';
+
+  @override
+  String get theyOweMeaning => 'खरीदार और दूसरों से';
+
+  @override
+  String get todayHeading => 'आज';
+
+  @override
+  String get moneyHeading => 'पैसा';
+
+  @override
+  String get shrimpHeading => 'झींगा और चारा';
+
+  @override
+  String get farmHeading => 'फार्म';
+
+  @override
+  String get appHeading => 'ऐप';
+
+  @override
+  String get language => 'भाषा';
 }

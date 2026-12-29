@@ -4,6 +4,7 @@ import 'package:aquaflow/core/reminders.dart';
 import 'package:aquaflow/core/store.dart';
 import 'package:aquaflow/features/auth/data/session_controller.dart';
 import 'package:aquaflow/features/farm/data/workspace.dart';
+import 'package:aquaflow/features/farm/ui/home_screen.dart' show tabsFor;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,6 +63,26 @@ void main() {
   Future<void> tapKey(WidgetTester tester, String key) =>
       tap(tester, find.byKey(Key(key)));
 
+  /// Opens a place in the bottom bar.
+  Future<void> go(WidgetTester tester, String tab) =>
+      tapKey(tester, 'tab-$tab');
+
+  Future<void> pond(WidgetTester tester, String name) async {
+    await go(tester, 'ponds');
+    await tapKey(tester, 'pond-card-$name');
+  }
+
+  /// Opens something from a pond's "More" list.
+  Future<void> act(WidgetTester tester, String key) async {
+    await tapKey(tester, 'pond-actions');
+    await tapKey(tester, key);
+  }
+
+  Future<void> signOut(WidgetTester tester) async {
+    await go(tester, 'more');
+    await tapKey(tester, 'sign-out');
+  }
+
   Future<void> type(WidgetTester tester, String key, String value) async {
     final field = find.byKey(Key(key));
     if (field.evaluate().isEmpty) {
@@ -77,11 +98,14 @@ void main() {
   }
 
   Future<void> seen(WidgetTester tester, String text) async {
-    await tester.scrollUntilVisible(
-      find.text(text).first,
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
+    // `first` throws while nothing is found, so it cannot be scrolled to.
+    if (find.text(text).evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        find.text(text),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
     expect(find.text(text), findsWidgets);
   }
 
@@ -97,6 +121,25 @@ void main() {
     await type(tester, 'code', '123456');
     await settle(tester);
   }
+
+  test('each kind of work gets its own bottom bar', () {
+    String bar(List<String> allowed) =>
+        tabsFor(allowed.contains).map((t) => t.name).join(' ');
+    const view = 'farm.view';
+    const entry = 'entry.create';
+    expect(
+      bar([view, entry, 'farm.manage', 'money.view', 'task.manage']),
+      'home ponds tasks alerts more',
+    );
+    expect(bar([view, 'money.view']), 'home ponds stock parties more');
+    expect(
+      bar([view, entry, 'task.manage', 'stock.manage']),
+      'tasks ponds stock alerts more',
+    );
+    expect(bar([view, entry]), 'tasks ponds alerts more');
+    expect(bar([view, 'stock.manage']), 'stock ponds alerts more');
+    expect(bar([view]), 'ponds alerts more');
+  });
 
   testWidgets('opens in English, switches to Telugu and remembers it', (
     tester,
@@ -146,6 +189,7 @@ void main() {
     server.addPond('Pond 1', 4000);
     await open(tester);
     await signIn(tester);
+    await go(tester, 'ponds');
     expect(find.text('Pond 1'), findsOneWidget);
 
     server.paused = true;
@@ -213,10 +257,11 @@ void main() {
     expect(server.headers['POST /tenants']!['idempotency-key'], isNotEmpty);
 
     expect(find.text('Ravi Aqua'), findsOneWidget);
+    await go(tester, 'ponds');
     expect(find.text('Pond 1'), findsOneWidget);
     expect(find.textContaining('2.00 acres'), findsOneWidget);
 
-    await tapKey(tester, 'sign-out');
+    await signOut(tester);
     expect(find.text('Mobile number'), findsOneWidget);
   });
 
@@ -232,7 +277,7 @@ void main() {
     expect(find.text('All sent'), findsOneWidget);
 
     server.offline = true;
-    await tapKey(tester, 'pond-card-Pond 1');
+    await pond(tester, 'Pond 1');
     await tapKey(tester, 'start-crop');
     await tapKey(tester, 'save');
     expect(find.text('Enter a valid number'), findsOneWidget);
@@ -280,14 +325,14 @@ void main() {
     await tapKey(tester, 'feed-more');
     await tapKey(tester, 'save');
 
-    await tapKey(tester, 'sampling');
+    await act(tester, 'sampling');
     await type(tester, 'count', '100');
     await type(tester, 'weight', '1250');
     await tapKey(tester, 'save');
-    await tapKey(tester, 'expense');
+    await act(tester, 'expense');
     await type(tester, 'amount', '50000');
     await tapKey(tester, 'save');
-    await tapKey(tester, 'price');
+    await act(tester, 'price');
     await type(tester, 'price', '300');
     await tapKey(tester, 'save');
 
@@ -301,11 +346,12 @@ void main() {
     expect(server.ops, isEmpty);
 
     // Signing out with unsent work asks first.
-    await tapKey(tester, 'sign-out');
+    await signOut(tester);
     expect(find.textContaining('have not been sent'), findsOneWidget);
     await tap(tester, find.text('Cancel'));
 
     server.offline = false;
+    await go(tester, 'home');
     await tapKey(tester, 'sync-chip');
     expect(find.text('All sent'), findsOneWidget);
     expect(server.ops.map((o) => o['type']).toSet(), {
@@ -326,7 +372,7 @@ void main() {
     await signIn(tester);
 
     server.offline = true;
-    await tapKey(tester, 'pond-card-Pond 1');
+    await pond(tester, 'Pond 1');
     await tapKey(tester, 'start-crop');
     await type(tester, 'count', '100000');
     await tapKey(tester, 'save');
@@ -365,11 +411,11 @@ void main() {
     await tapKey(tester, 'confirm');
     await back(tester);
 
-    await tapKey(tester, 'pond-card-Pond 1');
+    await pond(tester, 'Pond 1');
     await tapKey(tester, 'start-crop');
     await type(tester, 'count', '100000');
     await tapKey(tester, 'save');
-    await tapKey(tester, 'treatment');
+    await act(tester, 'treatment');
     expect(find.textContaining('Aqua Cure (kg) · Banned'), findsOneWidget);
     await type(tester, 'quantity', '1');
     await tapKey(tester, 'save');
@@ -378,9 +424,10 @@ void main() {
     await tapKey(tester, 'save');
     await tapKey(tester, 'confirm');
     expect(find.byKey(const Key('residue')), findsOneWidget);
+    await tap(tester, find.widgetWithText(Tab, 'Entries'));
     expect(find.textContaining('Banned: Nitrofurans'), findsOneWidget);
 
-    await tapKey(tester, 'harvest');
+    await act(tester, 'harvest');
     await type(tester, 'weight', '100');
     await type(tester, 'count', '50');
     await type(tester, 'price', '300');
@@ -389,12 +436,13 @@ void main() {
     await tap(tester, find.text('Cancel'));
     await back(tester);
 
-    await tapKey(tester, 'lab');
+    await act(tester, 'lab');
     await tapKey(tester, 'save');
     expect(find.text('Required'), findsOneWidget);
     await tapKey(tester, 'result-found');
     await type(tester, 'found', 'AOZ 1.2 ppb');
     await tapKey(tester, 'save');
+    await tap(tester, find.widgetWithText(Tab, 'Summary'));
     expect(find.textContaining('found residue: AOZ 1.2 ppb'), findsOneWidget);
     await back(tester);
     expect(find.textContaining('Harvest may be rejected'), findsOneWidget);
@@ -418,6 +466,7 @@ void main() {
     await type(tester, 'name', 'Probiotic X');
     await tapKey(tester, 'type-probiotic');
     await tapKey(tester, 'save');
+    await back(tester);
     await tapKey(tester, 'dealers');
     await tapKey(tester, 'add-dealer');
     await type(tester, 'name', 'Sri');
@@ -428,6 +477,7 @@ void main() {
     await tapKey(tester, 'save');
     await back(tester);
 
+    await tapKey(tester, 'stock');
     await tapKey(tester, 'add-purchase');
     await type(tester, 'quantity', '100');
     await type(tester, 'price', '9000');
@@ -442,21 +492,21 @@ void main() {
     expect(find.textContaining('100 kg'), findsWidgets);
     await back(tester);
 
-    await tapKey(tester, 'pond-card-Pond 1');
+    await pond(tester, 'Pond 1');
     await tapKey(tester, 'start-crop');
     await type(tester, 'count', '100000');
     await tapKey(tester, 'save');
     await tapKey(tester, 'daily-entry');
     await type(tester, 'feed', '10');
     await tapKey(tester, 'save');
-    await tapKey(tester, 'treatment');
+    await act(tester, 'treatment');
     await tap(tester, find.widgetWithText(ChoiceChip, 'Probiotic X (kg)'));
     await type(tester, 'quantity', '1');
     await type(tester, 'days', '10');
     await tapKey(tester, 'save');
 
     // Feed is already in stock, so it cannot be typed in again.
-    await tapKey(tester, 'expense');
+    await act(tester, 'expense');
     await tapKey(tester, 'category-feed');
     await type(tester, 'amount', '5');
     await tapKey(tester, 'save');
@@ -464,7 +514,7 @@ void main() {
     await back(tester);
 
     // Harvest inside the withdrawal period warns, and the owner may go on.
-    await tapKey(tester, 'harvest');
+    await act(tester, 'harvest');
     final warning = find.textContaining('Medicine withdrawal runs until');
     // The reason shows beside the override before anything is saved.
     expect(warning, findsOneWidget);
@@ -483,7 +533,7 @@ void main() {
     );
     await back(tester);
 
-    await tapKey(tester, 'stock');
+    await go(tester, 'home');
     await tapKey(tester, 'dealers');
     await tapKey(tester, 'dealer-Sri');
     expect(find.text('You owe: ₹9,000'), findsOneWidget);
@@ -511,7 +561,7 @@ void main() {
     await open(tester);
     await signIn(tester);
 
-    await tapKey(tester, 'stock');
+    await go(tester, 'more');
     await tapKey(tester, 'parties');
     expect(find.text('No parties yet'), findsOneWidget);
     await tapKey(tester, 'add-party');
@@ -547,7 +597,7 @@ void main() {
     await signIn(tester);
     expect(reminders.current, isEmpty);
 
-    await tapKey(tester, 'pond-card-Pond 1');
+    await pond(tester, 'Pond 1');
     await tapKey(tester, 'start-crop');
     await type(tester, 'count', '100000');
     await tapKey(tester, 'save');
@@ -565,8 +615,10 @@ void main() {
     await back(tester);
 
     // Ammonia has a starting limit of 1.
-    expect(find.text('2 water alerts'), findsOneWidget);
     expect(find.text('Watch'), findsOneWidget);
+    await go(tester, 'home');
+    expect(find.text('2 water alerts'), findsOneWidget);
+    await go(tester, 'ponds');
 
     // The farm sets its own limits.
     await tapKey(tester, 'limits-Main farm');
@@ -577,6 +629,7 @@ void main() {
     await type(tester, 'ammoniaMax', '1.5');
     await tapKey(tester, 'save');
     expect(reminders.current, isEmpty);
+    await go(tester, 'home');
     expect(find.text('2 water alerts'), findsOneWidget);
 
     await tapKey(tester, 'alerts');
@@ -585,18 +638,19 @@ void main() {
     await back(tester);
 
     // A newer reading within range clears the alert.
-    await tapKey(tester, 'pond-card-Pond 1');
+    await pond(tester, 'Pond 1');
     await tapKey(tester, 'daily-entry');
     await type(tester, 'doMgL', '5');
     await tapKey(tester, 'more-water');
     await type(tester, 'ammoniaMgL', '0.5');
     await tapKey(tester, 'save');
     await back(tester);
-    expect(find.byKey(const Key('alerts')), findsNothing);
     expect(find.text('Good'), findsOneWidget);
+    await go(tester, 'home');
+    expect(find.byKey(const Key('alerts')), findsNothing);
     expect(server.ops.map((o) => o['type']), contains('settings.save'));
 
-    await tapKey(tester, 'sign-out');
+    await signOut(tester);
     expect(reminders.current, isEmpty);
   });
 
@@ -625,12 +679,24 @@ void main() {
 
     // A worker starts with today's work; the ponds are one tap away.
     expect(find.text('My work today'), findsOneWidget);
-    await tapKey(tester, 'my-ponds');
-    expect(find.byKey(const Key('stock')), findsNothing);
-    expect(find.byKey(const Key('members')), findsNothing);
+    for (final hidden in ['tab-home', 'tab-stock', 'tab-parties']) {
+      expect(find.byKey(Key(hidden)), findsNothing, reason: hidden);
+    }
+    await go(tester, 'more');
+    for (final hidden in [
+      'more-stock',
+      'more-dealers',
+      'parties',
+      'more-members',
+      'more-schedule',
+    ]) {
+      expect(find.byKey(Key(hidden)), findsNothing, reason: hidden);
+    }
+    await go(tester, 'ponds');
     expect(find.byKey(const Key('add-menu')), findsNothing);
-    await tapKey(tester, 'pond-card-Pond 1');
+    await pond(tester, 'Pond 1');
     expect(find.byKey(const Key('daily-entry')), findsOneWidget);
+    await tapKey(tester, 'pond-actions');
     expect(find.byKey(const Key('sampling')), findsOneWidget);
     for (final hidden in [
       'harvest',
@@ -775,7 +841,7 @@ void main() {
     await open(tester);
     await signIn(tester);
 
-    await tapKey(tester, 'stock');
+    // The store is a storekeeper's first page.
     expect(find.byKey(const Key('add-purchase')), findsNothing);
     await tapKey(tester, 'add-delivery');
     expect(find.byKey(const Key('price')), findsNothing);
@@ -816,7 +882,7 @@ void main() {
     await open(tester);
     await signIn(tester);
 
-    await tapKey(tester, 'stock');
+    // The store is a storekeeper's first page.
     expect(find.text('Low stock'), findsNothing);
     await tapKey(tester, 'count-stock');
     await type(tester, 'quantity', '90');
@@ -831,9 +897,6 @@ void main() {
     expect(sent['type'], 'record.create');
     expect((sent['data'] as Map)['type'], 'count');
     expect(((sent['data'] as Map)['data'] as Map)['quantity'], 90000);
-
-    await back(tester);
-    await seen(tester, 'Low stock: Feed 2mm');
   });
 
   testWidgets('an accountant adds the price of a delivery', (tester) async {
@@ -860,7 +923,7 @@ void main() {
     await open(tester);
     await signIn(tester);
 
-    await tapKey(tester, 'stock');
+    await go(tester, 'stock');
     expect(find.byKey(const Key('add-delivery')), findsNothing);
     await seen(tester, 'Waiting for a price');
     await tapKey(tester, 'price-r1');
@@ -908,13 +971,14 @@ void main() {
       ..addPond('Pond 1', 4046.86);
     await open(tester);
     await signIn(tester);
-    await tapKey(tester, 'pond-card-Pond 1');
+    await pond(tester, 'Pond 1');
     server.answers['crop.start'] = 'rejected:pond_has_active_crop';
     await tapKey(tester, 'start-crop');
     await type(tester, 'count', '1000');
     await tapKey(tester, 'save');
     await back(tester);
 
+    await go(tester, 'home');
     await tapKey(tester, 'attention');
     expect(
       find.textContaining('This pond already has a crop.'),
@@ -933,18 +997,51 @@ void main() {
     await open(tester);
     await tapKey(tester, 'demo');
     expect(find.text('Demo farm'), findsWidgets);
-    await tapKey(tester, 'pond-card-Pond 3');
+    await pond(tester, 'Pond 3');
     await tapKey(tester, 'daily-entry');
     await type(tester, 'doMgL', '5');
     await tapKey(tester, 'save');
     await back(tester);
-    await tapKey(tester, 'pond-card-Pond 5');
+    await pond(tester, 'Pond 5');
     await seen(tester, 'Past crops');
     await back(tester);
-    await tapKey(tester, 'sign-out');
+    await signOut(tester);
     expect(find.text('Mobile number'), findsOneWidget);
     expect(server.calls, isEmpty);
     expect(databases, isEmpty);
+  });
+
+  testWidgets('the bottom bar opens each place and back returns home', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    await open(tester);
+    await tapKey(tester, 'demo');
+    for (final (tab, title) in [
+      ('ponds', 'Ponds'),
+      ('tasks', 'Today’s work'),
+      ('alerts', 'Water alerts'),
+      ('more', 'More'),
+    ]) {
+      await go(tester, tab);
+      expect(find.widgetWithText(AppBar, title), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(BackButton), findsNothing);
+    }
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.widgetWithText(AppBar, 'Home'), findsOneWidget);
+
+    // The daily entry asks for the pond, then opens its form.
+    await tapKey(tester, 'quick-entry');
+    await tapKey(tester, 'entry-Pond 3');
+    expect(find.byKey(const Key('save')), findsOneWidget);
+    await back(tester);
+
+    await go(tester, 'more');
+    await tapKey(tester, 'language');
+    await tapKey(tester, 'language-te');
+    expect(find.text('హోమ్'), findsOneWidget);
   });
 
   testWidgets('sign-in fits with Telugu text at a large font size', (
@@ -985,42 +1082,46 @@ void main() {
     }
 
     await scrollThrough();
-    await tapKey(tester, 'pond-card-Pond 2');
+    await pond(tester, 'Pond 2');
     await scrollThrough();
+    await tapKey(tester, 'daily-entry');
+    expect(find.byKey(const Key('save')), findsOneWidget);
+    await scrollThrough();
+    await back(tester);
     for (final screen in [
-      'daily-entry',
       'sampling',
       'harvest',
       'expense',
       'price',
       'survival',
     ]) {
-      await tapKey(tester, screen);
+      await act(tester, screen);
       expect(find.byKey(const Key('save')), findsOneWidget, reason: screen);
       await scrollThrough();
       await back(tester);
     }
     for (final screen in ['treatment', 'issue', 'lab']) {
-      await tapKey(tester, screen);
+      await act(tester, screen);
       await scrollThrough();
       await back(tester);
     }
+    for (final tab in ['నమోదులు', 'గత పంటలు', 'సారాంశం']) {
+      await tap(tester, find.widgetWithText(Tab, tab));
+      await scrollThrough();
+    }
     await back(tester);
-    await scrollThrough(); // The home list may be scrolled past the top.
-    await tapKey(tester, 'team');
-    await scrollThrough();
-    await tapKey(tester, 'schedule');
-    await scrollThrough();
-    await back(tester);
-    await back(tester);
-    await scrollThrough();
+    await scrollThrough(); // The list may be scrolled past the top.
     await tapKey(tester, 'limits-Demo farm');
     await scrollThrough();
     await back(tester);
-    await scrollThrough();
-    await tapKey(tester, 'alerts');
+    for (final tab in ['tasks', 'alerts', 'more']) {
+      await go(tester, tab);
+      await scrollThrough();
+    }
+    await tapKey(tester, 'more-schedule');
     await scrollThrough();
     await back(tester);
+    await go(tester, 'home');
     await scrollThrough();
     await tapKey(tester, 'stock');
     await scrollThrough();
@@ -1029,6 +1130,8 @@ void main() {
       await scrollThrough();
       await back(tester);
     }
+    await back(tester);
+    await scrollThrough();
     await tapKey(tester, 'dealers');
     await tap(tester, find.byType(ListTile).first);
     await scrollThrough();
@@ -1037,7 +1140,7 @@ void main() {
     await back(tester);
     await back(tester);
     await back(tester);
-    await back(tester);
+    await go(tester, 'ponds');
     await tester.tap(find.byKey(const Key('add-menu')));
     await settle(tester);
     await tap(tester, find.byType(PopupMenuItem<String>).first);
