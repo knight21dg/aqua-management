@@ -9,6 +9,7 @@ export * from './ledger';
 export * from './compare';
 export * from './overview';
 export * from './report';
+export * from './month';
 export * from './statement';
 export * from './tasks';
 export * from './csv';

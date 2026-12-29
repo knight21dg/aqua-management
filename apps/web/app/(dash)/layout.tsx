@@ -24,10 +24,16 @@ function useMenu(): [Key, [string, Key][]][] {
   return [...groups];
 }
 
-/** Colours, printing and signing out: needed now and then, so folded away. */
+const Line = ({ path }: { path: string }) => (
+  <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden="true">
+    <path d={path} />
+  </svg>
+);
+
+/** Help, language, colours, printing and signing out: needed now and then, so folded away. */
 function Account() {
   const { t } = useView();
-  const { demo, role } = useFarmData();
+  const { demo, role, loadedAt } = useFarmData();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -66,7 +72,20 @@ function Account() {
       {open && (
         <div id="account" className="panel">
           <p className="note">{t('yourRole', { role: roleName(t, role) })}</p>
-          <Link href="/settings">{t('navSettings')}</Link>
+          <p className="note">{t('loadedAt', { time: clock(loadedAt) })}</p>
+          <Link className="line" href="/help">
+            <Line path="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14" />
+            {t('resources')}
+          </Link>
+          <Link className="line" href="/help#issue" onClick={() => setOpen(false)}>
+            <Line path="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v5H4zM17 14h3v5h-3zM19 19c0 2-2 3-5 3" />
+            {t('raiseIssue')}
+          </Link>
+          <Link className="line" href="/settings">
+            <Line path="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7" />
+            {t('navSettings')}
+          </Link>
+          <LanguageSwitch />
           <ViewControls />
           <button
             type="button"
@@ -78,7 +97,8 @@ function Account() {
           >
             {t('print')}
           </button>
-          <button type="button" onClick={() => void leave()}>
+          <button type="button" className="line" onClick={() => void leave()}>
+            <Line path="M10 4H5v16h5M9 12h12M17 8l4 4-4 4" />
             {demo ? t('leaveDemo') : t('signOut')}
           </button>
         </div>
@@ -87,7 +107,7 @@ function Account() {
   );
 }
 
-/** The same on every page: which farm, how fresh the figures are, and the account. */
+/** The same on every page: which farm, a refresh button and the account. Everything else is in the account panel. */
 function TopBar() {
   const { t } = useView();
   const { data, farmId, loadedAt, today, reload, refreshing, refreshFailed } = useFarmData();
@@ -105,13 +125,12 @@ function TopBar() {
           {comparesFarms && <span className="note">{t('farmsAllHere')}</span>}
         </div>
         <div className="tools">
-          <span className="note" role="status">
+          <span className="unseen" role="status">
             {refreshing ? t('refreshing') : t('loadedAt', { time })}
           </span>
-          <button type="button" onClick={reload} disabled={refreshing}>
-            {t('refresh')}
+          <button type="button" className="icon" onClick={reload} disabled={refreshing} aria-label={t('refresh')} title={`${t('refresh')} · ${t('loadedAt', { time })}`}>
+            <Line path="M20 11a8 8 0 1 0-2 6M20 4v7h-7" />
           </button>
-          <LanguageSwitch />
           <Account />
         </div>
       </div>

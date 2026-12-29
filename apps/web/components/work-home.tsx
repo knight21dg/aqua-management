@@ -5,7 +5,7 @@ import { metricByKey, POND_STATES, PondRow, pondRows } from '@aquaflow/farm';
 import { bare, forCsv } from '../lib/format';
 import { useFarmData } from './data';
 import { AttentionList, PondName, PondStatus, stateName, useMeasureName, useNames, useUnits } from './domain';
-import { ActionCenter, FarmGlance, PhotoLinks } from './home-look';
+import { ActionCenter, FarmGlance, LinkCards, PhotoLinks } from './home-look';
 import { People, Welcome } from './people';
 import { Column, DataTable, Section } from './ui';
 import { useView } from './view';
@@ -55,6 +55,7 @@ export function WorkHome() {
     <>
       <Welcome />
       <PhotoLinks />
+      <LinkCards />
       <NeedsYou />
       <People />
       <ActionCenter />

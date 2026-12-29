@@ -1671,4 +1671,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String entriesToday(int n) {
     return 'Entries today: $n';
   }
+
+  @override
+  String get trackFarm => 'Track your farm performance';
+
+  @override
+  String get aquaReport => 'Aquaculture report';
+
+  @override
+  String get monthReport => 'Monthly report';
+
+  @override
+  String get monthBefore => 'Month before';
+
+  @override
+  String get monthAfter => 'Month after';
+
+  @override
+  String get supportSettings => 'Support and settings';
+
+  @override
+  String get resources => 'Resources';
+
+  @override
+  String get raiseIssue => 'Raise an issue';
+
+  @override
+  String get raiseIssueNote =>
+      'Write what is wrong. WhatsApp opens with your words, and you choose who gets them.';
+
+  @override
+  String get issueLabel => 'What is wrong?';
+
+  @override
+  String get issueEmpty => 'Write a few words first';
+
+  @override
+  String get sendWhatsapp => 'Send on WhatsApp';
+
+  @override
+  String get howTo => 'How to use the app';
+
+  @override
+  String get safeWater => 'Safe water';
+
+  @override
+  String atLeast(String n) {
+    return '$n or more';
+  }
+
+  @override
+  String atMost(String n) {
+    return '$n or less';
+  }
+
+  @override
+  String get helpEntry => 'How do I enter feed and water?';
+
+  @override
+  String get helpEntryAnswer =>
+      'Open Ponds and tap your pond, then tap Daily entry. Fill in what you know and save. Empty boxes are left out.';
+
+  @override
+  String get helpOffline => 'What if there is no network?';
+
+  @override
+  String get helpOfflineAnswer =>
+      'Keep working. Entries are saved on the phone and sent when the network is back. The line at the bottom shows what is still waiting.';
+
+  @override
+  String get helpRed => 'What does red mean?';
+
+  @override
+  String get helpRedAnswer =>
+      'A reading is outside the safe range of your farm, or something needs a decision. Tap it to see why.';
+
+  @override
+  String get helpMistake => 'I entered something wrong';
+
+  @override
+  String get helpMistakeAnswer =>
+      'Open the pond, find the entry in its history and remove it, then enter it again. If you cannot remove it, ask your supervisor or manager.';
+
+  @override
+  String get noSample => 'No sample';
 }

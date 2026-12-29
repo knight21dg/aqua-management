@@ -11,6 +11,7 @@ import '../../auth/data/session_controller.dart';
 import '../../auth/domain/session_state.dart';
 import '../../auth/ui/invites.dart' show roleName;
 import '../data/workspace.dart';
+import 'help_screen.dart';
 import 'widgets.dart';
 
 /// Signs out here, or with [everywhere] on every phone and browser.
@@ -159,7 +160,7 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   ]),
                 ],
-                Heading(text.appHeading),
+                Heading(text.supportSettings),
                 AppLines(ws: ws, onSignOut: onSignOut),
                 if (!demo) ...[
                   Heading(text.securityHeading),
@@ -183,7 +184,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// The language and the way out, on both the Profile and the More page.
+/// Help, the language and the way out, on both the Profile and the More page.
 class AppLines extends ConsumerWidget {
   const AppLines({super.key, required this.ws, required this.onSignOut});
 
@@ -194,7 +195,22 @@ class AppLines extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final language = ref.watch(localeProvider).languageCode;
+    void open(Widget screen) => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => screen));
     return LineGroup([
+      MenuLine(
+        key: const Key('resources'),
+        icon: Icons.menu_book,
+        title: text.resources,
+        onTap: () => open(ResourcesScreen(ws: ws)),
+      ),
+      MenuLine(
+        key: const Key('raise-issue'),
+        icon: Icons.headset_mic_outlined,
+        title: text.raiseIssue,
+        onTap: () => open(const RaiseIssueScreen()),
+      ),
       MenuLine(
         key: const Key('language'),
         icon: Icons.language,

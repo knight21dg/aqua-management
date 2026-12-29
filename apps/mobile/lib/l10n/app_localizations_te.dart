@@ -1659,4 +1659,88 @@ class AppLocalizationsTe extends AppLocalizations {
   String entriesToday(int n) {
     return 'ఈ రోజు నమోదులు: $n';
   }
+
+  @override
+  String get trackFarm => 'మీ ఫారం పనితీరు చూడండి';
+
+  @override
+  String get aquaReport => 'ఆక్వాకల్చర్ నివేదిక';
+
+  @override
+  String get monthReport => 'నెలవారీ నివేదిక';
+
+  @override
+  String get monthBefore => 'ముందు నెల';
+
+  @override
+  String get monthAfter => 'తర్వాత నెల';
+
+  @override
+  String get supportSettings => 'సహాయం, సెట్టింగ్‌లు';
+
+  @override
+  String get resources => 'సమాచారం';
+
+  @override
+  String get raiseIssue => 'సమస్య తెలపండి';
+
+  @override
+  String get raiseIssueNote =>
+      'సమస్య ఏమిటో రాయండి. మీ మాటలతో వాట్సాప్ తెరుచుకుంటుంది, ఎవరికి పంపాలో మీరే ఎంచుకోండి.';
+
+  @override
+  String get issueLabel => 'సమస్య ఏమిటి?';
+
+  @override
+  String get issueEmpty => 'ముందు కొన్ని మాటలు రాయండి';
+
+  @override
+  String get sendWhatsapp => 'వాట్సాప్‌లో పంపండి';
+
+  @override
+  String get howTo => 'యాప్ ఎలా వాడాలి';
+
+  @override
+  String get safeWater => 'సురక్షిత నీరు';
+
+  @override
+  String atLeast(String n) {
+    return '$n లేదా ఎక్కువ';
+  }
+
+  @override
+  String atMost(String n) {
+    return '$n లేదా తక్కువ';
+  }
+
+  @override
+  String get helpEntry => 'మేత, నీటి వివరాలు ఎలా నమోదు చేయాలి?';
+
+  @override
+  String get helpEntryAnswer =>
+      'చెరువులు తెరిచి మీ చెరువును నొక్కండి, తర్వాత రోజువారీ నమోదు నొక్కండి. తెలిసినవి నింపి సేవ్ చేయండి. ఖాళీ పెట్టెలు వదిలేస్తారు.';
+
+  @override
+  String get helpOffline => 'నెట్‌వర్క్ లేకపోతే?';
+
+  @override
+  String get helpOfflineAnswer =>
+      'పని కొనసాగించండి. నమోదులు ఫోన్‌లో సేవ్ అయి, నెట్‌వర్క్ వచ్చినప్పుడు వెళ్తాయి. ఇంకా పంపాల్సినవి కింది గీతలో కనిపిస్తాయి.';
+
+  @override
+  String get helpRed => 'ఎరుపు అంటే ఏమిటి?';
+
+  @override
+  String get helpRedAnswer =>
+      'రీడింగ్ మీ ఫారం సురక్షిత పరిధి బయట ఉంది, లేదా ఏదో నిర్ణయించాలి. ఎందుకో చూడడానికి దాన్ని నొక్కండి.';
+
+  @override
+  String get helpMistake => 'నేను తప్పుగా నమోదు చేశాను';
+
+  @override
+  String get helpMistakeAnswer =>
+      'చెరువు తెరిచి, చరిత్రలో ఆ నమోదును కనుగొని తొలగించి, మళ్లీ నమోదు చేయండి. తొలగించలేకపోతే సూపర్‌వైజర్ లేదా మేనేజర్‌ను అడగండి.';
+
+  @override
+  String get noSample => 'నమూనా లేదు';
 }

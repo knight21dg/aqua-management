@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme.dart';
-import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/session_controller.dart';
 import '../../auth/domain/session_state.dart';
@@ -13,6 +12,7 @@ import 'alerts_screen.dart';
 import 'attention_screen.dart';
 import 'home_screen.dart' show AppTab;
 import 'members_screen.dart';
+import 'month_screen.dart';
 import 'parties_screen.dart';
 import 'profile_screen.dart';
 import 'registers_screen.dart';
@@ -77,6 +77,13 @@ class MoreScreen extends ConsumerWidget {
           title: text.stock,
           onTap: () => open(StockScreen(ws: ws)),
         ),
+      if (ws.repo.ponds.isNotEmpty)
+        MenuLine(
+          key: const Key('more-month'),
+          icon: Icons.summarize_outlined,
+          title: text.monthReport,
+          onTap: () => open(MonthScreen(ws: ws)),
+        ),
       if (ws.sync != null && can('staff.manage'))
         MenuLine(
           key: const Key('more-members'),
@@ -86,7 +93,7 @@ class MoreScreen extends ConsumerWidget {
         ),
     ];
     return Scaffold(
-      appBar: AppBar(leading: brandMark(context), title: Text(text.tabMore)),
+      appBar: AppBar(title: Text(text.tabMore)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Aqua.gutter, 16, Aqua.gutter, 24),
         children: [
@@ -139,7 +146,7 @@ class MoreScreen extends ConsumerWidget {
                 ),
             ]),
           ],
-          Heading(text.appHeading),
+          Heading(text.supportSettings),
           AppLines(ws: ws, onSignOut: onSignOut),
         ],
       ),

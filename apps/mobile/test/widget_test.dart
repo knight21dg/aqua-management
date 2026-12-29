@@ -5,6 +5,7 @@ import 'package:aquaflow/core/store.dart';
 import 'package:aquaflow/features/auth/data/session_controller.dart';
 import 'package:aquaflow/features/farm/data/workspace.dart';
 import 'package:aquaflow/features/farm/ui/home_screen.dart' show tabsFor;
+import 'package:aquaflow/features/farm/ui/contact.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -358,7 +359,9 @@ void main() {
     expect(body.containsKey('tenantId'), isFalse);
     expect(server.headers['POST /tenants']!['idempotency-key'], isNotEmpty);
 
-    expect(find.textContaining('Ravi Aqua'), findsOneWidget);
+    await tapKey(tester, 'profile');
+    expect(find.text('Ravi Aqua'), findsOneWidget);
+    await back(tester);
     await go(tester, 'ponds');
     expect(find.text('Pond 1'), findsOneWidget);
     expect(find.textContaining('2.00 acres'), findsOneWidget);
@@ -981,6 +984,66 @@ void main() {
     expect(sent['type'], 'settings.save');
     expect((sent['data'] as Map)['reminderTime'], '18:00');
     expect(((sent['data'] as Map)['limits'] as Map)['doMin'], 4.5);
+  });
+
+  testWidgets('the monthly report adds up the entries and opens them', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'owner')
+      ..allow(['farm.view', 'farm.manage', 'money.view', 'entry.create']);
+    scheduled();
+    server.change(
+      'record',
+      entryBy('m1', 'u-ramu', 'Ramu', 'worker', 'mortality', {'count': 37}),
+    );
+    await open(tester);
+    await signIn(tester);
+    await tapKey(tester, 'home-month');
+    await tester.tap(find.widgetWithText(InkWell, '37').first);
+    await settle(tester);
+    expect(find.textContaining('Mortality: 37'), findsWidgets);
+    await back(tester);
+    await tapKey(tester, 'month-before');
+    expect(find.text('No entries yet'), findsOneWidget);
+  });
+
+  testWidgets('support: answers without network, and an issue for WhatsApp', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'worker')
+      ..allow(['farm.view', 'entry.create']);
+    scheduled();
+    final opened = <Uri>[];
+    final before = openLink;
+    openLink = (uri) async {
+      opened.add(uri);
+      return true;
+    };
+    addTearDown(() => openLink = before);
+    await open(tester);
+    await signIn(tester);
+    await go(tester, 'more');
+    await tapKey(tester, 'resources');
+    await tester.tap(find.text('What does red mean?'));
+    await settle(tester);
+    expect(find.textContaining('outside the safe range'), findsOneWidget);
+    await seen(tester, '7.5 – 8.5');
+    await back(tester);
+    await tapKey(tester, 'raise-issue');
+    await tapKey(tester, 'send-issue');
+    expect(find.text('Write a few words first'), findsOneWidget);
+    expect(opened, isEmpty);
+    await type(tester, 'issue', 'Pump & motor stopped');
+    await tapKey(tester, 'send-issue');
+    expect(opened.single.host, 'wa.me');
+    expect(
+      opened.single.queryParameters['text'],
+      'AquaFlow: Pump & motor stopped',
+    );
   });
 
   testWidgets('home names the people at work, and each opens their entries', (

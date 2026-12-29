@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
-import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../onboarding/domain/area.dart';
 import '../data/workspace.dart';
@@ -34,7 +33,6 @@ class PondsScreen extends StatelessWidget {
       appBar:
           top ??
           AppBar(
-            leading: brandMark(context),
             title: Text(text.ponds),
             actions: [
               if (ws.repo.can('farm.manage'))

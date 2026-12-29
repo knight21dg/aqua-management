@@ -272,8 +272,42 @@ aside :focus-visible {
   margin-left: auto;
 }
 
-.tools .note {
-  margin: 0;
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.topbar svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.topbar button.icon {
+  display: grid;
+  place-items: center;
+  padding: 0.4rem 0.6rem;
+}
+
+.panel .line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .account {
@@ -1400,18 +1434,6 @@ dialog p {
     position: static;
   }
 
-  /* Second row: when the figures were loaded, and the language. */
-  .tools .note {
-    grid-area: 2 / 1;
-    align-self: center;
-    margin: 0;
-  }
-
-  .tools .language {
-    grid-area: 2 / 2 / 3 / -1;
-    justify-self: end;
-  }
-
   .panel {
     left: 1rem;
     right: 1rem;
@@ -1889,4 +1911,56 @@ a.half:hover > span:last-child {
   color: #fff;
   font-size: 1.2rem;
   font-weight: 700;
+}
+
+/* A photo with words beside it. */
+.link-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 1rem;
+}
+
+.link-cards a {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link-cards a:hover {
+  border-color: var(--accent);
+}
+
+.link-cards img {
+  width: 40%;
+  max-width: 180px;
+  height: 104px;
+  border-radius: 17px;
+  object-fit: cover;
+}
+
+.link-cards span {
+  padding: 0.75rem 1rem;
+}
+
+.link-cards strong {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--axis);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
 }

@@ -33,7 +33,8 @@ function Records() {
   if (show && show in POND_STATES) return <PondsInState show={show as PondsIn} />;
   const read = query.get('read');
   const register = isRegister(show) ? show : 'water';
-  return <RegisterHistory show={register} pond={query.get('pond') ?? ''} read={register === 'water' && isParameter(read) ? read : undefined} />;
+  const month = query.get('month') ?? '';
+  return <RegisterHistory show={register} month={/^\d{4}-\d{2}$/.test(month) ? month : ''} pond={query.get('pond') ?? ''} read={register === 'water' && isParameter(read) ? read : undefined} />;
 }
 
 function EntryTable({ rows, file, read }: { rows: Entry[]; file: string; read?: ParameterKey }) {
@@ -103,24 +104,26 @@ function EntryTable({ rows, file, read }: { rows: Entry[]; file: string; read?: 
   return <DataTable columns={columns} rows={rows} rowKey={(e) => e.record.id} file={file} limit={50} empty={t('noEntries')} />;
 }
 
-function RegisterHistory({ show, pond, read }: { show: Register; pond: string; read?: ParameterKey }) {
+function RegisterHistory({ show, pond, month, read }: { show: Register; pond: string; month: string; read?: ParameterKey }) {
   const { t } = useView();
   const { data, farmId, today } = useFarmData();
   const names = useNames();
   const router = useRouter();
   const go = (to: { show?: Register; pond?: string; read?: string }) => {
     const next = { show, pond, read, ...to };
-    router.replace(recordsHref(next.show, { pond: next.pond, read: next.show === 'water' && isParameter(next.read ?? null) ? (next.read as ParameterKey) : undefined }));
+    router.replace(recordsHref(next.show, { pond: next.pond, month, read: next.show === 'water' && isParameter(next.read ?? null) ? (next.read as ParameterKey) : undefined }));
   };
   const ponds = data.ponds.filter((p) => !farmId || p.farmId === farmId || p.id === pond);
   // A link to one pond works whichever farm is chosen.
-  const rows = registerRows(data, show, { farmId: pond ? '' : farmId, pondId: pond, read });
+  const rows = registerRows(data, show, { farmId: pond ? '' : farmId, pondId: pond, month, read });
   return (
     <>
-      <PageHead title={t(REGISTERS[show].title)} note={t('recordsNote')} />
+      <PageHead title={t(REGISTERS[show].title)} note={month ? t('onlyMonth', { month }) : t('recordsNote')}>
+        {month && <Link href={recordsHref(show, { pond, read })}>{t('allDates')}</Link>}
+      </PageHead>
       <div className="chips no-print" role="group" aria-label={t('navRecords')}>
         {(Object.keys(REGISTERS) as Register[]).map((name) => (
-          <Link key={name} href={recordsHref(name, { pond })} aria-current={name === show ? 'page' : undefined}>
+          <Link key={name} href={recordsHref(name, { pond, month })} aria-current={name === show ? 'page' : undefined}>
             {t(REGISTERS[name].title)}
           </Link>
         ))}
@@ -142,7 +145,7 @@ function RegisterHistory({ show, pond, read }: { show: Register; pond: string; r
             />
           )}
         </div>
-        <EntryTable key={`${show}/${pond}/${read}`} rows={rows} read={read} file={`${show}-${today}`} />
+        <EntryTable key={`${show}/${pond}/${month}/${read}`} rows={rows} read={read} file={`${show}-${month || today}`} />
       </Card>
     </>
   );

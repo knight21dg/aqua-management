@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useFarmData } from '../../components/data';
 import { StartHere } from '../../components/start-here';
-import { ActionCenter, FarmGlance, PhotoLinks } from '../../components/home-look';
+import { ActionCenter, FarmGlance, LinkCards, PhotoLinks } from '../../components/home-look';
 import { NeedsYou } from '../../components/work';
 import { WorkHome } from '../../components/work-home';
 import {
@@ -155,6 +155,7 @@ function Overview() {
       <Welcome />
 
       <PhotoLinks />
+      <LinkCards />
 
       <StartHere />
 

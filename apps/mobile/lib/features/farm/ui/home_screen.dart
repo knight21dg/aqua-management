@@ -282,7 +282,7 @@ class _TasksPage extends StatelessWidget {
     final team = ws.repo.can('task.manage');
     final name = team ? text.teamToday : text.myWorkToday;
     return Scaffold(
-      appBar: top ?? AppBar(leading: brandMark(context), title: Text(name)),
+      appBar: top ?? AppBar(title: Text(name)),
       body: RefreshIndicator(
         onRefresh: () async => ws.sync?.sync(),
         child: ListView(

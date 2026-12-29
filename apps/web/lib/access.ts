@@ -37,6 +37,7 @@ export const PAGES: Page[] = [
     open: (can) => can('entry.create') || can('entry.correct') || can('farm.manage') || can('task.manage'),
   },
   { href: '/records', farm: true, label: 'navRecords', group: 'grpWork', open: () => true },
+  { href: '/monthly', farm: true, label: 'navMonthly', group: 'grpWork', open: () => true },
   { href: '/setup', farm: true, label: 'navSetup', group: 'grpWork', open: (can) => can('crop.manage') || can('farm.manage') },
   { href: '/ponds', farm: true, label: 'navPonds', group: 'grpCompare', open: money },
   { href: '/crops', farm: true, label: 'navCrops', group: 'grpCompare', open: money },

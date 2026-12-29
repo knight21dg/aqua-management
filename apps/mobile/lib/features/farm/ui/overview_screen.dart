@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
 import '../../../core/water.dart';
-import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
 import '../domain/alerts.dart';
@@ -12,6 +11,7 @@ import 'attention_screen.dart' show AttentionScreen;
 import 'dashboard_screen.dart';
 import 'home_screen.dart' show AppTab;
 import 'members_screen.dart';
+import 'month_screen.dart';
 import 'notifications_screen.dart';
 import 'parties_screen.dart';
 import 'people_card.dart';
@@ -63,8 +63,7 @@ class OverviewScreen extends StatelessWidget {
       onTap: ponds,
     );
     return Scaffold(
-      appBar:
-          top ?? AppBar(leading: brandMark(context), title: Text(text.tabHome)),
+      appBar: top ?? AppBar(title: Text(text.tabHome)),
       body: RefreshIndicator(
         onRefresh: () async => ws.sync?.sync(),
         child: ListView(
@@ -97,24 +96,17 @@ class OverviewScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                  const SizedBox(height: 12),
-                  team
-                      ? PhotoCard(
-                          key: const Key('home-schedule'),
-                          wide: true,
-                          photo: Photos.aerator,
-                          title: text.setSchedule,
-                          note: text.planNote,
-                          onTap: () => open(ScheduleScreen(ws: ws)),
-                        )
-                      : PhotoCard(
-                          key: const Key('photo-dashboard'),
-                          wide: true,
-                          photo: Photos.aerator,
-                          title: text.dashboard,
-                          note: text.dashboardNote,
-                          onTap: dashboard,
-                        ),
+                  if (team) ...[
+                    const SizedBox(height: 12),
+                    PhotoCard(
+                      key: const Key('home-schedule'),
+                      wide: true,
+                      photo: Photos.aerator,
+                      title: text.setSchedule,
+                      note: text.planNote,
+                      onTap: () => open(ScheduleScreen(ws: ws)),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -127,6 +119,22 @@ class OverviewScreen extends StatelessWidget {
                     Heading(text.needsAttention),
                     ...needs,
                   ],
+                  const SizedBox(height: 20),
+                  LinkCard(
+                    key: const Key('home-dashboard'),
+                    photo: Photos.check,
+                    title: text.trackFarm,
+                    link: text.dashboard,
+                    onTap: dashboard,
+                  ),
+                  const SizedBox(height: 12),
+                  LinkCard(
+                    key: const Key('home-month'),
+                    photo: Photos.harvest,
+                    title: text.aquaReport,
+                    link: text.monthReport,
+                    onTap: () => open(MonthScreen(ws: ws)),
+                  ),
                   PeopleCard(ws: ws, myName: myName),
                   const SizedBox(height: 20),
                   Text(
@@ -174,13 +182,6 @@ class OverviewScreen extends StatelessWidget {
                         count: TaskCounts(dayTasks(repo), repo.userId).late,
                         onTap: () => onTab(AppTab.tasks),
                       ),
-                    (
-                      key: 'home-dashboard',
-                      icon: Icons.bar_chart,
-                      label: text.dashboard,
-                      count: 0,
-                      onTap: dashboard,
-                    ),
                     (
                       key: 'home-attention',
                       icon: Icons.flag,

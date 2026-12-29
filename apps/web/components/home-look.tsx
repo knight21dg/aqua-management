@@ -33,6 +33,7 @@ const ICONS: Record<string, string> = {
   '/stock': 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
   '/team': 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7',
   '/records': 'M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4',
+  '/monthly': 'M5 4h14v17H5zM5 9h14M9 2v4M15 2v4M9 17v-3M12 17v-5M15 17v-2',
   '/history': 'M4 12a8 8 0 1 1 3 6M4 20v-5h5M12 8v5l3 2',
 };
 
@@ -57,6 +58,30 @@ export function PhotoLinks() {
           <strong>{t(p.title)}</strong>
           <span>{t(p.note)}</span>
           <img src={`/photos/${p.photo}.jpg`} alt="" />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/** A photo with words beside it and, in blue, the page it opens. */
+const LINKS: { href: string; photo: string; title: Key; link: Key }[] = [
+  { href: '/ponds', photo: 'check', title: 'trackFarm', link: 'navPonds' },
+  { href: '/monthly', photo: 'catch', title: 'aquaReport', link: 'navMonthly' },
+];
+
+export function LinkCards() {
+  const { t } = useView();
+  const { can, packs } = useFarmData();
+  return (
+    <div className="link-cards no-print">
+      {LINKS.filter((l) => mayOpen(l.href, can, packs)).map((l) => (
+        <Link key={l.href} href={l.href}>
+          <img src={`/photos/${l.photo}.jpg`} alt="" />
+          <span>
+            {t(l.title)}
+            <strong>{t(l.link)} ›</strong>
+          </span>
         </Link>
       ))}
     </div>

@@ -18,10 +18,11 @@ export const isRegister = (name: string | null): name is Register => !!name && n
 export const isParameter = (name: string | null): name is ParameterKey => PARAMETERS.some((p) => p.key === name);
 
 /** The address of a register, for a link on a figure. */
-export function recordsHref(show: Register, only: { read?: ParameterKey; pond?: string } = {}): string {
+export function recordsHref(show: Register, only: { read?: ParameterKey; pond?: string; month?: string } = {}): string {
   const query = new URLSearchParams({ show });
   if (only.read) query.set('read', only.read);
   if (only.pond) query.set('pond', only.pond);
+  if (only.month) query.set('month', only.month);
   return `/records?${query}`;
 }
 
@@ -54,7 +55,7 @@ const newest = (a: Entry, b: Entry) => (at(a) < at(b) ? 1 : at(a) > at(b) ? -1 :
 export function registerRows(
   data: Dataset,
   show: Register,
-  { farmId = '', pondId = '', read }: { farmId?: string; pondId?: string; read?: ParameterKey } = {},
+  { farmId = '', pondId = '', month = '', read }: { farmId?: string; pondId?: string; month?: string; read?: ParameterKey } = {},
 ): Entry[] {
   const types: readonly string[] = REGISTERS[show].types;
   return data.ponds
@@ -63,7 +64,7 @@ export function registerRows(
       data.cropsOf(pond.id).flatMap((crop) =>
         data
           .records(crop.id)
-          .filter((r) => types.includes(r.type) && (!read || r.data[read] != null))
+          .filter((r) => types.includes(r.type) && r.localDate.startsWith(month) && (!read || r.data[read] != null))
           .map((record) => ({ record, pond })),
       ),
     )

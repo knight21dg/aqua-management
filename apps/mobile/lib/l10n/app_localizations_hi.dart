@@ -1657,4 +1657,88 @@ class AppLocalizationsHi extends AppLocalizations {
   String entriesToday(int n) {
     return 'आज की एंट्री: $n';
   }
+
+  @override
+  String get trackFarm => 'अपने फार्म का प्रदर्शन देखें';
+
+  @override
+  String get aquaReport => 'एक्वाकल्चर रिपोर्ट';
+
+  @override
+  String get monthReport => 'मासिक रिपोर्ट';
+
+  @override
+  String get monthBefore => 'पिछला महीना';
+
+  @override
+  String get monthAfter => 'अगला महीना';
+
+  @override
+  String get supportSettings => 'सहायता और सेटिंग';
+
+  @override
+  String get resources => 'जानकारी';
+
+  @override
+  String get raiseIssue => 'समस्या बताएं';
+
+  @override
+  String get raiseIssueNote =>
+      'क्या समस्या है, लिखें। आपके शब्दों के साथ व्हाट्सऐप खुलेगा, किसे भेजना है आप चुनें।';
+
+  @override
+  String get issueLabel => 'क्या समस्या है?';
+
+  @override
+  String get issueEmpty => 'पहले कुछ शब्द लिखें';
+
+  @override
+  String get sendWhatsapp => 'व्हाट्सऐप पर भेजें';
+
+  @override
+  String get howTo => 'ऐप कैसे चलाएं';
+
+  @override
+  String get safeWater => 'सुरक्षित पानी';
+
+  @override
+  String atLeast(String n) {
+    return '$n या ज़्यादा';
+  }
+
+  @override
+  String atMost(String n) {
+    return '$n या कम';
+  }
+
+  @override
+  String get helpEntry => 'चारा और पानी कैसे दर्ज करें?';
+
+  @override
+  String get helpEntryAnswer =>
+      'तालाब खोलें, अपना तालाब दबाएं, फिर रोज़ की एंट्री दबाएं। जो पता है वह भरें और सेव करें। खाली खाने छोड़ दिए जाते हैं।';
+
+  @override
+  String get helpOffline => 'नेटवर्क न हो तो?';
+
+  @override
+  String get helpOfflineAnswer =>
+      'काम करते रहें। एंट्री फ़ोन में सेव होती हैं और नेटवर्क आने पर भेजी जाती हैं। नीचे की पट्टी बताती है कि क्या बाकी है।';
+
+  @override
+  String get helpRed => 'लाल रंग का क्या मतलब है?';
+
+  @override
+  String get helpRedAnswer =>
+      'रीडिंग आपके फार्म की सुरक्षित सीमा से बाहर है, या कोई फ़ैसला लेना है। कारण देखने के लिए उसे दबाएं।';
+
+  @override
+  String get helpMistake => 'मैंने गलत एंट्री कर दी';
+
+  @override
+  String get helpMistakeAnswer =>
+      'तालाब खोलें, इतिहास में एंट्री ढूंढकर हटाएं, फिर दोबारा दर्ज करें। न हटा सकें तो सुपरवाइज़र या मैनेजर से कहें।';
+
+  @override
+  String get noSample => 'नमूना नहीं';
 }

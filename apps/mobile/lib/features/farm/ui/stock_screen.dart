@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
-import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
 import '../domain/medicine.dart';
@@ -124,9 +123,7 @@ class StockScreen extends StatelessWidget {
         );
 
         return Scaffold(
-          appBar:
-              top ??
-              AppBar(leading: brandMark(context), title: Text(text.stock)),
+          appBar: top ?? AppBar(title: Text(text.stock)),
           bottomNavigationBar: tab ? null : SyncFooter(ws: ws),
           body: ListView(
             padding: const EdgeInsets.all(Aqua.gutter),

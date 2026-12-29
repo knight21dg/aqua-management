@@ -104,6 +104,86 @@ class PhotoCard extends StatelessWidget {
   }
 }
 
+/// A photo with words beside it and, in blue, the page it opens.
+class LinkCard extends StatelessWidget {
+  const LinkCard({
+    super.key,
+    required this.photo,
+    required this.title,
+    required this.link,
+    required this.onTap,
+  });
+
+  final String photo;
+  final String title;
+  final String link;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Aqua.edge),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 104),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 136,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(17),
+                    child: Image.asset(
+                      photo,
+                      height: 104,
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: theme.titleMedium),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                link,
+                                style: theme.titleMedium?.copyWith(
+                                  color: Aqua.main,
+                                ),
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right, color: Aqua.main),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A picture that comes out of white on one side.
 class _Faded extends StatelessWidget {
   const _Faded(this.photo, {required this.from});

@@ -112,9 +112,9 @@ test('each role is offered only its own pages and decisions', () => {
   const worker = of('farm.view', 'entry.create');
   const storekeeper = of('farm.view', 'stock.manage');
   const accountant = of('farm.view', 'money.view', 'money.edit');
-  assert.deepEqual(menu(worker), ['/', '/today', '/alerts', '/records', '/company', '/settings']);
-  assert.deepEqual(menu(storekeeper), ['/', '/records', '/stock', '/company', '/settings']);
-  assert.deepEqual(menu(accountant), ['/', '/review', '/records', '/ponds', '/crops', '/farms', '/money', '/parties', '/stock', '/company', '/settings']);
+  assert.deepEqual(menu(worker), ['/', '/today', '/alerts', '/records', '/monthly', '/company', '/settings']);
+  assert.deepEqual(menu(storekeeper), ['/', '/records', '/monthly', '/stock', '/company', '/settings']);
+  assert.deepEqual(menu(accountant), ['/', '/review', '/records', '/monthly', '/ponds', '/crops', '/farms', '/money', '/parties', '/stock', '/company', '/settings']);
   assert.deepEqual(menu(of(...PERMISSIONS)), PAGES.map((p) => p.href));
   assert.equal(mayOpen('/money', worker, farmOn), false);
   assert.equal(mayOpen('/team', accountant, farmOn), false);
@@ -126,7 +126,7 @@ test('each role is offered only its own pages and decisions', () => {
   assert.equal(mayOpen('/parties/1', accountant, farmOn), true);
   assert.equal(mayOpen('/parties/1', worker, farmOn), false);
   const manager = of('farm.view', 'farm.manage', 'crop.manage', 'entry.create', 'entry.correct', 'stock.manage');
-  assert.deepEqual(menu(manager), ['/', '/today', '/review', '/alerts', '/records', '/setup', '/stock', '/company', '/settings']);
+  assert.deepEqual(menu(manager), ['/', '/today', '/review', '/alerts', '/records', '/monthly', '/setup', '/stock', '/company', '/settings']);
   // With the farm pack off, its pages and their addresses are gone; the shop side stays.
   const everything = of(...PERMISSIONS);
   assert.deepEqual(menu(everything, ['core']), ['/money', '/parties', '/stock', '/team', '/history', '/company', '/settings']);

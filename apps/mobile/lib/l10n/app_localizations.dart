@@ -3135,6 +3135,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Entries today: {n}'**
   String entriesToday(int n);
+
+  /// No description provided for @trackFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your farm performance'**
+  String get trackFarm;
+
+  /// No description provided for @aquaReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Aquaculture report'**
+  String get aquaReport;
+
+  /// No description provided for @monthReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly report'**
+  String get monthReport;
+
+  /// No description provided for @monthBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Month before'**
+  String get monthBefore;
+
+  /// No description provided for @monthAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Month after'**
+  String get monthAfter;
+
+  /// No description provided for @supportSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Support and settings'**
+  String get supportSettings;
+
+  /// No description provided for @resources.
+  ///
+  /// In en, this message translates to:
+  /// **'Resources'**
+  String get resources;
+
+  /// No description provided for @raiseIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise an issue'**
+  String get raiseIssue;
+
+  /// No description provided for @raiseIssueNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what is wrong. WhatsApp opens with your words, and you choose who gets them.'**
+  String get raiseIssueNote;
+
+  /// No description provided for @issueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong?'**
+  String get issueLabel;
+
+  /// No description provided for @issueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a few words first'**
+  String get issueEmpty;
+
+  /// No description provided for @sendWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send on WhatsApp'**
+  String get sendWhatsapp;
+
+  /// No description provided for @howTo.
+  ///
+  /// In en, this message translates to:
+  /// **'How to use the app'**
+  String get howTo;
+
+  /// No description provided for @safeWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe water'**
+  String get safeWater;
+
+  /// No description provided for @atLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} or more'**
+  String atLeast(String n);
+
+  /// No description provided for @atMost.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} or less'**
+  String atMost(String n);
+
+  /// No description provided for @helpEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I enter feed and water?'**
+  String get helpEntry;
+
+  /// No description provided for @helpEntryAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Ponds and tap your pond, then tap Daily entry. Fill in what you know and save. Empty boxes are left out.'**
+  String get helpEntryAnswer;
+
+  /// No description provided for @helpOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'What if there is no network?'**
+  String get helpOffline;
+
+  /// No description provided for @helpOfflineAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep working. Entries are saved on the phone and sent when the network is back. The line at the bottom shows what is still waiting.'**
+  String get helpOfflineAnswer;
+
+  /// No description provided for @helpRed.
+  ///
+  /// In en, this message translates to:
+  /// **'What does red mean?'**
+  String get helpRed;
+
+  /// No description provided for @helpRedAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'A reading is outside the safe range of your farm, or something needs a decision. Tap it to see why.'**
+  String get helpRedAnswer;
+
+  /// No description provided for @helpMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'I entered something wrong'**
+  String get helpMistake;
+
+  /// No description provided for @helpMistakeAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the pond, find the entry in its history and remove it, then enter it again. If you cannot remove it, ask your supervisor or manager.'**
+  String get helpMistakeAnswer;
+
+  /// No description provided for @noSample.
+  ///
+  /// In en, this message translates to:
+  /// **'No sample'**
+  String get noSample;
 }
 
 class _AppLocalizationsDelegate
