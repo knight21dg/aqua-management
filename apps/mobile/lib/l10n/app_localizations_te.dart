@@ -1457,4 +1457,70 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get language => 'భాష';
+
+  @override
+  String get goodMorning => 'శుభోదయం';
+
+  @override
+  String get goodAfternoon => 'శుభ మధ్యాహ్నం';
+
+  @override
+  String get goodEvening => 'శుభ సాయంత్రం';
+
+  @override
+  String get addYourName => 'మీ పేరు జోడించండి';
+
+  @override
+  String get noNameYet => 'ఇంకా పేరు లేదు';
+
+  @override
+  String get yourName => 'మీ పేరు';
+
+  @override
+  String get yourNameNote => 'మీ కంపెనీలోని వారు మీ నమోదులపై ఈ పేరు చూస్తారు.';
+
+  @override
+  String get profile => 'ప్రొఫైల్';
+
+  @override
+  String get myDetails => 'నా వివరాలు';
+
+  @override
+  String get companyLabel => 'కంపెనీ';
+
+  @override
+  String get pondsYouSee => 'మీరు చూడగల చెరువులు';
+
+  @override
+  String get securityHeading => 'భద్రత';
+
+  @override
+  String get signOutAll => 'అన్ని చోట్లా సైన్ అవుట్';
+
+  @override
+  String get signOutAllNote => 'ఫోన్ పోతే ఇది వాడండి';
+
+  @override
+  String get signOutAllQuestion =>
+      'ఈ ఫోన్‌తో పాటు మిగతా అన్ని ఫోన్లు, కంప్యూటర్ల నుండి సైన్ అవుట్ చేయాలా?';
+
+  @override
+  String get notifications => 'నోటిఫికేషన్లు';
+
+  @override
+  String get noNotifications => 'అంతా బాగుంది. ఇప్పుడు చూడాల్సినది ఏమీ లేదు.';
+
+  @override
+  String get quickLinks => 'త్వరిత లింకులు';
+
+  @override
+  String lateTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count పనులు ఆలస్యమయ్యాయి',
+      one: '1 పని ఆలస్యమైంది',
+    );
+    return '$_temp0';
+  }
 }

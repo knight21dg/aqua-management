@@ -9,6 +9,9 @@ import 'package:dio/dio.dart';
 /// tokens, expiring access tokens and repeat-safe sign-up.
 class FakeServer implements HttpClientAdapter {
   bool offline = false;
+
+  /// The person's own name, as the server has it.
+  String? name;
   int refreshFailure = 0;
   final calls = <String>[];
   final bodies = <String, Object?>{};
@@ -123,7 +126,7 @@ class FakeServer implements HttpClientAdapter {
         return reply(200, {
           'accessToken': _newAccess(),
           'refreshToken': refreshToken,
-          'user': {'id': 'u1'},
+          'user': {'id': 'u1', 'mobile': '+919000000001', 'name': name},
           'companies': companies,
           'invites': invites,
         });
@@ -169,7 +172,7 @@ class FakeServer implements HttpClientAdapter {
     switch (call) {
       case 'GET /me':
         return reply(200, {
-          'user': {'id': 'u1'},
+          'user': {'id': 'u1', 'mobile': '+919000000001', 'name': name},
           'companies': companies,
           'invites': invites,
         });
@@ -239,7 +242,11 @@ class FakeServer implements HttpClientAdapter {
           });
         }
         return reply(200, {'results': results});
+      case 'PATCH /me':
+        name = body['name'] as String;
+        return reply(204);
       case 'POST /auth/logout':
+      case 'POST /auth/logout-all':
         revoked = true;
         return reply(204);
     }

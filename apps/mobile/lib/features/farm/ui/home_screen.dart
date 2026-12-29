@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme.dart';
@@ -10,6 +11,7 @@ import '../domain/alerts.dart';
 import '../domain/tasks.dart';
 import 'alerts_screen.dart';
 import 'attention_screen.dart' show AttentionCard;
+import 'landing_bar.dart';
 import 'members_screen.dart';
 import 'more_screen.dart';
 import 'overview_screen.dart';
@@ -50,14 +52,35 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-Future<void> _signOut(BuildContext context, WidgetRef ref, Workspace ws) async {
+Future<void> _signOut(
+  BuildContext context,
+  WidgetRef ref,
+  Workspace ws, {
+  bool everywhere = false,
+}) async {
   final text = AppLocalizations.of(context);
   final waiting = ws.sync == null ? 0 : ws.repo.db.pendingCount;
-  if (waiting > 0 &&
-      !await confirm(context, text.unsentWarning(waiting), text.signOut)) {
+  final question = [
+    if (everywhere) text.signOutAllQuestion,
+    if (waiting > 0) text.unsentWarning(waiting),
+  ];
+  if (question.isNotEmpty &&
+      !await confirm(context, question.join('\n\n'), text.signOut)) {
     return;
   }
   if (!context.mounted) return;
+  if (everywhere) {
+    // Every page on top closes by itself once the session has ended.
+    try {
+      await ref.read(sessionProvider.notifier).logoutEverywhere();
+    } on Exception catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(describeError(context, error))));
+    }
+    return;
+  }
   // Pages opened on top must not stay over the sign-in screen.
   Navigator.of(context).popUntil((route) => route.isFirst);
   await ref.read(sessionProvider.notifier).logout();
@@ -117,7 +140,22 @@ class _ShellState extends State<_Shell> {
     final tabs = tabsFor(ws.repo.can);
     // The server may take a permission away while its page is open.
     final tab = tabs.contains(_tab) ? _tab! : tabs.first;
-    void select(AppTab next) => setState(() => _tab = next);
+    void select(AppTab next) {
+      HapticFeedback.selectionClick();
+      setState(() => _tab = next);
+    }
+
+    Future<void> leave(WidgetRef ref, {bool everywhere = false}) =>
+        _signOut(context, ref, ws, everywhere: everywhere);
+    // The first page greets the person; the others name themselves.
+    final top = tab != tabs.first
+        ? null
+        : LandingBar(
+            ws: ws,
+            company: widget.title,
+            onOpenTasks: () => select(AppTab.tasks),
+            onSignOut: leave,
+          );
 
     final counts = TaskCounts(dayTasks(ws.repo), ws.repo.userId);
     NavigationDestination place(AppTab t) {
@@ -171,61 +209,82 @@ class _ShellState extends State<_Shell> {
         if (!left) select(tabs.first);
       },
       child: Scaffold(
-        body: KeyedSubtree(
+        body: _Appear(
           key: ValueKey(tab),
           child: switch (tab) {
-            AppTab.home => OverviewScreen(ws: ws, title: widget.title),
-            AppTab.tasks => _TasksPage(ws: ws, title: widget.title),
-            AppTab.ponds => PondsScreen(ws: ws),
-            AppTab.stock => StockScreen(ws: ws),
+            AppTab.home => OverviewScreen(
+              ws: ws,
+              top: top,
+              onTab: (next) => tabs.contains(next) ? select(next) : null,
+            ),
+            AppTab.tasks => _TasksPage(ws: ws, top: top),
+            AppTab.ponds => PondsScreen(ws: ws, top: top),
+            AppTab.stock => StockScreen(ws: ws, tab: true, top: top),
             AppTab.parties => PartiesScreen(ws: ws),
             AppTab.alerts => AlertsScreen(ws: ws),
             AppTab.more => MoreScreen(
               ws: ws,
               title: widget.title,
               tabs: tabs,
-              onSignOut: (ref) => _signOut(context, ref, ws),
+              onSignOut: leave,
             ),
           },
         ),
-        bottomNavigationBar: DecoratedBox(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: Aqua.line)),
-          ),
-          child: NavigationBar(
-            selectedIndex: tabs.indexOf(tab),
-            onDestinationSelected: (i) => select(tabs[i]),
-            destinations: [for (final t in tabs) place(t)],
-          ),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SyncStrip(ws: ws),
+            NavigationBar(
+              selectedIndex: tabs.indexOf(tab),
+              onDestinationSelected: (i) => select(tabs[i]),
+              destinations: [for (final t in tabs) place(t)],
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
+/// A page fades in as its tab opens, unless the phone is set to less motion.
+class _Appear extends StatelessWidget {
+  const _Appear({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180),
+    curve: Curves.easeOut,
+    child: child,
+    builder: (_, shown, child) => Opacity(opacity: shown, child: child),
+  );
+}
+
 /// Today's work: the team's for whoever looks after it, or one's own.
 class _TasksPage extends StatelessWidget {
-  const _TasksPage({required this.ws, required this.title});
+  const _TasksPage({required this.ws, this.top});
 
   final Workspace ws;
-  final String title;
+  final PreferredSizeWidget? top;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final team = ws.repo.can('task.manage');
+    final name = team ? text.teamToday : text.myWorkToday;
     return Scaffold(
-      appBar: AppBar(
-        leading: brandMark(context),
-        title: Text(team ? text.teamToday : text.myWorkToday),
-      ),
+      appBar: top ?? AppBar(leading: brandMark(context), title: Text(name)),
       body: RefreshIndicator(
         onRefresh: () async => ws.sync?.sync(),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(Aqua.gutter),
           children: [
-            PageTop(ws: ws, title: title),
+            if (top != null) PageTitle(name),
             AttentionCard(ws: ws),
             const SizedBox(height: 8),
             if (team) TeamBody(ws: ws) else WorkerBody(ws: ws),
@@ -278,7 +337,6 @@ class _ComingSoon extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(Aqua.gutter),
           children: [
-            SyncChip(ws: ws),
             AttentionCard(ws: ws),
             const SizedBox(height: 32),
             Text(
@@ -291,6 +349,7 @@ class _ComingSoon extends ConsumerWidget {
           ],
         ),
       ),
+      bottomNavigationBar: SyncFooter(ws: ws),
     );
   }
 }

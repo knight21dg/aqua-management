@@ -197,7 +197,7 @@ class WorkerBody extends StatelessWidget {
               ListTile(
                 leading: Icon(
                   t.checked ? Icons.verified : Icons.check_circle,
-                  color: Aqua.leaf,
+                  color: Aqua.goodInk,
                 ),
                 title: Text(_title(text, t)),
                 subtitle: Text(_status(text, t)),

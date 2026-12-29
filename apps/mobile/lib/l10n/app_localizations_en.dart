@@ -1468,4 +1468,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
+
+  @override
+  String get goodMorning => 'Good morning';
+
+  @override
+  String get goodAfternoon => 'Good afternoon';
+
+  @override
+  String get goodEvening => 'Good evening';
+
+  @override
+  String get addYourName => 'Add your name';
+
+  @override
+  String get noNameYet => 'No name yet';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get yourNameNote =>
+      'People in your company see this name on your entries.';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get myDetails => 'My details';
+
+  @override
+  String get companyLabel => 'Company';
+
+  @override
+  String get pondsYouSee => 'Ponds you can see';
+
+  @override
+  String get securityHeading => 'Security';
+
+  @override
+  String get signOutAll => 'Sign out everywhere';
+
+  @override
+  String get signOutAllNote => 'Use this if you lose a phone';
+
+  @override
+  String get signOutAllQuestion =>
+      'Sign out of this phone and every other phone and computer?';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get noNotifications => 'All good. Nothing needs a look now.';
+
+  @override
+  String get quickLinks => 'Quick links';
+
+  @override
+  String lateTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks are late',
+      one: '1 task is late',
+    );
+    return '$_temp0';
+  }
 }

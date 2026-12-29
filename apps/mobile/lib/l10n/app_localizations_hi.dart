@@ -1454,4 +1454,71 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get language => 'भाषा';
+
+  @override
+  String get goodMorning => 'सुप्रभात';
+
+  @override
+  String get goodAfternoon => 'शुभ दोपहर';
+
+  @override
+  String get goodEvening => 'शुभ संध्या';
+
+  @override
+  String get addYourName => 'अपना नाम जोड़ें';
+
+  @override
+  String get noNameYet => 'अभी नाम नहीं है';
+
+  @override
+  String get yourName => 'आपका नाम';
+
+  @override
+  String get yourNameNote =>
+      'आपकी कंपनी के लोग आपकी प्रविष्टियों पर यह नाम देखेंगे।';
+
+  @override
+  String get profile => 'प्रोफ़ाइल';
+
+  @override
+  String get myDetails => 'मेरा विवरण';
+
+  @override
+  String get companyLabel => 'कंपनी';
+
+  @override
+  String get pondsYouSee => 'आप जो तालाब देख सकते हैं';
+
+  @override
+  String get securityHeading => 'सुरक्षा';
+
+  @override
+  String get signOutAll => 'हर जगह से साइन आउट';
+
+  @override
+  String get signOutAllNote => 'फ़ोन खो जाए तो इसका उपयोग करें';
+
+  @override
+  String get signOutAllQuestion =>
+      'इस फ़ोन और बाकी सभी फ़ोन व कंप्यूटर से साइन आउट करें?';
+
+  @override
+  String get notifications => 'सूचनाएँ';
+
+  @override
+  String get noNotifications => 'सब ठीक है। अभी देखने लायक कुछ नहीं।';
+
+  @override
+  String get quickLinks => 'त्वरित लिंक';
+
+  @override
+  String lateTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count काम देर से हैं',
+      one: '1 काम देर से है',
+    );
+    return '$_temp0';
+  }
 }

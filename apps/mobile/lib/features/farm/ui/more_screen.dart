@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/locale_controller.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/data/session_controller.dart';
+import '../../auth/domain/session_state.dart';
+import '../../auth/ui/invites.dart' show roleName;
 import '../data/workspace.dart';
 import '../domain/alerts.dart';
 import 'alerts_screen.dart';
@@ -12,6 +14,7 @@ import 'attention_screen.dart';
 import 'home_screen.dart' show AppTab;
 import 'members_screen.dart';
 import 'parties_screen.dart';
+import 'profile_screen.dart';
 import 'schedule_screen.dart';
 import 'stock_screen.dart';
 import 'widgets.dart';
@@ -29,7 +32,7 @@ class MoreScreen extends ConsumerWidget {
   final Workspace ws;
   final String title;
   final List<AppTab> tabs;
-  final void Function(WidgetRef ref) onSignOut;
+  final SignOut onSignOut;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,7 +43,7 @@ class MoreScreen extends ConsumerWidget {
     ).push(MaterialPageRoute<void>(builder: (_) => screen));
     final waiting = ws.repo.attentionCount;
     final alerts = waterAlerts(ws.repo).length;
-    final language = ref.watch(localeProvider).languageCode;
+    final person = ref.watch(sessionProvider.select(personOf));
 
     final farm = [
       MenuLine(
@@ -86,7 +89,31 @@ class MoreScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Aqua.gutter, 16, Aqua.gutter, 24),
         children: [
-          PageTop(ws: ws, title: title),
+          Material(
+            color: Aqua.main,
+            borderRadius: BorderRadius.circular(Aqua.radius),
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              key: const Key('more-profile'),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 6,
+              ),
+              leading: Avatar(name: person.name),
+              textColor: Colors.white,
+              iconColor: Colors.white,
+              title: Text(
+                ws.sync == null ? title : person.name ?? text.addYourName,
+              ),
+              subtitle: Text(
+                '${roleName(text, person.role)} · ${text.profile}',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => open(
+                ProfileScreen(ws: ws, company: title, onSignOut: onSignOut),
+              ),
+            ),
+          ),
           Heading(text.farmHeading),
           LineGroup(farm),
           if (can('money.view')) ...[
@@ -108,38 +135,7 @@ class MoreScreen extends ConsumerWidget {
             ]),
           ],
           Heading(text.appHeading),
-          LineGroup([
-            MenuLine(
-              key: const Key('language'),
-              icon: Icons.language,
-              title: text.language,
-              note: supportedLanguages[language],
-              onTap: () async {
-                final code = await showChoices<String>(context, text.language, [
-                  // Each language is in its own script, so not translated.
-                  for (final e in supportedLanguages.entries)
-                    Choice(
-                      key: 'language-${e.key}',
-                      icon: e.key == language
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_off,
-                      label: e.value,
-                      value: e.key,
-                    ),
-                ]);
-                if (code != null) {
-                  await ref.read(localeProvider.notifier).select(code);
-                }
-              },
-            ),
-            MenuLine(
-              key: const Key('sign-out'),
-              icon: Icons.logout,
-              title: ws.sync == null ? text.leaveDemo : text.signOut,
-              danger: true,
-              onTap: () => onSignOut(ref),
-            ),
-          ]),
+          AppLines(ws: ws, onSignOut: onSignOut),
         ],
       ),
     );

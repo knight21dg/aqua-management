@@ -19,44 +19,47 @@ void _push(BuildContext context, Widget screen) =>
 
 /// Every pond as a card (FRM-11).
 class PondsScreen extends StatelessWidget {
-  const PondsScreen({super.key, required this.ws});
+  const PondsScreen({super.key, required this.ws, this.top});
 
   final Workspace ws;
+  final PreferredSizeWidget? top;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final ponds = ws.repo.ponds;
     final alerts = waterAlerts(ws.repo);
+    final entry = dailyEntryButton(context, ws);
     return Scaffold(
-      appBar: AppBar(
-        leading: brandMark(context),
-        title: Text(text.ponds),
-        actions: [
-          if (ws.repo.can('farm.manage'))
-            PopupMenuButton<String>(
-              key: const Key('add-menu'),
-              icon: const Icon(Icons.add),
-              tooltip: text.add,
-              onSelected: (value) => value == 'pond'
-                  ? showAddPond(context, ws)
-                  : showAddFarm(context, ws),
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'pond', child: Text(text.addPond)),
-                PopupMenuItem(value: 'farm', child: Text(text.addFarm)),
-              ],
-            ),
-        ],
-      ),
-      floatingActionButton: dailyEntryButton(context, ws),
+      appBar:
+          top ??
+          AppBar(
+            leading: brandMark(context),
+            title: Text(text.ponds),
+            actions: [
+              if (ws.repo.can('farm.manage'))
+                PopupMenuButton<String>(
+                  key: const Key('add-menu'),
+                  icon: const Icon(Icons.add),
+                  tooltip: text.add,
+                  onSelected: (value) => value == 'pond'
+                      ? showAddPond(context, ws)
+                      : showAddFarm(context, ws),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'pond', child: Text(text.addPond)),
+                    PopupMenuItem(value: 'farm', child: Text(text.addFarm)),
+                  ],
+                ),
+            ],
+          ),
       body: RefreshIndicator(
         onRefresh: () async => ws.sync?.sync(),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          // Room for the round-cornered button over the last card.
-          padding: const EdgeInsets.fromLTRB(Aqua.gutter, 8, Aqua.gutter, 96),
+          padding: const EdgeInsets.all(Aqua.gutter),
           children: [
-            SyncChip(ws: ws),
+            if (top != null) PageTitle(text.ponds),
+            ?entry,
             if (ponds.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
@@ -112,7 +115,7 @@ Widget? dailyEntryButton(BuildContext context, Workspace ws) {
   final text = AppLocalizations.of(context);
   void enter(String cropId) =>
       _push(context, QuickEntryScreen(ws: ws, cropId: cropId));
-  return FloatingActionButton.extended(
+  return FilledButton.icon(
     key: const Key('quick-entry'),
     icon: const Icon(Icons.edit),
     label: Text(text.dailyEntry),
@@ -167,6 +170,8 @@ class _PondCard extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  const IconTile(Icons.water),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,12 +184,12 @@ class _PondCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   if (status != null)
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 170),
+                      constraints: const BoxConstraints(maxWidth: 140),
                       child: StatusBadge(status),
                     )
                   else
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 170),
+                      constraints: const BoxConstraints(maxWidth: 140),
                       child: Text(
                         crop == null ? text.noCrop : text.inPreparation,
                         style: theme.titleSmall?.copyWith(color: Aqua.soft),

@@ -1,35 +1,44 @@
 /// One type scale, one spacing grid and one set of shapes for every screen.
 ///
 /// Type: 12 caption, 13 secondary, 15 body, 17 card title, 20 screen title,
-/// 28 figure. Space: multiples of 4, with 20 at the screen edge. Shape: a 12
+/// 28 figure. Space: multiples of 4, with 20 at the screen edge. Shape: a 14
 /// corner and a thin border, no shadows.
 library;
 
 import 'package:flutter/material.dart';
 
 abstract final class Aqua {
-  static const ink = Color(0xFF13231E);
-  static const soft = Color(0xFF566761);
-  static const line = Color(0xFFE3EAE6);
-  static const edge = Color(0xFFC6D3CD);
-  static const page = Color(0xFFF6F8F7);
+  static const ink = Color(0xFF10212F);
+  static const soft = Color(0xFF51626F);
+  static const line = Color(0xFFE0E9F1);
+  static const edge = Color(0xFFBFCFDC);
+  static const page = Color(0xFFF2F7FC);
 
-  /// The dark and primary greens, leaf greens and teal of the logo.
-  static const deep = Color(0xFF00402F);
-  static const green = Color(0xFF00513B);
-  static const leaf = Color(0xFF318A28);
-  static const lightLeaf = Color(0xFF8DC54C);
-  static const teal = Color(0xFF038076);
+  /// Water blues. [main] is dark enough for white text on it; [bright] is for
+  /// shapes only.
+  static const deep = Color(0xFF004A8F);
+  static const main = Color(0xFF0066C2);
+  static const bright = Color(0xFF0083F2);
+  static const tint = Color(0xFFE3F1FF);
+
+  /// Behind the name at the top of the first page and the profile.
+  static const header = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF005BB0), Color(0xFF0076DB)],
+  );
 
   static const goodGround = Color(0xFFE7F4E1);
   static const goodInk = Color(0xFF1F5C14);
+  static const warnGround = Color(0xFFFFF0D9);
+  static const warnInk = Color(0xFF7A4100);
   static const badGround = Color(0xFFFDEDEB);
   static const badInk = Color(0xFF97231A);
   static const badEdge = Color(0xFFF3C4BF);
 
   /// Distance from the edge of the screen to its content.
   static const gutter = 20.0;
-  static const radius = 12.0;
+  static const radius = 14.0;
 }
 
 const _corner = BorderRadius.all(Radius.circular(Aqua.radius));
@@ -47,10 +56,10 @@ TextStyle _type(double size, double line, FontWeight weight, [Color? colour]) =>
 ThemeData aquaTheme() {
   final colours =
       ColorScheme.fromSeed(
-        seedColor: const Color(0xFF1F6B3A),
+        seedColor: const Color(0xFF0069C7),
         contrastLevel: 0.5,
       ).copyWith(
-        primary: Aqua.green,
+        primary: Aqua.main,
         onPrimary: Colors.white,
         surface: Aqua.page,
         onSurface: Aqua.ink,
@@ -89,41 +98,34 @@ ThemeData aquaTheme() {
     scaffoldBackgroundColor: Aqua.page,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     appBarTheme: AppBarTheme(
-      backgroundColor: Aqua.deep,
+      backgroundColor: Aqua.main,
       foregroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       titleTextStyle: _type(20, 28, FontWeight.w600, Colors.white),
-      shape: const BrandLine(),
     ),
     tabBarTheme: const TabBarThemeData(
       labelColor: Colors.white,
-      unselectedLabelColor: Color(0xFFC4DDD2),
-      indicatorColor: Aqua.lightLeaf,
+      unselectedLabelColor: Color(0xFFD6EAFF),
+      indicatorColor: Colors.white,
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       height: 72,
-      indicatorColor: Aqua.goodGround,
+      indicatorColor: Aqua.tint,
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
-          color: states.contains(WidgetState.selected) ? Aqua.green : Aqua.soft,
+          color: states.contains(WidgetState.selected) ? Aqua.main : Aqua.soft,
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? _type(12, 16, FontWeight.w700, Aqua.green)
+            ? _type(12, 16, FontWeight.w700, Aqua.main)
             : _type(12, 16, FontWeight.w500, Aqua.soft),
       ),
-    ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: Aqua.green,
-      foregroundColor: Colors.white,
-      elevation: 2,
-      shape: _shape,
     ),
     cardTheme: const CardThemeData(
       color: Colors.white,
@@ -171,14 +173,14 @@ ThemeData aquaTheme() {
       fillColor: Colors.white,
       border: field(Aqua.edge),
       enabledBorder: field(Aqua.edge),
-      focusedBorder: field(Aqua.green, 2),
+      focusedBorder: field(Aqua.main, 2),
       errorBorder: field(colours.error),
       focusedErrorBorder: field(colours.error, 2),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: Colors.white,
-      selectedColor: Aqua.goodGround,
-      checkmarkColor: Aqua.green,
+      selectedColor: Aqua.tint,
+      checkmarkColor: Aqua.main,
       side: const BorderSide(color: Aqua.edge),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -189,7 +191,7 @@ ThemeData aquaTheme() {
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) =>
-              states.contains(WidgetState.selected) ? Aqua.green : Colors.white,
+              states.contains(WidgetState.selected) ? Aqua.main : Colors.white,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) =>
@@ -210,43 +212,4 @@ ThemeData aquaTheme() {
       shape: _shape,
     ),
   );
-}
-
-/// The thin leaf-to-water line under every top bar.
-class BrandLine extends ShapeBorder {
-  const BrandLine();
-
-  static const height = 3.0;
-
-  @override
-  EdgeInsetsGeometry get dimensions => const EdgeInsets.only(bottom: height);
-
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
-      Path()..addRect(rect);
-
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => Path()
-    ..addRect(Rect.fromLTRB(rect.left, rect.top, rect.right, rect.bottom - 3));
-
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
-    final line = Rect.fromLTRB(
-      rect.left,
-      rect.bottom - height,
-      rect.right,
-      rect.bottom,
-    );
-    canvas.drawRect(
-      line,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Aqua.lightLeaf, Aqua.leaf, Aqua.teal],
-          stops: [0, 0.45, 1],
-        ).createShader(line),
-    );
-  }
-
-  @override
-  ShapeBorder scale(double t) => this;
 }

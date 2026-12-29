@@ -296,7 +296,7 @@ class CodeBoxes extends StatelessWidget {
                           wrong
                               ? error
                               : i == value.text.length
-                              ? Aqua.green
+                              ? Aqua.main
                               : Aqua.edge,
                           wrong || i == value.text.length ? 2 : 1,
                         ),

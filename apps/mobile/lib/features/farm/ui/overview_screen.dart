@@ -4,12 +4,10 @@ import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
-import '../domain/alerts.dart';
-import '../domain/stock.dart';
-import 'alerts_screen.dart';
-import 'attention_screen.dart' show AttentionCard;
 import 'format.dart';
+import 'home_screen.dart' show AppTab;
 import 'members_screen.dart';
+import 'notifications_screen.dart';
 import 'parties_screen.dart';
 import 'ponds_screen.dart';
 import 'schedule_screen.dart';
@@ -19,10 +17,16 @@ import 'widgets.dart';
 /// Home for whoever sees farms or money: what needs a decision, then today's
 /// figures, then short ways to the other pages.
 class OverviewScreen extends StatelessWidget {
-  const OverviewScreen({super.key, required this.ws, required this.title});
+  const OverviewScreen({
+    super.key,
+    required this.ws,
+    required this.onTab,
+    this.top,
+  });
 
   final Workspace ws;
-  final String title;
+  final void Function(AppTab tab) onTab;
+  final PreferredSizeWidget? top;
 
   @override
   Widget build(BuildContext context) {
@@ -33,26 +37,11 @@ class OverviewScreen extends StatelessWidget {
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => screen));
 
-    final alerts = waterAlerts(repo);
-    // Shown once the farm's reminder time has passed.
-    final clock = repo.now();
-    final time =
-        '${'${clock.hour}'.padLeft(2, '0')}:${'${clock.minute}'.padLeft(2, '0')}';
-    final missing = [
-      for (final pond in pondsMissingEntry(repo))
-        if (repo.reminderTimeOf(pond['farmId'] as String) case final due?
-            when time.compareTo(due) >= 0)
-          pond['name'] as String,
-    ];
-    final low = {
-      for (final (line, _) in lowStock(repo))
-        repo.nameOf('product', line.productId),
-    };
     final store = can('stock.manage') || can('money.view');
 
-    final ponds = repo.ponds;
+    final all = repo.ponds;
     final crops = [
-      for (final pond in ponds) ?repo.activeCrop(pond['id'] as String),
+      for (final pond in all) ?repo.activeCrop(pond['id'] as String),
     ];
     final fed = crops.fold(
       0,
@@ -73,97 +62,82 @@ class OverviewScreen extends StatelessWidget {
       }
     }
 
-    final needs = [
-      if (repo.attentionCount > 0) AttentionCard(ws: ws),
-      if (alerts.isNotEmpty)
-        NoticeCard(
-          key: const Key('alerts'),
-          icon: Icons.notification_important,
-          title: text.alertCount(alerts.length),
-          note:
-              '${repo.nameOf('pond', alerts.first.pondId)}: '
-              '${describeAlert(text, alerts.first)}',
-          urgent: true,
-          onTap: () => open(AlertsScreen(ws: ws)),
-        ),
-      if (missing.isNotEmpty)
-        NoticeCard(
-          key: const Key('missing'),
-          icon: Icons.edit_notifications,
-          title: text.notRecordedToday(missing.join(', ')),
-        ),
-      if (store && low.isNotEmpty)
-        NoticeCard(
-          key: const Key('low-stock'),
-          icon: Icons.inventory_2_outlined,
-          title: '${text.lowStock}: ${low.join(', ')}',
-          onTap: () => open(StockScreen(ws: ws)),
-        ),
-    ];
+    final needs = notices(context, ws, onOpenTasks: () => onTab(AppTab.tasks));
+    final entry = dailyEntryButton(context, ws);
+    void ponds() => onTab(AppTab.ponds);
 
     return Scaffold(
-      appBar: AppBar(leading: brandMark(context), title: Text(text.tabHome)),
-      floatingActionButton: dailyEntryButton(context, ws),
+      appBar:
+          top ?? AppBar(leading: brandMark(context), title: Text(text.tabHome)),
       body: RefreshIndicator(
         onRefresh: () async => ws.sync?.sync(),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(Aqua.gutter, 16, Aqua.gutter, 96),
+          padding: const EdgeInsets.all(Aqua.gutter),
           children: [
-            PageTop(ws: ws, title: title),
+            ?entry,
             if (needs.isNotEmpty) ...[Heading(text.needsAttention), ...needs],
             Heading(text.todayHeading),
             MetricGrid([
               MetricCard(
+                icon: Icons.water,
                 value: '${crops.length}',
                 label: text.pondsWithCrop,
-                meaning: text.outOfPonds(ponds.length),
+                meaning: text.outOfPonds(all.length),
+                onTap: ponds,
               ),
               MetricCard(
+                icon: Icons.restaurant,
                 value: '${kg(fed)} kg',
                 label: text.fedToday,
                 meaning: text.fedTodayMeaning,
+                onTap: ponds,
               ),
               if (can('money.view')) ...[
                 MetricCard(
+                  icon: Icons.north_east,
                   value: rupees(weOwe),
                   label: text.youOwe,
                   meaning: text.youOweMeaning,
+                  onTap: () => open(DealersScreen(ws: ws)),
                 ),
                 MetricCard(
+                  icon: Icons.south_west,
                   value: rupees(theyOwe),
                   label: text.theyOweYou,
                   meaning: text.theyOweMeaning,
+                  onTap: () => open(PartiesScreen(ws: ws)),
                 ),
               ],
             ]),
-            LineGroup([
+            Heading(text.quickLinks),
+            QuickLinks([
               if (store)
-                MenuLine(
-                  key: const Key('stock'),
+                (
+                  key: 'stock',
                   icon: Icons.inventory_2_outlined,
-                  title: text.stock,
+                  label: text.stock,
                   onTap: () => open(StockScreen(ws: ws)),
                 ),
               if (can('money.view'))
-                MenuLine(
-                  key: const Key('dealers'),
+                (
+                  key: 'dealers',
                   icon: Icons.store_outlined,
-                  title: text.dealers,
+                  label: text.dealers,
                   onTap: () => open(DealersScreen(ws: ws)),
                 ),
               if (can('task.manage'))
-                MenuLine(
-                  key: const Key('home-schedule'),
+                (
+                  key: 'home-schedule',
                   icon: Icons.schedule,
-                  title: text.setSchedule,
+                  label: text.setSchedule,
                   onTap: () => open(ScheduleScreen(ws: ws)),
                 ),
               if (ws.sync != null && can('staff.manage'))
-                MenuLine(
-                  key: const Key('members'),
+                (
+                  key: 'members',
                   icon: Icons.group_outlined,
-                  title: text.members,
+                  label: text.members,
                   onTap: () => open(MembersScreen(ws: ws)),
                 ),
             ]),

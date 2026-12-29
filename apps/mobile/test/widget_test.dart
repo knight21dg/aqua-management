@@ -141,6 +141,108 @@ void main() {
     expect(bar([view]), 'ponds alerts more');
   });
 
+  testWidgets('the first page shows the name, which its owner can change', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server.addCompany('Ravi Aqua', role: 'worker');
+    server
+      ..allow(['farm.view', 'entry.create'])
+      ..addPond('Pond 1', 4000);
+    await open(tester);
+    await signIn(tester);
+    expect(find.text('Add your name'), findsOneWidget);
+
+    await tapKey(tester, 'profile');
+    expect(find.text('Pond worker'), findsOneWidget);
+    expect(find.text('+919000000001'), findsOneWidget);
+    await tapKey(tester, 'edit-name');
+    await tapKey(tester, 'save-name');
+    expect(server.count('PATCH /me'), 0);
+
+    // Without network it says so and keeps what was typed.
+    server.offline = true;
+    await type(tester, 'your-name', ' Ravi Kumar ');
+    await tapKey(tester, 'save-name');
+    expect(find.textContaining('No network. Check'), findsOneWidget);
+    server.offline = false;
+    await tapKey(tester, 'save-name');
+    expect(server.name, 'Ravi Kumar');
+    expect(find.text('Ravi Kumar'), findsWidgets);
+    // The whole page fits in large text too.
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    await settle(tester);
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+    await settle(tester);
+
+    // The name is there on the next start too, also without network.
+    await back(tester);
+    expect(find.text('Ravi Kumar'), findsOneWidget);
+    server.offline = true;
+    await tester.pumpWidget(const SizedBox());
+    await open(tester);
+    expect(find.text('Ravi Kumar'), findsOneWidget);
+  });
+
+  testWidgets('signing out everywhere asks first and needs network', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server.addCompany('Ravi Aqua');
+    await open(tester);
+    await signIn(tester);
+    await tapKey(tester, 'profile');
+    server.offline = true;
+    await tapKey(tester, 'sign-out-all');
+    expect(find.textContaining('every other phone'), findsOneWidget);
+    await tapKey(tester, 'confirm');
+    expect(find.textContaining('No network. Check'), findsOneWidget);
+    expect(server.revoked, isFalse);
+    expect(find.text('Profile'), findsOneWidget);
+
+    // The message covers the line until it goes away.
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    server.offline = false;
+    await tapKey(tester, 'sign-out-all');
+    await tapKey(tester, 'confirm');
+    expect(server.count('POST /auth/logout-all'), 1);
+    expect(find.byKey(const Key('mobile')), findsOneWidget);
+  });
+
+  testWidgets('the bell lists late work and opens it', (tester) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua')
+      ..addPond('Pond 1', 4000)
+      ..change('crop', {
+        'id': 'c1',
+        'pondId': 'p1',
+        'species': 'vannamei',
+        'status': 'stocked',
+        'startDate': '2026-01-01',
+        'stockingDate': '2026-01-01',
+        'plCount': 100000,
+      })
+      ..change('plan', {
+        'id': 't1',
+        'pondId': 'p1',
+        'type': 'feed',
+        'slot': '2',
+        'time': '00:00',
+        'graceMinutes': 0,
+        'needsCheck': false,
+        'deleted': false,
+      });
+    await open(tester);
+    await signIn(tester);
+    await tapKey(tester, 'bell');
+    expect(find.text('Notifications'), findsOneWidget);
+    await tapKey(tester, 'late-tasks');
+    expect(find.text('Notifications'), findsNothing);
+    expect(find.text('Today’s work'), findsOneWidget);
+  });
+
   testWidgets('opens in English, switches to Telugu and remembers it', (
     tester,
   ) async {
@@ -256,7 +358,7 @@ void main() {
     expect(body.containsKey('tenantId'), isFalse);
     expect(server.headers['POST /tenants']!['idempotency-key'], isNotEmpty);
 
-    expect(find.text('Ravi Aqua'), findsOneWidget);
+    expect(find.textContaining('Ravi Aqua'), findsOneWidget);
     await go(tester, 'ponds');
     expect(find.text('Pond 1'), findsOneWidget);
     expect(find.textContaining('2.00 acres'), findsOneWidget);
@@ -1030,7 +1132,7 @@ void main() {
     }
     await tester.binding.handlePopRoute();
     await settle(tester);
-    expect(find.widgetWithText(AppBar, 'Home'), findsOneWidget);
+    expect(find.byKey(const Key('bell')), findsOneWidget);
 
     // The daily entry asks for the pond, then opens its form.
     await tapKey(tester, 'quick-entry');
@@ -1082,6 +1184,11 @@ void main() {
     }
 
     await scrollThrough();
+    for (final screen in ['bell', 'profile']) {
+      await tapKey(tester, screen);
+      await scrollThrough();
+      await back(tester);
+    }
     await pond(tester, 'Pond 2');
     await scrollThrough();
     await tapKey(tester, 'daily-entry');

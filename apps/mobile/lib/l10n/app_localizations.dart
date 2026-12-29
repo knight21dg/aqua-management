@@ -2781,6 +2781,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get language;
+
+  /// No description provided for @goodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get goodMorning;
+
+  /// No description provided for @goodAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get goodAfternoon;
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get goodEvening;
+
+  /// No description provided for @addYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your name'**
+  String get addYourName;
+
+  /// No description provided for @noNameYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No name yet'**
+  String get noNameYet;
+
+  /// No description provided for @yourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get yourName;
+
+  /// No description provided for @yourNameNote.
+  ///
+  /// In en, this message translates to:
+  /// **'People in your company see this name on your entries.'**
+  String get yourNameNote;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @myDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'My details'**
+  String get myDetails;
+
+  /// No description provided for @companyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get companyLabel;
+
+  /// No description provided for @pondsYouSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Ponds you can see'**
+  String get pondsYouSee;
+
+  /// No description provided for @securityHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get securityHeading;
+
+  /// No description provided for @signOutAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere'**
+  String get signOutAll;
+
+  /// No description provided for @signOutAllNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this if you lose a phone'**
+  String get signOutAllNote;
+
+  /// No description provided for @signOutAllQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of this phone and every other phone and computer?'**
+  String get signOutAllQuestion;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'All good. Nothing needs a look now.'**
+  String get noNotifications;
+
+  /// No description provided for @quickLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick links'**
+  String get quickLinks;
+
+  /// No description provided for @lateTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task is late} other{{count} tasks are late}}'**
+  String lateTasks(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -67,10 +67,16 @@ class Ready extends SessionState {
     required this.userId,
     required this.company,
     required this.companies,
+    this.name,
+    this.mobile,
     this.offline = false,
   });
 
   final String userId;
+
+  /// Null until the person gives it.
+  final String? name;
+  final String? mobile;
   final Company company;
   final List<Company> companies;
 
@@ -82,6 +88,17 @@ class Ready extends SessionState {
 class DemoSession extends SessionState {
   const DemoSession();
 }
+
+/// What pages show about the person who is signed in.
+({String? name, String? mobile, String role}) personOf(SessionState state) =>
+    switch (state) {
+      Ready(:final name, :final mobile, :final company) => (
+        name: name,
+        mobile: mobile,
+        role: company.role,
+      ),
+      _ => (name: null, mobile: null, role: 'owner'),
+    };
 
 /// Signed in, but nothing could be loaded and nothing is saved on the phone.
 class LoadFailed extends SessionState {

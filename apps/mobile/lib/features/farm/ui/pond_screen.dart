@@ -62,7 +62,16 @@ class _PondScreenState extends State<PondScreen>
               ],
             ),
           ),
-          bottomNavigationBar: _bottom(context, crop),
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_bottom(context, crop) case final bottom?) ...[
+                SyncStrip(ws: ws),
+                bottom,
+              ] else
+                SyncFooter(ws: ws),
+            ],
+          ),
           body: ListView(
             key: ValueKey(_tabs.index),
             padding: const EdgeInsets.fromLTRB(
@@ -73,7 +82,6 @@ class _PondScreenState extends State<PondScreen>
             ),
             children: switch (_tabs.index) {
               0 => [
-                SyncChip(ws: ws),
                 if (crop == null)
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
@@ -434,7 +442,7 @@ List<Widget> _entries(BuildContext context, Workspace ws, String id) {
     final by = authorOf(text, entry);
     (days[entry['localDate'] as String] ??= []).add(
       ListTile(
-        leading: Icon(_iconOf(entry['type'] as String), color: Aqua.green),
+        leading: Icon(_iconOf(entry['type'] as String), color: Aqua.main),
         title: Text(describe(text, entry, ws.repo)),
         subtitle: by == null ? null : Text(by),
         trailing: !removable(kind, entry)

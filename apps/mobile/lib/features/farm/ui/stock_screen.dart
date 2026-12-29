@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
+import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
 import '../domain/medicine.dart';
@@ -24,9 +25,13 @@ Widget _action(String key, IconData icon, String label, VoidCallback onTap) =>
 /// Quantity and value of each product in each farm's store (INV-08), with the
 /// purchases behind them.
 class StockScreen extends StatelessWidget {
-  const StockScreen({super.key, required this.ws});
+  const StockScreen({super.key, required this.ws, this.tab = false, this.top});
 
   final Workspace ws;
+
+  /// Whether it is open in the bottom bar, which already has the strip.
+  final bool tab;
+  final PreferredSizeWidget? top;
 
   @override
   Widget build(BuildContext context) {
@@ -118,11 +123,14 @@ class StockScreen extends StatelessWidget {
         );
 
         return Scaffold(
-          appBar: AppBar(title: Text(text.stock)),
+          appBar:
+              top ??
+              AppBar(leading: brandMark(context), title: Text(text.stock)),
+          bottomNavigationBar: tab ? null : SyncFooter(ws: ws),
           body: ListView(
             padding: const EdgeInsets.all(Aqua.gutter),
             children: [
-              SyncChip(ws: ws),
+              if (top != null) PageTitle(text.stock),
               if (ws.repo.can('stock.manage')) ...[
                 const SizedBox(height: 8),
                 if (ws.repo.can('money.edit'))

@@ -24,9 +24,10 @@ class WorkspaceListener extends StatelessWidget {
   );
 }
 
-/// Shows on every farm screen whether entries have left the phone.
-class SyncChip extends StatelessWidget {
-  const SyncChip({super.key, required this.ws});
+/// A thin line at the bottom of the farm pages: whether entries have left the
+/// phone. A tap sends them now.
+class SyncStrip extends StatelessWidget {
+  const SyncStrip({super.key, required this.ws});
 
   final Workspace ws;
 
@@ -35,33 +36,75 @@ class SyncChip extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final sync = ws.sync;
     final waiting = ws.repo.db.pendingCount;
-    final (icon, label) = switch (sync?.state.value) {
-      null => (Icons.science_outlined, text.demoMode),
-      SyncState.syncing => (Icons.sync, text.sending),
+    const blue = (Aqua.deep, Aqua.tint);
+    const green = (Aqua.goodInk, Aqua.goodGround);
+    const amber = (Aqua.warnInk, Aqua.warnGround);
+    const red = (Aqua.badInk, Aqua.badGround);
+    final (icon, label, (ink, ground)) = switch (sync?.state.value) {
+      null => (Icons.science_outlined, text.demoMode, blue),
+      SyncState.syncing => (Icons.sync, text.sending, blue),
       SyncState.offline when waiting > 0 => (
         Icons.cloud_off,
         text.savedOnPhoneCount(waiting),
+        amber,
       ),
-      SyncState.offline => (Icons.cloud_off, text.noNetworkShort),
-      SyncState.failed => (Icons.error_outline, text.syncFailed),
-      SyncState.noAccess => (Icons.lock_outline, text.noAccess),
-      SyncState.paused => (Icons.pause_circle_outline, text.companyPaused),
+      SyncState.offline => (Icons.cloud_off, text.noNetworkShort, amber),
+      SyncState.failed => (Icons.error_outline, text.syncFailed, red),
+      SyncState.noAccess => (Icons.lock_outline, text.noAccess, red),
+      SyncState.paused => (
+        Icons.pause_circle_outline,
+        text.companyPaused,
+        amber,
+      ),
       SyncState.idle when waiting > 0 => (
         Icons.smartphone,
         text.savedOnPhoneCount(waiting),
+        amber,
       ),
-      SyncState.idle => (Icons.cloud_done, text.synced),
+      SyncState.idle => (Icons.cloud_done, text.synced, green),
     };
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: ActionChip(
+    return Material(
+      color: ground,
+      child: InkWell(
         key: const Key('sync-chip'),
-        avatar: Icon(icon, size: 18),
-        label: Text(label, overflow: TextOverflow.ellipsis),
-        onPressed: sync == null ? null : () => sync.sync(),
+        onTap: sync == null ? null : () => sync.sync(),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 18, color: ink),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleSmall?.copyWith(color: ink),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
+}
+
+/// The strip alone, for a page opened on top of the bottom bar.
+class SyncFooter extends StatelessWidget {
+  const SyncFooter({super.key, required this.ws});
+
+  final Workspace ws;
+
+  @override
+  Widget build(BuildContext context) =>
+      SafeArea(top: false, child: SyncStrip(ws: ws));
 }
 
 /// A status is shown by icon and words as well as colour.
@@ -87,8 +130,8 @@ class StatusBadge extends StatelessWidget {
         text.good,
       ),
       PondStatus.warning => (
-        const Color(0xFF7A4100),
-        const Color(0xFFFFF0D9),
+        Aqua.warnInk,
+        Aqua.warnGround,
         Icons.warning,
         text.watch,
       ),
@@ -186,6 +229,8 @@ class MetricCard extends StatelessWidget {
     required this.label,
     required this.meaning,
     this.alert = false,
+    this.icon,
+    this.onTap,
   });
 
   final String value;
@@ -194,6 +239,8 @@ class MetricCard extends StatelessWidget {
 
   /// Draws attention when the figure needs action.
   final bool alert;
+  final IconData? icon;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -204,29 +251,36 @@ class MetricCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: alert ? Aqua.badGround : null,
       shape: alert ? alertShape : null,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: theme.textTheme.titleSmall?.copyWith(color: quiet),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                color: strong,
-                fontFeatures: const [FontFeature.tabularFigures()],
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (icon != null) ...[
+                IconTile(icon!, danger: alert, size: 36),
+                const SizedBox(height: 8),
+              ],
+              Text(
+                label,
+                style: theme.textTheme.titleSmall?.copyWith(color: quiet),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              meaning,
-              style: theme.textTheme.bodySmall?.copyWith(color: quiet),
-            ),
-          ],
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: strong,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                meaning,
+                style: theme.textTheme.bodySmall?.copyWith(color: quiet),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -289,22 +343,84 @@ class MetricGrid extends StatelessWidget {
   );
 }
 
-/// The company's name and whether everything is sent, at the top of a page.
-class PageTop extends StatelessWidget {
-  const PageTop({super.key, required this.ws, required this.title});
+/// The name of a page whose top bar shows the person instead.
+class PageTitle extends StatelessWidget {
+  const PageTitle(this.label, {super.key});
 
-  final Workspace ws;
-  final String title;
+  final String label;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      // The demo's chip already carries its name.
-      if (ws.sync != null)
-        Text(title, style: Theme.of(context).textTheme.titleLarge),
-      SyncChip(ws: ws),
-    ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(label, style: Theme.of(context).textTheme.titleLarge),
+  );
+}
+
+/// A picture in a soft square, the way to know a thing without reading.
+class IconTile extends StatelessWidget {
+  const IconTile(this.icon, {super.key, this.danger = false, this.size = 40});
+
+  final IconData icon;
+  final bool danger;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: danger ? Aqua.badGround : Aqua.tint,
+      borderRadius: BorderRadius.circular(size * 0.3),
+    ),
+    child: Icon(
+      icon,
+      size: size * 0.55,
+      color: danger ? Aqua.badInk : Aqua.main,
+    ),
+  );
+}
+
+/// Pages one tap away, as pictures with a word under each.
+class QuickLinks extends StatelessWidget {
+  const QuickLinks(this.links, {super.key});
+
+  final List<({String key, IconData icon, String label, VoidCallback onTap})>
+  links;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final link in links)
+          Expanded(
+            child: InkWell(
+              key: Key(link.key),
+              onTap: link.onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 14,
+                ),
+                child: Column(
+                  children: [
+                    IconTile(link.icon, size: 48),
+                    const SizedBox(height: 8),
+                    Text(
+                      link.label,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: Aqua.ink),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
   );
 }
 
@@ -348,7 +464,7 @@ class NoticeCard extends StatelessWidget {
     shape: urgent ? alertShape : null,
     child: ListTile(
       textColor: urgent ? Aqua.badInk : null,
-      iconColor: urgent ? Aqua.badInk : Aqua.green,
+      iconColor: urgent ? Aqua.badInk : Aqua.main,
       leading: Icon(icon),
       title: Text(title),
       subtitle: note == null ? null : Text(note!),
@@ -364,26 +480,29 @@ class MenuLine extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.onTap,
+    this.onTap,
     this.note,
     this.danger = false,
+    this.trailing = Icons.chevron_right,
   });
 
   final IconData icon;
   final String title;
   final String? note;
   final bool danger;
-  final VoidCallback onTap;
+  final IconData trailing;
+
+  /// Null for a line that only tells something.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => ListTile(
-    minTileHeight: 56,
+    minTileHeight: 60,
     textColor: danger ? Aqua.badInk : null,
-    iconColor: danger ? Aqua.badInk : Aqua.green,
-    leading: Icon(icon),
+    leading: IconTile(icon, danger: danger),
     title: Text(title),
     subtitle: note == null ? null : Text(note!),
-    trailing: danger ? null : const Icon(Icons.chevron_right),
+    trailing: danger || onTap == null ? null : Icon(trailing, color: Aqua.soft),
     onTap: onTap,
   );
 }
@@ -431,8 +550,8 @@ Future<T?> showChoices<T>(
             key: Key(c.key),
             minTileHeight: 56,
             textColor: c.danger ? Aqua.badInk : null,
-            iconColor: c.danger ? Aqua.badInk : Aqua.green,
-            leading: Icon(c.icon),
+            iconColor: c.danger ? Aqua.badInk : Aqua.main,
+            leading: IconTile(c.icon, danger: c.danger),
             title: Text(c.label),
             subtitle: c.note == null ? null : Text(c.note!),
             onTap: () => Navigator.of(context).pop(c.value),

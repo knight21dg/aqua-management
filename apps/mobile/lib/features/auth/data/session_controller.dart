@@ -25,7 +25,7 @@ class SessionController extends Notifier<SessionState> {
 
   /// Raised on sign-out, so that work still in flight cannot restore the old screen.
   int _epoch = 0;
-  String? _lastUserId;
+  _Person? _me;
 
   @override
   SessionState build() {
@@ -43,7 +43,7 @@ class SessionController extends Notifier<SessionState> {
       }
       final me = await _api.authed('GET', '/me');
       if (epoch != _epoch) return;
-      await _route(_userId(me), _companies(me), _invites(me));
+      await _route(_person(me), _companies(me), _invites(me));
     } on SessionExpired {
       await _signedOut();
     } on NetworkError {
@@ -71,7 +71,7 @@ class SessionController extends Notifier<SessionState> {
       reply['refreshToken'] as String,
     );
     await _afterSignIn(
-      () => _route(_userId(reply), _companies(reply), _invites(reply)),
+      () => _route(_person(reply), _companies(reply), _invites(reply)),
     );
   }
 
@@ -115,9 +115,45 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<void> selectCompany(Company company, List<Company> all) async {
-    final userId = _lastUserId;
-    if (userId == null) return load();
-    await _afterSignIn(() => _open(userId, company, all));
+    final me = _me;
+    if (me == null) return load();
+    await _afterSignIn(() => _open(me, company, all));
+  }
+
+  /// Changes one's own name. Throws for the screen to show.
+  Future<void> rename(String name) async {
+    final epoch = _epoch;
+    try {
+      await _api.authed('PATCH', '/me', body: {'name': name});
+    } on SessionExpired {
+      await _signedOut();
+      rethrow;
+    }
+    final now = state;
+    if (epoch != _epoch || now is! Ready) return;
+    _me = (id: now.userId, name: name, mobile: now.mobile);
+    await _show(
+      Ready(
+        userId: now.userId,
+        name: name,
+        mobile: now.mobile,
+        company: now.company,
+        companies: now.companies,
+        offline: now.offline,
+      ),
+      epoch,
+    );
+  }
+
+  /// Ends every session of this person. Unlike [logout] it throws when the
+  /// server cannot be reached, as the other phones would stay signed in.
+  Future<void> logoutEverywhere() async {
+    try {
+      await _api.authed('POST', '/auth/logout-all');
+    } on SessionExpired {
+      // Already ended.
+    }
+    await _signedOut();
   }
 
   void startDemo() => state = const DemoSession();
@@ -158,11 +194,11 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<void> _route(
-    String userId,
+    _Person me,
     List<Company> companies, [
     List<Invite> invites = const [],
   ]) async {
-    _lastUserId = userId;
+    _me = me;
     // Before anything that can fail, so a removal holds without network too.
     await _forgetUnless((id) => companies.any((c) => c.tenantId == id));
     if (companies.isEmpty) {
@@ -171,14 +207,14 @@ class SessionController extends Notifier<SessionState> {
     }
     final saved = await _api.tenantId();
     final current = companies.where((c) => c.tenantId == saved).firstOrNull;
-    if (current != null) return _open(userId, current, companies);
+    if (current != null) return _open(me, current, companies);
     if (companies.length == 1 && invites.isEmpty) {
-      return _open(userId, companies.single, companies);
+      return _open(me, companies.single, companies);
     }
     state = ChooseCompany(companies, invites);
   }
 
-  Future<void> _open(String userId, Company company, List<Company> all) async {
+  Future<void> _open(_Person me, Company company, List<Company> all) async {
     final epoch = _epoch;
     final Map<String, dynamic> switched;
     try {
@@ -195,16 +231,32 @@ class SessionController extends Notifier<SessionState> {
     }
     if (epoch != _epoch) return;
     await _api.useTenant(company.tenantId, switched['accessToken'] as String);
+    await _show(
+      Ready(
+        userId: me.id,
+        name: me.name,
+        mobile: me.mobile,
+        company: company,
+        companies: all,
+      ),
+      epoch,
+    );
+  }
+
+  /// Shows it, and keeps it for a start without network.
+  Future<void> _show(Ready ready, int epoch) async {
     await _store.write(
       _cacheKey,
       jsonEncode({
-        'userId': userId,
-        'company': company.toJson(),
-        'companies': [for (final c in all) c.toJson()],
+        'userId': ready.userId,
+        'name': ready.name,
+        'mobile': ready.mobile,
+        'company': ready.company.toJson(),
+        'companies': [for (final c in ready.companies) c.toJson()],
       }),
     );
     if (epoch != _epoch) return _store.delete(_cacheKey);
-    state = Ready(userId: userId, company: company, companies: all);
+    state = ready;
   }
 
   /// Drops the saved screen if the person no longer belongs to its company.
@@ -227,6 +279,8 @@ class SessionController extends Notifier<SessionState> {
     final saved = jsonDecode(raw) as Map<String, dynamic>;
     state = Ready(
       userId: saved['userId'] as String,
+      name: saved['name'] as String?,
+      mobile: saved['mobile'] as String?,
       company: Company.fromJson(saved['company'] as Map<String, dynamic>),
       companies: _companies(saved),
       offline: true,
@@ -251,6 +305,15 @@ class SessionController extends Notifier<SessionState> {
       Invite.fromJson(i as Map<String, dynamic>),
   ];
 
-  static String _userId(Map<String, dynamic> json) =>
-      (json['user'] as Map)['id'] as String;
+  static _Person _person(Map<String, dynamic> json) {
+    final user = json['user'] as Map;
+    final name = (user['name'] as String?)?.trim() ?? '';
+    return (
+      id: user['id'] as String,
+      name: name.isEmpty ? null : name,
+      mobile: user['mobile'] as String?,
+    );
+  }
 }
+
+typedef _Person = ({String id, String? name, String? mobile});
