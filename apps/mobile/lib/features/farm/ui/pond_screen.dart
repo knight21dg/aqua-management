@@ -188,13 +188,13 @@ class _PondScreenState extends State<PondScreen>
                     onPressed: () async {
                       final run = await showChoices(
                         context,
-                        text.tabMore,
+                        text.otherWork,
                         actions,
                       );
                       run?.call();
                     },
                     icon: const Icon(Icons.more_horiz),
-                    label: Text(text.tabMore),
+                    label: Text(text.otherWork),
                   ),
                 ),
             ],
@@ -230,35 +230,35 @@ class _PondScreenState extends State<PondScreen>
         action(
           'sampling',
           Icons.scale,
-          text.sampling,
+          text.addSampling,
           () => showSampling(context, ws, id),
         ),
       if (!preparing && can('crop.manage') && can('money.edit'))
         action(
           'harvest',
           Icons.agriculture,
-          text.harvest,
+          text.addHarvest,
           () => showHarvest(context, ws, id),
         ),
       if (!preparing && can('entry.create'))
         action(
           'treatment',
           Icons.medication,
-          text.medicineDose,
+          text.addMedicine,
           () => showStockUse(context, ws, id, treatment: true),
         ),
       if (can('lab.add'))
         action(
           'lab',
           Icons.biotech,
-          text.labReport,
+          text.addLab,
           () => showLabReport(context, ws, id),
         ),
       if (can('stock.manage'))
         action(
           'issue',
           Icons.outbox,
-          text.issueStock,
+          text.useStockHere,
           () => showStockUse(context, ws, id),
         ),
       if (can('money.edit'))
@@ -272,14 +272,14 @@ class _PondScreenState extends State<PondScreen>
         action(
           'price',
           Icons.sell,
-          text.expectedPrice,
+          text.setPrice,
           () => showExpectedPrice(context, ws, id),
         ),
       if (!preparing && can('entry.correct'))
         action(
           'survival',
           Icons.percent,
-          text.survival,
+          text.setSurvival,
           () => showSurvival(context, ws, id),
         ),
       if (can('crop.manage'))

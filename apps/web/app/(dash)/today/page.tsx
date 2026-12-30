@@ -50,7 +50,7 @@ export default function Today() {
           )}
           {!checking && !task.record && (
             <>
-              <AddEntry type={task.plan.type as EntryType} task={task} label={t('recordIt')} primary />
+              <AddEntry type={task.plan.type as EntryType} task={task} primary />
               {task.state === 'late' && !task.delayReason && <SayWhy task={task} />}
             </>
           )}

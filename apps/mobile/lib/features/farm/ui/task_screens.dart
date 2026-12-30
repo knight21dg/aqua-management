@@ -25,6 +25,15 @@ String taskName(AppLocalizations text, String type, String slot) =>
       _ => text.sampling,
     };
 
+/// The button of a task says what is to be entered.
+String _enterLabel(AppLocalizations text, String type) => switch (type) {
+  'feed' => text.enterFeed,
+  'check_tray' => text.enterTray,
+  'water' => text.enterWater,
+  'mortality' => text.enterDeaths,
+  _ => text.addSampling,
+};
+
 String _title(AppLocalizations text, DayTask t) =>
     '${taskName(text, t.type, t.slot)} · ${t.pond['name']}';
 
@@ -182,7 +191,7 @@ class WorkerBody extends StatelessWidget {
                     key: Key('do-${t.type}-${t.slot}-${t.pond['name']}'),
                     style: FilledButton.styleFrom(minimumSize: big),
                     onPressed: () => _enter(context, ws, t),
-                    child: Text(text.enterNow),
+                    child: Text(_enterLabel(text, t.type)),
                   ),
                   if (t.state == TaskState.late)
                     TextButton(
@@ -300,21 +309,30 @@ class TeamBody extends StatelessWidget {
         if (late.isNotEmpty) Heading(text.lateHeading),
         for (final t in late)
           Card(
-            child: ListTile(
-              title: Text(_title(text, t)),
-              subtitle: Text(
-                [
-                  _status(text, t),
-                  if (t.rejectedBecause != null)
-                    text.rejectedBecause(t.rejectedBecause!),
-                  if (t.delayReason != null) text.delayGiven(t.delayReason!),
-                ].join('\n'),
-              ),
-              trailing: IconButton(
-                tooltip: text.enterNow,
-                icon: const Icon(Icons.edit),
-                onPressed: () => _enter(context, ws, t),
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ListTile(
+                  title: Text(_title(text, t)),
+                  subtitle: Text(
+                    [
+                      _status(text, t),
+                      if (t.rejectedBecause != null)
+                        text.rejectedBecause(t.rejectedBecause!),
+                      if (t.delayReason != null)
+                        text.delayGiven(t.delayReason!),
+                    ].join('\n'),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.edit),
+                    label: Text(_enterLabel(text, t.type)),
+                    onPressed: () => _enter(context, ws, t),
+                  ),
+                ),
+              ],
             ),
           ),
         if (waiting.isNotEmpty) Heading(text.toCheck),

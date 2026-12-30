@@ -312,7 +312,7 @@ void main() {
 
     await type(tester, 'mobile', '9000000001');
     await tapKey(tester, 'send');
-    expect(find.text('Code sent to +91 9000000001'), findsOneWidget);
+    expect(find.text('OTP sent to +91 9000000001'), findsOneWidget);
     expect(find.textContaining('Send again in'), findsOneWidget);
 
     // Five digits send nothing; the sixth sends the code by itself.
@@ -668,7 +668,7 @@ void main() {
 
     await go(tester, 'more');
     await tapKey(tester, 'parties');
-    expect(find.text('No parties yet'), findsOneWidget);
+    expect(find.text('No contacts yet'), findsOneWidget);
     await tapKey(tester, 'add-party');
     await type(tester, 'name', 'Ravi Traders');
     await type(tester, 'gstin', 'BAD');
@@ -912,7 +912,7 @@ void main() {
     await type(tester, 'reason', 'meter not rinsed');
     await tapKey(tester, 'reason-ok');
     expect(
-      find.textContaining('Entry refused: meter not rinsed'),
+      find.textContaining('Entry sent back: meter not rinsed'),
       findsWidgets,
     );
     expect(server.ops.last['type'], 'record.reject');

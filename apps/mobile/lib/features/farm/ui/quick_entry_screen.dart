@@ -468,7 +468,7 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
                   FilledButton(
                     key: const Key('save'),
                     onPressed: _save,
-                    child: Text(text.save),
+                    child: Text(text.saveEntry),
                   ),
                 ],
               ),

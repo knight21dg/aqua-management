@@ -107,7 +107,7 @@ void showSampling(BuildContext context, Workspace ws, String cropId) {
   _open(
     context,
     FormScreen(
-      title: t.sampling,
+      title: t.addSampling,
       note: t.samplingNote,
       items: [
         FormItem('date', t.date, kind: FieldKind.date),
@@ -149,7 +149,7 @@ void showHarvest(BuildContext context, Workspace ws, String cropId) {
   _open(
     context,
     FormScreen(
-      title: t.harvest,
+      title: t.addHarvest,
       items: [
         FormItem(
           'date',
@@ -238,7 +238,7 @@ void showLabReport(BuildContext context, Workspace ws, String cropId) {
   _open(
     context,
     FormScreen(
-      title: t.labReport,
+      title: t.addLab,
       items: [
         FormItem(
           'test',
@@ -328,7 +328,7 @@ void showExpectedPrice(BuildContext context, Workspace ws, String cropId) {
   _open(
     context,
     FormScreen(
-      title: t.expectedPrice,
+      title: t.setPrice,
       note: t.expectedPriceNote,
       items: [
         FormItem(
@@ -370,7 +370,7 @@ void showSurvival(BuildContext context, Workspace ws, String cropId) {
   _open(
     context,
     FormScreen(
-      title: t.survival,
+      title: t.setSurvival,
       note: t.survivalNote,
       items: [
         FormItem(

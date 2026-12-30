@@ -27,24 +27,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mobileNumber => 'मोबाइल नंबर';
 
   @override
-  String get sendCode => 'कोड भेजें';
+  String get sendCode => 'OTP पाएँ';
 
   @override
   String get invalidMobile => '10 अंकों का मोबाइल नंबर डालें';
 
   @override
   String codeSentTo(String mobile) {
-    return '$mobile पर कोड भेजा गया';
+    return '$mobile पर OTP भेजा गया';
   }
 
   @override
-  String get enterCode => '6 अंकों का कोड';
+  String get enterCode => '6 अंकों का OTP';
 
   @override
-  String get invalidCode => '6 अंकों का कोड डालें';
+  String get invalidCode => '6 अंकों का OTP डालें';
 
   @override
-  String get resendCode => 'कोड फिर भेजें';
+  String get resendCode => 'OTP फिर भेजें';
 
   @override
   String resendIn(int seconds) {
@@ -52,7 +52,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get changeNumber => 'नंबर बदलें';
+  String get changeNumber => 'मोबाइल नंबर बदलें';
 
   @override
   String get noNetwork => 'नेटवर्क नहीं है। कनेक्शन जाँचें और फिर कोशिश करें।';
@@ -145,7 +145,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cancel => 'रद्द करें';
 
   @override
-  String get add => 'जोड़ें';
+  String get add => 'तालाब या फार्म जोड़ें';
 
   @override
   String get remove => 'हटाएँ';
@@ -160,10 +160,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get enterNumber => 'सही संख्या डालें';
 
   @override
-  String get startCrop => 'फसल शुरू करें';
+  String get startCrop => 'नई फसल शुरू करें';
 
   @override
-  String get recordStocking => 'स्टॉकिंग दर्ज करें';
+  String get recordStocking => 'बीज स्टॉकिंग दर्ज करें';
 
   @override
   String get alreadyStocked => 'बीज डाल दिया गया है';
@@ -312,7 +312,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get aerators => 'एरेटर की संख्या';
 
   @override
-  String get dailyEntry => 'रोज़ की प्रविष्टि';
+  String get dailyEntry => 'रोज़ की प्रविष्टि भरें';
 
   @override
   String get meal => 'खुराक';
@@ -480,14 +480,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get needsPrice => 'अनुमानित दाम डालें';
 
   @override
-  String get closeCrop => 'फसल बंद करें';
+  String get closeCrop => 'यह फसल समाप्त करें';
 
   @override
   String get closeCropQuestion =>
       'अंतिम हार्वेस्ट के बिना फसल बंद करें? इसे केवल मालिक दोबारा खोल सकते हैं।';
 
   @override
-  String get reopenCrop => 'फसल दोबारा खोलें';
+  String get reopenCrop => 'यह फसल फिर खोलें';
 
   @override
   String get reopenCropQuestion =>
@@ -527,10 +527,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reasonOther => 'सर्वर ने स्वीकार नहीं किया';
 
   @override
-  String get useThis => 'इसे रखें';
+  String get useThis => 'यह प्रविष्टि रखें';
 
   @override
-  String get discard => 'हटा दें';
+  String get discard => 'यह प्रविष्टि हटाएँ';
 
   @override
   String get notAccepted => 'अस्वीकृत';
@@ -550,7 +550,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stock => 'स्टॉक';
 
   @override
-  String get dealers => 'डीलर';
+  String get dealers => 'डीलर खाते';
 
   @override
   String get addProduct => 'सामान जोड़ें';
@@ -606,7 +606,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get deliveryNote => 'बिल देखकर मालिक या अकाउंटेंट कीमत जोड़ेंगे।';
 
   @override
-  String get addPrice => 'कीमत जोड़ें';
+  String get addPrice => 'बिल की कीमत जोड़ें';
 
   @override
   String get waitingPrice => 'कीमत बाकी है';
@@ -664,7 +664,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get paidAhead => 'अग्रिम भुगतान';
 
   @override
-  String get payDealer => 'भुगतान दर्ज करें';
+  String get payDealer => 'डीलर को भुगतान दर्ज करें';
 
   @override
   String get noDealers => 'अभी कोई डीलर नहीं';
@@ -687,7 +687,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get medicineDose => 'दवा की खुराक';
 
   @override
-  String get issueStock => 'स्टॉक दें';
+  String get issueStock => 'इस्तेमाल किया स्टॉक';
 
   @override
   String get withdrawalDays => 'विड्रॉल दिन';
@@ -761,7 +761,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get waterColour => 'पानी का रंग';
 
   @override
-  String get moreReadings => 'और पानी रीडिंग';
+  String get moreReadings => 'और पानी रीडिंग जोड़ें';
 
   @override
   String belowRange(String limit) {
@@ -921,7 +921,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportNumber => 'रिपोर्ट नंबर';
 
   @override
-  String get countStock => 'स्टॉक गिनें';
+  String get countStock => 'स्टोर का स्टॉक गिनें';
 
   @override
   String get countNote => 'पहले आज का चारा और डिलीवरी दर्ज करें';
@@ -972,7 +972,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get members => 'सदस्य';
+  String get members => 'कर्मचारी और भूमिकाएँ';
 
   @override
   String get inviteMember => 'व्यक्ति को बुलाएँ';
@@ -1004,7 +1004,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get joinCompany => 'शामिल हों';
+  String get joinCompany => 'इस कंपनी से जुड़ें';
 
   @override
   String get reasonForbidden => 'यह बदलाव करने की आपको अनुमति नहीं है।';
@@ -1104,10 +1104,46 @@ class AppLocalizationsHi extends AppLocalizations {
   String get waitingCheck => 'जाँच बाकी';
 
   @override
-  String get enterNow => 'अभी दर्ज करें';
+  String get saveEntry => 'प्रविष्टि सेव करें';
 
   @override
-  String get explainDelay => 'देरी का कारण बताएँ';
+  String get otherWork => 'दूसरे काम';
+
+  @override
+  String get enterFeed => 'दिया चारा भरें';
+
+  @override
+  String get enterTray => 'चेक ट्रे भरें';
+
+  @override
+  String get enterWater => 'पानी रीडिंग भरें';
+
+  @override
+  String get enterDeaths => 'मृत्यु भरें';
+
+  @override
+  String get addSampling => 'झींगा सैंपल का वज़न भरें';
+
+  @override
+  String get addHarvest => 'हार्वेस्ट दर्ज करें';
+
+  @override
+  String get addMedicine => 'दी गई दवा दर्ज करें';
+
+  @override
+  String get addLab => 'लैब रिपोर्ट जोड़ें';
+
+  @override
+  String get useStockHere => 'इस तालाब में स्टॉक लगाएँ';
+
+  @override
+  String get setPrice => 'अनुमानित बिक्री दाम भरें';
+
+  @override
+  String get setSurvival => 'जीवित दर (%) भरें';
+
+  @override
+  String get explainDelay => 'बताएँ देरी क्यों हुई';
 
   @override
   String delayGiven(String reason) {
@@ -1129,13 +1165,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get allToday => 'आज के सभी काम';
 
   @override
-  String get verify => 'पुष्टि करें';
+  String get verify => 'सही है, मानें';
 
   @override
-  String get reject => 'लौटाएँ';
+  String get reject => 'ग़लत है, लौटाएँ';
 
   @override
-  String get rejectWhy => 'यह प्रविष्टि क्यों लौटा रहे हैं?';
+  String get rejectWhy => 'इस प्रविष्टि में क्या ग़लत है?';
 
   @override
   String get setSchedule => 'रोज़ की समय-सारणी';
@@ -1187,20 +1223,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get signInHelp =>
-      'अपना मोबाइल नंबर डालें। उस पर 6 अंकों का कोड भेजा जाएगा। पासवर्ड की ज़रूरत नहीं।';
+      'अपना मोबाइल नंबर डालें। उस पर 6 अंकों का OTP भेजा जाएगा। पासवर्ड की ज़रूरत नहीं।';
 
   @override
-  String get enterCodeTitle => 'कोड डालें';
+  String get enterCodeTitle => 'OTP डालें';
 
   @override
   String get codeRules =>
-      'कोड 5 मिनट तक चलता है। 5 बार गलत होने पर नया कोड मँगाएँ।';
+      'OTP 5 मिनट तक चलता है। 5 बार गलत होने पर नया OTP मँगाएँ।';
 
   @override
-  String get checkingCode => 'कोड जाँचा जा रहा है…';
+  String get checkingCode => 'OTP जाँचा जा रहा है…';
 
   @override
-  String get newCodeSent => 'नया कोड भेजा गया। पुराना कोड अब नहीं चलेगा।';
+  String get newCodeSent => 'नया OTP भेजा गया। पुराना OTP अब नहीं चलेगा।';
 
   @override
   String get setUpCompany => 'अपनी कंपनी सेट करें';
@@ -1269,10 +1305,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह कंपनी रोकी गई है। AquaFlow सहायता से संपर्क करें।';
 
   @override
-  String get partiesTitle => 'पार्टियां';
+  String get partiesTitle => 'व्यापार संपर्क';
 
   @override
-  String get addParty => 'पार्टी जोड़ें';
+  String get addParty => 'संपर्क जोड़ें';
 
   @override
   String get partyKind => 'प्रकार';
@@ -1332,29 +1368,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String get editParty => 'विवरण बदलें';
 
   @override
-  String get hideParty => 'छिपाएं';
+  String get hideParty => 'सूची से छिपाएँ';
 
   @override
-  String get showParty => 'फिर दिखाएं';
+  String get showParty => 'सूची में फिर दिखाएँ';
 
   @override
   String get hiddenParty => 'छिपी हुई';
 
   @override
-  String get showHidden => 'छिपी पार्टियां दिखाएं';
+  String get showHidden => 'छिपे संपर्क दिखाएँ';
 
   @override
-  String get sharedMobile => 'किसी दूसरी पार्टी का यही नंबर है';
+  String get sharedMobile => 'किसी दूसरे संपर्क का यही नंबर है';
 
   @override
-  String get noParties => 'अभी कोई पार्टी नहीं';
+  String get noParties => 'अभी कोई संपर्क नहीं';
 
   @override
   String get theyOweYou => 'उन पर आपका बकाया';
 
   @override
   String get hidePartyQuestion =>
-      'इस पार्टी को छिपाएं? इतिहास रहेगा, पर नई खरीद या भुगतान नहीं जुड़ सकेंगे।';
+      'इस संपर्क को छिपाएँ? इतिहास रहेगा, पर नई खरीद या भुगतान नहीं जुड़ सकेंगे।';
 
   @override
   String get nothingChanged => 'कुछ नहीं बदला';
@@ -1716,7 +1752,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get helpEntryAnswer =>
-      'तालाब खोलें, अपना तालाब दबाएं, फिर रोज़ की एंट्री दबाएं। जो पता है वह भरें और सेव करें। खाली खाने छोड़ दिए जाते हैं।';
+      'तालाब खोलें, अपना तालाब दबाएं, फिर “रोज़ की प्रविष्टि भरें” दबाएं। जो पता है वह भरें और सेव करें। खाली खाने छोड़ दिए जाते हैं।';
 
   @override
   String get helpOffline => 'नेटवर्क न हो तो?';

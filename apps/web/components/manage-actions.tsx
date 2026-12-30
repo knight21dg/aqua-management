@@ -67,8 +67,8 @@ export function EditProduct({ product }: { product: Product }) {
   if (!can('stock.manage')) return null;
   return (
     <ActionButton
-      label={t('change')}
-      title={`${t('change')} · ${product.name}`}
+      label={t('editProduct')}
+      title={`${t('editProduct')} · ${product.name}`}
       fields={[
         { name: 'name', label: t('productName'), kind: 'text', max: 80, value: product.name },
         ...(product.type === 'feed' || product.type === 'diesel' ? [] : [contents.field(product.ingredients)]),

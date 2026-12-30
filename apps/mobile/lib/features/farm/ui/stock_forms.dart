@@ -427,7 +427,7 @@ void showStockUse(
   _open(
     context,
     FormScreen(
-      title: treatment ? t.medicineDose : t.issueStock,
+      title: treatment ? t.addMedicine : t.useStockHere,
       items: [
         FormItem(
           'product',

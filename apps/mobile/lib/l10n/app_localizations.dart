@@ -139,7 +139,7 @@ abstract class AppLocalizations {
   /// No description provided for @sendCode.
   ///
   /// In en, this message translates to:
-  /// **'Send code'**
+  /// **'Get OTP'**
   String get sendCode;
 
   /// No description provided for @invalidMobile.
@@ -151,25 +151,25 @@ abstract class AppLocalizations {
   /// No description provided for @codeSentTo.
   ///
   /// In en, this message translates to:
-  /// **'Code sent to {mobile}'**
+  /// **'OTP sent to {mobile}'**
   String codeSentTo(String mobile);
 
   /// No description provided for @enterCode.
   ///
   /// In en, this message translates to:
-  /// **'6-digit code'**
+  /// **'6-digit OTP'**
   String get enterCode;
 
   /// No description provided for @invalidCode.
   ///
   /// In en, this message translates to:
-  /// **'Enter the 6-digit code'**
+  /// **'Enter the 6-digit OTP'**
   String get invalidCode;
 
   /// No description provided for @resendCode.
   ///
   /// In en, this message translates to:
-  /// **'Send the code again'**
+  /// **'Send OTP again'**
   String get resendCode;
 
   /// No description provided for @resendIn.
@@ -181,7 +181,7 @@ abstract class AppLocalizations {
   /// No description provided for @changeNumber.
   ///
   /// In en, this message translates to:
-  /// **'Change number'**
+  /// **'Change mobile number'**
   String get changeNumber;
 
   /// No description provided for @noNetwork.
@@ -355,7 +355,7 @@ abstract class AppLocalizations {
   /// No description provided for @add.
   ///
   /// In en, this message translates to:
-  /// **'Add'**
+  /// **'Add a pond or farm'**
   String get add;
 
   /// No description provided for @remove.
@@ -385,13 +385,13 @@ abstract class AppLocalizations {
   /// No description provided for @startCrop.
   ///
   /// In en, this message translates to:
-  /// **'Start crop'**
+  /// **'Start a new crop'**
   String get startCrop;
 
   /// No description provided for @recordStocking.
   ///
   /// In en, this message translates to:
-  /// **'Record stocking'**
+  /// **'Record seed stocking'**
   String get recordStocking;
 
   /// No description provided for @alreadyStocked.
@@ -685,7 +685,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyEntry.
   ///
   /// In en, this message translates to:
-  /// **'Daily entry'**
+  /// **'Add daily entry'**
   String get dailyEntry;
 
   /// No description provided for @meal.
@@ -1009,19 +1009,19 @@ abstract class AppLocalizations {
   /// No description provided for @closeCrop.
   ///
   /// In en, this message translates to:
-  /// **'Close crop'**
+  /// **'End this crop'**
   String get closeCrop;
 
   /// No description provided for @closeCropQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Close this crop without a final harvest? Only the owner can reopen it.'**
+  /// **'End this crop without a final harvest? Only the owner can open it again.'**
   String get closeCropQuestion;
 
   /// No description provided for @reopenCrop.
   ///
   /// In en, this message translates to:
-  /// **'Reopen crop'**
+  /// **'Open this crop again'**
   String get reopenCrop;
 
   /// No description provided for @reopenCropQuestion.
@@ -1093,13 +1093,13 @@ abstract class AppLocalizations {
   /// No description provided for @useThis.
   ///
   /// In en, this message translates to:
-  /// **'Use this entry'**
+  /// **'Keep this entry'**
   String get useThis;
 
   /// No description provided for @discard.
   ///
   /// In en, this message translates to:
-  /// **'Discard'**
+  /// **'Remove this entry'**
   String get discard;
 
   /// No description provided for @notAccepted.
@@ -1111,7 +1111,7 @@ abstract class AppLocalizations {
   /// No description provided for @dismissQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Discard this? It was not saved on the server.'**
+  /// **'Remove this entry? It was not saved on the server.'**
   String get dismissQuestion;
 
   /// No description provided for @unsentWarning.
@@ -1135,7 +1135,7 @@ abstract class AppLocalizations {
   /// No description provided for @dealers.
   ///
   /// In en, this message translates to:
-  /// **'Dealers'**
+  /// **'Dealer accounts'**
   String get dealers;
 
   /// No description provided for @addProduct.
@@ -1231,7 +1231,7 @@ abstract class AppLocalizations {
   /// No description provided for @addDelivery.
   ///
   /// In en, this message translates to:
-  /// **'Record delivery'**
+  /// **'Record a delivery'**
   String get addDelivery;
 
   /// No description provided for @deliveryNote.
@@ -1243,7 +1243,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPrice.
   ///
   /// In en, this message translates to:
-  /// **'Add price'**
+  /// **'Add the bill price'**
   String get addPrice;
 
   /// No description provided for @waitingPrice.
@@ -1267,7 +1267,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPurchase.
   ///
   /// In en, this message translates to:
-  /// **'Record purchase'**
+  /// **'Record a purchase'**
   String get addPurchase;
 
   /// No description provided for @totalPrice.
@@ -1357,7 +1357,7 @@ abstract class AppLocalizations {
   /// No description provided for @payDealer.
   ///
   /// In en, this message translates to:
-  /// **'Record payment'**
+  /// **'Record payment to dealer'**
   String get payDealer;
 
   /// No description provided for @noDealers.
@@ -1399,7 +1399,7 @@ abstract class AppLocalizations {
   /// No description provided for @issueStock.
   ///
   /// In en, this message translates to:
-  /// **'Issue stock'**
+  /// **'Stock used'**
   String get issueStock;
 
   /// No description provided for @withdrawalDays.
@@ -1537,7 +1537,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreReadings.
   ///
   /// In en, this message translates to:
-  /// **'More water readings'**
+  /// **'Add more water readings'**
   String get moreReadings;
 
   /// No description provided for @belowRange.
@@ -1801,7 +1801,7 @@ abstract class AppLocalizations {
   /// No description provided for @countStock.
   ///
   /// In en, this message translates to:
-  /// **'Count stock'**
+  /// **'Count stock in the store'**
   String get countStock;
 
   /// No description provided for @countNote.
@@ -1891,7 +1891,7 @@ abstract class AppLocalizations {
   /// No description provided for @members.
   ///
   /// In en, this message translates to:
-  /// **'People'**
+  /// **'Staff and roles'**
   String get members;
 
   /// No description provided for @inviteMember.
@@ -1945,7 +1945,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinCompany.
   ///
   /// In en, this message translates to:
-  /// **'Join'**
+  /// **'Join this company'**
   String get joinCompany;
 
   /// No description provided for @reasonForbidden.
@@ -2047,7 +2047,7 @@ abstract class AppLocalizations {
   /// No description provided for @toCheckMeaning.
   ///
   /// In en, this message translates to:
-  /// **'Entries by others waiting for you to confirm or refuse.'**
+  /// **'Entries by others waiting for you to accept or send back.'**
   String get toCheckMeaning;
 
   /// No description provided for @onTime.
@@ -2116,16 +2116,88 @@ abstract class AppLocalizations {
   /// **'Waiting for check'**
   String get waitingCheck;
 
-  /// No description provided for @enterNow.
+  /// No description provided for @saveEntry.
   ///
   /// In en, this message translates to:
-  /// **'Enter now'**
-  String get enterNow;
+  /// **'Save entry'**
+  String get saveEntry;
+
+  /// No description provided for @otherWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Other work'**
+  String get otherWork;
+
+  /// No description provided for @enterFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter feed given'**
+  String get enterFeed;
+
+  /// No description provided for @enterTray.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter check tray'**
+  String get enterTray;
+
+  /// No description provided for @enterWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter water reading'**
+  String get enterWater;
+
+  /// No description provided for @enterDeaths.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter deaths'**
+  String get enterDeaths;
+
+  /// No description provided for @addSampling.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh a shrimp sample'**
+  String get addSampling;
+
+  /// No description provided for @addHarvest.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a harvest'**
+  String get addHarvest;
+
+  /// No description provided for @addMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Record medicine given'**
+  String get addMedicine;
+
+  /// No description provided for @addLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a lab report'**
+  String get addLab;
+
+  /// No description provided for @useStockHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Use stock in this pond'**
+  String get useStockHere;
+
+  /// No description provided for @setPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Set expected selling price'**
+  String get setPrice;
+
+  /// No description provided for @setSurvival.
+  ///
+  /// In en, this message translates to:
+  /// **'Set survival percentage'**
+  String get setSurvival;
 
   /// No description provided for @explainDelay.
   ///
   /// In en, this message translates to:
-  /// **'Explain delay'**
+  /// **'Say why it is late'**
   String get explainDelay;
 
   /// No description provided for @delayGiven.
@@ -2137,7 +2209,7 @@ abstract class AppLocalizations {
   /// No description provided for @rejectedBecause.
   ///
   /// In en, this message translates to:
-  /// **'Entry refused: {reason}'**
+  /// **'Entry sent back: {reason}'**
   String rejectedBecause(String reason);
 
   /// No description provided for @doneToday.
@@ -2161,19 +2233,19 @@ abstract class AppLocalizations {
   /// No description provided for @verify.
   ///
   /// In en, this message translates to:
-  /// **'Confirm'**
+  /// **'Correct, accept'**
   String get verify;
 
   /// No description provided for @reject.
   ///
   /// In en, this message translates to:
-  /// **'Refuse'**
+  /// **'Wrong, send back'**
   String get reject;
 
   /// No description provided for @rejectWhy.
   ///
   /// In en, this message translates to:
-  /// **'Why is this entry refused?'**
+  /// **'What is wrong with this entry?'**
   String get rejectWhy;
 
   /// No description provided for @setSchedule.
@@ -2263,31 +2335,31 @@ abstract class AppLocalizations {
   /// No description provided for @signInHelp.
   ///
   /// In en, this message translates to:
-  /// **'Enter your mobile number. A 6-digit code is sent to it. There is no password.'**
+  /// **'Enter your mobile number. A 6-digit OTP is sent to it. There is no password.'**
   String get signInHelp;
 
   /// No description provided for @enterCodeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter the code'**
+  /// **'Enter the OTP'**
   String get enterCodeTitle;
 
   /// No description provided for @codeRules.
   ///
   /// In en, this message translates to:
-  /// **'The code works for 5 minutes. After 5 wrong tries, ask for a new one.'**
+  /// **'The OTP works for 5 minutes. After 5 wrong tries, ask for a new one.'**
   String get codeRules;
 
   /// No description provided for @checkingCode.
   ///
   /// In en, this message translates to:
-  /// **'Checking the code…'**
+  /// **'Checking the OTP…'**
   String get checkingCode;
 
   /// No description provided for @newCodeSent.
   ///
   /// In en, this message translates to:
-  /// **'A new code was sent. The earlier one no longer works.'**
+  /// **'A new OTP was sent. The earlier one no longer works.'**
   String get newCodeSent;
 
   /// No description provided for @setUpCompany.
@@ -2419,13 +2491,13 @@ abstract class AppLocalizations {
   /// No description provided for @partiesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Parties'**
+  /// **'Business contacts'**
   String get partiesTitle;
 
   /// No description provided for @addParty.
   ///
   /// In en, this message translates to:
-  /// **'Add party'**
+  /// **'Add a contact'**
   String get addParty;
 
   /// No description provided for @partyKind.
@@ -2545,13 +2617,13 @@ abstract class AppLocalizations {
   /// No description provided for @hideParty.
   ///
   /// In en, this message translates to:
-  /// **'Hide'**
+  /// **'Hide from the list'**
   String get hideParty;
 
   /// No description provided for @showParty.
   ///
   /// In en, this message translates to:
-  /// **'Show again'**
+  /// **'Show in the list again'**
   String get showParty;
 
   /// No description provided for @hiddenParty.
@@ -2563,19 +2635,19 @@ abstract class AppLocalizations {
   /// No description provided for @showHidden.
   ///
   /// In en, this message translates to:
-  /// **'Show hidden parties'**
+  /// **'Show hidden contacts'**
   String get showHidden;
 
   /// No description provided for @sharedMobile.
   ///
   /// In en, this message translates to:
-  /// **'Same number as another party'**
+  /// **'Same number as another contact'**
   String get sharedMobile;
 
   /// No description provided for @noParties.
   ///
   /// In en, this message translates to:
-  /// **'No parties yet'**
+  /// **'No contacts yet'**
   String get noParties;
 
   /// No description provided for @theyOweYou.
@@ -2587,7 +2659,7 @@ abstract class AppLocalizations {
   /// No description provided for @hidePartyQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Hide this party? Its history stays, and no new purchases or payments can be added.'**
+  /// **'Hide this contact? The history stays, and no new purchases or payments can be added.'**
   String get hidePartyQuestion;
 
   /// No description provided for @nothingChanged.
@@ -3157,13 +3229,13 @@ abstract class AppLocalizations {
   /// No description provided for @monthBefore.
   ///
   /// In en, this message translates to:
-  /// **'Month before'**
+  /// **'Previous month'**
   String get monthBefore;
 
   /// No description provided for @monthAfter.
   ///
   /// In en, this message translates to:
-  /// **'Month after'**
+  /// **'Next month'**
   String get monthAfter;
 
   /// No description provided for @supportSettings.
@@ -3241,7 +3313,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpEntryAnswer.
   ///
   /// In en, this message translates to:
-  /// **'Open Ponds and tap your pond, then tap Daily entry. Fill in what you know and save. Empty boxes are left out.'**
+  /// **'Open Ponds and tap your pond, then tap Add daily entry. Fill in what you know and save. Empty boxes are left out.'**
   String get helpEntryAnswer;
 
   /// No description provided for @helpOffline.

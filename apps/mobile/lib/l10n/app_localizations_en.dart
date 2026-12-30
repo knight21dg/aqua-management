@@ -27,24 +27,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mobileNumber => 'Mobile number';
 
   @override
-  String get sendCode => 'Send code';
+  String get sendCode => 'Get OTP';
 
   @override
   String get invalidMobile => 'Enter a 10-digit mobile number';
 
   @override
   String codeSentTo(String mobile) {
-    return 'Code sent to $mobile';
+    return 'OTP sent to $mobile';
   }
 
   @override
-  String get enterCode => '6-digit code';
+  String get enterCode => '6-digit OTP';
 
   @override
-  String get invalidCode => 'Enter the 6-digit code';
+  String get invalidCode => 'Enter the 6-digit OTP';
 
   @override
-  String get resendCode => 'Send the code again';
+  String get resendCode => 'Send OTP again';
 
   @override
   String resendIn(int seconds) {
@@ -52,7 +52,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get changeNumber => 'Change number';
+  String get changeNumber => 'Change mobile number';
 
   @override
   String get noNetwork => 'No network. Check your connection and try again.';
@@ -145,7 +145,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get add => 'Add';
+  String get add => 'Add a pond or farm';
 
   @override
   String get remove => 'Remove';
@@ -160,10 +160,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterNumber => 'Enter a valid number';
 
   @override
-  String get startCrop => 'Start crop';
+  String get startCrop => 'Start a new crop';
 
   @override
-  String get recordStocking => 'Record stocking';
+  String get recordStocking => 'Record seed stocking';
 
   @override
   String get alreadyStocked => 'Seed already stocked';
@@ -313,7 +313,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aerators => 'Number of aerators';
 
   @override
-  String get dailyEntry => 'Daily entry';
+  String get dailyEntry => 'Add daily entry';
 
   @override
   String get meal => 'Meal';
@@ -482,14 +482,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsPrice => 'Enter an expected price';
 
   @override
-  String get closeCrop => 'Close crop';
+  String get closeCrop => 'End this crop';
 
   @override
   String get closeCropQuestion =>
-      'Close this crop without a final harvest? Only the owner can reopen it.';
+      'End this crop without a final harvest? Only the owner can open it again.';
 
   @override
-  String get reopenCrop => 'Reopen crop';
+  String get reopenCrop => 'Open this crop again';
 
   @override
   String get reopenCropQuestion =>
@@ -529,16 +529,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reasonOther => 'The server did not accept it';
 
   @override
-  String get useThis => 'Use this entry';
+  String get useThis => 'Keep this entry';
 
   @override
-  String get discard => 'Discard';
+  String get discard => 'Remove this entry';
 
   @override
   String get notAccepted => 'Not accepted';
 
   @override
-  String get dismissQuestion => 'Discard this? It was not saved on the server.';
+  String get dismissQuestion =>
+      'Remove this entry? It was not saved on the server.';
 
   @override
   String unsentWarning(int count) {
@@ -552,7 +553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stock => 'Stock';
 
   @override
-  String get dealers => 'Dealers';
+  String get dealers => 'Dealer accounts';
 
   @override
   String get addProduct => 'Add product';
@@ -602,14 +603,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveries => 'Deliveries';
 
   @override
-  String get addDelivery => 'Record delivery';
+  String get addDelivery => 'Record a delivery';
 
   @override
   String get deliveryNote =>
       'The owner or accountant adds the price from the bill.';
 
   @override
-  String get addPrice => 'Add price';
+  String get addPrice => 'Add the bill price';
 
   @override
   String get waitingPrice => 'Waiting for a price';
@@ -622,7 +623,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reasonAlreadyPriced => 'This delivery already has a price.';
 
   @override
-  String get addPurchase => 'Record purchase';
+  String get addPurchase => 'Record a purchase';
 
   @override
   String get totalPrice => 'Total price (₹)';
@@ -667,7 +668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paidAhead => 'Paid in advance';
 
   @override
-  String get payDealer => 'Record payment';
+  String get payDealer => 'Record payment to dealer';
 
   @override
   String get noDealers => 'No dealers yet';
@@ -690,7 +691,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medicineDose => 'Medicine dose';
 
   @override
-  String get issueStock => 'Issue stock';
+  String get issueStock => 'Stock used';
 
   @override
   String get withdrawalDays => 'Withdrawal days';
@@ -764,7 +765,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waterColour => 'Water colour';
 
   @override
-  String get moreReadings => 'More water readings';
+  String get moreReadings => 'Add more water readings';
 
   @override
   String belowRange(String limit) {
@@ -931,7 +932,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportNumber => 'Report number';
 
   @override
-  String get countStock => 'Count stock';
+  String get countStock => 'Count stock in the store';
 
   @override
   String get countNote => 'Record today’s feed and deliveries first';
@@ -982,7 +983,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get members => 'People';
+  String get members => 'Staff and roles';
 
   @override
   String get inviteMember => 'Invite a person';
@@ -1014,7 +1015,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get joinCompany => 'Join';
+  String get joinCompany => 'Join this company';
 
   @override
   String get reasonForbidden => 'You do not have access to make this change.';
@@ -1068,7 +1069,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toCheckMeaning =>
-      'Entries by others waiting for you to confirm or refuse.';
+      'Entries by others waiting for you to accept or send back.';
 
   @override
   String get onTime => 'On time';
@@ -1114,10 +1115,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingCheck => 'Waiting for check';
 
   @override
-  String get enterNow => 'Enter now';
+  String get saveEntry => 'Save entry';
 
   @override
-  String get explainDelay => 'Explain delay';
+  String get otherWork => 'Other work';
+
+  @override
+  String get enterFeed => 'Enter feed given';
+
+  @override
+  String get enterTray => 'Enter check tray';
+
+  @override
+  String get enterWater => 'Enter water reading';
+
+  @override
+  String get enterDeaths => 'Enter deaths';
+
+  @override
+  String get addSampling => 'Weigh a shrimp sample';
+
+  @override
+  String get addHarvest => 'Record a harvest';
+
+  @override
+  String get addMedicine => 'Record medicine given';
+
+  @override
+  String get addLab => 'Add a lab report';
+
+  @override
+  String get useStockHere => 'Use stock in this pond';
+
+  @override
+  String get setPrice => 'Set expected selling price';
+
+  @override
+  String get setSurvival => 'Set survival percentage';
+
+  @override
+  String get explainDelay => 'Say why it is late';
 
   @override
   String delayGiven(String reason) {
@@ -1126,7 +1163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rejectedBecause(String reason) {
-    return 'Entry refused: $reason';
+    return 'Entry sent back: $reason';
   }
 
   @override
@@ -1139,13 +1176,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allToday => 'All tasks today';
 
   @override
-  String get verify => 'Confirm';
+  String get verify => 'Correct, accept';
 
   @override
-  String get reject => 'Refuse';
+  String get reject => 'Wrong, send back';
 
   @override
-  String get rejectWhy => 'Why is this entry refused?';
+  String get rejectWhy => 'What is wrong with this entry?';
 
   @override
   String get setSchedule => 'Daily schedule';
@@ -1199,21 +1236,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInHelp =>
-      'Enter your mobile number. A 6-digit code is sent to it. There is no password.';
+      'Enter your mobile number. A 6-digit OTP is sent to it. There is no password.';
 
   @override
-  String get enterCodeTitle => 'Enter the code';
+  String get enterCodeTitle => 'Enter the OTP';
 
   @override
   String get codeRules =>
-      'The code works for 5 minutes. After 5 wrong tries, ask for a new one.';
+      'The OTP works for 5 minutes. After 5 wrong tries, ask for a new one.';
 
   @override
-  String get checkingCode => 'Checking the code…';
+  String get checkingCode => 'Checking the OTP…';
 
   @override
   String get newCodeSent =>
-      'A new code was sent. The earlier one no longer works.';
+      'A new OTP was sent. The earlier one no longer works.';
 
   @override
   String get setUpCompany => 'Set up your company';
@@ -1283,10 +1320,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This company is paused. Contact AquaFlow support.';
 
   @override
-  String get partiesTitle => 'Parties';
+  String get partiesTitle => 'Business contacts';
 
   @override
-  String get addParty => 'Add party';
+  String get addParty => 'Add a contact';
 
   @override
   String get partyKind => 'Kind';
@@ -1346,29 +1383,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editParty => 'Change details';
 
   @override
-  String get hideParty => 'Hide';
+  String get hideParty => 'Hide from the list';
 
   @override
-  String get showParty => 'Show again';
+  String get showParty => 'Show in the list again';
 
   @override
   String get hiddenParty => 'Hidden';
 
   @override
-  String get showHidden => 'Show hidden parties';
+  String get showHidden => 'Show hidden contacts';
 
   @override
-  String get sharedMobile => 'Same number as another party';
+  String get sharedMobile => 'Same number as another contact';
 
   @override
-  String get noParties => 'No parties yet';
+  String get noParties => 'No contacts yet';
 
   @override
   String get theyOweYou => 'They owe you';
 
   @override
   String get hidePartyQuestion =>
-      'Hide this party? Its history stays, and no new purchases or payments can be added.';
+      'Hide this contact? The history stays, and no new purchases or payments can be added.';
 
   @override
   String get nothingChanged => 'Nothing was changed';
@@ -1682,10 +1719,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monthReport => 'Monthly report';
 
   @override
-  String get monthBefore => 'Month before';
+  String get monthBefore => 'Previous month';
 
   @override
-  String get monthAfter => 'Month after';
+  String get monthAfter => 'Next month';
 
   @override
   String get supportSettings => 'Support and settings';
@@ -1730,7 +1767,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpEntryAnswer =>
-      'Open Ponds and tap your pond, then tap Daily entry. Fill in what you know and save. Empty boxes are left out.';
+      'Open Ponds and tap your pond, then tap Add daily entry. Fill in what you know and save. Empty boxes are left out.';
 
   @override
   String get helpOffline => 'What if there is no network?';

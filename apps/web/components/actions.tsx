@@ -296,7 +296,7 @@ export function Decide({ entry, row, about }: { entry: 'record' | 'money'; row: 
   return (
     <>
       <ActionButton label={t('accept')} note={`${about}. ${t('acceptNote')}`} primary submit={t('accept')} build={() => run(op(`${entry}.accept`, { id: row.id }))} />
-      <ActionButton label={t('remove')} note={`${about}. ${t('removeNote')}`} submit={t('remove')} build={() => run(op(`${entry}.void`, { id: row.id }))} />
+      <ActionButton label={t('removeEntry')} note={`${about}. ${t('removeNote')}`} submit={t('removeEntry')} build={() => run(op(`${entry}.void`, { id: row.id }))} />
     </>
   );
 }

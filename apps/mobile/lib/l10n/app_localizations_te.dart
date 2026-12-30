@@ -27,24 +27,24 @@ class AppLocalizationsTe extends AppLocalizations {
   String get mobileNumber => 'మొబైల్ నంబర్';
 
   @override
-  String get sendCode => 'కోడ్ పంపండి';
+  String get sendCode => 'OTP పొందండి';
 
   @override
   String get invalidMobile => '10 అంకెల మొబైల్ నంబర్ ఇవ్వండి';
 
   @override
   String codeSentTo(String mobile) {
-    return '$mobile కు కోడ్ పంపాము';
+    return '$mobile కు OTP పంపాము';
   }
 
   @override
-  String get enterCode => '6 అంకెల కోడ్';
+  String get enterCode => '6 అంకెల OTP';
 
   @override
-  String get invalidCode => '6 అంకెల కోడ్ ఇవ్వండి';
+  String get invalidCode => '6 అంకెల OTP ఇవ్వండి';
 
   @override
-  String get resendCode => 'కోడ్ మళ్లీ పంపండి';
+  String get resendCode => 'OTP మళ్లీ పంపండి';
 
   @override
   String resendIn(int seconds) {
@@ -52,7 +52,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get changeNumber => 'నంబర్ మార్చండి';
+  String get changeNumber => 'మొబైల్ నంబర్ మార్చండి';
 
   @override
   String get noNetwork => 'నెట్‌వర్క్ లేదు. కనెక్షన్ చూసి మళ్లీ ప్రయత్నించండి.';
@@ -147,7 +147,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get cancel => 'రద్దు';
 
   @override
-  String get add => 'జోడించండి';
+  String get add => 'చెరువు లేదా ఫారం జోడించండి';
 
   @override
   String get remove => 'తొలగించండి';
@@ -162,10 +162,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get enterNumber => 'సరైన సంఖ్య ఇవ్వండి';
 
   @override
-  String get startCrop => 'పంట ప్రారంభించండి';
+  String get startCrop => 'కొత్త పంట ప్రారంభించండి';
 
   @override
-  String get recordStocking => 'సీడ్ స్టాకింగ్ నమోదు';
+  String get recordStocking => 'సీడ్ స్టాకింగ్ నమోదు చేయండి';
 
   @override
   String get alreadyStocked => 'సీడ్ ఇప్పటికే వేశారు';
@@ -313,7 +313,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get aerators => 'ఏరియేటర్ల సంఖ్య';
 
   @override
-  String get dailyEntry => 'రోజువారీ నమోదు';
+  String get dailyEntry => 'రోజువారీ నమోదు చేయండి';
 
   @override
   String get meal => 'మేత పూట';
@@ -481,14 +481,14 @@ class AppLocalizationsTe extends AppLocalizations {
   String get needsPrice => 'అంచనా ధర ఇవ్వండి';
 
   @override
-  String get closeCrop => 'పంట ముగించండి';
+  String get closeCrop => 'ఈ పంటను ముగించండి';
 
   @override
   String get closeCropQuestion =>
       'చివరి హార్వెస్ట్ లేకుండా పంట ముగించాలా? యజమాని మాత్రమే దీన్ని తిరిగి తెరవగలరు.';
 
   @override
-  String get reopenCrop => 'పంటను తిరిగి తెరవండి';
+  String get reopenCrop => 'ఈ పంటను మళ్లీ తెరవండి';
 
   @override
   String get reopenCropQuestion =>
@@ -528,10 +528,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get reasonOther => 'సర్వర్ అంగీకరించలేదు';
 
   @override
-  String get useThis => 'ఇదే ఉంచండి';
+  String get useThis => 'ఈ నమోదును ఉంచండి';
 
   @override
-  String get discard => 'తీసేయండి';
+  String get discard => 'ఈ నమోదును తీసేయండి';
 
   @override
   String get notAccepted => 'అంగీకరించలేదు';
@@ -551,7 +551,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get stock => 'స్టాక్';
 
   @override
-  String get dealers => 'డీలర్లు';
+  String get dealers => 'డీలర్ ఖాతాలు';
 
   @override
   String get addProduct => 'సరుకు జోడించండి';
@@ -601,13 +601,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get deliveries => 'డెలివరీలు';
 
   @override
-  String get addDelivery => 'డెలివరీ నమోదు';
+  String get addDelivery => 'డెలివరీ నమోదు చేయండి';
 
   @override
   String get deliveryNote => 'బిల్లు చూసి యజమాని లేదా అకౌంటెంట్ ధర చేర్చుతారు.';
 
   @override
-  String get addPrice => 'ధర చేర్చండి';
+  String get addPrice => 'బిల్ ధర చేర్చండి';
 
   @override
   String get waitingPrice => 'ధర కోసం వేచి ఉన్నవి';
@@ -620,7 +620,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get reasonAlreadyPriced => 'ఈ డెలివరీకి ధర ఇప్పటికే ఉంది.';
 
   @override
-  String get addPurchase => 'కొనుగోలు నమోదు';
+  String get addPurchase => 'కొనుగోలు నమోదు చేయండి';
 
   @override
   String get totalPrice => 'మొత్తం ధర (₹)';
@@ -665,7 +665,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get paidAhead => 'ముందుగా చెల్లించారు';
 
   @override
-  String get payDealer => 'చెల్లింపు నమోదు';
+  String get payDealer => 'డీలర్‌కు చెల్లింపు నమోదు చేయండి';
 
   @override
   String get noDealers => 'ఇంకా డీలర్లు లేరు';
@@ -688,7 +688,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get medicineDose => 'మందు వాడకం';
 
   @override
-  String get issueStock => 'స్టాక్ ఇవ్వండి';
+  String get issueStock => 'వాడిన స్టాక్';
 
   @override
   String get withdrawalDays => 'విత్‌డ్రాల్ రోజులు';
@@ -762,7 +762,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get waterColour => 'నీటి రంగు';
 
   @override
-  String get moreReadings => 'మరిన్ని నీటి రీడింగ్‌లు';
+  String get moreReadings => 'మరిన్ని నీటి రీడింగ్‌లు జోడించండి';
 
   @override
   String belowRange(String limit) {
@@ -923,7 +923,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get reportNumber => 'రిపోర్ట్ నంబర్';
 
   @override
-  String get countStock => 'స్టాక్ లెక్కించండి';
+  String get countStock => 'స్టోర్‌లో స్టాక్ లెక్కించండి';
 
   @override
   String get countNote => 'ముందు ఈరోజు మేత, డెలివరీలు నమోదు చేయండి';
@@ -974,7 +974,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get members => 'సభ్యులు';
+  String get members => 'సిబ్బంది, పాత్రలు';
 
   @override
   String get inviteMember => 'వ్యక్తిని ఆహ్వానించండి';
@@ -1006,7 +1006,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get joinCompany => 'చేరండి';
+  String get joinCompany => 'ఈ కంపెనీలో చేరండి';
 
   @override
   String get reasonForbidden => 'ఈ మార్పు చేయడానికి మీకు అనుమతి లేదు.';
@@ -1059,7 +1059,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get toCheckMeaning =>
-      'మీరు నిర్ధారించాల్సిన లేదా తిరస్కరించాల్సిన ఇతరుల నమోదులు.';
+      'మీరు అంగీకరించాల్సిన లేదా తిరిగి పంపాల్సిన ఇతరుల నమోదులు.';
 
   @override
   String get onTime => 'సమయానికి';
@@ -1105,10 +1105,46 @@ class AppLocalizationsTe extends AppLocalizations {
   String get waitingCheck => 'తనిఖీ కోసం ఎదురుచూస్తోంది';
 
   @override
-  String get enterNow => 'ఇప్పుడే నమోదు చేయండి';
+  String get saveEntry => 'నమోదును సేవ్ చేయండి';
 
   @override
-  String get explainDelay => 'ఆలస్యానికి కారణం చెప్పండి';
+  String get otherWork => 'ఇతర పనులు';
+
+  @override
+  String get enterFeed => 'ఇచ్చిన మేత నమోదు చేయండి';
+
+  @override
+  String get enterTray => 'చెక్ ట్రే నమోదు చేయండి';
+
+  @override
+  String get enterWater => 'నీటి రీడింగ్ నమోదు చేయండి';
+
+  @override
+  String get enterDeaths => 'మరణాలు నమోదు చేయండి';
+
+  @override
+  String get addSampling => 'రొయ్యల శాంపిల్ బరువు నమోదు చేయండి';
+
+  @override
+  String get addHarvest => 'హార్వెస్ట్ నమోదు చేయండి';
+
+  @override
+  String get addMedicine => 'ఇచ్చిన మందు నమోదు చేయండి';
+
+  @override
+  String get addLab => 'ల్యాబ్ రిపోర్ట్ జోడించండి';
+
+  @override
+  String get useStockHere => 'ఈ చెరువులో స్టాక్ వాడండి';
+
+  @override
+  String get setPrice => 'అంచనా అమ్మకం ధర పెట్టండి';
+
+  @override
+  String get setSurvival => 'బతికిన శాతం నమోదు చేయండి';
+
+  @override
+  String get explainDelay => 'ఎందుకు ఆలస్యమైందో చెప్పండి';
 
   @override
   String delayGiven(String reason) {
@@ -1117,7 +1153,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String rejectedBecause(String reason) {
-    return 'నమోదు తిరస్కరించారు: $reason';
+    return 'నమోదు తిరిగి పంపారు: $reason';
   }
 
   @override
@@ -1130,13 +1166,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get allToday => 'ఈరోజు అన్ని పనులు';
 
   @override
-  String get verify => 'నిర్ధారించండి';
+  String get verify => 'సరైనది, అంగీకరించండి';
 
   @override
-  String get reject => 'తిరస్కరించండి';
+  String get reject => 'తప్పు, తిరిగి పంపండి';
 
   @override
-  String get rejectWhy => 'ఈ నమోదు ఎందుకు తిరస్కరిస్తున్నారు?';
+  String get rejectWhy => 'ఈ నమోదులో ఏం తప్పు ఉంది?';
 
   @override
   String get setSchedule => 'రోజువారీ షెడ్యూల్';
@@ -1190,20 +1226,20 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get signInHelp =>
-      'మీ మొబైల్ నంబర్ నమోదు చేయండి. దానికి 6 అంకెల కోడ్ పంపుతాం. పాస్‌వర్డ్ అవసరం లేదు.';
+      'మీ మొబైల్ నంబర్ నమోదు చేయండి. దానికి 6 అంకెల OTP పంపుతాం. పాస్‌వర్డ్ అవసరం లేదు.';
 
   @override
-  String get enterCodeTitle => 'కోడ్ నమోదు చేయండి';
+  String get enterCodeTitle => 'OTP నమోదు చేయండి';
 
   @override
   String get codeRules =>
-      'కోడ్ 5 నిమిషాలు పనిచేస్తుంది. 5 సార్లు తప్పితే కొత్త కోడ్ కోరండి.';
+      'OTP 5 నిమిషాలు పనిచేస్తుంది. 5 సార్లు తప్పితే కొత్త OTP కోరండి.';
 
   @override
-  String get checkingCode => 'కోడ్ పరిశీలిస్తున్నాం…';
+  String get checkingCode => 'OTP పరిశీలిస్తున్నాం…';
 
   @override
-  String get newCodeSent => 'కొత్త కోడ్ పంపాం. పాత కోడ్ ఇక పనిచేయదు.';
+  String get newCodeSent => 'కొత్త OTP పంపాం. పాత OTP ఇక పనిచేయదు.';
 
   @override
   String get setUpCompany => 'మీ సంస్థను సెటప్ చేయండి';
@@ -1272,10 +1308,10 @@ class AppLocalizationsTe extends AppLocalizations {
       'ఈ సంస్థను నిలిపివేశారు. AquaFlow సహాయాన్ని సంప్రదించండి.';
 
   @override
-  String get partiesTitle => 'పార్టీలు';
+  String get partiesTitle => 'వ్యాపార పరిచయాలు';
 
   @override
-  String get addParty => 'పార్టీని జోడించండి';
+  String get addParty => 'పరిచయాన్ని జోడించండి';
 
   @override
   String get partyKind => 'రకం';
@@ -1335,29 +1371,29 @@ class AppLocalizationsTe extends AppLocalizations {
   String get editParty => 'వివరాలు మార్చండి';
 
   @override
-  String get hideParty => 'దాచండి';
+  String get hideParty => 'జాబితా నుంచి దాచండి';
 
   @override
-  String get showParty => 'మళ్లీ చూపించండి';
+  String get showParty => 'జాబితాలో మళ్లీ చూపించండి';
 
   @override
   String get hiddenParty => 'దాచబడింది';
 
   @override
-  String get showHidden => 'దాచిన పార్టీలను చూపించండి';
+  String get showHidden => 'దాచిన పరిచయాలను చూపించండి';
 
   @override
-  String get sharedMobile => 'మరొక పార్టీ నంబర్ ఇదే';
+  String get sharedMobile => 'మరొక పరిచయం నంబర్ ఇదే';
 
   @override
-  String get noParties => 'ఇంకా పార్టీలు లేరు';
+  String get noParties => 'ఇంకా పరిచయాలు లేవు';
 
   @override
   String get theyOweYou => 'వారు మీకు బాకీ';
 
   @override
   String get hidePartyQuestion =>
-      'ఈ పార్టీని దాచాలా? చరిత్ర అలాగే ఉంటుంది, కొత్త కొనుగోళ్లు లేదా చెల్లింపులు జోడించలేరు.';
+      'ఈ పరిచయాన్ని దాచాలా? చరిత్ర అలాగే ఉంటుంది, కొత్త కొనుగోళ్లు లేదా చెల్లింపులు జోడించలేరు.';
 
   @override
   String get nothingChanged => 'ఏమీ మార్చలేదు';
@@ -1718,7 +1754,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get helpEntryAnswer =>
-      'చెరువులు తెరిచి మీ చెరువును నొక్కండి, తర్వాత రోజువారీ నమోదు నొక్కండి. తెలిసినవి నింపి సేవ్ చేయండి. ఖాళీ పెట్టెలు వదిలేస్తారు.';
+      'చెరువులు తెరిచి మీ చెరువును నొక్కండి, తర్వాత “రోజువారీ నమోదు చేయండి” నొక్కండి. తెలిసినవి నింపి సేవ్ చేయండి. ఖాళీ పెట్టెలు వదిలేస్తారు.';
 
   @override
   String get helpOffline => 'నెట్‌వర్క్ లేకపోతే?';
