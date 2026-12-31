@@ -448,6 +448,18 @@ abstract class AppLocalizations {
   /// **'Total weight (g)'**
   String get sampleWeight;
 
+  /// No description provided for @oddSample.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} shrimp weighing {weight} g together is {average} g each. That is unusual for this crop. Check both numbers.'**
+  String oddSample(int count, int weight, String average);
+
+  /// No description provided for @oddSampleAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} shrimp weighing {weight} g together is {average} g each. The last sample was {last} g each. Check both numbers.'**
+  String oddSampleAfter(int count, int weight, String average, String last);
+
   /// No description provided for @harvest.
   ///
   /// In en, this message translates to:

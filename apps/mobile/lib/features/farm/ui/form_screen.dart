@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/repository.dart';
-import 'widgets.dart' show confirm;
+import 'widgets.dart' show PlaceTitle, confirm;
 
 enum FieldKind { text, whole, decimal, choice, toggle, date }
 
@@ -43,6 +43,7 @@ class FormScreen extends StatefulWidget {
   const FormScreen({
     super.key,
     required this.title,
+    this.place,
     required this.items,
     required this.onSave,
     this.note,
@@ -50,6 +51,9 @@ class FormScreen extends StatefulWidget {
   });
 
   final String title;
+
+  /// The pond this is about, if it is about one.
+  final String? place;
   final List<FormItem> items;
   final void Function(Map<String, Object?> values) onSave;
   final String? note;
@@ -189,7 +193,7 @@ class _FormScreenState extends State<FormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: PlaceTitle(widget.title, place: widget.place)),
       body: SafeArea(
         child: Column(
           children: [

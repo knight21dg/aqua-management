@@ -5,8 +5,10 @@ import '../../onboarding/domain/area.dart';
 import '../data/repository.dart';
 import '../data/workspace.dart';
 import '../domain/medicine.dart';
+import '../domain/summary.dart';
 import 'form_screen.dart';
 import 'format.dart';
+import 'widgets.dart' show pondOf;
 
 void _open(BuildContext context, FormScreen screen) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -52,6 +54,7 @@ void showStartCrop(
     context,
     FormScreen(
       title: preparing == null ? t.startCrop : t.recordStocking,
+      place: ws.repo.db.find('pond', pondId)!['name'] as String,
       items: [
         if (preparing == null) ...[
           FormItem(
@@ -102,12 +105,48 @@ void showStartCrop(
   );
 }
 
+/// Asks to look again at a sample whose average weight is hard to believe.
+String? _sampleWarning(
+  AppLocalizations t,
+  FarmRepository repo,
+  String cropId,
+  String date,
+  int count,
+  int weightG,
+) {
+  // A sample of the same day is replaced, so it is not compared with.
+  final before = repo
+      .records(cropId, type: 'sampling')
+      .where((r) => (r['localDate'] as String).compareTo(date) < 0)
+      .lastOrNull;
+  final data = before?['data'] as Map?;
+  final odd = unlikelySample(
+    count,
+    weightG,
+    date,
+    stockingDate: repo.db.find('crop', cropId)?['stockingDate'] as String?,
+    previous: data == null
+        ? null
+        : (
+            date: before!['localDate'] as String,
+            averageG: (data['totalWeightG'] as num) / (data['count'] as num),
+          ),
+  );
+  if (odd == null) return null;
+  final average = number(odd.averageG);
+  return switch (odd.previousG) {
+    final last? => t.oddSampleAfter(count, weightG, average, number(last)),
+    null => t.oddSample(count, weightG, average),
+  };
+}
+
 void showSampling(BuildContext context, Workspace ws, String cropId) {
   final t = AppLocalizations.of(context);
   _open(
     context,
     FormScreen(
       title: t.addSampling,
+      place: pondOf(ws.repo, cropId),
       note: t.samplingNote,
       items: [
         FormItem('date', t.date, kind: FieldKind.date),
@@ -124,6 +163,14 @@ void showSampling(BuildContext context, Workspace ws, String cropId) {
           check: _whole(t, 10000000),
         ),
       ],
+      warn: (v) => _sampleWarning(
+        t,
+        ws.repo,
+        cropId,
+        v['date'] as String,
+        int.parse(_text(v, 'count')),
+        int.parse(_text(v, 'weight')),
+      ),
       onSave: (v) {
         final date = v['date'] as String;
         final existing = ws.repo
@@ -150,6 +197,7 @@ void showHarvest(BuildContext context, Workspace ws, String cropId) {
     context,
     FormScreen(
       title: t.addHarvest,
+      place: pondOf(ws.repo, cropId),
       items: [
         FormItem(
           'date',
@@ -239,6 +287,7 @@ void showLabReport(BuildContext context, Workspace ws, String cropId) {
     context,
     FormScreen(
       title: t.addLab,
+      place: pondOf(ws.repo, cropId),
       items: [
         FormItem(
           'test',
@@ -290,6 +339,7 @@ void showExpense(BuildContext context, Workspace ws, String cropId) {
     context,
     FormScreen(
       title: t.addExpense,
+      place: pondOf(ws.repo, cropId),
       items: [
         FormItem(
           'category',
@@ -329,6 +379,7 @@ void showExpectedPrice(BuildContext context, Workspace ws, String cropId) {
     context,
     FormScreen(
       title: t.setPrice,
+      place: pondOf(ws.repo, cropId),
       note: t.expectedPriceNote,
       items: [
         FormItem(
@@ -371,6 +422,7 @@ void showSurvival(BuildContext context, Workspace ws, String cropId) {
     context,
     FormScreen(
       title: t.setSurvival,
+      place: pondOf(ws.repo, cropId),
       note: t.survivalNote,
       items: [
         FormItem(

@@ -952,6 +952,77 @@ void main() {
     };
   }
 
+  testWidgets('the figure to check opens entries with their buttons', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'supervisor')
+      ..allow(['farm.view', 'entry.create', 'entry.correct', 'task.manage']);
+    scheduled();
+    server.change(
+      'record',
+      entryBy('r1', 'someone-else', 'Ramu', 'worker', 'water', {
+        'session': 'evening',
+        'doMgL': 5.0,
+      }),
+    );
+    await open(tester);
+    await signIn(tester);
+
+    await tap(
+      tester,
+      find.text('Entries by others waiting for you to accept or send back.'),
+    );
+    expect(find.textContaining('Ramu'), findsOneWidget);
+    await tapKey(tester, 'verify-water-Pond 1');
+    expect(server.ops.last['type'], 'record.verify');
+    expect(find.byKey(const Key('verify-water-Pond 1')), findsNothing);
+  });
+
+  testWidgets('an unlikely shrimp weight is questioned before it is saved', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'worker')
+      ..allow(['farm.view', 'entry.create']);
+    scheduled();
+    final before = DateTime.now().subtract(const Duration(days: 7));
+    server.change('record', {
+      ...entryBy('s1', 'someone-else', 'Ramu', 'worker', 'sampling', {
+        'count': 50,
+        'totalWeightG': 420,
+      }),
+      'localDate': before.toIso8601String().substring(0, 10),
+      'occurredAt': before.toUtc().toIso8601String(),
+    });
+    await open(tester);
+    await signIn(tester);
+    await pond(tester, 'Pond 1');
+
+    // Each form says which pond it is for.
+    await tapKey(tester, 'daily-entry');
+    expect(find.widgetWithText(AppBar, 'Pond 1'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Add daily entry'), findsOneWidget);
+    await back(tester);
+
+    await act(tester, 'sampling');
+    expect(find.widgetWithText(AppBar, 'Pond 1'), findsOneWidget);
+    await type(tester, 'count', '36');
+    await type(tester, 'weight', '1');
+    await tapKey(tester, 'save');
+    expect(
+      find.textContaining('0.03 g each. The last sample was 8.4 g each'),
+      findsOneWidget,
+    );
+    await tap(tester, find.text('Cancel'));
+    expect(server.ops, isEmpty);
+    await type(tester, 'weight', '360');
+    await tapKey(tester, 'save');
+    expect((server.ops.single['data'] as Map)['type'], 'sampling');
+  });
+
   testWidgets('a technician adds a lab report and sets limits, no more', (
     tester,
   ) async {

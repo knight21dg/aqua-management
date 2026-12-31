@@ -6,6 +6,7 @@ import '../data/workspace.dart';
 import '../domain/medicine.dart';
 import 'form_screen.dart';
 import 'format.dart';
+import 'widgets.dart' show pondOf;
 
 void _open(BuildContext context, FormScreen screen) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -428,6 +429,7 @@ void showStockUse(
     context,
     FormScreen(
       title: treatment ? t.addMedicine : t.useStockHere,
+      place: pondOf(ws.repo, cropId),
       items: [
         FormItem(
           'product',

@@ -195,6 +195,16 @@ class AppLocalizationsTe extends AppLocalizations {
   String get sampleWeight => 'మొత్తం బరువు (గ్రాములు)';
 
   @override
+  String oddSample(int count, int weight, String average) {
+    return '$count రొయ్యలు కలిపి $weight g అంటే ఒక్కొక్కటి $average g. ఈ పంటకు ఇది అసాధారణం. రెండు సంఖ్యలూ మళ్లీ చూడండి.';
+  }
+
+  @override
+  String oddSampleAfter(int count, int weight, String average, String last) {
+    return '$count రొయ్యలు కలిపి $weight g అంటే ఒక్కొక్కటి $average g. గత శాంపిల్‌లో ఒక్కొక్కటి $last g. రెండు సంఖ్యలూ మళ్లీ చూడండి.';
+  }
+
+  @override
   String get harvest => 'హార్వెస్ట్';
 
   @override

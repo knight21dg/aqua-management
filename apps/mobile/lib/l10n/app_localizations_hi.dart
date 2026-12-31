@@ -193,6 +193,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sampleWeight => 'कुल वज़न (ग्राम)';
 
   @override
+  String oddSample(int count, int weight, String average) {
+    return '$count झींगे मिलाकर $weight g यानी हर एक $average g। इस फसल के लिए यह असामान्य है। दोनों संख्याएँ फिर जाँचें।';
+  }
+
+  @override
+  String oddSampleAfter(int count, int weight, String average, String last) {
+    return '$count झींगे मिलाकर $weight g यानी हर एक $average g। पिछले सैंपल में हर एक $last g था। दोनों संख्याएँ फिर जाँचें।';
+  }
+
+  @override
   String get harvest => 'हार्वेस्ट';
 
   @override

@@ -58,6 +58,8 @@
   "samplingNote": "जाल के झींगे गिनें और साथ तौलें।",
   "sampleCount": "झींगों की संख्या",
   "sampleWeight": "कुल वज़न (ग्राम)",
+  "oddSample": "{count} झींगे मिलाकर {weight} g यानी हर एक {average} g। इस फसल के लिए यह असामान्य है। दोनों संख्याएँ फिर जाँचें।",
+  "oddSampleAfter": "{count} झींगे मिलाकर {weight} g यानी हर एक {average} g। पिछले सैंपल में हर एक {last} g था। दोनों संख्याएँ फिर जाँचें।",
   "harvest": "हार्वेस्ट",
   "finalHarvest": "अंतिम हार्वेस्ट",
   "finalHarvestNote": "अंतिम हार्वेस्ट से फसल बंद हो जाती है।",

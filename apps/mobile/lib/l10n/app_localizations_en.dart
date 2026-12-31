@@ -194,6 +194,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sampleWeight => 'Total weight (g)';
 
   @override
+  String oddSample(int count, int weight, String average) {
+    return '$count shrimp weighing $weight g together is $average g each. That is unusual for this crop. Check both numbers.';
+  }
+
+  @override
+  String oddSampleAfter(int count, int weight, String average, String last) {
+    return '$count shrimp weighing $weight g together is $average g each. The last sample was $last g each. Check both numbers.';
+  }
+
+  @override
   String get harvest => 'Harvest';
 
   @override

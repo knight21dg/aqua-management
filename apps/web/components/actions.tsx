@@ -1,8 +1,9 @@
 'use client';
 
 /** The changes each role can make. Each is offered only to those who may; the server checks again. */
-import { Crop, DayTask, Fact, Money, Pond, PARAMETERS, SharedCost, sharedMark } from '@aquaflow/farm';
+import { Crop, DayTask, Fact, Money, Pond, PARAMETERS, SharedCost, sharedMark, unlikelySample, weightOf } from '@aquaflow/farm';
 import { mayDecide } from '../lib/access';
+import { decimals2 } from '../lib/format';
 import type { Key } from '../lib/i18n';
 import { fact, newId, op, Op, optional } from '../lib/ops';
 import { useFarmData } from './data';
@@ -158,6 +159,22 @@ export function AddEntry({
     return run(op('record.create', existing ? { ...entry, occurredAt: existing.occurredAt } : entry));
   };
 
+  /** Asks to look again at a sample whose average weight is hard to believe. */
+  const warn = (values: Values) => {
+    if (type !== 'sampling') return undefined;
+    const id = (fixed ?? values.crop) as string;
+    const date = (values.localDate as string | undefined) ?? today;
+    const [n, g] = [values.count as number, values.totalWeightG as number];
+    const before = data.records(id, 'sampling').filter((r) => r.localDate < date && r.id !== existing?.id).at(-1);
+    const odd = unlikelySample(n, g, date, {
+      stockingDate: data.find('crop', id)?.stockingDate,
+      previous: before && { date: before.localDate, averageG: weightOf(before) ?? 0 },
+    });
+    if (!odd) return undefined;
+    const said = { n, g, avg: decimals2(odd.averageG) };
+    return odd.previousG === null ? t('oddSample', said) : t('oddSampleAfter', { ...said, last: decimals2(odd.previousG) });
+  };
+
   const name = t(`add_${type}` as Key);
   return (
     <ActionButton
@@ -168,6 +185,7 @@ export function AddEntry({
       primary={primary}
       blocked={!fixed && !ponds.length ? t('noStockedPond') : undefined}
       fields={[...pondField, ...dateField, ...fields[type]]}
+      warn={warn}
       build={build}
     />
   );

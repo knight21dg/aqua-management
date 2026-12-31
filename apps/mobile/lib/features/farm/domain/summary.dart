@@ -6,6 +6,33 @@ import '../data/repository.dart';
 /// The domain adviser has not confirmed these.
 const trayAdjustBp = {'empty': 500, 'some': 0, 'much': -1000};
 
+/// Whether a sample's average weight is hard to believe, as when the weight of
+/// one shrimp is typed for the whole sample. [previous] is the sample before
+/// it, if there is one. Mirrored by packages/farm-ts/src/summary.ts.
+({num averageG, num? previousG})? unlikelySample(
+  int count,
+  num totalWeightG,
+  String date, {
+  String? stockingDate,
+  ({String date, num averageG})? previous,
+}) {
+  final average = totalWeightG / count;
+  int daysFrom(String start) => calc.doc(start, date).value?.toInt() ?? 0;
+  final bool unlikely;
+  if (average > 100) {
+    unlikely = true;
+  } else if (previous != null) {
+    // Shrimp do not shrink, and seldom gain as much as a gram a day.
+    unlikely =
+        average < previous.averageG * 0.8 ||
+        average > previous.averageG + daysFrom(previous.date) + 1;
+  } else {
+    unlikely =
+        stockingDate != null && daysFrom(stockingDate) >= 30 && average < 0.5;
+  }
+  return unlikely ? (averageG: average, previousG: previous?.averageG) : null;
+}
+
 enum PondStatus { unknown, good, warning, critical }
 
 /// Everything shown for one crop. Null means there is not enough data yet.

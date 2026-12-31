@@ -9,6 +9,7 @@ import '../data/workspace.dart';
 import '../domain/alerts.dart';
 import '../domain/summary.dart';
 import 'format.dart';
+import 'widgets.dart' show PlaceTitle, pondOf;
 
 const _meals = 6;
 const _stepG = 500;
@@ -272,7 +273,9 @@ class _QuickEntryScreenState extends State<QuickEntryScreen> {
         );
 
     return Scaffold(
-      appBar: AppBar(title: Text(text.dailyEntry)),
+      appBar: AppBar(
+        title: PlaceTitle(text.dailyEntry, place: pondOf(_repo, widget.cropId)),
+      ),
       body: SafeArea(
         child: Column(
           children: [

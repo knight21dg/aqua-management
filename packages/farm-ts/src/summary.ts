@@ -39,6 +39,27 @@ export interface CropSummary {
 export const weightOf = (sample: Fact) => calc.abw(num(sample, 'totalWeightG'), num(sample, 'count')).value;
 
 /**
+ * Whether a sample's average weight is hard to believe, as when the weight of one shrimp is typed for the whole
+ * sample. `previous` is the sample before it, if there is one. Mirrors unlikelySample in the phone app.
+ */
+export function unlikelySample(
+  count: number,
+  totalWeightG: number,
+  date: string,
+  { stockingDate, previous }: { stockingDate?: string | null; previous?: { date: string; averageG: number } },
+): { averageG: number; previousG: number | null } | null {
+  const averageG = totalWeightG / count;
+  const daysFrom = (start: string) => calc.doc(start, date).value ?? 0;
+  const unlikely =
+    averageG > 100 ||
+    (previous
+      ? // Shrimp do not shrink, and seldom gain as much as a gram a day.
+        averageG < previous.averageG * 0.8 || averageG > previous.averageG + daysFrom(previous.date) + 1
+      : !!stockingDate && daysFrom(stockingDate) >= 30 && averageG < 0.5);
+  return unlikely ? { averageG, previousG: previous?.averageG ?? null } : null;
+}
+
+/**
  * Mirrors apps/mobile/lib/features/farm/domain/summary.dart. packages/calc-spec/crop-fixtures.json holds
  * both to the same answers (WEB-14).
  */

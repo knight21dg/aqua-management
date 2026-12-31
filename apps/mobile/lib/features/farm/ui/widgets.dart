@@ -27,6 +27,38 @@ class WorkspaceListener extends StatelessWidget {
   );
 }
 
+/// A page title with the pond it is about underneath, so that nothing is entered
+/// for the wrong one.
+class PlaceTitle extends StatelessWidget {
+  const PlaceTitle(this.title, {super.key, this.place});
+
+  final String title;
+  final String? place;
+
+  @override
+  Widget build(BuildContext context) => place == null
+      ? Text(title)
+      : Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(place!, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
+            ),
+          ],
+        );
+}
+
+/// The name of the pond a crop is in.
+String pondOf(FarmRepository repo, String cropId) {
+  final crop = repo.db.find('crop', cropId)!;
+  return repo.db.find('pond', crop['pondId'] as String)!['name'] as String;
+}
+
 /// A thin line at the bottom of the farm pages: whether entries have left the
 /// phone. A tap sends them now.
 class SyncStrip extends StatelessWidget {

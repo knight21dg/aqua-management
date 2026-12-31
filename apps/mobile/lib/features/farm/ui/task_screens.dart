@@ -114,9 +114,13 @@ VoidCallback _tasksBehind(
   BuildContext context,
   Workspace ws,
   String title,
-  bool Function(DayTask) where,
-) =>
-    () => _push(context, _TaskListScreen(ws: ws, title: title, where: where));
+  bool Function(DayTask) where, {
+  bool toCheck = false,
+}) =>
+    () => _push(
+      context,
+      _TaskListScreen(ws: ws, title: title, where: where, toCheck: toCheck),
+    );
 
 class WorkerBody extends StatelessWidget {
   const WorkerBody({super.key, required this.ws});
@@ -283,6 +287,7 @@ class TeamBody extends StatelessWidget {
               ws,
               text.toCheck,
               (t) => TaskCounts.waitsFor(t, me),
+              toCheck: true,
             ),
           ),
           MetricCard(
@@ -336,55 +341,7 @@ class TeamBody extends StatelessWidget {
             ),
           ),
         if (waiting.isNotEmpty) Heading(text.toCheck),
-        for (final t in waiting)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _title(text, t),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(describe(text, t.record!, ws.repo)),
-                  if (authorOf(text, t.record!) case final by?) Text(by),
-                  Text(_status(text, t)),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton(
-                          key: Key('verify-${t.type}-${t.pond['name']}'),
-                          onPressed: () {
-                            ws.repo.verify(t.record!['id'] as String);
-                            ws.save();
-                          },
-                          child: Text(text.verify),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton(
-                          key: Key('reject-${t.type}-${t.pond['name']}'),
-                          onPressed: () async {
-                            final reason = await _askReason(
-                              context,
-                              text.rejectWhy,
-                            );
-                            if (reason == null) return;
-                            ws.repo.reject(t.record!['id'] as String, reason);
-                            ws.save();
-                          },
-                          child: Text(text.reject),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
+        for (final t in waiting) _CheckCard(ws: ws, task: t),
         if (tasks.isNotEmpty) ...[
           Heading(text.allToday),
           LineGroup([for (final t in tasks) _TaskLine(ws: ws, task: t)]),
@@ -397,6 +354,78 @@ class TeamBody extends StatelessWidget {
           label: Text(text.setSchedule),
         ),
       ],
+    );
+  }
+}
+
+/// An entry by someone else, to accept or send back. Tapping the entry opens
+/// the pond's entries.
+class _CheckCard extends StatelessWidget {
+  const _CheckCard({required this.ws, required this.task});
+
+  final Workspace ws;
+  final DayTask task;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final record = task.record!;
+    final id = record['id'] as String;
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            title: Text(_title(text, task)),
+            subtitle: Text(
+              [
+                describe(text, record, ws.repo),
+                ?authorOf(text, record),
+                _status(text, task),
+              ].join('\n'),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _push(
+              context,
+              PondScreen(ws: ws, pondId: task.pond['id'] as String, tab: 1),
+            ),
+          ),
+          if (ws.repo.can('entry.correct'))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FilledButton(
+                      key: Key('verify-${task.type}-${task.pond['name']}'),
+                      onPressed: () {
+                        ws.repo.verify(id);
+                        ws.save();
+                      },
+                      child: Text(text.verify),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton(
+                      key: Key('reject-${task.type}-${task.pond['name']}'),
+                      onPressed: () async {
+                        final reason = await _askReason(
+                          context,
+                          text.rejectWhy,
+                        );
+                        if (reason == null) return;
+                        ws.repo.reject(id, reason);
+                        ws.save();
+                      },
+                      child: Text(text.reject),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -438,11 +467,15 @@ class _TaskListScreen extends StatelessWidget {
     required this.ws,
     required this.title,
     required this.where,
+    this.toCheck = false,
   });
 
   final Workspace ws;
   final String title;
   final bool Function(DayTask) where;
+
+  /// Whether each entry is shown with its buttons to accept or send back.
+  final bool toCheck;
 
   @override
   Widget build(BuildContext context) => WorkspaceListener(
@@ -457,6 +490,8 @@ class _TaskListScreen extends StatelessWidget {
           children: [
             if (tasks.isEmpty)
               Text(AppLocalizations.of(context).noTaskHere)
+            else if (toCheck)
+              for (final t in tasks) _CheckCard(ws: ws, task: t)
             else
               LineGroup([for (final t in tasks) _TaskLine(ws: ws, task: t)]),
           ],
