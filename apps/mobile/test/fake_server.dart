@@ -25,6 +25,9 @@ class FakeServer implements HttpClientAdapter {
   /// What the person may do; sent with every pull when set.
   Map<String, Object?>? access;
 
+  /// Whom this person can send to a pond; sent with every pull when set.
+  List<Map<String, Object?>>? visitors;
+
   final invites = <Map<String, Object?>>[];
 
   /// Whether the company has the shrimp farm pack on, and whether it is paused.
@@ -164,6 +167,7 @@ class FakeServer implements HttpClientAdapter {
       final cursor = int.parse(options.path.split('=').last);
       return reply(200, {
         'access': ?access,
+        'visitors': ?visitors,
         'changes': changes.sublist(cursor),
         'cursor': changes.length,
         'more': false,

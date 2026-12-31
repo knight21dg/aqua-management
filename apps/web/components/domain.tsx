@@ -13,6 +13,7 @@ import { ActionButton } from './forms';
 import { Badge, Select, Stat, Tone } from './ui';
 import { useResidueText } from './medicine';
 import { useView } from './view';
+import { AlertVisits } from './visits';
 
 export const metricName = (key: string) => `m_${key}` as Key;
 
@@ -229,6 +230,13 @@ function Seen({ alert }: { alert: WaterAlert }) {
   );
 }
 
+function Visits({ pond, alert }: { pond: Pond; alert: WaterAlert }) {
+  const { data } = useFarmData();
+  const alertText = useAlertText();
+  const stored = data.openAlert(alert);
+  return stored ? <AlertVisits pond={pond} alert={stored} reason={alertText(alert)} /> : null;
+}
+
 /** Matters waiting for the owner, most pressing first: how urgent, where, what, and where to look. */
 export function AttentionList({ items, here = false }: { items: AttentionItem[]; here?: boolean }) {
   const { t } = useView();
@@ -258,6 +266,7 @@ export function AttentionList({ items, here = false }: { items: AttentionItem[];
             )}
             <div className="what">
               {sentence(item)} {item.kind === 'water' && <Seen alert={item.alert} />}
+              {item.kind === 'water' && pond && <Visits pond={pond} alert={item.alert} />}
             </div>
             {!here && to && <Link href={to[0]}>{t(to[1])}</Link>}
           </li>

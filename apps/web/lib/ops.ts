@@ -14,6 +14,7 @@ export const OP_TYPES = [
   'party.create', 'party.update', 'party.hide', 'party.show',
   'alert.ack', 'farm.update', 'pond.update', 'product.update', 'crop.recost',
   'settings.save', 'plan.save', 'plan.remove',
+  'visit.plan', 'visit.done', 'visit.extend', 'visit.close',
 ] as const;
 export type OpType = (typeof OP_TYPES)[number];
 

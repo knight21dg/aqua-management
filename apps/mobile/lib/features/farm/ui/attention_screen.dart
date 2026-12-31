@@ -65,6 +65,10 @@ class AttentionScreen extends StatelessWidget {
           'shared_cost' => text.reasonSharedCost,
           'server_error' => text.reasonServerError,
           'pond_has_newer_crop' => text.reasonNewerCrop,
+          'person_no_access' => text.reasonPersonNoAccess,
+          'visit_exists' => text.reasonVisitExists,
+          'visit_done' => text.reasonVisitDone,
+          'visit_closed' => text.reasonVisitClosed,
           _ => '${text.reasonOther} (${code ?? '?'})',
         };
 
@@ -134,6 +138,9 @@ class AttentionScreen extends StatelessWidget {
                     title: Text(
                       op.data['data'] is Map
                           ? describe(text, op.data, ws.repo)
+                          : op.type.startsWith('visit.')
+                          // What was found must stay readable.
+                          ? '${text.pondVisits}: ${op.data['found'] ?? op.data['reason'] ?? ''}'
                           : '${text.notAccepted}: ${op.type}',
                     ),
                     subtitle: Text('${text.notAccepted}. ${reason(op.reason)}'),

@@ -7,6 +7,7 @@ import 'package:aquaflow/features/farm/data/repository.dart';
 import 'package:aquaflow/features/farm/data/sync_engine.dart';
 import 'package:aquaflow/features/farm/domain/alerts.dart';
 import 'package:aquaflow/features/farm/domain/summary.dart';
+import 'package:aquaflow/features/farm/domain/visits.dart';
 import 'package:aquaflow/features/farm/ui/format.dart';
 import 'package:aquaflow/features/farm/ui/parties_screen.dart'
     show partyBalance;
@@ -46,6 +47,52 @@ void main() {
   );
 
   const feed = NewRecord('feed', {'mealNo': 1, 'quantityG': 25000});
+
+  test('a visit plan asks for its days and says what became of each', () {
+    // The same cases are in packages/farm-ts/test/visits.test.ts.
+    Map<String, dynamic> plan({
+      String status = 'open',
+      String? closedOn,
+      List<String> done = const [],
+    }) => {
+      'startDate': '2026-12-30',
+      'days': 5,
+      'every': 2,
+      'status': status,
+      'closedOn': closedOn,
+      'done': [
+        for (final date in done) {'date': date, 'found': 'ok'},
+      ],
+    };
+    String states(Map<String, dynamic> p, String today) =>
+        visitDays(p, today).map((d) => d.state.name).join(' ');
+
+    expect(visitDates('2026-12-30', 5, 2), [
+      '2026-12-30',
+      '2027-01-01',
+      '2027-01-03',
+    ]);
+    expect(visitDates('2026-12-30', 1, 7), ['2026-12-30']);
+    expect(states(plan(), '2026-12-30'), 'today planned planned');
+    expect(
+      states(plan(done: ['2027-01-01']), '2027-01-02'),
+      'missed done planned',
+    );
+    expect(
+      states(
+        plan(status: 'solved', closedOn: '2027-01-01', done: ['2027-01-01']),
+        '2027-01-05',
+      ),
+      'missed done',
+    );
+    expect(visitsOver(plan(), '2027-01-03'), isFalse);
+    expect(visitsOver(plan(done: ['2027-01-03']), '2027-01-03'), isTrue);
+    expect(visitsOver(plan(), '2027-01-04'), isTrue);
+    expect(
+      visitsOver(plan(status: 'solved', closedOn: '2027-01-04'), '2027-01-04'),
+      isFalse,
+    );
+  });
 
   test('a sample weight that is hard to believe is noticed', () {
     // The same cases are in packages/farm-ts/test/sample.test.ts.

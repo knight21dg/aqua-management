@@ -1787,4 +1787,183 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get noSample => 'नमूना नहीं';
+
+  @override
+  String get pondVisits => 'तालाब के दौरे';
+
+  @override
+  String get planVisits => 'दौरे तय करें';
+
+  @override
+  String get visitWhichPond => 'कौन सा तालाब?';
+
+  @override
+  String get visitYou => 'आप';
+
+  @override
+  String get visitReason => 'तालाब पर दौरे क्यों चाहिए';
+
+  @override
+  String get visitReasonHint => 'जैसे: कम ऑक्सीजन, बीमारी का शक, सामान्य जाँच';
+
+  @override
+  String get visitReasonNeeded => 'लिखें कि दौरे क्यों चाहिए';
+
+  @override
+  String get visitPerson => 'कौन जाएगा';
+
+  @override
+  String get visitStart => 'पहला दौरा';
+
+  @override
+  String get visitStartPast => 'पहला दौरा आज से पहले नहीं हो सकता';
+
+  @override
+  String get visitLength => 'कितने दिन तक';
+
+  @override
+  String get visitLengthWrong => '1 से 60 दिन लिखें';
+
+  @override
+  String get visitEvery => 'कितनी बार';
+
+  @override
+  String get visitDaily => 'हर दिन';
+
+  @override
+  String visitEveryDays(int n) {
+    return 'हर $n दिन में';
+  }
+
+  @override
+  String get visitAlertNote =>
+      'नई रीडिंग सुरक्षित सीमा में आने तक चेतावनी बनी रहेगी।';
+
+  @override
+  String visitsPlanned(String who) {
+    return 'दौरे तय हैं: $who';
+  }
+
+  @override
+  String visitsForYou(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'आज आपके $n तालाब दौरे',
+      one: 'आज आपका 1 तालाब दौरा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String visitsToDecide(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n दौरा योजनाएँ बंद करनी या बढ़ानी हैं',
+      one: '1 दौरा योजना बंद करनी या बढ़ानी है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String visitBy(String who) {
+    return 'जाने वाले: $who';
+  }
+
+  @override
+  String get noVisits => 'कोई दौरा तय नहीं है।';
+
+  @override
+  String get visitsPast => 'पिछले दौरे';
+
+  @override
+  String get writeVisit => 'जो देखा वह लिखें';
+
+  @override
+  String get visitDay => 'किस दिन का दौरा';
+
+  @override
+  String get visitFound => 'मैंने क्या देखा';
+
+  @override
+  String get visitFoundHint => 'जैसे: दो एरेटर बंद थे, झींगे किनारे पर थे';
+
+  @override
+  String get visitFoundNeeded => 'आपने जो देखा वह लिखें';
+
+  @override
+  String get visitAdvice => 'आगे क्या करना है (वैकल्पिक)';
+
+  @override
+  String visitAdviceWas(String advice) {
+    return 'करना है: $advice';
+  }
+
+  @override
+  String get visitChange => 'बदलें';
+
+  @override
+  String get extendVisits => 'और दिन जोड़ें';
+
+  @override
+  String extendNote(String date) {
+    return 'अभी आखिरी दौरा $date को है।';
+  }
+
+  @override
+  String get moreDays => 'और कितने दिन';
+
+  @override
+  String extendWrong(int n) {
+    return '1 से $n दिन लिखें';
+  }
+
+  @override
+  String get extendTooShort =>
+      'इससे आज से कोई नया दौरा नहीं जुड़ता। ज़्यादा दिन लिखें।';
+
+  @override
+  String get visitsSolved => 'समस्या हल हो गई';
+
+  @override
+  String get visitsSolvedNote =>
+      'दौरे खत्म करें? लिखी हुई बातें इतिहास में रहेंगी।';
+
+  @override
+  String get stopVisits => 'दौरे रोकें';
+
+  @override
+  String get stopVisitsNote => 'ये दौरे रोकें? पहले से लिखी बातें रहेंगी।';
+
+  @override
+  String get visitsStopped => 'रोके गए';
+
+  @override
+  String get visitsOver => 'सभी दिन पूरे हुए: हल हो गया, या और दिन जोड़ें?';
+
+  @override
+  String get visitDone => 'हो गया';
+
+  @override
+  String get visitToday => 'आज';
+
+  @override
+  String get visitMissed => 'छूट गया';
+
+  @override
+  String get visitPlanned => 'तय है';
+
+  @override
+  String get reasonPersonNoAccess => 'यह व्यक्ति अब इस तालाब पर काम नहीं करता।';
+
+  @override
+  String get reasonVisitExists => 'इस चेतावनी के लिए दौरे पहले से तय हैं।';
+
+  @override
+  String get reasonVisitDone =>
+      'इस दौरे के बारे में किसी और ने पहले ही लिख दिया है।';
+
+  @override
+  String get reasonVisitClosed => 'ये दौरे पहले ही खत्म हो चुके हैं।';
 }

@@ -12,6 +12,7 @@ export * from './report';
 export * from './month';
 export * from './statement';
 export * from './tasks';
+export * from './visits';
 export * from './csv';
 export * from './contact';
 export * from './demo';

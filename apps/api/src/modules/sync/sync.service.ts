@@ -19,6 +19,7 @@ import { moneyAccept, moneyBuyer, moneyCreate, moneyPrice, moneySplit, moneyUnsp
 import { dealerCreate, productCreate, productUpdate } from '../inventory/inventory.ops';
 import { partyCreate, partyHide, partyShow, partyUpdate } from '../party/party.ops';
 import { planRemove, planSave, recordReject, recordVerify } from '../tasks/task.ops';
+import { visitClose, visitDone, visitExtend, visitors, visitPlan } from '../visits/visit.ops';
 import { allowed } from './authorize';
 import { visibleRows } from './visible';
 import { toWire } from './wire';
@@ -59,14 +60,18 @@ export const OPERATIONS: Record<string, Handler> = {
   'record.verify': recordVerify,
   'record.reject': recordReject,
   'alert.ack': alertAck,
+  'visit.plan': visitPlan,
+  'visit.done': visitDone,
+  'visit.extend': visitExtend,
+  'visit.close': visitClose,
 };
 
 /**
  * Kept in the audit log, besides anything that carries a price or replaces another entry: money, set-up,
- * water limits and task plans, removals, decisions on held entries, and who saw an alert.
+ * water limits, task plans and pond visits, removals, decisions on held entries, and who saw an alert.
  */
 const AUDITED =
-  /^((money|party|alert|crop|farm|pond|product|dealer|settings|plan)\.|record\.(void|accept|reject|verify))/;
+  /^((money|party|alert|crop|farm|pond|product|dealer|settings|plan|visit)\.|record\.(void|accept|reject|verify))/;
 
 /** New entries that are kept too: a count changes what the books say is in the store, a report what may be sold. */
 const kept = (op: Operation) => ['count', 'lab'].includes((op.data as { type?: string } | null)?.type ?? '');
@@ -166,7 +171,7 @@ export class SyncService {
    * may see it. `access.key` changes when their role or scope does; the phone then starts again from zero,
    * so that it drops what it may no longer hold and receives what it newly may (G-24).
    */
-  pull(me: Member, cursor: number) {
+  pull(me: Member, userId: string, cursor: number) {
     return withTenant(this.prisma, me.tenantId, async (tx) => {
       const log = await tx.changeLog.findMany({
         where: { tenantId: me.tenantId, seq: { gt: cursor } },
@@ -176,7 +181,7 @@ export class SyncService {
       // One entry per entity, in the order of first appearance, so parents come before children.
       const wanted = new Map(log.map((c) => [`${c.entity}:${c.entityId}`, c]));
       const ids = (entity: string) => [...wanted.values()].filter((c) => c.entity === entity).map((c) => c.entityId);
-      const rows = await visibleRows(tx, me, await toWire(tx, ids));
+      const rows = await visibleRows(tx, me, userId, await toWire(tx, ids));
       return {
         access: {
           role: me.role,
@@ -190,6 +195,8 @@ export class SyncService {
         }),
         cursor: log.length ? Number(log[log.length - 1]!.seq) : cursor,
         more: log.length === PAGE,
+        // Kept by the phone, so that a visit can be planned without network.
+        ...(me.permissions.includes('visit.manage') ? { visitors: await visitors(tx, me.tenantId, me.scope) } : {}),
       };
     });
   }

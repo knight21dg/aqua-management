@@ -179,6 +179,9 @@ class SyncEngine {
             ),
           );
         }
+        if (reply['visitors'] case final List visitors) {
+          _db.setMeta('visitors', jsonEncode(visitors));
+        }
         _replayPending();
         _db.setMeta('cursor', '${reply['cursor']}');
       });

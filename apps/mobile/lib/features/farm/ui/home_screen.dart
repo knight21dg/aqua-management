@@ -21,6 +21,7 @@ import 'ponds_screen.dart';
 import 'reminder_scheduler.dart';
 import 'stock_screen.dart';
 import 'task_screens.dart';
+import 'visits_screen.dart' show visitNotices;
 import 'widgets.dart';
 
 /// The signed-in app. Reads only the copy on the phone.
@@ -291,6 +292,7 @@ class _TasksPage extends StatelessWidget {
           children: [
             if (top != null) PageTitle(name),
             AttentionCard(ws: ws),
+            ...visitNotices(context, ws),
             const SizedBox(height: 8),
             if (team) TeamBody(ws: ws) else WorkerBody(ws: ws),
           ],

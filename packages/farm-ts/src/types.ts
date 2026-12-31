@@ -126,6 +126,45 @@ export interface StoredAlert {
   ackedBy: string | null;
 }
 
+/** One day of a plan that was done. */
+export interface VisitDone {
+  date: string;
+  found: string;
+  advice?: string | null;
+  doneAt: string;
+  doneBy: string;
+  author?: Fact['author'];
+}
+
+/** Someone goes to a pond on a few days, usually because of an alert. */
+export interface VisitPlan {
+  id: string;
+  pondId: string;
+  alertId?: string | null;
+  reason: string;
+  personId: string;
+  person?: Fact['author'];
+  startDate: string;
+  /** How long it goes on, from the first day. */
+  days: number;
+  /** 1 is daily, 2 every other day. */
+  every: number;
+  status: 'open' | 'solved' | 'cancelled';
+  closedOn?: string | null;
+  /** Who planned it. */
+  author?: Fact['author'];
+  done: VisitDone[];
+}
+
+/** Someone who can be sent to these ponds. */
+export interface Visitor {
+  id: string;
+  name: string | null;
+  role: string;
+  ref: string;
+  ponds: string[];
+}
+
 export interface Rows {
   alert: StoredAlert;
   farm: Farm;
@@ -138,6 +177,7 @@ export interface Rows {
   party: Party;
   settings: Settings;
   plan: Plan;
+  visit: VisitPlan;
 }
 
 export type Change = { [E in keyof Rows]: { entity: E; data: Rows[E] } }[keyof Rows];

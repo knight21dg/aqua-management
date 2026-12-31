@@ -1,5 +1,5 @@
 /** A sample company for viewing without an account (WEB-02). Every figure is invented. */
-import type { Change, Fact, Money } from './types';
+import type { Visitor, VisitPlan, Change, Fact, Money } from './types';
 import { SQ_M_PER_ACRE } from './compare';
 import { splitPaise } from './ledger';
 import { addDays } from './water';
@@ -231,5 +231,40 @@ export function demoChanges(today: string): Change[] {
     money('expense', ago(5), { category: 'power', amountPaise, note: 'Monthly power bill', shared: { id: 'demo-shared-1', by: 'area' } }, running.find((c) => c.pondId === ponds[i])!.id),
   );
 
+  // Someone is sent to the pond with the least oxygen; an earlier plan is finished.
+  const [technician] = VISITORS;
+  const visit = (pondId: string, start: number, data: Pick<VisitPlan, 'reason' | 'days' | 'status'> & Partial<VisitPlan>) =>
+    changes.push({
+      entity: 'visit',
+      data: { id: id('visit'), pondId, personId: technician!.id, person: technician, startDate: ago(start), every: 1, done: [], ...data },
+    });
+  const wrote = (back: number, found: string, advice: string) => ({
+    date: ago(back), found, advice, doneAt: `${ago(back)}T04:30:00Z`, doneBy: technician!.id, author: technician,
+  });
+  visit(ponds[3]!, 1, {
+    reason: 'Low oxygen at night',
+    days: 4,
+    status: 'open',
+    alertId: changes.flatMap((c) => (c.entity === 'alert' && c.data.pondId === ponds[3] ? [c.data.id] : []))[0],
+    done: [wrote(1, 'Two of four aerators were off after midnight', 'Repair the timer; run all four until sunrise')],
+  });
+  visit(ponds[1]!, 20, {
+    reason: 'Slow growth',
+    days: 2,
+    status: 'solved',
+    closedOn: ago(18),
+    done: [wrote(20, 'Feed left in the trays', 'Give a tenth less feed for three days'), wrote(19, 'Trays empty after an hour', 'Go back to the usual feed')],
+  });
   return changes;
 }
+
+const VISITORS = [
+  { id: 'demo-technician', name: 'Sample technician', role: 'technician', ref: '0006' },
+  { id: 'demo-worker', name: 'Sample worker', role: 'worker', ref: '0003' },
+];
+
+/** Whom the sample's owner can send. */
+export const demoVisitors = (today: string): Visitor[] => {
+  const ponds = demoChanges(today).flatMap((c) => (c.entity === 'pond' ? [c.data.id] : []));
+  return VISITORS.map((v) => ({ ...v, ponds }));
+};

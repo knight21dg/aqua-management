@@ -1802,4 +1802,186 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSample => 'No sample';
+
+  @override
+  String get pondVisits => 'Pond visits';
+
+  @override
+  String get planVisits => 'Plan visits';
+
+  @override
+  String get visitWhichPond => 'Which pond?';
+
+  @override
+  String get visitYou => 'You';
+
+  @override
+  String get visitReason => 'Why the pond needs visits';
+
+  @override
+  String get visitReasonHint =>
+      'For example: low oxygen, possible disease, routine check';
+
+  @override
+  String get visitReasonNeeded => 'Write why the pond needs visits';
+
+  @override
+  String get visitPerson => 'Who will go';
+
+  @override
+  String get visitStart => 'First visit';
+
+  @override
+  String get visitStartPast => 'The first visit cannot be before today';
+
+  @override
+  String get visitLength => 'For how many days';
+
+  @override
+  String get visitLengthWrong => 'Enter 1 to 60 days';
+
+  @override
+  String get visitEvery => 'How often';
+
+  @override
+  String get visitDaily => 'Every day';
+
+  @override
+  String visitEveryDays(int n) {
+    return 'Every $n days';
+  }
+
+  @override
+  String get visitAlertNote =>
+      'The alert stays open until a new reading is within the safe range.';
+
+  @override
+  String visitsPlanned(String who) {
+    return 'Visits planned: $who';
+  }
+
+  @override
+  String visitsForYou(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pond visits for you today',
+      one: '1 pond visit for you today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String visitsToDecide(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n visit plans to close or extend',
+      one: '1 visit plan to close or extend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String visitBy(String who) {
+    return 'Visitor: $who';
+  }
+
+  @override
+  String get noVisits => 'No visits are planned.';
+
+  @override
+  String get visitsPast => 'Past visits';
+
+  @override
+  String get writeVisit => 'Write what I found';
+
+  @override
+  String get visitDay => 'Which day’s visit';
+
+  @override
+  String get visitFound => 'What I found';
+
+  @override
+  String get visitFoundHint =>
+      'For example: two aerators were off, shrimp at the edge';
+
+  @override
+  String get visitFoundNeeded => 'Write what you found';
+
+  @override
+  String get visitAdvice => 'What to do next (optional)';
+
+  @override
+  String visitAdviceWas(String advice) {
+    return 'To do: $advice';
+  }
+
+  @override
+  String get visitChange => 'Change';
+
+  @override
+  String get extendVisits => 'Add more days';
+
+  @override
+  String extendNote(String date) {
+    return 'The last visit is now on $date.';
+  }
+
+  @override
+  String get moreDays => 'How many more days';
+
+  @override
+  String extendWrong(int n) {
+    return 'Enter 1 to $n days';
+  }
+
+  @override
+  String get extendTooShort =>
+      'That adds no visit from today on. Enter more days.';
+
+  @override
+  String get visitsSolved => 'Problem solved';
+
+  @override
+  String get visitsSolvedNote =>
+      'End the visits? The findings stay in the history.';
+
+  @override
+  String get stopVisits => 'Stop visits';
+
+  @override
+  String get stopVisitsNote =>
+      'Stop these visits? What was already found stays.';
+
+  @override
+  String get visitsStopped => 'Stopped';
+
+  @override
+  String get visitsOver => 'All days are over: solved, or add more days?';
+
+  @override
+  String get visitDone => 'Done';
+
+  @override
+  String get visitToday => 'Today';
+
+  @override
+  String get visitMissed => 'Missed';
+
+  @override
+  String get visitPlanned => 'Planned';
+
+  @override
+  String get reasonPersonNoAccess =>
+      'This person does not work at this pond any more.';
+
+  @override
+  String get reasonVisitExists => 'Visits were already planned for this alert.';
+
+  @override
+  String get reasonVisitDone => 'Someone else already wrote about this visit.';
+
+  @override
+  String get reasonVisitClosed => 'These visits were already ended.';
 }

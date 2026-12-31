@@ -17,7 +17,7 @@ export type FieldSpec = {
   /** What the field holds when the form opens. */
   value?: string;
 } & (
-  | { kind: 'text'; max?: number; tel?: boolean }
+  | { kind: 'text'; max?: number; tel?: boolean; /** Several lines. */ long?: boolean }
   /** Sent as a whole number: the typed amount times `scale`. */
   | { kind: 'number'; scale: number; min: number; max: number }
   | { kind: 'select'; options: [string, string][] }
@@ -194,6 +194,8 @@ function FormDialog({ label, title, note, fields = [], submit, build, warn, bloc
                       </option>
                     ))}
                   </select>
+                ) : f.kind === 'text' && f.long ? (
+                  <textarea {...common} rows={3} maxLength={f.max} onChange={(e) => change(e.target.value)} />
                 ) : (
                   <input
                     {...common}

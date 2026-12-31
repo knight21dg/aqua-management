@@ -19,6 +19,8 @@ class FormItem {
     this.hint,
     this.show,
     this.maxLength = 100,
+    this.lines = 1,
+    this.ahead = false,
   });
 
   final String name;
@@ -33,6 +35,12 @@ class FormItem {
 
   /// For [FieldKind.text].
   final int maxLength;
+
+  /// How tall a [FieldKind.text] box starts.
+  final int lines;
+
+  /// Whether a [FieldKind.date] may be after today.
+  final bool ahead;
 
   /// Whether the question applies, given the answers so far. Null: always.
   final bool Function(Map<String, Object?> all)? show;
@@ -113,7 +121,7 @@ class _FormScreenState extends State<FormScreen> {
       context: context,
       initialDate: current,
       firstDate: DateTime(now.year - 2),
-      lastDate: now,
+      lastDate: item.ahead ? now.add(const Duration(days: 60)) : now,
     );
     if (picked != null) setState(() => _values[item.name] = dateOf(picked));
   }
@@ -175,8 +183,11 @@ class _FormScreenState extends State<FormScreen> {
             FieldKind.decimal => const TextInputType.numberWithOptions(
               decimal: true,
             ),
+            _ when item.lines > 1 => TextInputType.multiline,
             _ => TextInputType.text,
           },
+          minLines: item.lines,
+          maxLines: item.lines > 1 ? 8 : 1,
           maxLength: item.kind == FieldKind.text ? item.maxLength : null,
           decoration: InputDecoration(
             labelText: item.label,

@@ -1,4 +1,4 @@
-import type { Change } from '@aquaflow/farm';
+import type { Change, Visitor } from '@aquaflow/farm';
 import { cookies } from 'next/headers';
 import type { NextRequest } from 'next/server';
 import { api, ApiFailure, COOKIE, route, withSession } from '../../../lib/server/api';
@@ -11,6 +11,7 @@ const MAX_PAGES = 400;
 interface Page {
   access: { role: string; permissions: string[] };
   changes: Change[];
+  visitors?: Visitor[];
   cursor: number;
   more: boolean;
 }
@@ -23,6 +24,7 @@ export const GET = (request: NextRequest) =>
     const changes: Change[] = [];
     let cursor = 0;
     let access: Page['access'];
+    let visitors: Visitor[] = [];
     for (let page = 0; ; page++) {
       if (page === MAX_PAGES) throw new ApiFailure(413, { code: 'TOO_LARGE' });
       // Each page may need the refreshed token, so each goes through the session.
@@ -31,6 +33,7 @@ export const GET = (request: NextRequest) =>
       access = next.access;
       if (!access.permissions.includes('farm.view')) throw new ApiFailure(403, { code: 'FORBIDDEN' });
       changes.push(...next.changes);
+      visitors = next.visitors ?? [];
       cursor = next.cursor;
       if (!next.more) break;
     }
@@ -48,5 +51,6 @@ export const GET = (request: NextRequest) =>
       userId: me.user.id,
       name: me.user.name,
       changes,
+      visitors,
     };
   });

@@ -18,6 +18,7 @@ import 'profile_screen.dart';
 import 'registers_screen.dart';
 import 'schedule_screen.dart';
 import 'stock_screen.dart';
+import 'visits_screen.dart';
 import 'widgets.dart';
 
 /// Everything that has no place of its own in the bottom bar.
@@ -61,6 +62,13 @@ class MoreScreen extends ConsumerWidget {
           title: text.waterAlerts,
           note: alerts == 0 ? text.noAlerts : text.alertCount(alerts),
           onTap: () => open(AlertsScreen(ws: ws)),
+        ),
+      if (can('visit.manage') || can('entry.create'))
+        MenuLine(
+          key: const Key('more-visits'),
+          icon: Icons.directions_walk,
+          title: text.pondVisits,
+          onTap: () => open(VisitsScreen(ws: ws)),
         ),
       if (can('task.manage'))
         MenuLine(

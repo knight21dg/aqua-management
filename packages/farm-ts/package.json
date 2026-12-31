@@ -6,7 +6,7 @@
   "types": "dist/src/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/test/parity.test.js dist/test/domain.test.js dist/test/medicine.test.js dist/test/report.test.js dist/test/month.test.js dist/test/statement.test.js dist/test/sample.test.js"
+    "test": "npm run build && node --test dist/test/parity.test.js dist/test/domain.test.js dist/test/medicine.test.js dist/test/report.test.js dist/test/month.test.js dist/test/statement.test.js dist/test/sample.test.js dist/test/visits.test.js"
   },
   "dependencies": {
     "@aquaflow/calc": "0.1.0"

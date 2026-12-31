@@ -1789,4 +1789,187 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get noSample => 'నమూనా లేదు';
+
+  @override
+  String get pondVisits => 'చెరువు సందర్శనలు';
+
+  @override
+  String get planVisits => 'సందర్శనలు ప్లాన్ చేయండి';
+
+  @override
+  String get visitWhichPond => 'ఏ చెరువు?';
+
+  @override
+  String get visitYou => 'మీరు';
+
+  @override
+  String get visitReason => 'చెరువును ఎందుకు సందర్శించాలి';
+
+  @override
+  String get visitReasonHint =>
+      'ఉదాహరణకు: తక్కువ ఆక్సిజన్, వ్యాధి అనుమానం, సాధారణ తనిఖీ';
+
+  @override
+  String get visitReasonNeeded => 'చెరువును ఎందుకు సందర్శించాలో రాయండి';
+
+  @override
+  String get visitPerson => 'ఎవరు వెళ్తారు';
+
+  @override
+  String get visitStart => 'మొదటి సందర్శన';
+
+  @override
+  String get visitStartPast => 'మొదటి సందర్శన ఈరోజు కంటే ముందు ఉండకూడదు';
+
+  @override
+  String get visitLength => 'ఎన్ని రోజులు';
+
+  @override
+  String get visitLengthWrong => '1 నుండి 60 రోజులు రాయండి';
+
+  @override
+  String get visitEvery => 'ఎంత తరచుగా';
+
+  @override
+  String get visitDaily => 'ప్రతి రోజు';
+
+  @override
+  String visitEveryDays(int n) {
+    return 'ప్రతి $n రోజులకు';
+  }
+
+  @override
+  String get visitAlertNote =>
+      'కొత్త రీడింగ్ సురక్షిత పరిధిలో వచ్చే వరకు హెచ్చరిక ఉంటుంది.';
+
+  @override
+  String visitsPlanned(String who) {
+    return 'సందర్శనలు ప్లాన్ అయ్యాయి: $who';
+  }
+
+  @override
+  String visitsForYou(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'ఈరోజు మీకు $n చెరువు సందర్శనలు',
+      one: 'ఈరోజు మీకు 1 చెరువు సందర్శన',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String visitsToDecide(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n సందర్శన ప్లాన్‌లు ముగించాలి లేదా పొడిగించాలి',
+      one: '1 సందర్శన ప్లాన్ ముగించాలి లేదా పొడిగించాలి',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String visitBy(String who) {
+    return 'వెళ్లేవారు: $who';
+  }
+
+  @override
+  String get noVisits => 'సందర్శనలు ఏవీ ప్లాన్ కాలేదు.';
+
+  @override
+  String get visitsPast => 'గత సందర్శనలు';
+
+  @override
+  String get writeVisit => 'నేను గమనించినది రాయండి';
+
+  @override
+  String get visitDay => 'ఏ రోజు సందర్శన';
+
+  @override
+  String get visitFound => 'నేను గమనించినది';
+
+  @override
+  String get visitFoundHint =>
+      'ఉదాహరణకు: రెండు ఏరేటర్లు ఆగి ఉన్నాయి, రొయ్యలు గట్టు దగ్గర ఉన్నాయి';
+
+  @override
+  String get visitFoundNeeded => 'మీరు గమనించినది రాయండి';
+
+  @override
+  String get visitAdvice => 'తర్వాత ఏమి చేయాలి (ఐచ్ఛికం)';
+
+  @override
+  String visitAdviceWas(String advice) {
+    return 'చేయాల్సినది: $advice';
+  }
+
+  @override
+  String get visitChange => 'మార్చండి';
+
+  @override
+  String get extendVisits => 'మరిన్ని రోజులు చేర్చండి';
+
+  @override
+  String extendNote(String date) {
+    return 'ప్రస్తుతం చివరి సందర్శన $date న.';
+  }
+
+  @override
+  String get moreDays => 'ఇంకా ఎన్ని రోజులు';
+
+  @override
+  String extendWrong(int n) {
+    return '1 నుండి $n రోజులు రాయండి';
+  }
+
+  @override
+  String get extendTooShort =>
+      'దీనితో ఈరోజు నుండి కొత్త సందర్శన చేరదు. ఎక్కువ రోజులు రాయండి.';
+
+  @override
+  String get visitsSolved => 'సమస్య తీరింది';
+
+  @override
+  String get visitsSolvedNote =>
+      'సందర్శనలు ముగించాలా? గమనించినవి చరిత్రలో ఉంటాయి.';
+
+  @override
+  String get stopVisits => 'సందర్శనలు ఆపండి';
+
+  @override
+  String get stopVisitsNote => 'ఈ సందర్శనలు ఆపాలా? ఇప్పటికే గమనించినవి ఉంటాయి.';
+
+  @override
+  String get visitsStopped => 'ఆపారు';
+
+  @override
+  String get visitsOver =>
+      'అన్ని రోజులు ముగిశాయి: సమస్య తీరిందా, మరిన్ని రోజులు కావాలా?';
+
+  @override
+  String get visitDone => 'పూర్తయింది';
+
+  @override
+  String get visitToday => 'ఈరోజు';
+
+  @override
+  String get visitMissed => 'జరగలేదు';
+
+  @override
+  String get visitPlanned => 'ప్లాన్ అయింది';
+
+  @override
+  String get reasonPersonNoAccess =>
+      'ఈ వ్యక్తి ఇప్పుడు ఈ చెరువులో పనిచేయడం లేదు.';
+
+  @override
+  String get reasonVisitExists =>
+      'ఈ హెచ్చరికకు ఇప్పటికే సందర్శనలు ప్లాన్ అయ్యాయి.';
+
+  @override
+  String get reasonVisitDone => 'ఈ సందర్శన గురించి ఇప్పటికే మరొకరు రాశారు.';
+
+  @override
+  String get reasonVisitClosed => 'ఈ సందర్శనలు ఇప్పటికే ముగిశాయి.';
 }

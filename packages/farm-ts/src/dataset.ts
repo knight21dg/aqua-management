@@ -1,4 +1,4 @@
-import type { Change, Crop, Dealer, Fact, Farm, Money, Party, Plan, Pond, Product, Rows, Settings } from './types';
+import type { Change, Crop, Dealer, Fact, Farm, Money, Party, Plan, Pond, Product, Rows, Settings, VisitPlan } from './types';
 
 /** Plain code-point order, which is how the phone's database sorts. */
 export const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
@@ -39,6 +39,8 @@ export class Dataset {
   readonly heldMoney: Money[];
   /** The daily schedule, by time. */
   readonly plans: Plan[];
+  /** Pond visits, by start. Only what this person may see. */
+  readonly visits: VisitPlan[];
   /** Entries a supervisor refused. Their tasks are open again. */
   readonly refusedRecords: Fact[];
 
@@ -61,6 +63,7 @@ export class Dataset {
       settings: new Map(),
       plan: new Map(),
       alert: new Map(),
+      visit: new Map(),
     } as Dataset['index'];
     for (const c of changes) (index[c.entity] as Map<string, unknown> | undefined)?.set(c.data.id, c.data);
     this.index = index;
@@ -81,6 +84,7 @@ export class Dataset {
     this.heldRecords = [...index.record.values()].filter((r) => r.status === 'review').sort(byTime);
     this.heldMoney = [...index.money.values()].filter((m) => m.status === 'review').sort(byTime);
     this.plans = [...index.plan.values()].filter((p) => !p.deleted).sort((a, b) => byText(a.time, b.time) || byText(a.id, b.id));
+    this.visits = [...index.visit.values()].sort((a, b) => byText(a.startDate, b.startDate) || byText(a.id, b.id));
     this.refusedRecords = [...index.record.values()]
       .filter((r) => r.status === 'void' && r.reviewReason?.startsWith(REFUSED))
       .sort(byTime);

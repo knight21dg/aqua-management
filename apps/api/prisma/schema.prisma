@@ -357,6 +357,39 @@ model Alert {
   @@map("alerts")
 }
 
+model VisitPlan {
+  id        String    @id @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  pondId    String    @map("pond_id") @db.Uuid
+  alertId   String?   @map("alert_id") @db.Uuid
+  reason    String
+  personId  String    @map("person_id") @db.Uuid
+  startDate DateTime  @map("start_date") @db.Date
+  days      Int
+  everyDays Int       @map("every_days")
+  status    String    @default("open")
+  createdBy String    @map("created_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  closedBy  String?   @map("closed_by") @db.Uuid
+  closedOn  DateTime? @map("closed_on") @db.Date
+
+  @@unique([tenantId, id])
+  @@map("visit_plans")
+}
+
+model Visit {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  planId    String   @map("plan_id") @db.Uuid
+  visitDate DateTime @map("visit_date") @db.Date
+  found     String
+  advice    String?
+  doneBy    String   @map("done_by") @db.Uuid
+  doneAt    DateTime @map("done_at") @db.Timestamptz(6)
+
+  @@id([planId, visitDate])
+  @@map("visits")
+}
+
 model Notification {
   id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tenantId  String    @map("tenant_id") @db.Uuid

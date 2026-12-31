@@ -36,11 +36,14 @@ function useAbout() {
     // A removal names only the entry; what it was is still known.
     const entry = data.find('record', row.id as string) ?? data.find('money', row.id as string);
     const crop = data.find('crop', (row.cropId ?? entry?.cropId) as string);
-    const pond = data.find('pond', (row.pondId ?? crop?.pondId ?? row.id) as string);
+    const visit = data.find('visit', row.id as string);
+    const pond = data.find('pond', (row.pondId ?? crop?.pondId ?? visit?.pondId ?? row.id) as string);
     const farm = data.find('farm', (row.farmId ?? row.id) as string);
     const other = data.find('product', row.id as string) ?? data.find('dealer', (row.dealerId ?? row.id) as string);
     const party = data.find('party', ((row.data as Record<string, unknown> | undefined)?.buyerId ?? row.buyerId) as string);
     for (const found of [pond, farm, other, party]) if (found) named.push(found.name);
+    const visitText = row.found ?? visit?.reason;
+    if (typeof visitText === 'string') named.push(visitText);
     const kind = (row.type ?? entry?.type) as string | undefined;
     const kindName = kind && (t(`e_${kind}` as Key) as string | undefined);
     if (kindName) named.push(kindName);

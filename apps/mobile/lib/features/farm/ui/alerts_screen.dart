@@ -7,6 +7,7 @@ import '../domain/alerts.dart';
 import 'format.dart';
 import 'pond_screen.dart';
 import 'settings_form.dart';
+import 'visits_screen.dart';
 import 'widgets.dart';
 
 String describeAlert(AppLocalizations text, WaterAlert a) {
@@ -55,6 +56,11 @@ class AlertsScreen extends StatelessWidget {
                         Text(describeAlert(text, a)),
                         Text(a.date),
                         _Seen(ws: ws, alert: a),
+                        AlertVisits(
+                          ws: ws,
+                          alert: a,
+                          reason: describeAlert(text, a),
+                        ),
                       ],
                     ),
                     onTap: () => Navigator.of(context).push(

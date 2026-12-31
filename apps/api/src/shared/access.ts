@@ -16,6 +16,8 @@ export const PERMISSIONS = [
   // The farm's safe water ranges, without the rest of its set-up.
   'limits.manage',
   'task.manage',
+  // Planning pond visits, and seeing everyone's. Whoever is sent sees their own without it.
+  'visit.manage',
   'stock.manage',
   'money.view',
   'money.edit',

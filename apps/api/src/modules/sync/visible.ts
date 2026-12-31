@@ -10,11 +10,13 @@ type Row = Record<string, any>;
 export async function visibleRows(
   tx: Prisma.TransactionClient,
   access: Access,
+  userId: string,
   rows: Map<string, object>,
 ): Promise<Map<string, object>> {
   const money = access.permissions.includes('money.view');
   const { scope } = access;
-  if (scope.company && money) return rows;
+  const visits = access.permissions.includes('visit.manage');
+  if (scope.company && money && visits) return rows;
 
   const ponds = new Map((await tx.pond.findMany({ select: { id: true, farmId: true } })).map((p) => [p.id, p.farmId]));
   const pondOfCrop = new Map((await tx.crop.findMany({ select: { id: true, pondId: true } })).map((c) => [c.id, c.pondId]));
@@ -47,6 +49,8 @@ export async function visibleRows(
         return pond(r.pondId);
       case 'crop':
         return pond(r.pondId);
+      case 'visit':
+        return (visits || r.personId === userId) && pond(r.pondId);
       case 'record':
         // Without a crop it is a purchase into the farm's store.
         return r.cropId ? pond(pondOfCrop.get(r.cropId)) : scope.wholeFarm(r.farmId);

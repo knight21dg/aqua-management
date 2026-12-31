@@ -53,7 +53,16 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
   }
   const records = await tx.factRecord.findMany(where('record'));
   const moneyRows = await tx.moneyRecord.findMany(where('money'));
-  const authorOf = await authors(tx, [...records, ...moneyRows].map((r) => r.createdBy));
+  const visitPlans = await tx.visitPlan.findMany(where('visit'));
+  const visits = await tx.visit.findMany({
+    where: { planId: { in: visitPlans.map((p) => p.id) } },
+    orderBy: { visitDate: 'asc' },
+  });
+  const authorOf = await authors(tx, [
+    ...[...records, ...moneyRows].map((r) => r.createdBy),
+    ...visitPlans.flatMap((p) => [p.personId, p.createdBy]),
+    ...visits.map((v) => v.doneBy),
+  ]);
   const fact = (r: {
     createdBy: string;
     id: string;
@@ -115,6 +124,32 @@ export async function toWire(tx: Prisma.TransactionClient, ids: (entity: string)
       clearedAt: a.clearedAt?.toISOString() ?? null,
       ackedAt: a.ackedAt?.toISOString() ?? null,
       ackedBy: a.ackedBy,
+    });
+  }
+  for (const p of visitPlans) {
+    rows.set(`visit:${p.id}`, {
+      id: p.id,
+      pondId: p.pondId,
+      alertId: p.alertId,
+      reason: p.reason,
+      personId: p.personId,
+      person: authorOf.get(p.personId) ?? null,
+      startDate: fromDate(p.startDate),
+      days: p.days,
+      every: p.everyDays,
+      status: p.status,
+      closedOn: fromDate(p.closedOn),
+      author: authorOf.get(p.createdBy) ?? null,
+      done: visits
+        .filter((v) => v.planId === p.id)
+        .map((v) => ({
+          date: fromDate(v.visitDate),
+          found: v.found,
+          advice: v.advice,
+          doneAt: v.doneAt.toISOString(),
+          doneBy: v.doneBy,
+          author: authorOf.get(v.doneBy) ?? null,
+        })),
     });
   }
   // Older changes were logged as 'dealer'; both names lead to the same table.

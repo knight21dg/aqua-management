@@ -89,6 +89,19 @@ Blueprint section 5.2. The `dealers` table became `parties` (migration 0010); ev
 | Not built | Push notifications (needs a Firebase project and stored device tokens); reminders for missed entries to other people; a Telugu or Hindi message text |
 | Tried | Server database tests, shared library, website and phone tests; the website button was looked at on the sample farm. Not tried signed in against a running server, or on a real phone. New Telugu and Hindi words need native review |
 
+## Pond visits (31 December 2026)
+
+| Item | State |
+|---|---|
+| What it is | A plan to visit a pond: reason, person, first day, length (up to 60 days) and how often. It can come from a water alert ("Plan visits") or stand alone. One open plan per alert |
+| Who plans | `visit.manage`: owner, manager, supervisor, technician, for their own ponds. They see every visit there |
+| Who visits | Anyone with `entry.create` at that pond. A worker receives only the visits given to them, and only while they still work at that pond. Accountant and storekeeper receive none; the server decides |
+| A visit | What was found, and optionally what to do next. Written without network, sent later. Only its writer can change it. Water readings are entered as usual |
+| The end | "Problem solved", "Stop visits" or more days. A plan whose days are over is listed until someone decides |
+| Alerts | Planning does not clear an alert; only a reading within range does |
+| Audit | Planning, writing, extending and closing are in the history |
+| Not built | Photos, messages to the person who is sent, changing the person of a plan (stop it and plan again) |
+
 ## Call and WhatsApp (8 December 2026)
 
 | Item | State |

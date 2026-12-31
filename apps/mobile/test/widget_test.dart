@@ -1057,6 +1057,155 @@ void main() {
     expect(((sent['data'] as Map)['limits'] as Map)['doMin'], 4.5);
   });
 
+  testWidgets('a technician plans visits from an alert', (tester) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'technician')
+      ..allow(['farm.view', 'entry.create', 'visit.manage']);
+    scheduled();
+    final now = DateTime.now();
+    final today = now.toIso8601String().substring(0, 10);
+    server
+      ..change('record', {
+        'id': 'r1',
+        'cropId': 'c1',
+        'type': 'water',
+        'localDate': today,
+        'occurredAt': now.toUtc().toIso8601String(),
+        'data': {'session': 'evening', 'doMgL': 2.5},
+        'status': 'active',
+      })
+      ..change('alert', {
+        'id': 'a1',
+        'pondId': 'p0',
+        'cropId': 'c1',
+        'parameter': 'doMgL',
+        'breach': 'low',
+        'severity': 'critical',
+        'value': 2.5,
+        'limit': 3,
+        'date': today,
+        'raisedAt': now.toUtc().toIso8601String(),
+        'clearedAt': null,
+        'ackedAt': null,
+      });
+    final pondId =
+        server.changes.firstWhere((c) => c['entity'] == 'pond')['data'] as Map;
+    (server.changes.last['data'] as Map)['pondId'] = pondId['id'];
+    Map<String, Object?> person(String id, String name, String role) => {
+      'id': id,
+      'name': name,
+      'role': role,
+      'ref': '0003',
+      'ponds': [pondId['id']],
+    };
+    server.visitors = [
+      person('u1', 'Kiran', 'technician'),
+      person('u2', 'Ramu', 'worker'),
+    ];
+    await open(tester);
+    await signIn(tester);
+
+    await go(tester, 'alerts');
+    await tapKey(tester, 'plan-visits-doMgL');
+    await type(tester, 'days', '61');
+    await tapKey(tester, 'save');
+    expect(find.text('Enter 1 to 60 days'), findsOneWidget);
+    await type(tester, 'days', '4');
+    await tapKey(tester, 'save');
+    final sent = server.ops.last;
+    expect(sent['type'], 'visit.plan');
+    final data = sent['data'] as Map;
+    expect(data['alertId'], 'a1');
+    expect(data['days'], 4);
+    expect(data['every'], 1);
+    expect(data['personId'], 'u1');
+    expect(data['reason'], contains('Dissolved oxygen'));
+
+    // The alert stays, and now leads to the visits.
+    await tapKey(tester, 'visits-doMgL');
+    expect(find.text('$today · Today'), findsOneWidget);
+    expect(find.textContaining('Planned'), findsNWidgets(3));
+
+    await tapKey(tester, 'write-visit-Pond 1');
+    await tapKey(tester, 'save');
+    expect(find.text('Write what you found'), findsOneWidget);
+    await type(tester, 'found', 'Two aerators were off');
+    await type(tester, 'advice', 'Run all at night');
+    await tapKey(tester, 'save');
+    expect(server.ops.last['type'], 'visit.done');
+    expect((server.ops.last['data'] as Map)['date'], today);
+    await seen(tester, 'Two aerators were off');
+    await seen(tester, 'To do: Run all at night');
+
+    await tapKey(tester, 'visits-extend-Pond 1');
+    await type(tester, 'more', '2');
+    await tapKey(tester, 'save');
+    expect((server.ops.last['data'] as Map)['days'], 6);
+
+    await tapKey(tester, 'visits-solved-Pond 1');
+    await tapKey(tester, 'confirm');
+    expect((server.ops.last['data'] as Map)['outcome'], 'solved');
+    await seen(tester, 'Past visits');
+    expect(find.byKey(const Key('visits-solved-Pond 1')), findsNothing);
+  });
+
+  testWidgets('a worker does the visit given to them without network', (
+    tester,
+  ) async {
+    store.values['language'] = 'en';
+    server
+      ..addCompany('Ravi Aqua', role: 'worker')
+      ..allow(['farm.view', 'entry.create']);
+    scheduled();
+    final now = DateTime.now();
+    final pondId =
+        (server.changes.firstWhere((c) => c['entity'] == 'pond')['data']
+            as Map)['id'];
+    server.change('visit', {
+      'id': 'v1',
+      'pondId': pondId,
+      'alertId': null,
+      'reason': 'Slow growth',
+      'personId': 'u1',
+      'person': {'name': 'Ramu', 'role': 'worker', 'ref': '0003'},
+      'startDate': now.toIso8601String().substring(0, 10),
+      'days': 2,
+      'every': 1,
+      'status': 'open',
+      'closedOn': null,
+      'done': <Object>[],
+    });
+    await open(tester);
+    await signIn(tester);
+
+    // It is on the first page, with the pond and the reason.
+    await seen(tester, '1 pond visit for you today');
+    server.offline = true;
+    await tapKey(tester, 'visits-today');
+    // A worker does the visit; planning stays with others.
+    expect(find.byKey(const Key('plan-visits')), findsNothing);
+    expect(find.byKey(const Key('visits-solved-Pond 1')), findsNothing);
+    await tapKey(tester, 'write-visit-Pond 1');
+    await type(tester, 'found', 'Feed left in the trays');
+    await tapKey(tester, 'save');
+    await seen(tester, 'Feed left in the trays');
+    expect(server.ops, isEmpty);
+    await back(tester);
+    expect(find.byKey(const Key('visits-today')), findsNothing);
+
+    await go(tester, 'more');
+    server.offline = false;
+    await tapKey(tester, 'more-visits');
+    expect(find.textContaining('Slow growth'), findsOneWidget);
+    // The next save sends what was waiting.
+    await tester.tap(find.byTooltip('Change'));
+    await settle(tester);
+    await type(tester, 'found', 'Feed left in two trays');
+    await tapKey(tester, 'save');
+    expect(server.ops.map((o) => o['type']), ['visit.done', 'visit.done']);
+  });
+
   testWidgets('the monthly report adds up the entries and opens them', (
     tester,
   ) async {
@@ -1499,6 +1648,17 @@ void main() {
     }
     await tapKey(tester, 'more-schedule');
     await scrollThrough();
+    await back(tester);
+    await tapKey(tester, 'more-visits');
+    await tapKey(tester, 'plan-visits');
+    await tapKey(tester, 'visit-pond-Pond 2');
+    await scrollThrough();
+    await type(tester, 'reason', 'తనిఖీ');
+    await tapKey(tester, 'save');
+    await scrollThrough();
+    await tapKey(tester, 'write-visit-Pond 2');
+    await scrollThrough();
+    await back(tester);
     await back(tester);
     await go(tester, 'home');
     await scrollThrough();

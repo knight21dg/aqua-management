@@ -370,6 +370,123 @@ class FarmRepository {
     );
   }
 
+  /// Pond visits, latest start first. Only what the server gave this person.
+  List<Map<String, dynamic>> get visits => db.list('visit', newest: true);
+
+  /// In the demo nobody is signed in, so a stand-in id is used.
+  static const _demoPerson = 'demo-person';
+
+  bool isMe(String personId) => personId == (userId ?? _demoPerson);
+
+  /// Who can be sent to a pond, as the server last said.
+  List<Map<String, dynamic>> visitors(String pondId) {
+    final saved = db.meta('visitors');
+    if (saved == null) {
+      return [
+        if (userId == null) {'id': _demoPerson, 'name': null, 'role': 'owner'},
+      ];
+    }
+    return [
+      for (final v in jsonDecode(saved) as List)
+        if (((v as Map)['ponds'] as List).contains(pondId))
+          v.cast<String, dynamic>(),
+    ];
+  }
+
+  void planVisits(
+    String pondId, {
+    String? alertId,
+    required String reason,
+    required String personId,
+    required String startDate,
+    required int days,
+    required int every,
+  }) {
+    final data = {
+      'id': newId(),
+      'pondId': pondId,
+      'alertId': ?alertId,
+      'reason': reason,
+      'personId': personId,
+      'startDate': startDate,
+      'days': days,
+      'every': every,
+    };
+    _commit(
+      () => _apply('visit.plan', data, [
+        Entity('visit', {
+          ...data,
+          'person': visitors(
+            pondId,
+          ).where((v) => v['id'] == personId).firstOrNull,
+          'status': 'open',
+          'closedOn': null,
+          'done': const <Object>[],
+        }),
+      ]),
+    );
+  }
+
+  /// What was found on one planned day. Writing it again replaces it.
+  void recordVisit(
+    String id,
+    String date, {
+    required String found,
+    required String advice,
+  }) {
+    final plan = db.find('visit', id)!;
+    final visit = {
+      'date': date,
+      'found': found,
+      if (advice.isNotEmpty) 'advice': advice,
+      'doneAt': _stamp(),
+    };
+    _commit(
+      () => _apply(
+        'visit.done',
+        {'id': id, ...visit},
+        [
+          Entity('visit', {
+            ...plan,
+            'done': [
+              for (final d in plan['done'] as List)
+                if ((d as Map)['date'] != date) d,
+              {...visit, 'doneBy': userId ?? _demoPerson},
+            ],
+          }),
+        ],
+      ),
+    );
+  }
+
+  /// [days] is the whole length from the first day.
+  void extendVisits(String id, int days) {
+    final plan = db.find('visit', id)!;
+    _commit(
+      () => _apply(
+        'visit.extend',
+        {'id': id, 'days': days},
+        [
+          Entity('visit', {...plan, 'days': days}),
+        ],
+      ),
+    );
+  }
+
+  /// [outcome] is `solved` or `cancelled`.
+  void closeVisits(String id, String outcome) {
+    final plan = db.find('visit', id)!;
+    _commit(
+      () => _apply(
+        'visit.close',
+        {'id': id, 'outcome': outcome, 'date': today},
+        [
+          Entity('visit', {...plan, 'status': outcome, 'closedOn': today}),
+        ],
+      ),
+    );
+  }
+
   /// Stock coming into a farm's store, with its price, as one operation. On
   /// credit, the amount joins the dealer's ledger (INV-03).
   void addPurchase(

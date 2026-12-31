@@ -9,8 +9,10 @@ import {
   CropView,
   Dataset,
   demoChanges,
+  demoVisitors,
   stockBook,
   StockBook,
+  Visitor,
 } from '@aquaflow/farm';
 import { useRouter } from 'next/navigation';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -47,6 +49,8 @@ interface Loaded {
   /** The name this person gave, if any. */
   name: string | null;
   changes: Change[];
+  /** Whom this person can send to a pond. */
+  visitors: Visitor[];
   today: string;
   demo: boolean;
   at: Date;
@@ -66,6 +70,8 @@ export interface FarmData {
   send: (op: Op) => Promise<Sent>;
   /** What waits for this person, most pressing first. */
   attention: AttentionItem[];
+  /** Whom this person can send to a pond. Empty for those who do not plan visits. */
+  visitors: Visitor[];
   demo: boolean;
   today: string;
   data: Dataset;
@@ -105,7 +111,7 @@ export function DataProvider({
     const today = localToday();
     if (isDemoChosen()) {
       // The sample shows the owner's view.
-      setLoaded({ company: '', role: 'owner', permissions: [...PERMISSIONS], packs: ['core', 'network', FARM_PACK], userId: '', name: null, changes: demoChanges(today), today, demo: true, at: new Date() });
+      setLoaded({ company: '', role: 'owner', permissions: [...PERMISSIONS], packs: ['core', 'network', FARM_PACK], userId: '', name: null, changes: demoChanges(today), visitors: demoVisitors(today), today, demo: true, at: new Date() });
       return;
     }
     setBusy(true);
@@ -121,7 +127,7 @@ export function DataProvider({
         return;
       }
       if (!response.ok) throw new Error(String(response.status));
-      const body = (await response.json()) as Pick<Loaded, 'company' | 'role' | 'permissions' | 'packs' | 'userId' | 'name' | 'changes'>;
+      const body = (await response.json()) as Pick<Loaded, 'company' | 'role' | 'permissions' | 'packs' | 'userId' | 'name' | 'changes' | 'visitors'>;
       setLoaded({ ...body, today, demo: false, at: new Date() });
     } catch {
       setError(true);
@@ -182,6 +188,7 @@ export function DataProvider({
       packs: loaded.packs,
       send,
       attention,
+      visitors: loaded.visitors,
       company: loaded.company,
       demo: loaded.demo,
       today: loaded.today,

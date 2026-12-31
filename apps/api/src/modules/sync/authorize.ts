@@ -118,6 +118,17 @@ async function needOf(tx: Prisma.TransactionClient, userId: string, op: string, 
       const row = key ? await tx.alert.findUnique({ where: { id: key } }) : null;
       return need(await atPond(tx, row?.pondId ?? null), 'entry.create');
     }
+    case 'visit.plan':
+      return need(await atPond(tx, id(data.pondId)), 'visit.manage');
+    case 'visit.done':
+    case 'visit.extend':
+    case 'visit.close': {
+      const key = id(data.id);
+      const row = key ? await tx.visitPlan.findUnique({ where: { id: key } }) : null;
+      // Whoever was sent writes down what they found; the plan itself stays with those who plan.
+      const own = op === 'visit.done' && row?.personId === userId;
+      return need(await atPond(tx, row?.pondId ?? null), own ? 'entry.create' : 'visit.manage');
+    }
     case 'money.create':
       return need(data.cropId ? await atCrop(tx, id(data.cropId)) : 'company', 'money.edit');
     case 'money.price': {

@@ -35,6 +35,6 @@ export class SyncController {
   @RequirePermission('farm.view')
   @Get('pull')
   pull(@Query() query: PullDto, @CurrentAuth() me: Auth) {
-    return this.sync.pull(me.tenant!, query.cursor);
+    return this.sync.pull(me.tenant!, me.userId, query.cursor);
   }
 }

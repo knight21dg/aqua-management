@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../data/workspace.dart';
 import '../domain/alerts.dart';
 import '../domain/tasks.dart';
+import '../domain/visits.dart';
 import 'alerts_screen.dart';
 import 'attention_screen.dart' show AttentionScreen;
 import 'dashboard_screen.dart';
@@ -20,6 +21,7 @@ import 'ponds_screen.dart';
 import 'schedule_screen.dart';
 import 'stock_forms.dart';
 import 'stock_screen.dart';
+import 'visits_screen.dart';
 import 'format.dart';
 import 'widgets.dart';
 
@@ -174,6 +176,16 @@ class OverviewScreen extends StatelessWidget {
                       count: waterAlerts(repo).length,
                       onTap: () => open(AlertsScreen(ws: ws)),
                     ),
+                    if (can('visit.manage'))
+                      (
+                        key: 'home-visits',
+                        icon: Icons.directions_walk,
+                        label: text.pondVisits,
+                        count:
+                            myVisitsToday(repo).length +
+                            visitsToDecide(repo).length,
+                        onTap: () => open(VisitsScreen(ws: ws)),
+                      ),
                     if (team)
                       (
                         key: 'home-tasks',

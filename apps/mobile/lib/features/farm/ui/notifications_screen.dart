@@ -9,6 +9,7 @@ import '../domain/tasks.dart';
 import 'alerts_screen.dart';
 import 'attention_screen.dart' show AttentionCard;
 import 'stock_screen.dart';
+import 'visits_screen.dart' show visitNotices;
 import 'widgets.dart';
 
 /// What needs a look now, most pressing first. Only what this person may see:
@@ -59,6 +60,7 @@ List<Widget> notices(
         urgent: true,
         onTap: () => open(AlertsScreen(ws: ws)),
       ),
+    ...visitNotices(context, ws),
     if (late > 0)
       NoticeCard(
         key: const Key('late-tasks'),

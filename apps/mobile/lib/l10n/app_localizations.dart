@@ -3369,6 +3369,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No sample'**
   String get noSample;
+
+  /// No description provided for @pondVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Pond visits'**
+  String get pondVisits;
+
+  /// No description provided for @planVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan visits'**
+  String get planVisits;
+
+  /// No description provided for @visitWhichPond.
+  ///
+  /// In en, this message translates to:
+  /// **'Which pond?'**
+  String get visitWhichPond;
+
+  /// No description provided for @visitYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get visitYou;
+
+  /// No description provided for @visitReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Why the pond needs visits'**
+  String get visitReason;
+
+  /// No description provided for @visitReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: low oxygen, possible disease, routine check'**
+  String get visitReasonHint;
+
+  /// No description provided for @visitReasonNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Write why the pond needs visits'**
+  String get visitReasonNeeded;
+
+  /// No description provided for @visitPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Who will go'**
+  String get visitPerson;
+
+  /// No description provided for @visitStart.
+  ///
+  /// In en, this message translates to:
+  /// **'First visit'**
+  String get visitStart;
+
+  /// No description provided for @visitStartPast.
+  ///
+  /// In en, this message translates to:
+  /// **'The first visit cannot be before today'**
+  String get visitStartPast;
+
+  /// No description provided for @visitLength.
+  ///
+  /// In en, this message translates to:
+  /// **'For how many days'**
+  String get visitLength;
+
+  /// No description provided for @visitLengthWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 60 days'**
+  String get visitLengthWrong;
+
+  /// No description provided for @visitEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get visitEvery;
+
+  /// No description provided for @visitDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get visitDaily;
+
+  /// No description provided for @visitEveryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {n} days'**
+  String visitEveryDays(int n);
+
+  /// No description provided for @visitAlertNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The alert stays open until a new reading is within the safe range.'**
+  String get visitAlertNote;
+
+  /// No description provided for @visitsPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits planned: {who}'**
+  String visitsPlanned(String who);
+
+  /// No description provided for @visitsForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 pond visit for you today} other{{n} pond visits for you today}}'**
+  String visitsForYou(int n);
+
+  /// No description provided for @visitsToDecide.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 visit plan to close or extend} other{{n} visit plans to close or extend}}'**
+  String visitsToDecide(int n);
+
+  /// No description provided for @visitBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Visitor: {who}'**
+  String visitBy(String who);
+
+  /// No description provided for @noVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits are planned.'**
+  String get noVisits;
+
+  /// No description provided for @visitsPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past visits'**
+  String get visitsPast;
+
+  /// No description provided for @writeVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what I found'**
+  String get writeVisit;
+
+  /// No description provided for @visitDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Which day’s visit'**
+  String get visitDay;
+
+  /// No description provided for @visitFound.
+  ///
+  /// In en, this message translates to:
+  /// **'What I found'**
+  String get visitFound;
+
+  /// No description provided for @visitFoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: two aerators were off, shrimp at the edge'**
+  String get visitFoundHint;
+
+  /// No description provided for @visitFoundNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what you found'**
+  String get visitFoundNeeded;
+
+  /// No description provided for @visitAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'What to do next (optional)'**
+  String get visitAdvice;
+
+  /// No description provided for @visitAdviceWas.
+  ///
+  /// In en, this message translates to:
+  /// **'To do: {advice}'**
+  String visitAdviceWas(String advice);
+
+  /// No description provided for @visitChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get visitChange;
+
+  /// No description provided for @extendVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more days'**
+  String get extendVisits;
+
+  /// No description provided for @extendNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The last visit is now on {date}.'**
+  String extendNote(String date);
+
+  /// No description provided for @moreDays.
+  ///
+  /// In en, this message translates to:
+  /// **'How many more days'**
+  String get moreDays;
+
+  /// No description provided for @extendWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to {n} days'**
+  String extendWrong(int n);
+
+  /// No description provided for @extendTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'That adds no visit from today on. Enter more days.'**
+  String get extendTooShort;
+
+  /// No description provided for @visitsSolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem solved'**
+  String get visitsSolved;
+
+  /// No description provided for @visitsSolvedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'End the visits? The findings stay in the history.'**
+  String get visitsSolvedNote;
+
+  /// No description provided for @stopVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop visits'**
+  String get stopVisits;
+
+  /// No description provided for @stopVisitsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop these visits? What was already found stays.'**
+  String get stopVisitsNote;
+
+  /// No description provided for @visitsStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get visitsStopped;
+
+  /// No description provided for @visitsOver.
+  ///
+  /// In en, this message translates to:
+  /// **'All days are over: solved, or add more days?'**
+  String get visitsOver;
+
+  /// No description provided for @visitDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get visitDone;
+
+  /// No description provided for @visitToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get visitToday;
+
+  /// No description provided for @visitMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get visitMissed;
+
+  /// No description provided for @visitPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get visitPlanned;
+
+  /// No description provided for @reasonPersonNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'This person does not work at this pond any more.'**
+  String get reasonPersonNoAccess;
+
+  /// No description provided for @reasonVisitExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits were already planned for this alert.'**
+  String get reasonVisitExists;
+
+  /// No description provided for @reasonVisitDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else already wrote about this visit.'**
+  String get reasonVisitDone;
+
+  /// No description provided for @reasonVisitClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'These visits were already ended.'**
+  String get reasonVisitClosed;
 }
 
 class _AppLocalizationsDelegate

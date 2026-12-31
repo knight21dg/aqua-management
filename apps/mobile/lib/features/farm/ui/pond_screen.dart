@@ -10,6 +10,7 @@ import 'forms.dart';
 import 'quick_entry_screen.dart';
 import 'registers_screen.dart';
 import 'stock_forms.dart';
+import 'visits_screen.dart';
 import 'widgets.dart';
 
 /// One pond in three parts: how the crop stands, what was entered, and past
@@ -226,6 +227,17 @@ class _PondScreenState extends State<PondScreen>
       danger: danger,
     );
     return [
+      if (can('visit.manage') || can('entry.create'))
+        action(
+          'visits',
+          Icons.directions_walk,
+          text.pondVisits,
+          () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => VisitsScreen(ws: ws, pondId: widget.pondId),
+            ),
+          ),
+        ),
       if (!preparing && can('entry.create'))
         action(
           'sampling',
