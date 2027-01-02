@@ -114,7 +114,7 @@ function TopBar() {
   const path = usePathname();
   // The Farms page compares all farms, a crop belongs to one farm whatever is chosen, and a party's account covers all.
   const comparesFarms = path.startsWith('/farms');
-  const filtered = !comparesFarms && !path.startsWith('/crops/') && !path.startsWith('/parties/');
+  const filtered = !comparesFarms && !path.startsWith('/crops/') && !path.startsWith('/parties/') && !path.startsWith('/settings');
   const time = clock(loadedAt);
 
   return (

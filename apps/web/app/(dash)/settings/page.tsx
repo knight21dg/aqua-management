@@ -1,125 +1,98 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
-import { Sent, useFarmData } from '../../../components/data';
+import { useState } from 'react';
+import { chooseDemo, useFarmData } from '../../../components/data';
 import { roleName } from '../../../components/domain';
-import { ActionButton } from '../../../components/forms';
-import { Card, PageHead } from '../../../components/ui';
-import { LanguageSwitch, useView, ViewControls } from '../../../components/view';
-import { menuPages } from '../../../lib/access';
-import { change } from '../../../lib/company';
+import { useMe } from '../../../components/settings';
+import { PageHead, Section } from '../../../components/ui';
+import { useView } from '../../../components/view';
+import { findSettings, Place, settingGroups } from '../../../lib/settings';
 
-/** The other pages where something is set up. Only those this person may open are listed. */
-const ELSEWHERE = {
-  '/company': 'setCompanyNote',
-  '/team': 'setTeamNote',
-  '/alerts': 'setAlertsNote',
-  '/setup': 'setPondsNote',
-  '/stock': 'setStockNote',
-  '/history': 'setHistoryNote',
-} as const;
+const Icon = ({ path }: { path: string }) => (
+  <span className="round-icon">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  </span>
+);
 
+/** Who is signed in, a search, and every place where something is set. Only those this person may open are listed. */
 export default function SettingsPage() {
   const { t } = useView();
-  const { company, demo, role, can, packs, reload } = useFarmData();
-  const [me, setMe] = useState<{ mobile: string; name: string | null } | null>(null);
+  const { company, demo, role, can, packs, name } = useFarmData();
+  const { me } = useMe();
+  const [typed, setTyped] = useState('');
+  const groups = settingGroups(can, packs);
+  const words = typed.trim();
+  const found = findSettings(groups, words);
+  const shown = me?.name ?? name ?? (demo ? t('demoBadge') : roleName(t, role));
 
-  const load = useCallback(async () => {
-    if (demo) return;
-    // Without an answer the card shows the rest; the page's buttons still work.
-    const response = await fetch('/api/me', { cache: 'no-store' }).catch(() => null);
-    if (response?.ok) setMe(((await response.json()) as { user: { mobile: string; name: string | null } }).user);
-  }, [demo]);
+  const card = (place: Place) => (
+    <Link key={place.href} href={place.href} className="set-card">
+      <Icon path={place.icon} />
+      <span>
+        <strong>{t(place.title)}</strong>
+        <small>{t(place.note)}</small>
+      </span>
+    </Link>
+  );
 
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const save = (path: string, body: object) => async (): Promise<Sent> => {
-    const sent = await change(path, body);
-    if (sent.ok) {
-      await load();
-      // The company's name and the names beside entries are part of the figures.
-      reload();
-    }
-    return sent;
-  };
-
-  const everywhere = async (): Promise<Sent> => {
-    const sent = await change('/api/auth/logout-all', {});
+  const leave = async () => {
+    if (!demo) await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    chooseDemo(false);
     // A full load drops everything held in memory.
-    if (sent.ok) window.location.assign('/login');
-    return sent;
+    window.location.assign('/login');
   };
-
-  const blocked = demo ? t('why_demo') : undefined;
-  const pages = menuPages(can, packs).filter((p) => p.href in ELSEWHERE);
 
   return (
     <>
       <PageHead title={t('navSettings')} />
+      <Link href="/settings/profile" className="set-me">
+        <span className="initial" aria-hidden="true">
+          {[...shown][0]!.toUpperCase()}
+        </span>
+        <span>
+          <strong>{shown}</strong>
+          <small>{[roleName(t, role), !demo && company, me?.mobile].filter(Boolean).join(' · ')}</small>
+        </span>
+        <span aria-hidden="true">›</span>
+      </Link>
 
-      <Card title={t('yourAccount')}>
-        <ul className="plain">
-          <li>
-            {t('yourName')}: <strong>{me?.name ?? '–'}</strong>
-          </li>
-          <li>
-            {t('mobile')}: <strong>{me?.mobile ?? '–'}</strong>
-          </li>
-          <li>{t('yourRole', { role: roleName(t, role) })}</li>
-        </ul>
-        <p className="note">{t('noPassword')}</p>
-        <div className="buttons">
-          <ActionButton
-            label={t('changeName')}
-            title={t('yourName')}
-            note={t('yourNameNote')}
-            blocked={blocked}
-            fields={[{ name: 'name', label: t('yourName'), kind: 'text', max: 80, value: me?.name ?? '' }]}
-            build={({ name }) => save('/api/me', { name: name as string })}
-          />
-          <ActionButton
-            label={t('signOutAll')}
-            note={t('signOutAllNote')}
-            submit={t('signOutAll')}
-            blocked={blocked}
-            build={() => everywhere}
-          />
-        </div>
-      </Card>
+      <label className="field set-search">
+        <span>{t('setSearch')}</span>
+        <input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t('setSearchHint')} />
+      </label>
 
-      <Card title={t('display')} note={t('displayNote')}>
-        <LanguageSwitch />
-        <ViewControls />
-      </Card>
+      {words ? (
+        <>
+          <p className="note" role="status">
+            {found.length ? t('setFound', { n: found.length }) : t('setNone', { words })}
+          </p>
+          {found.length > 0 && (
+            <ul className="set-rows card">
+              {found.map(({ place, setting }) => (
+                <li key={`${place.href} ${setting ?? ''}`}>
+                  <Link href={place.href}>{t(setting ?? place.title)}</Link>
+                  <small>{t(setting ? place.title : place.note)}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      ) : (
+        groups.map(([group, places]) => (
+          <Section key={group} title={t(group)}>
+            <div className="set-cards">{places.map(card)}</div>
+          </Section>
+        ))
+      )}
 
-      <Card title={t('yourCompany')}>
-        <p>
-          <strong>{demo ? t('demoBadge') : company}</strong>
-        </p>
-        {can('company.manage') && (
-          <div className="buttons">
-            <ActionButton
-              label={t('renameCompany')}
-              blocked={blocked}
-              fields={[{ name: 'name', label: t('companyName'), kind: 'text', max: 100, value: company }]}
-              build={({ name }) => save('/api/company/name', { name: name as string })}
-            />
-          </div>
-        )}
-      </Card>
-
-      <Card title={t('moreSettings')}>
-        <ul className="plain">
-          {pages.map((p) => (
-            <li key={p.href}>
-              <Link href={p.href}>{t(p.label)}</Link> <small>{t(ELSEWHERE[p.href as keyof typeof ELSEWHERE])}</small>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <div className="buttons no-print">
+        <button type="button" onClick={() => void leave()}>
+          {demo ? t('leaveDemo') : t('signOut')}
+        </button>
+      </div>
     </>
   );
 }

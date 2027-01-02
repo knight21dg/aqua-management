@@ -88,8 +88,9 @@ export function LanguageSwitch() {
   );
 }
 
-export function ViewControls() {
-  const { t, mode, accent, choose } = useView();
+/** The names of the modes and colours. */
+export function useNamesOfView() {
+  const { t } = useView();
   const accentName = {
     aquaflow: t('accentAquaflow'),
     lagoon: t('accentLagoon'),
@@ -98,6 +99,12 @@ export function ViewControls() {
     sunset: t('accentSunset'),
   };
   const modeName = { system: t('modeSystem'), light: t('modeLight'), dark: t('modeDark') };
+  return { accentName, modeName };
+}
+
+export function ViewControls() {
+  const { t, mode, accent, choose } = useView();
+  const { accentName, modeName } = useNamesOfView();
   return (
     <div className="controls">
       <label>

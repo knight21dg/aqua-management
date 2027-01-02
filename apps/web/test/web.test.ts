@@ -6,6 +6,7 @@ import { bare, byUnit } from '../lib/format';
 import { parseScaled } from '../lib/ops';
 import { productRows, recordsHref, registerRows } from '../lib/records';
 import { parseArea, signupBody, SignupForm, signupProblem } from '../lib/signup';
+import { findSettings, settingGroups } from '../lib/settings';
 import { sameOrigin, singleFlight, visitorAddress } from '../lib/server/security';
 import { DICTIONARIES, translator } from '../lib/i18n';
 import { ACCENTS, BOOT_SCRIPT, LANGUAGE_KEY, STORAGE_KEY, SURFACES, themeCss } from '../lib/theme';
@@ -103,6 +104,27 @@ test('the first paint is English and light unless the viewer picked otherwise', 
   // Saved without being asked by earlier versions.
   assert.equal(paint({ [STORAGE_KEY]: '{"language":"te","mode":"dark"}' }).lang, 'en');
   assert.equal(paint({ [LANGUAGE_KEY]: 'te' }).lang, 'te');
+});
+
+test('settings lists and finds only what the person may open', () => {
+  const of = (...held: Permission[]): Can => (p) => held.includes(p);
+  const farmOn = ['core', 'network', 'farm_shrimp'];
+  const places = (can: Can, packs = farmOn) => settingGroups(can, packs).flatMap(([, p]) => p.map((x) => x.href));
+  const worker = settingGroups(of('farm.view', 'entry.create'), farmOn);
+  assert.deepEqual(places(of('farm.view', 'entry.create')), [
+    '/settings/profile', '/settings/security', '/settings/display', '/alerts', '/company', '/help', '/help#issue',
+  ]);
+  const owner = settingGroups(of(...PERMISSIONS), farmOn);
+  assert.ok(places(of(...PERMISSIONS)).includes('/team'));
+  assert.ok(!places(of(...PERMISSIONS), ['core']).includes('/alerts'));
+  const find = (groups: typeof owner, words: string) => findSettings(groups, words).map((f) => `${f.place.href} ${f.setting ?? ''}`.trim());
+  assert.ok(find(owner, 'rename COMPANY').includes('/company renameCompany'));
+  // Either language finds it, whatever the page is shown in.
+  assert.ok(find(owner, 'భాష').includes('/settings/display language'));
+  assert.ok(find(owner, 'role').includes('/team roleWord'));
+  assert.ok(!find(worker, 'role').includes('/team roleWord'));
+  assert.deepEqual(find(owner, '  '), []);
+  assert.deepEqual(find(owner, 'zzz'), []);
 });
 
 test('each role is offered only its own pages and decisions', () => {

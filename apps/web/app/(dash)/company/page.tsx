@@ -30,7 +30,7 @@ const SAMPLE: Company = {
 
 export default function CompanyPage() {
   const { t } = useView();
-  const { demo, can, reload } = useFarmData();
+  const { demo, can, reload, company: name } = useFarmData();
   const router = useRouter();
   const [company, setCompany] = useState<Company | null>(null);
   const [failed, setFailed] = useState(false);
@@ -81,6 +81,18 @@ export default function CompanyPage() {
       {!company && !failed && <p role="status">{t('loading')}</p>}
       {company && (
         <>
+          <Card title={t('companyName')}>
+            <p>
+              <strong>{demo ? t('demoBadge') : name}</strong>
+            </p>
+            {owner && (
+              <ActionButton
+                label={t('renameCompany')}
+                fields={[{ name: 'name', label: t('companyName'), kind: 'text', max: 100, value: name }]}
+                build={(v) => save('/api/company/name', { name: v.name })}
+              />
+            )}
+          </Card>
           <Card title={t('businessTypes')} note={t('businessTypesNote')}>
             <ul className="plain">
               {BUSINESS_TYPES.filter((type) => owner || company.businessTypes.includes(type)).map((type) => {

@@ -117,6 +117,50 @@ export class AuthService {
     await this.prisma.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
   }
 
+  /** Where this person is signed in, the latest used first. Signing in again on one device does not list it twice. */
+  async devices(userId: string, currentSessionId: string) {
+    const sessions = await this.prisma.session.findMany({
+      where: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: 'desc' },
+    });
+    // A device in use asks for a new token every few minutes.
+    const used = await this.prisma.refreshToken.groupBy({
+      by: ['sessionId'],
+      where: { sessionId: { in: sessions.map((s) => s.id) } },
+      _max: { createdAt: true },
+    });
+    const usedAt = new Map(used.map((u) => [u.sessionId, u._max.createdAt]));
+    const devices = new Map<string, { id: string; kind: 'browser' | 'phone'; signedInAt: Date; usedAt: Date; current: boolean }>();
+    for (const s of sessions) {
+      const last = usedAt.get(s.id) ?? s.createdAt;
+      const known = devices.get(s.deviceId);
+      if (known) {
+        known.current ||= s.id === currentSessionId;
+        if (last > known.usedAt) known.usedAt = last;
+      } else {
+        devices.set(s.deviceId, {
+          id: s.id,
+          // The website names its own device ids; every other sign-in is the phone app.
+          kind: s.deviceId.startsWith('web-') ? 'browser' : 'phone',
+          signedInAt: s.createdAt,
+          usedAt: last,
+          current: s.id === currentSessionId,
+        });
+      }
+    }
+    return [...devices.values()].sort((a, b) => Number(b.current) - Number(a.current) || b.usedAt.getTime() - a.usedAt.getTime());
+  }
+
+  /** Ends every session of one device of this person. */
+  async signOutDevice(userId: string, sessionId: string) {
+    const session = await this.prisma.session.findFirst({ where: { id: sessionId, userId } });
+    if (!session) throw new AppError('NOT_FOUND');
+    await this.prisma.session.updateMany({
+      where: { userId, deviceId: session.deviceId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
   async rename(userId: string, name: string) {
     await this.prisma.user.update({ where: { id: userId }, data: { name: name.trim() } });
   }

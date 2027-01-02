@@ -18,7 +18,7 @@ test('farms, ponds and products are renamed, and a person names themself', async
         (await call('GET', '/sync/pull?cursor=0', { token })).body.changes.filter((c: any) => c.entity === entity).map((c: any) => c.data);
       const push = async (type: string, data: object) =>
         (await call('POST', '/sync/push', { token, body: { ops: [{ opId: randomUUID(), type, data }] } })).body.results[0];
-      return { token, rows, push };
+      return { token, rows, push, mobile: owner.mobile };
     };
     const a = await company('Rename A');
     const b = await company('Rename B');
@@ -58,6 +58,20 @@ test('farms, ponds and products are renamed, and a person names themself', async
     assert.equal((await call('PATCH', '/company', { token: a.token, body: { name: 'New name' } })).status, 204);
     assert.equal((await call('GET', '/company', { token: a.token })).body.name, 'New name');
     assert.equal((await call('GET', '/company', { token: b.token })).body.name, 'Rename B');
+
+    // A person sees their own devices and can sign out one of them, never another person's.
+    const phone = await login(a.mobile);
+    const devices = async (token: string) => (await call('GET', '/me/devices', { token })).body.devices as any[];
+    const own = await devices(a.token);
+    assert.equal(own.length, 2);
+    assert.deepEqual(own.map((d) => d.current), [true, false]);
+    assert.ok(!JSON.stringify(own).includes('deviceId'));
+    assert.equal((await devices(b.token)).length, 1);
+    assert.equal((await call('DELETE', `/me/devices/${own[1].id}`, { token: b.token })).status, 404);
+    assert.equal((await call('GET', '/me', { token: phone.access })).status, 200);
+    assert.equal((await call('DELETE', `/me/devices/${own[1].id}`, { token: a.token })).status, 204);
+    assert.equal((await call('GET', '/me', { token: phone.access })).status, 401);
+    assert.equal((await devices(a.token)).length, 1);
 
     // Signing out everywhere ends this person's sessions and no one else's.
     assert.equal((await call('POST', '/auth/logout-all', { token: a.token })).status, 204);

@@ -18,6 +18,7 @@ Login codes are printed to the server console. **No SMS provider is connected, s
 | `POST /tenants` (header `Idempotency-Key: <uuid>`) | signed in | `companyName`, `farmName`, `species?`, `language?`, `ponds[{name?, areaM2}]` | 201 with `tenantId`, company `accessToken`; 200 on repeat |
 | `POST /auth/tenants/switch` | signed in | `tenantId` | company `accessToken` |
 | `POST /auth/logout` | signed in | | 204 |
+| `GET /me/devices`, `DELETE /me/devices/:id` | signed in | | own signed-in devices; 204 |
 | `GET /farms` | farm.view | | farms with ponds, inside the member's scope |
 | `GET /roles`, `GET /members` | staff.manage | | roles; members and open invitations |
 | `PATCH /members/:id`, `DELETE /members/:id` | staff.manage | `role`, `scopes[{kind, targetId?}]` | 204 |

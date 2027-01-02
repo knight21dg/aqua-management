@@ -1913,6 +1913,117 @@ a.half:hover > span:last-child {
   font-weight: 700;
 }
 
+/* Settings: the person, cards that lead to a place, and rows that say what is set now. */
+.set-me,
+.set-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.set-me:hover,
+.set-card:hover {
+  border-color: var(--accent);
+}
+
+.set-me > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.set-me strong {
+  font-size: 1.15rem;
+}
+
+.set-me small,
+.set-card small,
+.set-rows small {
+  display: block;
+  color: var(--ink-2);
+}
+
+.set-search {
+  margin: 1.25rem 0;
+}
+
+.set-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 1rem;
+}
+
+.set-card .round-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.set-card .round-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+ul.set-rows {
+  list-style: none;
+  padding-block: 0.25rem;
+}
+
+.set-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--grid);
+}
+
+.set-rows li:first-child {
+  border-top: 0;
+}
+
+.set-rows li > div:first-child {
+  flex: 1 1 14rem;
+}
+
+.set-rows li > div > strong,
+.set-rows li > div > span {
+  display: block;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.swatches button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.swatches button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.swatches span {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.85rem;
+}
+
 /* A photo with words beside it. */
 .link-cards {
   display: grid;

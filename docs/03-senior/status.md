@@ -102,6 +102,17 @@ Blueprint section 5.2. The `dealers` table became `parties` (migration 0010); ev
 | Audit | Planning, writing, extending and closing are in the history |
 | Not built | Photos, messages to the person who is sent, changing the person of a plan (stop it and plan again) |
 
+## Website settings (2 January 2027)
+
+| Item | State |
+|---|---|
+| Front page | Who is signed in, a search, and cards in groups: your account, farm, company, help. Only places the person may open are listed or found. The search works in English and Telugu |
+| Profile | Name (can be changed), mobile number, role, company |
+| Login and security | How sign-in works, and the phones and browsers signed in, each with a sign-out; or all at once. `GET /me/devices`, `DELETE /me/devices/:id`, own devices only. A device is known only as the phone app or a browser: its model is not stored |
+| Language and display | Language, light or dark, colour |
+| Company name | Changed on the Company page |
+| Not built | Changing the mobile number, deleting an account, choosing which alerts to receive (no message leaves the system yet), the same pages in the phone app |
+
 ## Call and WhatsApp (8 December 2026)
 
 | Item | State |

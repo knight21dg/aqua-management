@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Ip, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Ip, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { Auth, CurrentAuth, Public, SignedIn } from '../../shared/access';
 import { NameDto, RefreshDto, SendOtpDto, SwitchTenantDto, VerifyOtpDto } from './auth.dto';
 import { AuthService } from './auth.service';
@@ -59,6 +59,20 @@ export class AuthController {
   @Get('me')
   me(@CurrentAuth() me: Auth) {
     return this.auth.profile(me.userId);
+  }
+
+  @SignedIn()
+  @Get('me/devices')
+  async devices(@CurrentAuth() me: Auth) {
+    return { devices: await this.auth.devices(me.userId, me.sessionId) };
+  }
+
+  /** Only a device of their own: another person's is not found. */
+  @SignedIn()
+  @Delete('me/devices/:id')
+  @HttpCode(204)
+  signOutDevice(@Param('id', ParseUUIDPipe) id: string, @CurrentAuth() me: Auth) {
+    return this.auth.signOutDevice(me.userId, id);
   }
 
   /** A person names only themself. */
